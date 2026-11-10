@@ -19,7 +19,7 @@ import { FONTS } from "@/theme/typography";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 
 // Yazı tipleri yüklenene kadar açılış ekranı kalır.
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {});
 // Sağdan sola yazılan dillerdeki telefonlarda arayüz aynalanmaz.
 I18nManager.allowRTL(false);
 I18nManager.forceRTL(false);
@@ -50,7 +50,7 @@ export default function RootLayout() {
 
   const ready = loaded || error != null;
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
+    if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
 
   // Yükleme hata verirse sistem yazı tipiyle açılır.

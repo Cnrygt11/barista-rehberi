@@ -77,12 +77,12 @@ describe("yazı ölçeği", () => {
   test("boyut, satır yüksekliği ve aile eşleşmesi", () => {
     const row = (k: keyof typeof TYPE) =>
       [TYPE[k].fontFamily, TYPE[k].fontSize, TYPE[k].lineHeight] as const;
-    expect(row("display")).toEqual([FONTS.display, 44, 40]);
-    expect(row("displaySmall")).toEqual([FONTS.display, 28, 26]);
-    expect(row("hero")).toEqual([FONTS.display, 52, 46]);
-    expect(row("number")).toEqual([FONTS.display, 32, 30]);
-    expect(row("numberSmall")).toEqual([FONTS.display, 28, 26]);
-    expect(row("unit")).toEqual([FONTS.unit, 16, 16]);
+    expect(row("display")).toEqual([FONTS.display, 44, 52]);
+    expect(row("displaySmall")).toEqual([FONTS.display, 28, 34]);
+    expect(row("hero")).toEqual([FONTS.display, 52, 62]);
+    expect(row("number")).toEqual([FONTS.display, 32, 38]);
+    expect(row("numberSmall")).toEqual([FONTS.display, 28, 34]);
+    expect(row("unit")).toEqual([FONTS.unit, 16, 20]);
     expect(row("cardTitle")).toEqual([FONTS.semibold, 16, 20]);
     expect(row("body")).toEqual([FONTS.regular, 15, 22]);
     expect(row("label")).toEqual([FONTS.medium, 13, 18]);

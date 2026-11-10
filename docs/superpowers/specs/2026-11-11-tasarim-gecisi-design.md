@@ -62,14 +62,16 @@ Koyu temada dolu gösterge `text` (süt) rengini kullanır. Açık temada `selec
 
 | Ad | Aile, ağırlık | Boyut / satır yüksekliği | Nerede |
 |---|---|---|---|
-| `display` | Big Shoulders 900 | 44 / 40 | ekran başlıkları ("Bugün ne içelim?", "Profil", "Yakında" başlıkları 28 / 26 ile) |
-| `hero` | Big Shoulders 900 | 52 / 46 | Detay'da kahve adı |
-| `number` | Big Shoulders 900 | 32 / 30 (kart), 28 / 26 (Detay) | porsiyon, zorluk |
-| `unit` | Big Shoulders 700 | 16 / 16 | rakamın yanındaki birim ("ml") |
+| `display` | Big Shoulders 900 | 44 / 52 | ekran başlıkları ("Bugün ne içelim?", "Profil", "Yakında" başlıkları 28 / 34 ile) |
+| `hero` | Big Shoulders 900 | 52 / 62 | Detay'da kahve adı |
+| `number` | Big Shoulders 900 | 32 / 38 (kart), 28 / 34 (Detay) | porsiyon, zorluk |
+| `unit` | Big Shoulders 700 | 16 / 20 | rakamın yanındaki birim ("ml") |
 | `cardTitle` | Instrument Sans 600 | 16 / 20 | kart adı, bölüm başlıkları |
 | `body` | Instrument Sans 400 | 15 / 22 | açıklama, liste satırları |
 | `label` | Instrument Sans 500 | 13 / 18 | çip, anahtar, rakam etiketi |
 | `caption` | Instrument Sans 500 | 12 / 16 | sekme etiketi, gösterge etiketi |
+
+Satır yükseklikleri, Big Shoulders'ın alt uzantıları (p, y, ç, ş) ve İ/Ö/Ü işaretleri kırpılmasın diye yazı boyutunun ≈1,2 katıdır (son incelemede ölçüldü).
 
 Büyük harfli etiket ve orta nokta (·) ile birleştirilmiş meta metni kullanılmaz. Kural dışı tek yer, malzeme satırının ekran okuyucu etiketidir (bkz. §4.2). Metinler sola hizalanır. Yalnızca "Yakında" ekranındaki boş durum ortalanır.
 
@@ -106,7 +108,7 @@ içelim?
 - Karttaki iri rakam her zaman tarifin `servingMl` değeridir.
 - Gösterge (`ProfileMeter`, eski `ProfileDots`'un yerine): etiket ve 3 bölmeli çubuk. Dolu bölmeler dolu gösterge rengindedir, boşlar `track`. Ekran okuyucu etiketi değişmez: `` `${label}: ${value}/3` ``.
 - Tek kalan kartın yarım genişlikte kalması (Aşama 1 düzeltmesi) korunur.
-- Boş durum: `display` boyutunda (28 / 26) "Bu filtrelere uyan kahve yok" ve altında `selected` zeminli "Filtreleri temizle" butonu.
+- Boş durum: `display` boyutunda (28 / 34) "Bu filtrelere uyan kahve yok" ve altında `selected` zeminli "Filtreleri temizle" butonu.
 
 ### 4.2 Kahve Detayı
 
@@ -138,7 +140,7 @@ Malzemeler
 - Geri butonu davranışı değişmez: önceki sayfa varsa oraya, yoksa Keşfet'e. Basma geri bildirimi vardır.
 - Yöntem anahtarı: tek yöntemli kahvede gösterilmez. Seçenekler `accessibilityRole="button"` ve `accessibilityState.selected` taşır; mevcut testler bu rolle arıyor.
 - Malzeme satırı: görünen metin solda ad, sağda miktardır. "(isteğe bağlı)" görünür ekleri ve " · " ayırıcısı kalkar. İsteğe bağlı satırın ekran okuyucu etiketi `` `${ad}, ${miktar}, ${t.detay.optional}` `` olur. Zorunlu satırın etiketi `` `${ad}, ${miktar}` `` olur.
-- "Kahve bulunamadı" durumu: `display` boyutunda (28 / 26) mesaj ve `selected` zeminli "Geri dön" butonu.
+- "Kahve bulunamadı" durumu: `display` boyutunda (28 / 34) mesaj ve `selected` zeminli "Geri dön" butonu.
 
 ### 4.3 Profil
 
@@ -159,7 +161,7 @@ Malzemeler
 
 - Zemin `bg`. Ortalanmış `surface` bir blok içinde:
   - 24'lük ikon (`map-outline` / `basket-outline`), renk `number`;
-  - `display` 28 / 26 başlık: "Barista Yolu yakında" / "Mutfağım yakında";
+  - `display` 28 / 34 başlık: "Barista Yolu yakında" / "Mutfağım yakında";
   - bir satır `body` açıklama, renk `textMuted`.
 - Sayfanın üstünde ekranın adı `display` boyutunda yazar ("Barista Yolu", "Mutfağım").
 

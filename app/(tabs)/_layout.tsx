@@ -46,7 +46,7 @@ export default function TabsLayout() {
               <Text
                 style={[
                   type.caption,
-                  { color },
+                  { color, textAlign: "center" },
                   focused && { fontFamily: FONTS.semibold },
                 ]}
               >

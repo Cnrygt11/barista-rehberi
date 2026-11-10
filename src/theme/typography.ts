@@ -27,12 +27,12 @@ export interface Typography {
 }
 
 export const TYPE: Typography = {
-  display: { fontFamily: FONTS.display, fontSize: 44, lineHeight: 40 },
-  displaySmall: { fontFamily: FONTS.display, fontSize: 28, lineHeight: 26 },
-  hero: { fontFamily: FONTS.display, fontSize: 52, lineHeight: 46 },
-  number: { fontFamily: FONTS.display, fontSize: 32, lineHeight: 30 },
-  numberSmall: { fontFamily: FONTS.display, fontSize: 28, lineHeight: 26 },
-  unit: { fontFamily: FONTS.unit, fontSize: 16, lineHeight: 16 },
+  display: { fontFamily: FONTS.display, fontSize: 44, lineHeight: 52 },
+  displaySmall: { fontFamily: FONTS.display, fontSize: 28, lineHeight: 34 },
+  hero: { fontFamily: FONTS.display, fontSize: 52, lineHeight: 62 },
+  number: { fontFamily: FONTS.display, fontSize: 32, lineHeight: 38 },
+  numberSmall: { fontFamily: FONTS.display, fontSize: 28, lineHeight: 34 },
+  unit: { fontFamily: FONTS.unit, fontSize: 16, lineHeight: 20 },
   cardTitle: { fontFamily: FONTS.semibold, fontSize: 16, lineHeight: 20 },
   body: { fontFamily: FONTS.regular, fontSize: 15, lineHeight: 22 },
   label: { fontFamily: FONTS.medium, fontSize: 13, lineHeight: 18 },
