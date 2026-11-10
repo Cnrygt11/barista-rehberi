@@ -3,7 +3,7 @@ import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { RECIPES } from "@/content/recipes";
-import type { TagId } from "@/content/types";
+import type { Recipe, TagId } from "@/content/types";
 import { filterRecipes } from "@/domain/filter";
 import { tr } from "@/strings/tr";
 import { RecipeCard } from "@/ui/RecipeCard";
@@ -22,11 +22,13 @@ export default function KesfetScreen() {
     });
 
   const recipes = filterRecipes(RECIPES, selected);
+  // Tek sayıda kartta son satıra boş hücre ekle: tek kalan kart da yarım genişlikte kalır.
+  const cells: (Recipe | null)[] = recipes.length % 2 === 1 ? [...recipes, null] : recipes;
 
   return (
     <FlatList
-      data={recipes}
-      keyExtractor={(recipe) => recipe.id}
+      data={cells}
+      keyExtractor={(cell) => cell?.id ?? "bos"}
       numColumns={2}
       style={styles.list}
       contentContainerStyle={styles.content}
@@ -49,12 +51,16 @@ export default function KesfetScreen() {
           </Pressable>
         </View>
       }
-      renderItem={({ item }) => (
-        <RecipeCard
-          recipe={item}
-          onPress={() => router.push(`/kahve/${item.id}` as never)}
-        />
-      )}
+      renderItem={({ item }) =>
+        item ? (
+          <RecipeCard
+            recipe={item}
+            onPress={() => router.push(`/kahve/${item.id}` as never)}
+          />
+        ) : (
+          <View style={styles.spacer} />
+        )
+      }
     />
   );
 }
@@ -63,6 +69,7 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   content: { padding: spacing.md, paddingTop: spacing.xl, gap: spacing.md },
   column: { gap: spacing.md },
+  spacer: { flex: 1 },
   header: { gap: spacing.md, marginBottom: spacing.xs },
   title: { ...typography.title, color: colors.espresso },
   empty: { alignItems: "center", gap: spacing.md, paddingVertical: spacing.xl },
