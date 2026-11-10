@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 
 test("latte detayı", async () => {
@@ -57,4 +58,6 @@ test("keşfetten gelen detayda geri butonu önceki ekrana döner", async () => {
   await fireEvent.press(screen.getByLabelText("Geri dön"));
   await waitFor(() => expect(screen).toHavePathname("/"));
   expect(screen.getByText("Bugün ne içelim?")).toBeTruthy();
+  // back() yığından bir ekran çıkarır; replace("/") ise Detay'ı Keşfet ile değiştirip yığını iki ekranlı bırakırdı.
+  expect(router.canGoBack()).toBe(false);
 });
