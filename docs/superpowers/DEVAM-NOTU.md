@@ -6,11 +6,12 @@
   - Aşama 1 — İskelet (65f5f58..04e6f70). Kararlar ve ertelenenler: `docs/superpowers/asama-1-kararlar.md`
   - Aşama 1b — Çok dil (64d1626..f5b3ab5). Kararlar ve ertelenenler: `docs/superpowers/asama-1b-kararlar.md`
   - Kullanıcı ikisini de telefonda (Expo Go) doğruladı.
-- **Sıradaki iş: Tasarım geçişi** (Aşama 2'den önce). Kullanıcı geri bildirimi: "palet beğenildi ama tasarım çok basit, kesinlikle geliştirilmeli." Önce `superpowers:brainstorming` ile kullanıcıyla görsel yön (kart yapısı, tipografi, boşluk, ikonlar, Detay üst alanı) konuşulur ve seçenekler gösterilir, sonra `superpowers:writing-plans` ile plan yazılır. Bu geçişe atanmış ertelenen işler kararlar dosyalarında: Detay fotoğrafı kenardan kenara + translucent StatusBar, geri butonu basma geri bildirimi, Profil boş seçenek kontrastı, RTL (supportsRTL false), uzun İngilizce etiketlerde esnek düzen.
+  - Tasarım geçişi "Bar tezgâhı": `tasarim-gecisi` dalında tamamlandı (b865a3b..f92ca20), main'e henüz birleşmedi. Kararlar ve ertelenenler: `docs/superpowers/tasarim-gecisi-kararlar.md`. Kullanıcının telefonda kontrol etmesi ve main'e nasıl birleşeceğine karar vermesi bekleniyor.
 - **Ardından:** Aşama 2 (animasyon sistemi, Adım Modu).
 - **Kalıcı kural:** Aşama 1b'den sonra yazılan her kullanıcı metni ve tarif metni baştan iki dilli (`tr` + `en`) yazılır (AGENTS.md kuralları).
 - **Yürütme yöntemi:** Subagent-driven (kullanıcının seçimi). Kullanıcı aşamalar arasında durmadan devam edilmesini istiyor; kontrol listeleri işi durdurmadan iletilir.
 - **Dil:** Kullanıcıyla Türkçe konuşulur.
+- **GitHub:** `https://github.com/Cnrygt11/barista-rehberi`. Commit'ler oraya gönderilir. VM'de GitHub kimlik bilgisi olmadığı için gönderme şöyle yapılır: cihazda `git bundle create <dosya> main..<dal>` → `device_stage_files` → bulut klonunda (`add_repo` ile, push erişimi) `git fetch <bundle> <dal>:<dal>` → `git push origin <dal>`.
 - **Ortam:**
   - Kullanıcının bilgisayarı Windows. Komutlar masaüstü uygulamasının Linux VM'inde (`device_bash`) çalışır. Telefon Android, Expo Go (SDK 58) kullanılıyor.
   - Telefonda test için kullanıcı kendi Windows terminalinde `npm install` ve `npx expo start` çalıştırır.
