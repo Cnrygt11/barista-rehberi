@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -18,6 +19,8 @@ export default function DetayScreen() {
   // Hook, bilinmeyen id için yapılan erken return'den önce çağrılır.
   const [methodId, setMethodId] = useState(recipe?.methods[0]?.id ?? "");
 
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
+
   if (!recipe) {
     return (
       <View
@@ -26,7 +29,7 @@ export default function DetayScreen() {
       >
         <Text style={styles.notFoundText}>{tr.detay.notFound}</Text>
         <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          onPress={goBack}
           accessibilityRole="button"
           style={styles.backButton}
         >
@@ -46,6 +49,14 @@ export default function DetayScreen() {
       contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
     >
       <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
+      <Pressable
+        onPress={goBack}
+        accessibilityRole="button"
+        accessibilityLabel={tr.detay.back}
+        style={[styles.backFab, { top: insets.top + spacing.sm }]}
+      >
+        <Ionicons name="arrow-back" size={24} color={colors.espresso} />
+      </Pressable>
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <Text style={styles.name}>{recipe.name}</Text>
@@ -69,6 +80,21 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   content: { paddingBottom: spacing.xl },
   photo: { width: "100%", height: 260, backgroundColor: colors.caramel },
+  backFab: {
+    position: "absolute",
+    left: spacing.md,
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 22,
+    backgroundColor: colors.milk,
+    elevation: 3,
+    shadowColor: colors.espresso,
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+  },
   body: {
     gap: spacing.md,
     padding: spacing.md,

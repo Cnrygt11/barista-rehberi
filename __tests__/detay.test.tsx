@@ -1,4 +1,4 @@
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 
 test("latte detayı", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
@@ -42,4 +42,19 @@ test("bilinmeyen id çökmez, geri dön ana sayfaya gider", async () => {
   expect(screen.getByText("Kahve bulunamadı")).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "Geri dön" }));
   expect(screen).toHavePathname("/");
+});
+
+test("derin linkle açılan detayda geri butonu ana sayfaya gider", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  await fireEvent.press(screen.getByLabelText("Geri dön"));
+  expect(screen).toHavePathname("/");
+});
+
+test("keşfetten gelen detayda geri butonu önceki ekrana döner", async () => {
+  await renderRouter("./app");
+  await fireEvent.press(screen.getByText("Latte"));
+  expect(screen).toHavePathname("/kahve/latte");
+  await fireEvent.press(screen.getByLabelText("Geri dön"));
+  await waitFor(() => expect(screen).toHavePathname("/"));
+  expect(screen.getByText("Bugün ne içelim?")).toBeTruthy();
 });
