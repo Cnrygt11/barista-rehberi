@@ -29,11 +29,20 @@ type LangContextValue = {
 const LangContext = createContext<LangContextValue | null>(null);
 
 // kv-store senkron okunur: ilk karede doğru dil görünür.
+// Okuma hataları uygulamayı çökertmez: kv hatasında cihaz diline, getLocales
+// hatasında "en"e düşülür.
 function readInitialLang(): Lang {
-  return (
-    parseStoredLang(kv.getItemSync(KEY)) ??
-    pickInitialLang(getLocales()[0]?.languageCode)
-  );
+  try {
+    const stored = parseStoredLang(kv.getItemSync(KEY));
+    if (stored) return stored;
+  } catch {
+    // okunamayan kayıt yok sayılır
+  }
+  try {
+    return pickInitialLang(getLocales()[0]?.languageCode);
+  } catch {
+    return "en";
+  }
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -41,7 +50,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    kv.setItemSync(KEY, l);
+    try {
+      kv.setItemSync(KEY, l);
+    } catch {
+      // yazılamazsa dil bu oturumda yine de değişir
+    }
   }, []);
 
   const value = useMemo<LangContextValue>(
