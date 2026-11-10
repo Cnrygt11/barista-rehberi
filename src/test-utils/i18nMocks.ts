@@ -48,6 +48,17 @@ export function getStoredLang(): string | null {
   return state.stored.get("lang") ?? null;
 }
 
+/** kv-store'daki "theme" değerini ayarlar. null: kayıt yok. Geçersiz değer de verilebilir. */
+export function setStoredTheme(value: string | null): void {
+  if (value === null) state.stored.delete("theme");
+  else state.stored.set("theme", value);
+}
+
+/** kv-store'daki "theme" değerini okur. */
+export function getStoredTheme(): string | null {
+  return state.stored.get("theme") ?? null;
+}
+
 export function resetI18nMocks(): void {
   state.stored.clear();
   state.deviceLanguageCode = "en";

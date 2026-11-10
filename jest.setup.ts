@@ -1,5 +1,5 @@
 // Ortak jest kurulumu (package.json -> jest.setupFiles).
-// kv-store ve expo-localization sahte modülleri; durum src/test-utils/i18nMocks.ts içinde.
+// kv-store, expo-localization ve tema sahte modülleri; durum src/test-utils/i18nMocks.ts ve themeMocks.ts içinde.
 jest.mock("expo-sqlite/kv-store", () => {
   const { kvStoreMock } = require("./src/test-utils/i18nMocks");
   return { __esModule: true, default: kvStoreMock, ...kvStoreMock };
@@ -8,3 +8,19 @@ jest.mock("expo-sqlite/kv-store", () => {
 jest.mock("expo-localization", () =>
   require("./src/test-utils/i18nMocks").localizationMock,
 );
+
+// Sistem teması: abone olunabilir sahte depo (src/test-utils/themeMocks.ts).
+jest.mock("./src/theme/systemScheme", () =>
+  require("./src/test-utils/themeMocks").systemSchemeMock,
+);
+
+// Yazı tipi yüklemesi jest'te hemen tamamlanır.
+jest.mock("expo-font", () => ({
+  useFonts: () => [true, null],
+  isLoaded: () => true,
+}));
+
+jest.mock("expo-splash-screen", () => ({
+  preventAutoHideAsync: () => Promise.resolve(),
+  hideAsync: () => Promise.resolve(),
+}));

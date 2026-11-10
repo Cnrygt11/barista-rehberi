@@ -1,4 +1,8 @@
-// Testler arasında dil durumu sızmasın (package.json -> jest.setupFilesAfterEnv).
+// Testler arasında dil ve tema durumu sızmasın (package.json -> jest.setupFilesAfterEnv).
 import { resetI18nMocks } from "./src/test-utils/i18nMocks";
+import { resetThemeMocks } from "./src/test-utils/themeMocks";
 
-beforeEach(resetI18nMocks);
+beforeEach(() => {
+  resetI18nMocks();
+  resetThemeMocks();
+});

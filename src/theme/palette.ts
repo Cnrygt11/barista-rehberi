@@ -1,0 +1,47 @@
+import { colors } from "@/ui/theme";
+import type { Scheme } from "./themeMode";
+
+export interface Palette {
+  bg: string;
+  surface: string;
+  text: string;
+  textMuted: string;
+  number: string;
+  track: string;
+  divider: string;
+  selected: string;
+  onSelected: string;
+  meterFill: string;
+  accent: string;
+}
+
+const NIGHT = "#1A110C";
+
+export const PALETTES: Record<Scheme, Palette> = {
+  light: {
+    bg: colors.cream,
+    surface: colors.milk,
+    text: colors.espresso,
+    textMuted: "#725E54",
+    number: "#9E6234",
+    track: "#E3D3BF",
+    divider: "#EFE2D2",
+    selected: colors.espresso,
+    onSelected: colors.milk,
+    meterFill: colors.espresso,
+    accent: colors.accent,
+  },
+  dark: {
+    bg: NIGHT,
+    surface: "#2A1C14",
+    text: colors.milk,
+    textMuted: "#C9B4A0",
+    number: "#E0A874",
+    track: "#4A3528",
+    divider: "#3A2A20",
+    selected: colors.caramel,
+    onSelected: NIGHT,
+    meterFill: colors.milk,
+    accent: colors.accent,
+  },
+};

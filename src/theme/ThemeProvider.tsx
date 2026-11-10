@@ -1,0 +1,84 @@
+import kv from "expo-sqlite/kv-store";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import type { ImageStyle, TextStyle, ViewStyle } from "react-native";
+import { PALETTES, type Palette } from "./palette";
+import { useSystemScheme } from "./systemScheme";
+import {
+  parseStoredThemeMode,
+  resolveScheme,
+  type Scheme,
+  type ThemeMode,
+} from "./themeMode";
+import { TYPE, type Typography } from "./typography";
+
+const KEY = "theme";
+
+type ThemeContextValue = {
+  mode: ThemeMode;
+  setMode(m: ThemeMode): void;
+  scheme: Scheme;
+  c: Palette;
+  type: Typography;
+};
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+// kv-store senkron okunur: ilk karede doğru tema görünür.
+// Okuma hatası ya da geçersiz kayıt "system"e düşer.
+function readInitialMode(): ThemeMode {
+  try {
+    return parseStoredThemeMode(kv.getItemSync(KEY)) ?? "system";
+  } catch {
+    return "system";
+  }
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [mode, setModeState] = useState<ThemeMode>(readInitialMode);
+  const system = useSystemScheme();
+
+  const setMode = useCallback((m: ThemeMode) => {
+    setModeState(m);
+    try {
+      kv.setItemSync(KEY, m);
+    } catch {
+      // yazılamazsa tema bu oturumda yine de değişir
+    }
+  }, []);
+
+  const scheme = resolveScheme(mode, system);
+
+  const value = useMemo<ThemeContextValue>(
+    () => ({ mode, setMode, scheme, c: PALETTES[scheme], type: TYPE }),
+    [mode, setMode, scheme],
+  );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export function useTheme(): ThemeContextValue {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error("useTheme must be used inside <ThemeProvider>");
+  return ctx;
+}
+
+/** Bileşen dışında tanımlanan, scheme değişince yeniden hesaplanan stil kancası. */
+// (RN 0.88 türlerinde StyleSheet.NamedStyles yok; eşdeğer kısıt burada yazılır.)
+export function makeStyles<
+  T extends Record<string, ViewStyle | TextStyle | ImageStyle>,
+>(
+  factory: (t: { c: Palette; type: Typography }) => T,
+): () => T {
+  return function useStyles() {
+    const { c, type } = useTheme();
+    // c yalnızca scheme değişince değişir; type sabittir.
+    return useMemo(() => factory({ c, type }), [c, type]);
+  };
+}
