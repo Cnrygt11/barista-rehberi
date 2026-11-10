@@ -1,7 +1,7 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Recipe } from "@/content/types";
-import { tr } from "@/strings/tr";
+import { useLang } from "@/i18n/LanguageProvider";
 import { ProfileDots } from "@/ui/ProfileDots";
 import { colors, radius, spacing, typography } from "@/ui/theme";
 
@@ -11,6 +11,7 @@ interface Props {
 }
 
 export function RecipeCard({ recipe, onPress }: Props) {
+  const { t, loc } = useLang();
   const { profile } = recipe;
   return (
     <Pressable
@@ -20,13 +21,13 @@ export function RecipeCard({ recipe, onPress }: Props) {
     >
       <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
       <View style={styles.body}>
-        <Text style={styles.name}>{recipe.name.tr /* TODO(Task 3): loc() */}</Text>
+        <Text style={styles.name}>{loc(recipe.name)}</Text>
         <View style={styles.profile}>
-          <ProfileDots label={tr.profile.strength} value={profile.strength} />
-          <ProfileDots label={tr.profile.sweetness} value={profile.sweetness} />
-          <ProfileDots label={tr.profile.milkiness} value={profile.milkiness} />
+          <ProfileDots label={t.profile.strength} value={profile.strength} />
+          <ProfileDots label={t.profile.sweetness} value={profile.sweetness} />
+          <ProfileDots label={t.profile.milkiness} value={profile.milkiness} />
         </View>
-        <Text style={styles.difficulty}>{tr.difficulty[recipe.difficulty]}</Text>
+        <Text style={styles.difficulty}>{t.difficulty[recipe.difficulty]}</Text>
       </View>
     </Pressable>
   );

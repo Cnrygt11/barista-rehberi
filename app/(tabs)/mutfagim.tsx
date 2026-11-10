@@ -1,12 +1,13 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { tr } from "@/strings/tr";
+import { useLang } from "@/i18n/LanguageProvider";
 import { colors, spacing } from "@/ui/theme";
 
 export default function MutfagimScreen() {
+  const { t } = useLang();
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>{tr.common.comingSoon}</Text>
+      <Text style={styles.text}>{t.common.comingSoon}</Text>
     </View>
   );
 }

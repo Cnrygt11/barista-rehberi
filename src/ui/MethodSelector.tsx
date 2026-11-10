@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Method } from "@/content/types";
+import { useLang } from "@/i18n/LanguageProvider";
 import { colors, radius, spacing, typography } from "@/ui/theme";
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function MethodSelector({ methods, selectedId, onSelect }: Props) {
+  const { loc } = useLang();
   if (methods.length < 2) return null;
   return (
     <View style={styles.row}>
@@ -23,7 +25,7 @@ export function MethodSelector({ methods, selectedId, onSelect }: Props) {
             accessibilityState={{ selected }}
             style={[styles.pill, selected && styles.pillSelected]}
           >
-            <Text style={[styles.label, selected && styles.labelSelected]}>{method.label.tr /* TODO(Task 3): loc() */}</Text>
+            <Text style={[styles.label, selected && styles.labelSelected]}>{loc(method.label)}</Text>
           </Pressable>
         );
       })}

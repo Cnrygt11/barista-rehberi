@@ -1,5 +1,8 @@
 import { router } from "expo-router";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+
+beforeEach(() => setDeviceLanguage("tr"));
 
 test("latte detayı", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });

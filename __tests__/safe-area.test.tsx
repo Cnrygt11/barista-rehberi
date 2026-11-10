@@ -1,5 +1,8 @@
 import { StyleSheet } from "react-native";
 import { renderRouter, screen } from "expo-router/testing-library";
+import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+
+beforeEach(() => setDeviceLanguage("tr"));
 
 const TOP = 40;
 

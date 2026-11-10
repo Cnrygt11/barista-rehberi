@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 
 import { TAG_IDS, type TagId } from "@/content/types";
-import { tr } from "@/strings/tr";
+import { useLang } from "@/i18n/LanguageProvider";
 import { colors, radius, spacing, typography } from "@/ui/theme";
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
 }
 
 export function TagFilterBar({ selected, onToggle }: Props) {
+  const { t } = useLang();
   return (
     <ScrollView
       horizontal
@@ -27,7 +28,7 @@ export function TagFilterBar({ selected, onToggle }: Props) {
             style={[styles.chip, isSelected && styles.chipSelected]}
           >
             <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
-              {tr.tags[tag]}
+              {t.tags[tag]}
             </Text>
           </Pressable>
         );

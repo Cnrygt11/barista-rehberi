@@ -1,4 +1,7 @@
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+
+beforeEach(() => setDeviceLanguage("tr"));
 
 const NAMES = ["Espresso", "Latte", "French Press"];
 

@@ -5,13 +5,14 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getRecipe } from "@/content/recipes";
-import { tr } from "@/strings/tr";
+import { useLang } from "@/i18n/LanguageProvider";
 import { MethodSelector } from "@/ui/MethodSelector";
 import { ProfileDots } from "@/ui/ProfileDots";
 import { RequirementList } from "@/ui/RequirementList";
 import { colors, radius, spacing, typography } from "@/ui/theme";
 
 export default function DetayScreen() {
+  const { t, loc } = useLang();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,13 +28,13 @@ export default function DetayScreen() {
         testID="detay-bulunamadi"
         style={[styles.notFound, { paddingTop: insets.top + spacing.lg }]}
       >
-        <Text style={styles.notFoundText}>{tr.detay.notFound}</Text>
+        <Text style={styles.notFoundText}>{t.detay.notFound}</Text>
         <Pressable
           onPress={goBack}
           accessibilityRole="button"
           style={styles.backButton}
         >
-          <Text style={styles.backText}>{tr.detay.back}</Text>
+          <Text style={styles.backText}>{t.detay.back}</Text>
         </Pressable>
       </View>
     );
@@ -52,23 +53,23 @@ export default function DetayScreen() {
       <Pressable
         onPress={goBack}
         accessibilityRole="button"
-        accessibilityLabel={tr.detay.back}
+        accessibilityLabel={t.detay.back}
         style={[styles.backFab, { top: insets.top + spacing.sm }]}
       >
         <Ionicons name="arrow-back" size={24} color={colors.espresso} />
       </Pressable>
       <View style={styles.body}>
         <View style={styles.titleRow}>
-          <Text style={styles.name}>{recipe.name.tr /* TODO(Task 3): loc() */}</Text>
-          <Text style={styles.difficulty}>{tr.difficulty[recipe.difficulty]}</Text>
+          <Text style={styles.name}>{loc(recipe.name)}</Text>
+          <Text style={styles.difficulty}>{t.difficulty[recipe.difficulty]}</Text>
         </View>
-        <Text style={styles.description}>{recipe.description.tr /* TODO(Task 3): loc() */}</Text>
+        <Text style={styles.description}>{loc(recipe.description)}</Text>
         <View style={styles.profile}>
-          <ProfileDots label={tr.profile.strength} value={profile.strength} />
-          <ProfileDots label={tr.profile.sweetness} value={profile.sweetness} />
-          <ProfileDots label={tr.profile.milkiness} value={profile.milkiness} />
+          <ProfileDots label={t.profile.strength} value={profile.strength} />
+          <ProfileDots label={t.profile.sweetness} value={profile.sweetness} />
+          <ProfileDots label={t.profile.milkiness} value={profile.milkiness} />
         </View>
-        <Text style={styles.serving}>{`${tr.detay.serving}: ${recipe.servingMl} ml`}</Text>
+        <Text style={styles.serving}>{`${t.detay.serving}: ${recipe.servingMl} ml`}</Text>
         <MethodSelector methods={recipe.methods} selectedId={method.id} onSelect={setMethodId} />
         <RequirementList method={method} />
       </View>

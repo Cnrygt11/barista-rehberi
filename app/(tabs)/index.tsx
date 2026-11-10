@@ -6,12 +6,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
 import { filterRecipes } from "@/domain/filter";
-import { tr } from "@/strings/tr";
+import { useLang } from "@/i18n/LanguageProvider";
 import { RecipeCard } from "@/ui/RecipeCard";
 import { TagFilterBar } from "@/ui/TagFilterBar";
 import { colors, radius, spacing, typography } from "@/ui/theme";
 
 export default function KesfetScreen() {
+  const { t } = useLang();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
@@ -38,19 +39,19 @@ export default function KesfetScreen() {
       columnWrapperStyle={styles.column}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text style={styles.title}>{tr.kesfet.title}</Text>
+          <Text style={styles.title}>{t.kesfet.title}</Text>
           <TagFilterBar selected={selected} onToggle={toggle} />
         </View>
       }
       ListEmptyComponent={
         <View style={styles.empty}>
-          <Text style={styles.emptyText}>{tr.kesfet.empty}</Text>
+          <Text style={styles.emptyText}>{t.kesfet.empty}</Text>
           <Pressable
             onPress={() => setSelected(new Set())}
             accessibilityRole="button"
             style={styles.clear}
           >
-            <Text style={styles.clearText}>{tr.kesfet.clearFilters}</Text>
+            <Text style={styles.clearText}>{t.kesfet.clearFilters}</Text>
           </Pressable>
         </View>
       }
