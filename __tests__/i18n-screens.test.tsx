@@ -56,5 +56,6 @@ test("Detay İngilizce", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
   expect(screen.getByRole("button", { name: "With a moka pot" })).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "With a moka pot" }));
-  expect(screen.getByText("Milk · 200 ml")).toBeTruthy();
+  expect(screen.getByText("Milk")).toBeTruthy();
+  expect(screen.getByText("200 ml")).toBeTruthy();
 });

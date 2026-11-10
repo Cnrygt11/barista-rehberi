@@ -17,10 +17,14 @@ test("Keşfet üst boşluğu durum çubuğu yüksekliğini içerir", async () =>
   expect(style.paddingTop).toBeGreaterThanOrEqual(TOP);
 });
 
-test("Detay içeriği durum çubuğunun altından başlar", async () => {
+test("Detay fotoğrafı ekranın üstünden başlar, geri butonu durum çubuğunun altında", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
-  const style = StyleSheet.flatten(screen.getByTestId("detay-kaydirma").props.contentContainerStyle);
-  expect(style.paddingTop).toBeGreaterThanOrEqual(TOP);
+  const content = StyleSheet.flatten(
+    screen.getByTestId("detay-kaydirma").props.contentContainerStyle,
+  );
+  expect(content.paddingTop ?? 0).toBe(0);
+  const back = StyleSheet.flatten(screen.getByLabelText("Geri dön").props.style);
+  expect(back.top).toBeGreaterThanOrEqual(TOP);
 });
 
 test("Kahve bulunamadı ekranı durum çubuğunun altında kalır", async () => {

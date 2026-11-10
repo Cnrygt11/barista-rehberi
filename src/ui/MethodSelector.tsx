@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import type { Method } from "@/content/types";
 import { useLang } from "@/i18n/LanguageProvider";
-import { colors, radius, spacing, typography } from "@/ui/theme";
+import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { spacing } from "@/ui/theme";
 
 interface Props {
   methods: readonly Method[];
@@ -10,11 +11,14 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
+/** Hap biçimli yöntem anahtarı. Tek yöntemde gösterilmez. */
 export function MethodSelector({ methods, selectedId, onSelect }: Props) {
   const { loc } = useLang();
+  const { c } = useTheme();
+  const styles = useStyles();
   if (methods.length < 2) return null;
   return (
-    <View style={styles.row}>
+    <View style={styles.track}>
       {methods.map((method) => {
         const selected = method.id === selectedId;
         return (
@@ -23,9 +27,16 @@ export function MethodSelector({ methods, selectedId, onSelect }: Props) {
             onPress={() => onSelect(method.id)}
             accessibilityRole="button"
             accessibilityState={{ selected }}
-            style={[styles.pill, selected && styles.pillSelected]}
+            android_ripple={{ color: c.track }}
+            style={({ pressed }) => [
+              styles.option,
+              selected && styles.optionSelected,
+              pressed && styles.pressed,
+            ]}
           >
-            <Text style={[styles.label, selected && styles.labelSelected]}>{loc(method.label)}</Text>
+            <Text style={[styles.label, selected && styles.labelSelected]}>
+              {loc(method.label)}
+            </Text>
           </Pressable>
         );
       })}
@@ -33,18 +44,27 @@ export function MethodSelector({ methods, selectedId, onSelect }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  pill: {
+// Seçenekler eşit genişlikte; uzun İngilizce etiket ("With an espresso machine")
+// kesilmez, kendi yarısında iki satıra kırılır.
+const useStyles = makeStyles(({ c, type }) => ({
+  track: {
+    flexDirection: "row",
+    gap: spacing.xs,
+    padding: spacing.xs,
+    borderRadius: 999,
+    backgroundColor: c.surface,
+  },
+  option: {
+    flex: 1,
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.caramel,
-    backgroundColor: colors.milk,
+    paddingVertical: spacing.xs,
+    borderRadius: 999,
+    overflow: "hidden",
   },
-  pillSelected: { backgroundColor: colors.espresso, borderColor: colors.espresso },
-  label: { ...typography.body, fontWeight: "600", color: colors.espresso },
-  labelSelected: { color: colors.milk },
-});
+  optionSelected: { backgroundColor: c.selected },
+  pressed: { opacity: 0.85 },
+  label: { ...type.label, color: c.text, textAlign: "center" },
+  labelSelected: { color: c.onSelected },
+}));

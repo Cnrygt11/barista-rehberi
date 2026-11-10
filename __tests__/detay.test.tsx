@@ -8,8 +8,6 @@ test("latte detayı", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
   expect(screen.getByText("Latte")).toBeTruthy();
   expect(screen.getByText("Yumuşak, sütlü ve kadifemsi köpüklü bir klasik.")).toBeTruthy();
-  expect(screen.getByText("Porsiyon: 250 ml")).toBeTruthy();
-  expect(screen.getByText("Orta")).toBeTruthy();
   expect(screen.getByLabelText("Sütlülük: 3/3")).toBeTruthy();
 });
 
@@ -23,16 +21,32 @@ test("yöntem değişimi malzeme listesini günceller", async () => {
   await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
 
   expect(screen.getByText("Moka pot")).toBeTruthy();
-  expect(screen.getByText("Öğütülmüş kahve · 15 g")).toBeTruthy();
+  expect(screen.getByLabelText("Öğütülmüş kahve, 15 g")).toBeTruthy();
   expect(screen.queryByText("Espresso makinesi")).toBeNull();
   expect(
     screen.getByRole("button", { name: "Moka pot ile" }).props.accessibilityState,
   ).toMatchObject({ selected: true });
 });
 
-test("isteğe bağlı etiketi", async () => {
+test("isteğe bağlı malzeme yalnızca ad ve miktar gösterir", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
-  expect(screen.getByText("Şeker · isteğe göre (isteğe bağlı)")).toBeTruthy();
+  expect(screen.getByText("Şeker")).toBeTruthy();
+  expect(screen.getByText("isteğe göre")).toBeTruthy();
+  expect(screen.queryByText(/isteğe bağlı/)).toBeNull();
+  expect(screen.getByLabelText("Şeker, isteğe göre, isteğe bağlı")).toBeTruthy();
+});
+
+test("zorunlu malzemenin ekran okuyucu etiketi ad ve miktar", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(screen.getByLabelText("Süt, 200 ml")).toBeTruthy();
+});
+
+test("porsiyon ve zorluk iri rakamla", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(screen.getByText("250")).toBeTruthy();
+  expect(screen.getByText("ml porsiyon")).toBeTruthy();
+  expect(screen.getByText("Orta")).toBeTruthy();
+  expect(screen.getByText("zorluk")).toBeTruthy();
 });
 
 test("tek yöntemde seçici yok", async () => {
