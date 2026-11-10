@@ -1,7 +1,7 @@
 # Barista Rehberi — Tasarım Dokümanı (Spec)
 
 - **Tarih:** 2026-11-10
-- **Durum:** Onaylandı (2026-11-10)
+- **Durum:** Onaylandı (2026-11-10). Güncelleme: §15 Çok dil eklendi, yerel depolama MMKV yerine `expo-sqlite/kv-store` (2026-11-10)
 - **Platform:** Android (ilk sürüm)
 
 ---
@@ -22,7 +22,7 @@ Barista olmak isteyenlere ve kafede içtikleri kahveleri evde yapmak isteyenlere
 - Reklam, uygulama içi satın alma, abonelik (bkz. §9 — gelir için kapı açık)
 - Kullanıcıların kendi tarifini eklemesi, sosyal özellikler, yorumlar
 - Ekipman satın alma linkleri
-- Türkçe dışında dil (metinler tek yerde toplanır, sonradan eklenebilir)
+- Türkçe ve İngilizce dışında dil
 
 ### 1.4 Kararlar ve gerekçeleri
 
@@ -37,6 +37,7 @@ Barista olmak isteyenlere ve kafede içtikleri kahveleri evde yapmak isteyenlere
 | Level | Her şey açık + önerilen "Barista Yolu" | Ev kullanıcısını kilitlemez, barista adayına yol sunar |
 | Alışveriş | "Evimde ne var" envanteri + "Şu an yapabileceklerin" | Kahveden anlamayan kullanıcının asıl sorusu: "Elimdekiyle ne yapabilirim?" |
 | Gelir | Yok (ilk sürüm) | Ölçek küçük, karmaşıklığa değmez |
+| Dil | Türkçe + İngilizce (ilk sürümde, tüm uygulama) | Play Store'da çok daha geniş kitle; tarif içeriği evrensel (bkz. §15) |
 
 ---
 
@@ -46,8 +47,9 @@ Barista olmak isteyenlere ve kafede içtikleri kahveleri evde yapmak isteyenlere
 |---|---|
 | Çatı | Expo (güncel SDK), TypeScript (strict) |
 | Navigasyon | Expo Router (dosya tabanlı, alt sekmeler) |
+| Dil algılama | `expo-localization` (telefon dili). Çeviri kütüphanesi yok, tipli sözlükler kullanılıyor (bkz. §15) |
 | Animasyon | `@shopify/react-native-skia` (çizim) + `react-native-reanimated` (zamanlama, UI thread) |
-| Durum yönetimi | Zustand + kalıcı depolama (MMKV) |
+| Durum yönetimi | Zustand + kalıcı depolama (`expo-sqlite/kv-store`: Expo Go'da da çalışır, Aşama 5'e kadar development build gerekmez) |
 | Kimlik doğrulama | Firebase Auth + `@react-native-google-signin/google-signin` |
 | Bulut veri | Cloud Firestore (çevrimdışı önbellek açık) |
 | Barındırma | Firebase Hosting: gizlilik politikası ve web'den hesap silme sayfası |
@@ -76,7 +78,7 @@ Kesin paket sürümleri uygulama planında, yazım anındaki güncel uyumlu sür
 │  merge (senkron birleştirme)                       │
 ├─ Veri ─────────────────────────────────────────────┤
 │  src/content/  Tarif kataloğu (gömülü, salt okunur)│
-│  src/store/    Kullanıcı durumu (MMKV)             │
+│  src/store/    Kullanıcı durumu (kv-store)         │
 │  src/sync/     Firestore senkronizasyonu           │
 └────────────────────────────────────────────────────┘
 ```
@@ -104,10 +106,11 @@ src/
   content/path.ts         Barista Yolu sırası
   domain/                 Saf mantık + testler
   animation/              Kaplar, katmanlar, parçalar, sahne çalıştırıcı
-  store/                  Zustand store + MMKV kalıcılık
+  store/                  Zustand store + kv-store kalıcılığı
   sync/                   Auth + Firestore senkron
   ui/                     Ortak bileşenler, tema
-  strings/tr.ts           Tüm arayüz metinleri
+  strings/tr.ts, en.ts    Tüm arayüz metinleri (en, tr ile aynı tipte)
+  i18n/                   Dil seçimi, `t()` ve `loc()` yardımcıları
 assets/photos/*.webp      Thumbnail'ler
 ```
 
@@ -134,7 +137,7 @@ Alt menüde 4 sekme bulunur.
 ### 4.4 Profil
 - Unvan, level, XP çubuğu, toplam yapılan kahve, rozet ızgarası (kazanılmamışlar soluk)
 - Google ile giriş / çıkış, senkron durumu göstergesi
-- Ayarlar: animasyonları azalt (sistem ayarını izler, elle de kapatılabilir)
+- Ayarlar: **Dil** (Türkçe / English), animasyonları azalt (sistem ayarını izler, elle de kapatılabilir)
 - Gizlilik politikası, **Hesabımı sil**
 
 ### 4.5 Kahve Detayı
@@ -158,12 +161,14 @@ Alt menüde 4 sekme bulunur.
 ### 5.1 Tarif kataloğu (gömülü)
 
 ```ts
+type LocalizedText = { tr: string; en: string };   // iki dil de zorunlu (§15)
+
 type TagId = "sert" | "sutlu" | "tatli" | "soguk" | "demleme";
 
 interface Recipe {
   id: string;                 // "latte"
-  name: string;               // "Latte"
-  description: string;
+  name: LocalizedText;        // { tr: "Latte", en: "Latte" }
+  description: LocalizedText;
   photo: ImageSourcePropType; // require("assets/photos/latte.webp")
   tags: TagId[];              // en az 1
   profile: { strength: 0|1|2|3; sweetness: 0|1|2|3; milkiness: 0|1|2|3 };
@@ -174,17 +179,17 @@ interface Recipe {
 
 interface Method {
   id: string;                 // "makine", "moka"
-  label: string;              // "Espresso makinesiyle"
+  label: LocalizedText;       // { tr: "Espresso makinesiyle", en: "With an espresso machine" }
   equipment: string[];        // items.ts id'leri, hepsi zorunlu
-  ingredients: { itemId: string; amount: string; optional?: boolean }[];
+  ingredients: { itemId: string; amount: LocalizedText; optional?: boolean }[];
   steps: Step[];              // en az 1
 }
 
 interface Step {
-  text: string;
+  text: LocalizedText;
   animation: AnimationSpec;   // bkz. §6
   timerSec?: number;
-  tip?: string;
+  tip?: LocalizedText;
 }
 ```
 
@@ -192,9 +197,9 @@ interface Step {
 ```ts
 interface Item {
   id: string;                         // "sut", "v60"
-  name: string;                       // "Süt"
+  name: LocalizedText;                // { tr: "Süt", en: "Milk" }
   kind: "ingredient" | "equipment";
-  category: string;                   // "Süt ürünleri", "Demleme ekipmanı"…
+  category: LocalizedText;            // { tr: "Süt ürünleri", en: "Dairy" }…
 }
 ```
 Tarifler malzeme ve ekipmanlara yalnızca id ile referans verir.
@@ -299,7 +304,7 @@ Her rozet, `UserState`'i alıp kazanılıp kazanılmadığını ve kazanma zaman
 ## 8. Hesap ve Senkronizasyon
 
 ### 8.1 Akış
-1. İlk açılışta kullanıcı misafirdir ve tüm veri MMKV'de tutulur.
+1. İlk açılışta kullanıcı misafirdir ve tüm veri telefondaki kv-store'da tutulur.
 2. Profil'den **Google ile giriş** yapılır. Firebase Auth oturumu açılır.
 3. **Birleştirme** (`domain/merge.ts`, saf fonksiyon):
    - `completions`: `id`'ye göre birleşim (idempotent, çift sayım olmaz)
@@ -384,7 +389,7 @@ Kolaydan zora: French Press → Americano → Espresso → Latte → Cappuccino 
 
 - Play Console kişisel geliştirici hesabı (25$ tek seferlik, kimlik doğrulama).
 - **Kapalı test zorunluluğu:** 13 Kasım 2023'ten sonra açılan kişisel hesaplarda, üretime çıkış başvurusundan önce **en az 12 test kullanıcısının 14 gün kesintisiz** kapalı teste kayıtlı kalması gerekiyor. Ayrılanlar olabileceği için **15–20 test kullanıcısı** toplanmalı. İlk yayın için 14 günlük test + başvuru + inceleme ile birlikte ~3 hafta hesaplanmalı.
-- Gerekenler: uygulama ikonu, açılış ekranı, mağaza görselleri (ekran görüntüleri + öne çıkan görsel), kısa/uzun açıklama (Türkçe), gizlilik politikası URL'si, hesap silme URL'si, Veri Güvenliği formu (toplanan veri: e-posta/ad [Google girişi], uygulama etkinliği [tamamlanmalar], çökme kayıtları ve tanılama [Crashlytics]; şifreli aktarım; silme talebi mümkün), içerik derecelendirme anketi.
+- Gerekenler: uygulama ikonu, açılış ekranı, mağaza görselleri (ekran görüntüleri + öne çıkan görsel), kısa/uzun açıklama (Türkçe ve İngilizce mağaza sayfaları), gizlilik politikası URL'si, hesap silme URL'si, Veri Güvenliği formu (toplanan veri: e-posta/ad [Google girişi], uygulama etkinliği [tamamlanmalar], çökme kayıtları ve tanılama [Crashlytics]; şifreli aktarım; silme talebi mümkün), içerik derecelendirme anketi.
 
 ---
 
@@ -410,6 +415,7 @@ Kolaydan zora: French Press → Americano → Espresso → Latte → Cappuccino 
 Her aşama telefonda denenebilir bir ara sürümle biter.
 
 1. **İskelet:** Expo projesi, sekmeler, tema, tip tanımları, sözlük, 3 örnek tarif, Keşfet + Detay ekranları, tarif doğrulayıcı testi
+1b. **Çok dil altyapısı:** `LocalizedText`, `en.ts`, dil seçimi (telefon dili + Profil ayarı), 3 tarif ve sözlüğün İngilizcesi, doğrulayıcıya dil kontrolü (§15)
 2. **Animasyon sistemi:** kaplar, katmanlar, 11 parça, Adım Modu (zamanlayıcı, ekran açık kalma, animasyonları azalt)
 3. **Mutfağım:** envanter, yapılabilirlik, "bir eksikle", alışveriş listesi
 4. **Level:** tamamlanma kaydı, XP/level, rozetler, Barista Yolu, Profil
@@ -418,3 +424,27 @@ Her aşama telefonda denenebilir bir ara sürümle biter.
 7. **Yayın:** ikon, açılış ekranı, gizlilik politikası + silme sayfası (Hosting), mağaza girdileri, kapalı test (14 gün), üretim başvurusu
 
 Uygulama planı bu aşamaları sırayla, test-önce adımlarla detaylandıracak.
+
+---
+
+## 15. Çok Dil (Türkçe + İngilizce)
+
+**Kapsam:** Uygulamanın tamamı iki dilli: arayüz metinleri, tarif içeriği (ad, açıklama, yöntem adı, adım, ipucu, miktar metni), malzeme/ekipman adları ve kategorileri, etiketler, rozetler, unvanlar, gizlilik politikası, hesap silme sayfası ve Play Store mağaza sayfası.
+
+**Dil seçimi:**
+- İlk açılışta telefonun dili (`expo-localization`) Türkçeyse `tr`, diğer tüm dillerde `en`.
+- Profil → Ayarlar → Dil ile elle değiştirilir. Seçim telefonda (kv-store) saklanır, senkronize edilmez.
+- Dil değişince tüm ekranlar anında güncellenir.
+
+**Yapı:**
+- `src/strings/tr.ts` kaynak sözlüktür. `en.ts`, `tr`'nin yapısından türetilen `Strings` tipindedir (metinler serbest, anahtarlar aynı), eksik bir anahtar derleme hatası verir.
+- `t()` aktif dilin arayüz sözlüğünü, `loc(text: LocalizedText)` aktif dildeki metni döndürür.
+- Etiket, rozet ve unvan adları da `LocalizedText` olarak tutulur.
+- Birimler iki dilde de metrik (g, ml, °C).
+- Id'ler, kullanıcı verisi ve Firestore belgesi dilden bağımsızdır, dil değişimi veriyi etkilemez.
+
+**Doğrulama:**
+- Tarif doğrulayıcısı (§11.1) her `LocalizedText` alanında iki dilin de boş olmayan bir metin içerdiğini kontrol eder.
+- İngilizce çevirileri Claude yazar, kullanıcı her gruptan en az bir tarifi gözden geçirir.
+
+**Zamanlama:** Aşama 1 tek dilli tamamlanır. Hemen ardından Aşama 1b altyapıyı kurar ve mevcut 3 tarifi çevirir. Sonraki aşamalardaki tüm metinler baştan iki dilli yazılır.
