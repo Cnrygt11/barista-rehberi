@@ -7,9 +7,6 @@ export const en: Strings = {
     mutfagim: "My Kitchen",
     profil: "Profile",
   },
-  common: {
-    comingSoon: "Coming soon",
-  },
   tags: {
     sert: "Strong & Bold",
     sutlu: "Milky & Smooth",
@@ -40,5 +37,17 @@ export const en: Strings = {
   ayarlar: {
     language: "Language",
     languageNames: { tr: "Türkçe", en: "English" },
+    theme: "Appearance",
+    themeNames: { system: "System", light: "Light", dark: "Dark" },
+  },
+  yol: {
+    title: "Barista Path",
+    comingTitle: "Barista Path is coming soon",
+    comingBody: "A coffee route from easy to hard will open here.",
+  },
+  mutfagim: {
+    title: "My Kitchen",
+    comingTitle: "My Kitchen is coming soon",
+    comingBody: "Mark what you have at home and see what you can make here.",
   },
 };

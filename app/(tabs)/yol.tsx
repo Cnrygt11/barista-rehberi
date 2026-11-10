@@ -1,23 +1,14 @@
-import { StyleSheet, Text, View } from "react-native";
-
 import { useLang } from "@/i18n/LanguageProvider";
-import { colors, spacing } from "@/ui/theme";
+import { ComingSoon } from "@/ui/ComingSoon";
 
 export default function YolScreen() {
   const { t } = useLang();
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>{t.common.comingSoon}</Text>
-    </View>
+    <ComingSoon
+      title={t.yol.title}
+      heading={t.yol.comingTitle}
+      body={t.yol.comingBody}
+      icon="map-outline"
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: spacing.lg,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  text: { fontSize: 18, color: colors.espresso },
-});

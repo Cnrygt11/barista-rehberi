@@ -1,67 +1,56 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Lang } from "@/i18n/lang";
 import { useLang } from "@/i18n/LanguageProvider";
-import { colors, radius, spacing, typography } from "@/ui/theme";
+import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import type { ThemeMode } from "@/theme/themeMode";
+import { Segmented } from "@/ui/Segmented";
+import { spacing } from "@/ui/theme";
 
 const LANGS: readonly Lang[] = ["tr", "en"];
+const MODES: readonly ThemeMode[] = ["system", "light", "dark"];
 
 export default function ProfilScreen() {
   const { t, lang, setLang } = useLang();
+  const { mode, setMode } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing.md }]}>
-      <Text accessibilityRole="header" style={styles.heading}>
-        {t.ayarlar.language}
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}
+    >
+      <Text accessibilityRole="header" style={styles.title}>
+        {t.tabs.profil}
       </Text>
-      <View accessibilityRole="radiogroup" style={styles.group}>
-        {LANGS.map((code) => {
-          const checked = code === lang;
-          const name = t.ayarlar.languageNames[code];
-          return (
-            <Pressable
-              key={code}
-              onPress={() => setLang(code)}
-              accessibilityRole="radio"
-              accessibilityLabel={name}
-              accessibilityState={{ checked }}
-              style={[styles.option, checked && styles.optionChecked]}
-            >
-              <Text style={[styles.label, checked && styles.labelChecked]}>
-                {name}
-              </Text>
-              <Ionicons
-                name={checked ? "checkmark-circle" : "ellipse-outline"}
-                size={24}
-                color={checked ? colors.milk : colors.caramel}
-              />
-            </Pressable>
-          );
-        })}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t.ayarlar.language}</Text>
+        <Segmented
+          label={t.ayarlar.language}
+          options={LANGS.map((code) => ({ value: code, text: t.ayarlar.languageNames[code] }))}
+          value={lang}
+          onChange={setLang}
+        />
       </View>
-    </View>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t.ayarlar.theme}</Text>
+        <Segmented
+          label={t.ayarlar.theme}
+          options={MODES.map((m) => ({ value: m, text: t.ayarlar.themeNames[m] }))}
+          value={mode}
+          onChange={setMode}
+        />
+      </View>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: spacing.md, gap: spacing.md },
-  heading: { ...typography.title, color: colors.espresso },
-  group: { gap: spacing.sm },
-  option: {
-    minHeight: 56,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.caramel,
-    backgroundColor: colors.milk,
-  },
-  optionChecked: { backgroundColor: colors.espresso, borderColor: colors.espresso },
-  label: { ...typography.cardTitle, color: colors.espresso },
-  labelChecked: { color: colors.milk },
-});
+const useStyles = makeStyles(({ c, type }) => ({
+  screen: { flex: 1, backgroundColor: c.bg },
+  content: { padding: spacing.md, gap: spacing.lg },
+  title: { ...type.display, color: c.text },
+  section: { gap: spacing.sm },
+  sectionTitle: { ...type.cardTitle, color: c.text },
+}));

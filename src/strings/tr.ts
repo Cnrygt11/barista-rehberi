@@ -5,9 +5,6 @@ export const tr = {
     mutfagim: "Mutfağım",
     profil: "Profil",
   },
-  common: {
-    comingSoon: "Yakında",
-  },
   tags: {
     sert: "Sert & Yoğun",
     sutlu: "Sütlü & Yumuşak",
@@ -38,5 +35,17 @@ export const tr = {
   ayarlar: {
     language: "Dil",
     languageNames: { tr: "Türkçe", en: "English" },
+    theme: "Görünüm",
+    themeNames: { system: "Sistem", light: "Açık", dark: "Koyu" },
+  },
+  yol: {
+    title: "Barista Yolu",
+    comingTitle: "Barista Yolu yakında",
+    comingBody: "Kolaydan zora sıralı kahve rotası burada açılacak.",
+  },
+  mutfagim: {
+    title: "Mutfağım",
+    comingTitle: "Mutfağım yakında",
+    comingBody: "Evindeki malzemeleri işaretleyip neler yapabileceğini burada göreceksin.",
   },
 } as const;
