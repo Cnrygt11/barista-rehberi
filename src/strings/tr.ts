@@ -34,4 +34,8 @@ export const tr = {
     notFound: "Kahve bulunamadı",
     back: "Geri dön",
   },
+  ayarlar: {
+    language: "Dil",
+    languageNames: { tr: "Türkçe", en: "English" },
+  },
 } as const;
