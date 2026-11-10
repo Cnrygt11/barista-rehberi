@@ -1,0 +1,45 @@
+import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+
+test("latte detayı", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(screen.getByText("Latte")).toBeTruthy();
+  expect(screen.getByText("Yumuşak, sütlü ve kadifemsi köpüklü bir klasik.")).toBeTruthy();
+  expect(screen.getByText("Porsiyon: 250 ml")).toBeTruthy();
+  expect(screen.getByText("Orta")).toBeTruthy();
+  expect(screen.getByLabelText("Sütlülük: 3/3")).toBeTruthy();
+});
+
+test("yöntem değişimi malzeme listesini günceller", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(screen.getByText("Espresso makinesi")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Espresso makinesiyle" }).props.accessibilityState,
+  ).toMatchObject({ selected: true });
+
+  await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
+
+  expect(screen.getByText("Moka pot")).toBeTruthy();
+  expect(screen.getByText("Öğütülmüş kahve · 15 g")).toBeTruthy();
+  expect(screen.queryByText("Espresso makinesi")).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "Moka pot ile" }).props.accessibilityState,
+  ).toMatchObject({ selected: true });
+});
+
+test("isteğe bağlı etiketi", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(screen.getByText("Şeker · isteğe göre (isteğe bağlı)")).toBeTruthy();
+});
+
+test("tek yöntemde seçici yok", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/espresso" });
+  expect(screen.getByText("Espresso")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Espresso makinesiyle" })).toBeNull();
+});
+
+test("bilinmeyen id çökmez, geri dön ana sayfaya gider", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/yok" });
+  expect(screen.getByText("Kahve bulunamadı")).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Geri dön" }));
+  expect(screen).toHavePathname("/");
+});

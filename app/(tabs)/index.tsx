@@ -55,7 +55,7 @@ export default function KesfetScreen() {
         item ? (
           <RecipeCard
             recipe={item}
-            onPress={() => router.push(`/kahve/${item.id}` as never)}
+            onPress={() => router.push(`/kahve/${item.id}`)}
           />
         ) : (
           <View style={styles.spacer} />

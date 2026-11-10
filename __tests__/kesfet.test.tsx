@@ -37,8 +37,7 @@ test("sonuçsuz filtre boş durum gösterir", async () => {
 });
 
 test("kart Detay'a gider", async () => {
-  // Task 6 Detay ekranı gelince kaldırılacak
-  await renderRouter({ appDir: "./app", overrides: { "kahve/[id]/index": () => null } });
+  await renderRouter("./app");
   await fireEvent.press(screen.getByText("Latte"));
   await waitFor(() => expect(screen).toHavePathname("/kahve/latte"));
 });

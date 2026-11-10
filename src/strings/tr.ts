@@ -26,4 +26,12 @@ export const tr = {
     empty: "Bu filtrelere uyan kahve yok",
     clearFilters: "Filtreleri temizle",
   },
+  detay: {
+    equipment: "Ekipman",
+    ingredients: "Malzemeler",
+    optional: "isteğe bağlı",
+    serving: "Porsiyon",
+    notFound: "Kahve bulunamadı",
+    back: "Geri dön",
+  },
 } as const;
