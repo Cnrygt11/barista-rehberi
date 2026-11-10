@@ -1,7 +1,7 @@
 # Tasarım Geçişi "Bar Tezgâhı" — Tasarım Dokümanı (Spec)
 
 - **Tarih:** 2026-11-11
-- **Durum:** Taslak, kullanıcı incelemesinde
+- **Durum:** Onaylandı (2026-11-11)
 - **Ana spec:** `docs/superpowers/specs/2026-11-10-barista-rehberi-design.md` (bu doküman §4.1, §4.4, §4.5, §6.4 ve §14'ü günceller; bkz. §9)
 - **Sıra:** Aşama 1b'den sonra, Aşama 2'den önce
 

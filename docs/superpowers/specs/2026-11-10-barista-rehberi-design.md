@@ -1,7 +1,7 @@
 # Barista Rehberi — Tasarım Dokümanı (Spec)
 
 - **Tarih:** 2026-11-10
-- **Durum:** Onaylandı (2026-11-10). Güncelleme: §15 Çok dil eklendi, yerel depolama MMKV yerine `expo-sqlite/kv-store` (2026-11-10)
+- **Durum:** Onaylandı (2026-11-10). Güncellemeler: §15 Çok dil eklendi, yerel depolama MMKV yerine `expo-sqlite/kv-store` (2026-11-10); tasarım geçişi "Bar tezgâhı" ve karanlık mod, bkz. `2026-11-11-tasarim-gecisi-design.md` (2026-11-11)
 - **Platform:** Android (ilk sürüm)
 
 ---
@@ -137,13 +137,13 @@ Alt menüde 4 sekme bulunur.
 ### 4.4 Profil
 - Unvan, level, XP çubuğu, toplam yapılan kahve, rozet ızgarası (kazanılmamışlar soluk)
 - Google ile giriş / çıkış, senkron durumu göstergesi
-- Ayarlar: **Dil** (Türkçe / English), animasyonları azalt (sistem ayarını izler, elle de kapatılabilir)
+- Ayarlar: **Dil** (Türkçe / English), **Görünüm** (Sistem / Açık / Koyu; varsayılan telefonun teması, seçim telefonda saklanır), animasyonları azalt (sistem ayarını izler, elle de kapatılabilir)
 - Gizlilik politikası, **Hesabımı sil**
 
 ### 4.5 Kahve Detayı
 - Üstte büyük fotoğraf, isim, kısa açıklama, tat profili, zorluk, porsiyon
 - **Yöntem seçici** (birden fazla yöntem varsa): örn. "Espresso makinesiyle / Moka pot ile". Varsayılan olarak envantere en uygun yöntem seçilir.
-- Ekipman ve malzeme listesi: envanterde olanlar ✓, isteğe bağlılar "(isteğe bağlı)" etiketiyle
+- Ekipman ve malzeme listesi: envanterde olanlar ✓. İsteğe bağlılar görünür bir etiket almaz; satır soluk renkte gösterilir ve ekran okuyucu etiketine "isteğe bağlı" eklenir
 - **"Eksikleri listeye ekle"** butonu (eksik yoksa gizlenir)
 - Büyük **"Yapmaya Başla"** butonu
 
@@ -269,6 +269,7 @@ interface AnimationSpec {
 - Sıcak palet: krem `#F5EBDD`, karamel `#C68B59`, espresso `#3B2418`, süt beyazı `#FFF8F0`, vurgu olarak yumuşak yeşil
 - Yuvarlak hatlar, kalın olmayan konturlar, hafif iç gölgeler, "flat illustration" havası
 - Arayüz ve animasyonlar aynı paleti paylaşır (`src/ui/theme.ts`).
+- Arayüzün görsel dili ("Bar tezgâhı": Big Shoulders Display + Instrument Sans, iri rakamlar, kenarlıksız yüzeyler), koyu palet ve karanlık mod `2026-11-11-tasarim-gecisi-design.md`'de tanımlıdır. Animasyonlar bu bölümdeki "flat illustration" havasını korur.
 
 ---
 
@@ -416,6 +417,7 @@ Her aşama telefonda denenebilir bir ara sürümle biter.
 
 1. **İskelet:** Expo projesi, sekmeler, tema, tip tanımları, sözlük, 3 örnek tarif, Keşfet + Detay ekranları, tarif doğrulayıcı testi
 1b. **Çok dil altyapısı:** `LocalizedText`, `en.ts`, dil seçimi (telefon dili + Profil ayarı), 3 tarif ve sözlüğün İngilizcesi, doğrulayıcıya dil kontrolü (§15)
+1c. **Tasarım geçişi:** "Bar tezgâhı" görsel dili, karanlık mod (Sistem / Açık / Koyu), yazı tipleri, Keşfet, Detay, Profil, sekme çubuğu ve "Yakında" ekranları (`2026-11-11-tasarim-gecisi-design.md`)
 2. **Animasyon sistemi:** kaplar, katmanlar, 11 parça, Adım Modu (zamanlayıcı, ekran açık kalma, animasyonları azalt)
 3. **Mutfağım:** envanter, yapılabilirlik, "bir eksikle", alışveriş listesi
 4. **Level:** tamamlanma kaydı, XP/level, rozetler, Barista Yolu, Profil
