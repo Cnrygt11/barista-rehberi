@@ -1,0 +1,40 @@
+import type { Recipe, TagId } from "../../content/types";
+import { filterRecipes } from "../filter";
+
+function makeRecipe(id: string, tags: TagId[]): Recipe {
+  return {
+    id,
+    name: id,
+    description: "",
+    photo: 0,
+    tags,
+    profile: { strength: 0, sweetness: 0, milkiness: 0 },
+    difficulty: 1,
+    servingMl: 100,
+    methods: [],
+  };
+}
+
+const A = makeRecipe("a", ["sert"]);
+const B = makeRecipe("b", ["sutlu"]);
+const C = makeRecipe("c", ["tatli", "soguk"]);
+const all: readonly Recipe[] = [A, B, C];
+
+test("boş seçim tümünü döndürür", () =>
+  expect(filterRecipes(all, new Set())).toEqual([A, B, C]));
+
+test("tek etiket yalnızca o etiketi taşıyanları döndürür", () =>
+  expect(filterRecipes(all, new Set<TagId>(["soguk"]))).toEqual([C]));
+
+test("birden fazla etiket VEYA mantığıyla çalışır ve girdi sırasını korur", () =>
+  expect(filterRecipes(all, new Set<TagId>(["sert", "tatli"]))).toEqual([A, C]));
+
+test("hiçbir tarifle eşleşmeyen etiket boş liste döndürür", () =>
+  expect(filterRecipes(all, new Set<TagId>(["demleme"]))).toEqual([]));
+
+test("girdi dizisini değiştirmez ve yeni dizi döndürür", () => {
+  const input: Recipe[] = [A, B, C];
+  const result = filterRecipes(input, new Set<TagId>());
+  expect(result).not.toBe(input);
+  expect(input).toEqual([A, B, C]);
+});
