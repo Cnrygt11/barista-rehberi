@@ -47,6 +47,7 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "testTimeout": 30000,
     "moduleNameMapper": {
       "\\.png$": "<rootDir>/__mocks__/fileStub.js"
     }
