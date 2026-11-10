@@ -37,3 +37,6 @@ The app targets Android only and is tested on a phone with Expo Go. iOS, web, EA
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. Do not add libraries with custom native code; use Expo Go-compatible modules only.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- User-visible text is never hard-coded. UI strings come from `useLang().t`: `src/strings/tr.ts` is the source, and `src/strings/en.ts` must mirror its keys. Data text such as recipe or item names, steps and amounts comes from `useLang().loc()`.
+- New data text fields use `LocalizedText` (`{ tr, en }`) and must be filled in both languages. `validateCatalog` rejects empty or whitespace-only text. Metric unit symbols (g, ml, °C) are not translated.
+- Test language default: the jest i18n mocks (`src/test-utils/i18nMocks.ts`) default the device language to `"en"`. Screen tests that expect Turkish text must call `setDeviceLanguage("tr")`, for example in `beforeEach`. Mocks reset before each test.
