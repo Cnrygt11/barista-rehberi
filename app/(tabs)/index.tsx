@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
@@ -12,6 +13,7 @@ import { colors, radius, spacing, typography } from "@/ui/theme";
 
 export default function KesfetScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
 
   const toggle = (tag: TagId) =>
@@ -30,8 +32,9 @@ export default function KesfetScreen() {
       data={cells}
       keyExtractor={(cell) => cell?.id ?? "bos"}
       numColumns={2}
+      testID="kesfet-liste"
       style={styles.list}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.md }]}
       columnWrapperStyle={styles.column}
       ListHeaderComponent={
         <View style={styles.header}>
@@ -67,7 +70,7 @@ export default function KesfetScreen() {
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
-  content: { padding: spacing.md, paddingTop: spacing.xl, gap: spacing.md },
+  content: { padding: spacing.md, gap: spacing.md },
   column: { gap: spacing.md },
   spacer: { flex: 1 },
   header: { gap: spacing.md, marginBottom: spacing.xs },

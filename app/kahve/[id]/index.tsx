@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getRecipe } from "@/content/recipes";
 import { tr } from "@/strings/tr";
@@ -11,6 +12,7 @@ import { colors, radius, spacing, typography } from "@/ui/theme";
 
 export default function DetayScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const recipe = getRecipe(String(id));
   // Hook, bilinmeyen id için yapılan erken return'den önce çağrılır.
@@ -18,7 +20,10 @@ export default function DetayScreen() {
 
   if (!recipe) {
     return (
-      <View style={styles.notFound}>
+      <View
+        testID="detay-bulunamadi"
+        style={[styles.notFound, { paddingTop: insets.top + spacing.lg }]}
+      >
         <Text style={styles.notFoundText}>{tr.detay.notFound}</Text>
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
@@ -35,7 +40,11 @@ export default function DetayScreen() {
   const { profile } = recipe;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      testID="detay-kaydirma"
+      style={styles.screen}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+    >
       <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
       <View style={styles.body}>
         <View style={styles.titleRow}>
