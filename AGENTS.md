@@ -21,7 +21,7 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run typecheck (`npx tsc --noEmit`) and tests (`npm test`) before declaring any task done.
 
 ## Navigation & Routing
 
