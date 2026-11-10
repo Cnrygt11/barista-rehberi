@@ -6,6 +6,10 @@ export const colors = {
   accent: "#7FA67A",
 } as const;
 
+// Küçük metin ve ikonlar için süt beyazı üzerinde okunur ikincil renk
+// (espresso'nun ~%65'i, 4.5:1 üzeri). `colors` nesnesi kilitli olduğu için ayrı sabit.
+export const mutedText = "#806E64";
+
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 
 export const radius = { sm: 8, md: 16, lg: 24 } as const;

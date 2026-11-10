@@ -46,5 +46,5 @@ const styles = StyleSheet.create({
   body: { padding: spacing.sm + 4, gap: spacing.sm },
   name: { ...typography.cardTitle, color: colors.espresso },
   profile: { gap: spacing.xs },
-  difficulty: { ...typography.caption, color: colors.caramel },
+  difficulty: { ...typography.caption, color: colors.espresso },
 });
