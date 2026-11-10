@@ -1,17 +1,78 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { RECIPES } from "@/content/recipes";
+import type { TagId } from "@/content/types";
+import { filterRecipes } from "@/domain/filter";
 import { tr } from "@/strings/tr";
-import { colors, spacing } from "@/ui/theme";
+import { RecipeCard } from "@/ui/RecipeCard";
+import { TagFilterBar } from "@/ui/TagFilterBar";
+import { colors, radius, spacing, typography } from "@/ui/theme";
 
 export default function KesfetScreen() {
+  const router = useRouter();
+  const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
+
+  const toggle = (tag: TagId) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(tag)) next.add(tag);
+      return next;
+    });
+
+  const recipes = filterRecipes(RECIPES, selected);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{tr.tabs.kesfet}</Text>
-    </View>
+    <FlatList
+      data={recipes}
+      keyExtractor={(recipe) => recipe.id}
+      numColumns={2}
+      style={styles.list}
+      contentContainerStyle={styles.content}
+      columnWrapperStyle={styles.column}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <Text style={styles.title}>{tr.kesfet.title}</Text>
+          <TagFilterBar selected={selected} onToggle={toggle} />
+        </View>
+      }
+      ListEmptyComponent={
+        <View style={styles.empty}>
+          <Text style={styles.emptyText}>{tr.kesfet.empty}</Text>
+          <Pressable
+            onPress={() => setSelected(new Set())}
+            accessibilityRole="button"
+            style={styles.clear}
+          >
+            <Text style={styles.clearText}>{tr.kesfet.clearFilters}</Text>
+          </Pressable>
+        </View>
+      }
+      renderItem={({ item }) => (
+        <RecipeCard
+          recipe={item}
+          onPress={() => router.push(`/kahve/${item.id}` as never)}
+        />
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: spacing.lg, justifyContent: "center" },
-  title: { fontSize: 28, fontWeight: "700", color: colors.espresso },
+  list: { flex: 1 },
+  content: { padding: spacing.md, paddingTop: spacing.xl, gap: spacing.md },
+  column: { gap: spacing.md },
+  header: { gap: spacing.md, marginBottom: spacing.xs },
+  title: { ...typography.title, color: colors.espresso },
+  empty: { alignItems: "center", gap: spacing.md, paddingVertical: spacing.xl },
+  emptyText: { ...typography.body, color: colors.espresso },
+  clear: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.espresso,
+  },
+  clearText: { ...typography.body, fontWeight: "700", color: colors.milk },
 });

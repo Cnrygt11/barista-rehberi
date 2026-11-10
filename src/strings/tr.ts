@@ -8,4 +8,22 @@ export const tr = {
   common: {
     comingSoon: "Yakında",
   },
+  tags: {
+    sert: "Sert & Yoğun",
+    sutlu: "Sütlü & Yumuşak",
+    tatli: "Tatlı",
+    soguk: "Soğuk",
+    demleme: "Demleme",
+  },
+  profile: {
+    strength: "Sertlik",
+    sweetness: "Tatlılık",
+    milkiness: "Sütlülük",
+  },
+  difficulty: { 1: "Kolay", 2: "Orta", 3: "Zor" },
+  kesfet: {
+    title: "Bugün ne içelim?",
+    empty: "Bu filtrelere uyan kahve yok",
+    clearFilters: "Filtreleri temizle",
+  },
 } as const;
