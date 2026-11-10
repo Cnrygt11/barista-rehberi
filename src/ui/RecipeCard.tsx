@@ -20,7 +20,7 @@ export function RecipeCard({ recipe, onPress }: Props) {
     >
       <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
       <View style={styles.body}>
-        <Text style={styles.name}>{recipe.name}</Text>
+        <Text style={styles.name}>{recipe.name.tr /* TODO(Task 3): loc() */}</Text>
         <View style={styles.profile}>
           <ProfileDots label={tr.profile.strength} value={profile.strength} />
           <ProfileDots label={tr.profile.sweetness} value={profile.sweetness} />

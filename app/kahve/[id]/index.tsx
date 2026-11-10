@@ -59,10 +59,10 @@ export default function DetayScreen() {
       </Pressable>
       <View style={styles.body}>
         <View style={styles.titleRow}>
-          <Text style={styles.name}>{recipe.name}</Text>
+          <Text style={styles.name}>{recipe.name.tr /* TODO(Task 3): loc() */}</Text>
           <Text style={styles.difficulty}>{tr.difficulty[recipe.difficulty]}</Text>
         </View>
-        <Text style={styles.description}>{recipe.description}</Text>
+        <Text style={styles.description}>{recipe.description.tr /* TODO(Task 3): loc() */}</Text>
         <View style={styles.profile}>
           <ProfileDots label={tr.profile.strength} value={profile.strength} />
           <ProfileDots label={tr.profile.sweetness} value={profile.sweetness} />

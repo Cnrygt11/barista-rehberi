@@ -1,7 +1,18 @@
 import { ANIMATION_TYPES, VESSEL_IDS } from "../animation/types";
+import type { LocalizedText } from "../i18n/lang";
 import type { Item, Recipe } from "./types";
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+const LANGS = ["tr", "en"] as const;
+
+function checkText(errors: string[], context: string, field: string, text: LocalizedText): void {
+  for (const lang of LANGS) {
+    if (typeof text?.[lang] !== "string" || text[lang].trim() === "") {
+      errors.push(`${context}: missing ${lang} text at ${field}`);
+    }
+  }
+}
 
 export function validateCatalog(input: {
   recipes: readonly Recipe[];
@@ -16,6 +27,8 @@ export function validateCatalog(input: {
     if (!ID_PATTERN.test(item.id)) errors.push(`invalid id "${item.id}"`);
     if (itemsById.has(item.id)) errors.push(`duplicate item id "${item.id}"`);
     else itemsById.set(item.id, item);
+    checkText(errors, `item ${item.id}`, "name", item.name);
+    checkText(errors, `item ${item.id}`, "category", item.category);
   }
 
   const recipeIds = new Set<string>();
@@ -25,6 +38,8 @@ export function validateCatalog(input: {
     recipeIds.add(recipe.id);
 
     const r = `recipe ${recipe.id}`;
+    checkText(errors, r, "name", recipe.name);
+    checkText(errors, r, "description", recipe.description);
     if (typeof recipe.photo !== "number") errors.push(`${r}: missing photo`);
     if (recipe.tags.length === 0) errors.push(`${r}: no tags`);
     if (recipe.methods.length === 0) errors.push(`${r}: no methods`);
@@ -35,6 +50,10 @@ export function validateCatalog(input: {
 
     for (const method of recipe.methods) {
       const m = `${r}/${method.id}`;
+      checkText(errors, m, "label", method.label);
+      for (const { itemId, amount } of method.ingredients) {
+        checkText(errors, m, `ingredients[${itemId}].amount`, amount);
+      }
       for (const id of method.equipment) {
         const item = itemsById.get(id);
         if (!item) errors.push(`${m}: unknown item "${id}"`);
@@ -48,6 +67,8 @@ export function validateCatalog(input: {
       if (method.steps.length === 0) errors.push(`${m}: no steps`);
       method.steps.forEach((step, i) => {
         const s = `${m} step ${i + 1}`;
+        checkText(errors, s, "text", step.text);
+        if (step.tip !== undefined) checkText(errors, s, "tip", step.tip);
         if (!(ANIMATION_TYPES as readonly string[]).includes(step.animation.type)) {
           errors.push(`${s}: unknown animation "${step.animation.type}"`);
         }

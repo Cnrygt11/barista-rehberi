@@ -1,12 +1,15 @@
+import type { LocalizedText } from "../i18n/lang";
 import type { Item } from "./types";
 
-const ing = (id: string, name: string, category: string): Item => ({
+const L = (tr: string, en: string): LocalizedText => ({ tr, en });
+
+const ing = (id: string, name: LocalizedText, category: LocalizedText): Item => ({
   id,
   name,
   kind: "ingredient",
   category,
 });
-const eq = (id: string, name: string, category: string): Item => ({
+const eq = (id: string, name: LocalizedText, category: LocalizedText): Item => ({
   id,
   name,
   kind: "equipment",
@@ -14,36 +17,36 @@ const eq = (id: string, name: string, category: string): Item => ({
 });
 
 export const ITEMS: readonly Item[] = [
-  ing("kahve-cekirdegi", "Kahve çekirdeği", "Kahve"),
-  ing("filtre-kahve", "Öğütülmüş kahve", "Kahve"),
-  ing("turk-kahvesi", "Türk kahvesi", "Kahve"),
-  ing("hazir-kahve", "Hazır kahve", "Kahve"),
-  ing("sut", "Süt", "Süt ürünleri"),
-  ing("krema", "Krema", "Süt ürünleri"),
-  ing("dondurma", "Vanilyalı dondurma", "Süt ürünleri"),
-  ing("seker", "Şeker", "Tatlandırıcılar"),
-  ing("karamel-surubu", "Karamel şurubu", "Tatlandırıcılar"),
-  ing("vanilya-surubu", "Vanilya şurubu", "Tatlandırıcılar"),
-  ing("cikolata-sosu", "Çikolata sosu", "Tatlandırıcılar"),
-  ing("su", "Su", "Diğer"),
-  ing("buz", "Buz", "Diğer"),
-  ing("kakao", "Kakao", "Diğer"),
-  ing("tonik", "Tonik", "Diğer"),
-  eq("espresso-makinesi", "Espresso makinesi", "Kahve makineleri"),
-  eq("moka-pot", "Moka pot", "Demleme ekipmanı"),
-  eq("cezve", "Cezve", "Demleme ekipmanı"),
-  eq("v60", "V60", "Demleme ekipmanı"),
-  eq("chemex", "Chemex", "Demleme ekipmanı"),
-  eq("french-press", "French press", "Demleme ekipmanı"),
-  eq("aeropress", "Aeropress", "Demleme ekipmanı"),
-  eq("sut-kopurtucu", "Süt köpürtücü", "Aksesuarlar"),
-  eq("kahve-degirmeni", "Kahve değirmeni", "Aksesuarlar"),
-  eq("terazi", "Terazi", "Aksesuarlar"),
-  eq("su-isiticisi", "Su ısıtıcısı", "Aksesuarlar"),
-  eq("blender", "Blender", "Aksesuarlar"),
-  eq("mikser", "Mikser", "Aksesuarlar"),
-  eq("fincan", "Fincan", "Aksesuarlar"),
-  eq("bardak", "Bardak", "Aksesuarlar"),
+  ing("kahve-cekirdegi", L("Kahve çekirdeği", "Coffee beans"), L("Kahve", "Coffee")),
+  ing("filtre-kahve", L("Öğütülmüş kahve", "Ground coffee"), L("Kahve", "Coffee")),
+  ing("turk-kahvesi", L("Türk kahvesi", "Turkish coffee"), L("Kahve", "Coffee")),
+  ing("hazir-kahve", L("Hazır kahve", "Instant coffee"), L("Kahve", "Coffee")),
+  ing("sut", L("Süt", "Milk"), L("Süt ürünleri", "Dairy")),
+  ing("krema", L("Krema", "Cream"), L("Süt ürünleri", "Dairy")),
+  ing("dondurma", L("Vanilyalı dondurma", "Vanilla ice cream"), L("Süt ürünleri", "Dairy")),
+  ing("seker", L("Şeker", "Sugar"), L("Tatlandırıcılar", "Sweeteners")),
+  ing("karamel-surubu", L("Karamel şurubu", "Caramel syrup"), L("Tatlandırıcılar", "Sweeteners")),
+  ing("vanilya-surubu", L("Vanilya şurubu", "Vanilla syrup"), L("Tatlandırıcılar", "Sweeteners")),
+  ing("cikolata-sosu", L("Çikolata sosu", "Chocolate sauce"), L("Tatlandırıcılar", "Sweeteners")),
+  ing("su", L("Su", "Water"), L("Diğer", "Other")),
+  ing("buz", L("Buz", "Ice"), L("Diğer", "Other")),
+  ing("kakao", L("Kakao", "Cocoa"), L("Diğer", "Other")),
+  ing("tonik", L("Tonik", "Tonic water"), L("Diğer", "Other")),
+  eq("espresso-makinesi", L("Espresso makinesi", "Espresso machine"), L("Kahve makineleri", "Coffee machines")),
+  eq("moka-pot", L("Moka pot", "Moka pot"), L("Demleme ekipmanı", "Brewing gear")),
+  eq("cezve", L("Cezve", "Cezve"), L("Demleme ekipmanı", "Brewing gear")),
+  eq("v60", L("V60", "V60"), L("Demleme ekipmanı", "Brewing gear")),
+  eq("chemex", L("Chemex", "Chemex"), L("Demleme ekipmanı", "Brewing gear")),
+  eq("french-press", L("French press", "French press"), L("Demleme ekipmanı", "Brewing gear")),
+  eq("aeropress", L("Aeropress", "AeroPress"), L("Demleme ekipmanı", "Brewing gear")),
+  eq("sut-kopurtucu", L("Süt köpürtücü", "Milk frother"), L("Aksesuarlar", "Accessories")),
+  eq("kahve-degirmeni", L("Kahve değirmeni", "Coffee grinder"), L("Aksesuarlar", "Accessories")),
+  eq("terazi", L("Terazi", "Scale"), L("Aksesuarlar", "Accessories")),
+  eq("su-isiticisi", L("Su ısıtıcısı", "Kettle"), L("Aksesuarlar", "Accessories")),
+  eq("blender", L("Blender", "Blender"), L("Aksesuarlar", "Accessories")),
+  eq("mikser", L("Mikser", "Hand mixer"), L("Aksesuarlar", "Accessories")),
+  eq("fincan", L("Fincan", "Cup"), L("Aksesuarlar", "Accessories")),
+  eq("bardak", L("Bardak", "Glass"), L("Aksesuarlar", "Accessories")),
 ];
 
 export function getItem(id: string): Item | undefined {

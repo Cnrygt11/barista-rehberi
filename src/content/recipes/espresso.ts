@@ -2,8 +2,8 @@ import type { Recipe } from "../types";
 
 export const espresso: Recipe = {
   id: "espresso",
-  name: "Espresso",
-  description: "Yoğun, kalın kremalı ve küçük hacimli bir kahve.",
+  name: { tr: "Espresso", en: "Espresso" },
+  description: { tr: "Yoğun, kalın kremalı ve küçük hacimli bir kahve.", en: "A strong, small-volume coffee with a thick layer of crema." },
   photo: require("../../../assets/photos/espresso.png"),
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
@@ -12,23 +12,23 @@ export const espresso: Recipe = {
   methods: [
     {
       id: "makine",
-      label: "Espresso makinesiyle",
+      label: { tr: "Espresso makinesiyle", en: "With an espresso machine" },
       equipment: ["espresso-makinesi", "kahve-degirmeni", "terazi", "fincan"],
-      ingredients: [{ itemId: "kahve-cekirdegi", amount: "18 g" }],
+      ingredients: [{ itemId: "kahve-cekirdegi", amount: { tr: "18 g", en: "18 g" } }],
       steps: [
         {
-          text: "18 g kahve çekirdeğini ince öğüt.",
+          text: { tr: "18 g kahve çekirdeğini ince öğüt.", en: "Grind 18 g of coffee beans fine." },
           animation: { type: "grind", vessel: "grinder" },
         },
         {
-          text: "Öğütülmüş kahveyi portafiltreye koy, yüzeyi düzleştirip sıkıca bastır (tamp).",
+          text: { tr: "Öğütülmüş kahveyi portafiltreye koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the ground coffee in the portafilter, level the surface and tamp it down firmly." },
           animation: { type: "press", vessel: "machine" },
         },
         {
-          text: "25–30 saniye içinde yaklaşık 36 g espresso al.",
+          text: { tr: "25–30 saniye içinde yaklaşık 36 g espresso al.", en: "Pull about 36 g of espresso in 25–30 seconds." },
           animation: { type: "extract", vessel: "machine" },
           timerSec: 30,
-          tip: "Çok hızlı akıyorsa daha ince, çok yavaş akıyorsa daha kalın öğüt dene.",
+          tip: { tr: "Çok hızlı akıyorsa daha ince, çok yavaş akıyorsa daha kalın öğüt dene.", en: "If it runs too fast, try a finer grind; if it runs too slow, try a coarser one." },
         },
       ],
     },

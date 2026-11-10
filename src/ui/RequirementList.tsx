@@ -10,7 +10,8 @@ interface Props {
 }
 
 // Sözlükte olmayan id'de ham id gösterilir; doğrulayıcı bunu zaten hata sayar.
-const nameOf = (id: string) => getItem(id)?.name ?? id;
+// TODO(Task 3): loc()
+const nameOf = (id: string) => getItem(id)?.name.tr ?? id;
 
 export function RequirementList({ method }: Props) {
   return (
@@ -27,7 +28,7 @@ export function RequirementList({ method }: Props) {
         <Text style={styles.heading}>{tr.detay.ingredients}</Text>
         {method.ingredients.map(({ itemId, amount, optional }) => (
           <Text key={itemId} style={styles.row}>
-            {`${nameOf(itemId)} · ${amount}`}
+            {`${nameOf(itemId)} · ${amount.tr /* TODO(Task 3): loc() */}`}
             {optional ? ` (${tr.detay.optional})` : ""}
           </Text>
         ))}

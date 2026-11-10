@@ -7,7 +7,7 @@ test("gerçek katalog geçerli", () =>
   expect(validateCatalog({ recipes: RECIPES, items: ITEMS, path: BARISTA_PATH })).toEqual([]));
 
 test("getRecipe", () => {
-  expect(getRecipe("latte")?.name).toBe("Latte");
+  expect(getRecipe("latte")?.name).toEqual({ tr: "Latte", en: "Latte" });
   expect(getRecipe("yok")).toBeUndefined();
 });
 

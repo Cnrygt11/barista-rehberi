@@ -2,8 +2,8 @@ import type { Recipe } from "../types";
 
 export const frenchPress: Recipe = {
   id: "french-press",
-  name: "French Press",
-  description: "Gövdesi dolgun, yumuşak içimli bir demleme kahvesi.",
+  name: { tr: "French Press", en: "French Press" },
+  description: { tr: "Gövdesi dolgun, yumuşak içimli bir demleme kahvesi.", en: "A full-bodied, smooth-drinking brewed coffee." },
   photo: require("../../../assets/photos/french-press.png"),
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
@@ -12,34 +12,34 @@ export const frenchPress: Recipe = {
   methods: [
     {
       id: "press",
-      label: "French Press ile",
+      label: { tr: "French Press ile", en: "With a French press" },
       equipment: ["french-press", "su-isiticisi", "kahve-degirmeni", "terazi"],
       ingredients: [
-        { itemId: "kahve-cekirdegi", amount: "30 g" },
-        { itemId: "su", amount: "450 ml" },
+        { itemId: "kahve-cekirdegi", amount: { tr: "30 g", en: "30 g" } },
+        { itemId: "su", amount: { tr: "450 ml", en: "450 ml" } },
       ],
       steps: [
         {
-          text: "30 g kahve çekirdeğini iri öğüt.",
+          text: { tr: "30 g kahve çekirdeğini iri öğüt.", en: "Grind 30 g of coffee beans coarse." },
           animation: { type: "grind", vessel: "grinder" },
         },
         {
-          text: "Kahveyi presse koy ve 93–96°C'deki suyu ekle.",
+          text: { tr: "Kahveyi presse koy ve 93–96°C'deki suyu ekle.", en: "Put the coffee in the press and add water at 93–96°C." },
           animation: { type: "pour", vessel: "frenchPress" },
         },
         {
-          text: "Karıştır ve kapağı kapat.",
+          text: { tr: "Karıştır ve kapağı kapat.", en: "Stir and put the lid on." },
           animation: { type: "stir", vessel: "frenchPress" },
         },
         {
-          text: "4 dakika bekle.",
+          text: { tr: "4 dakika bekle.", en: "Wait 4 minutes." },
           animation: { type: "timer", vessel: "frenchPress" },
           timerSec: 240,
         },
         {
-          text: "Pistonu yavaşça bastır ve hemen servis et.",
+          text: { tr: "Pistonu yavaşça bastır ve hemen servis et.", en: "Slowly press the plunger down and serve immediately." },
           animation: { type: "press", vessel: "frenchPress" },
-          tip: "Bekletirsen kahve acılaşır; hepsini başka bir kaba aktar.",
+          tip: { tr: "Bekletirsen kahve acılaşır; hepsini başka bir kaba aktar.", en: "If left sitting, the coffee turns bitter; pour it all into another container." },
         },
       ],
     },

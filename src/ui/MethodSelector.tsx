@@ -23,7 +23,7 @@ export function MethodSelector({ methods, selectedId, onSelect }: Props) {
             accessibilityState={{ selected }}
             style={[styles.pill, selected && styles.pillSelected]}
           >
-            <Text style={[styles.label, selected && styles.labelSelected]}>{method.label}</Text>
+            <Text style={[styles.label, selected && styles.labelSelected]}>{method.label.tr /* TODO(Task 3): loc() */}</Text>
           </Pressable>
         );
       })}

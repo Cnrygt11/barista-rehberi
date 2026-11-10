@@ -4,8 +4,8 @@ import { filterRecipes } from "../filter";
 function makeRecipe(id: string, tags: TagId[]): Recipe {
   return {
     id,
-    name: id,
-    description: "",
+    name: { tr: id, en: id },
+    description: { tr: "", en: "" },
     photo: 0,
     tags,
     profile: { strength: 0, sweetness: 0, milkiness: 0 },

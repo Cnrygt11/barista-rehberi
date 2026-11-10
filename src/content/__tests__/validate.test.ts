@@ -1,20 +1,22 @@
 import { validateCatalog } from "../validate";
 import type { Item, Recipe } from "../types";
 
+const L = (tr: string, en: string = tr) => ({ tr, en });
+
 function validItems(): Item[] {
   return [
-    { id: "sut", name: "Süt", kind: "ingredient", category: "Süt ürünleri" },
-    { id: "kahve-cekirdegi", name: "Kahve çekirdeği", kind: "ingredient", category: "Kahve" },
-    { id: "espresso-makinesi", name: "Espresso makinesi", kind: "equipment", category: "Kahve makineleri" },
-    { id: "v60", name: "V60", kind: "equipment", category: "Demleme ekipmanı" },
+    { id: "sut", name: L("Süt", "Milk"), kind: "ingredient", category: L("Süt ürünleri", "Dairy") },
+    { id: "kahve-cekirdegi", name: L("Kahve çekirdeği", "Coffee beans"), kind: "ingredient", category: L("Kahve", "Coffee") },
+    { id: "espresso-makinesi", name: L("Espresso makinesi", "Espresso machine"), kind: "equipment", category: L("Kahve makineleri", "Coffee machines") },
+    { id: "v60", name: L("V60"), kind: "equipment", category: L("Demleme ekipmanı", "Brewing gear") },
   ];
 }
 
 function validRecipe(): Recipe {
   return {
     id: "latte",
-    name: "Latte",
-    description: "Sütlü kahve",
+    name: L("Latte"),
+    description: L("Sütlü kahve", "Coffee with milk"),
     photo: 1,
     tags: ["sutlu"],
     profile: { strength: 1, sweetness: 1, milkiness: 3 },
@@ -23,13 +25,13 @@ function validRecipe(): Recipe {
     methods: [
       {
         id: "makine",
-        label: "Espresso makinesiyle",
+        label: L("Espresso makinesiyle", "With an espresso machine"),
         equipment: ["espresso-makinesi"],
         ingredients: [
-          { itemId: "kahve-cekirdegi", amount: "18 g" },
-          { itemId: "sut", amount: "200 ml" },
+          { itemId: "kahve-cekirdegi", amount: L("18 g") },
+          { itemId: "sut", amount: L("200 ml") },
         ],
-        steps: [{ text: "Çek", animation: { type: "extract", vessel: "machine" } }],
+        steps: [{ text: L("Çek", "Pull"), animation: { type: "extract", vessel: "machine" } }],
       },
     ],
   };
@@ -57,15 +59,15 @@ describe("validateCatalog", () => {
 
   test("tekrarlanan item id", () => {
     const input = ok();
-    input.items.push({ id: "sut", name: "Süt 2", kind: "ingredient", category: "Süt ürünleri" });
+    input.items.push({ id: "sut", name: L("Süt 2", "Milk 2"), kind: "ingredient", category: L("Süt ürünleri", "Dairy") });
     expectError(input, 'duplicate item id "sut"');
   });
 
   test("kurala uymayan id", () => {
     const input = ok();
     input.items.push(
-      { id: "süt", name: "Süt", kind: "ingredient", category: "Süt ürünleri" },
-      { id: "Sut", name: "Süt", kind: "ingredient", category: "Süt ürünleri" },
+      { id: "süt", name: L("Süt", "Milk"), kind: "ingredient", category: L("Süt ürünleri", "Dairy") },
+      { id: "Sut", name: L("Süt", "Milk"), kind: "ingredient", category: L("Süt ürünleri", "Dairy") },
     );
     expectError(input, 'invalid id "süt"');
     expectError(input, 'invalid id "Sut"');
@@ -147,5 +149,54 @@ describe("validateCatalog", () => {
     const input = ok();
     input.path = ["latte", "latte"];
     expectError(input, 'path: duplicate "latte"');
+  });
+
+  describe("iki dilli metin", () => {
+    test("eksik İngilizce metin", () => {
+      const input = ok();
+      input.recipes[0].name = L("Latte", "");
+      expectError(input, "recipe latte: missing en text at name");
+    });
+
+    test("eksik Türkçe metin", () => {
+      const input = ok();
+      input.recipes[0].methods[0].steps[0].text = L("", "Pull");
+      expectError(input, "recipe latte/makine step 1: missing tr text at text");
+    });
+
+    test("eksik item çevirisi", () => {
+      const input = ok();
+      input.items[0].name = L("Süt", "");
+      expectError(input, "item sut: missing en text at name");
+    });
+
+    test("eksik item kategorisi çevirisi", () => {
+      const input = ok();
+      input.items[0].category = L("Süt ürünleri", "");
+      expectError(input, "item sut: missing en text at category");
+    });
+
+    test("boşluktan ibaret metin eksik sayılır", () => {
+      const input = ok();
+      input.recipes[0].name = L("Latte", "   ");
+      expectError(input, "recipe latte: missing en text at name");
+    });
+
+    test("eksik açıklama, yöntem etiketi ve miktar", () => {
+      const input = ok();
+      input.recipes[0].description = L("", "x");
+      input.recipes[0].methods[0].label = L("x", "");
+      input.recipes[0].methods[0].ingredients[1].amount = L("200 ml", "");
+      expectError(input, "recipe latte: missing tr text at description");
+      expectError(input, "recipe latte/makine: missing en text at label");
+      expectError(input, "recipe latte/makine: missing en text at ingredients[sut].amount");
+    });
+
+    test("tip varsa her iki dilde dolu olmalı, yoksa serbest", () => {
+      const input = ok();
+      expect(validateCatalog(input)).toEqual([]);
+      input.recipes[0].methods[0].steps[0].tip = L("ipucu", "");
+      expectError(input, "recipe latte/makine step 1: missing en text at tip");
+    });
   });
 });

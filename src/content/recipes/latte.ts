@@ -2,8 +2,8 @@ import type { Recipe } from "../types";
 
 export const latte: Recipe = {
   id: "latte",
-  name: "Latte",
-  description: "Yumuşak, sütlü ve kadifemsi köpüklü bir klasik.",
+  name: { tr: "Latte", en: "Latte" },
+  description: { tr: "Yumuşak, sütlü ve kadifemsi köpüklü bir klasik.", en: "A soft, milky classic with velvety foam." },
   photo: require("../../../assets/photos/latte.png"),
   tags: ["sutlu"],
   profile: { strength: 1, sweetness: 1, milkiness: 3 },
@@ -12,60 +12,60 @@ export const latte: Recipe = {
   methods: [
     {
       id: "makine",
-      label: "Espresso makinesiyle",
+      label: { tr: "Espresso makinesiyle", en: "With an espresso machine" },
       equipment: ["espresso-makinesi", "sut-kopurtucu", "fincan"],
       ingredients: [
-        { itemId: "kahve-cekirdegi", amount: "18 g" },
-        { itemId: "sut", amount: "200 ml" },
-        { itemId: "seker", amount: "isteğe göre", optional: true },
+        { itemId: "kahve-cekirdegi", amount: { tr: "18 g", en: "18 g" } },
+        { itemId: "sut", amount: { tr: "200 ml", en: "200 ml" } },
+        { itemId: "seker", amount: { tr: "isteğe göre", en: "to taste" }, optional: true },
       ],
       steps: [
         {
-          text: "Fincana çift shot (yaklaşık 36 g) espresso al.",
+          text: { tr: "Fincana çift shot (yaklaşık 36 g) espresso al.", en: "Pull a double shot (about 36 g) of espresso into the cup." },
           animation: { type: "extract", vessel: "machine" },
           timerSec: 30,
         },
         {
-          text: "Sütü 60–65°C'ye kadar ısıtıp ince bir köpük oluştur.",
+          text: { tr: "Sütü 60–65°C'ye kadar ısıtıp ince bir köpük oluştur.", en: "Heat the milk to 60–65°C and create a fine foam." },
           animation: { type: "froth", vessel: "pitcher" },
-          tip: "Termometren yoksa sürahi elle tutulamayacak kadar ısınınca dur.",
+          tip: { tr: "Termometren yoksa sürahi elle tutulamayacak kadar ısınınca dur.", en: "If you have no thermometer, stop when the pitcher gets too hot to hold." },
         },
         {
-          text: "Sütü espressonun ortasından yavaşça dök, köpüğü en sona bırak.",
+          text: { tr: "Sütü espressonun ortasından yavaşça dök, köpüğü en sona bırak.", en: "Slowly pour the milk into the center of the espresso, leaving the foam for last." },
           animation: { type: "pour", vessel: "cup" },
         },
       ],
     },
     {
       id: "moka",
-      label: "Moka pot ile",
+      label: { tr: "Moka pot ile", en: "With a moka pot" },
       equipment: ["moka-pot", "sut-kopurtucu", "fincan"],
       ingredients: [
-        { itemId: "filtre-kahve", amount: "15 g" },
-        { itemId: "su", amount: "150 ml" },
-        { itemId: "sut", amount: "200 ml" },
-        { itemId: "seker", amount: "isteğe göre", optional: true },
+        { itemId: "filtre-kahve", amount: { tr: "15 g", en: "15 g" } },
+        { itemId: "su", amount: { tr: "150 ml", en: "150 ml" } },
+        { itemId: "sut", amount: { tr: "200 ml", en: "200 ml" } },
+        { itemId: "seker", amount: { tr: "isteğe göre", en: "to taste" }, optional: true },
       ],
       steps: [
         {
-          text: "Alt hazneye valf hizasına kadar sıcak su koy.",
+          text: { tr: "Alt hazneye valf hizasına kadar sıcak su koy.", en: "Fill the bottom chamber with hot water up to the valve." },
           animation: { type: "pour", vessel: "moka" },
         },
         {
-          text: "Kahveyi hazneye bastırmadan, düz bir şekilde doldur.",
+          text: { tr: "Kahveyi hazneye bastırmadan, düz bir şekilde doldur.", en: "Fill the basket with coffee, level and without tamping." },
           animation: { type: "pour", vessel: "moka" },
         },
         {
-          text: "Orta ateşte, fokurdama sesi gelene kadar demle.",
+          text: { tr: "Orta ateşte, fokurdama sesi gelene kadar demle.", en: "Brew over medium heat until you hear it gurgle." },
           animation: { type: "steam", vessel: "moka" },
           timerSec: 300,
         },
         {
-          text: "Sütü ısıtıp köpürt.",
+          text: { tr: "Sütü ısıtıp köpürt.", en: "Heat and froth the milk." },
           animation: { type: "froth", vessel: "pitcher" },
         },
         {
-          text: "Önce kahveyi fincana, ardından sütü üzerine dök.",
+          text: { tr: "Önce kahveyi fincana, ardından sütü üzerine dök.", en: "Pour the coffee into the cup first, then the milk on top." },
           animation: { type: "pour", vessel: "cup" },
         },
       ],
