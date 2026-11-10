@@ -8,6 +8,7 @@ export const colors = {
 
 // Küçük metin ve ikonlar için süt beyazı üzerinde okunur ikincil renk
 // (espresso'nun ~%65'i, 4.5:1 üzeri). `colors` nesnesi kilitli olduğu için ayrı sabit.
+// Yalnızca süt beyazı zeminde kullan (4.60:1); krem zeminde 4.11:1 olduğu için kullanma.
 export const mutedText = "#806E64";
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
