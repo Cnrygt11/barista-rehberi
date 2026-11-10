@@ -1,9 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { Text } from "react-native";
 
 import { useLang } from "@/i18n/LanguageProvider";
 import type { Strings } from "@/strings";
-import { colors, mutedText } from "@/ui/theme";
+import { useTheme } from "@/theme/ThemeProvider";
+import { FONTS } from "@/theme/typography";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -22,14 +24,15 @@ const screens: {
 
 export default function TabsLayout() {
   const { t } = useLang();
+  const { c, type } = useTheme();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.espresso,
-        tabBarInactiveTintColor: mutedText,
-        tabBarStyle: { backgroundColor: colors.milk },
-        sceneStyle: { backgroundColor: colors.cream },
+        tabBarActiveTintColor: c.text,
+        tabBarInactiveTintColor: c.textMuted,
+        tabBarStyle: { backgroundColor: c.surface, borderTopWidth: 0, elevation: 0 },
+        sceneStyle: { backgroundColor: c.bg },
       }}
     >
       {screens.map(({ name, title, icon, iconActive }) => (
@@ -38,6 +41,18 @@ export default function TabsLayout() {
           name={name}
           options={{
             title: t.tabs[title],
+            // Aktif etiket 600 ağırlık; pasif etiket caption'ın kendi ağırlığında.
+            tabBarLabel: ({ focused, color, children }) => (
+              <Text
+                style={[
+                  type.caption,
+                  { color },
+                  focused && { fontFamily: FONTS.semibold },
+                ]}
+              >
+                {children}
+              </Text>
+            ),
             tabBarIcon: ({ focused, color, size }) => (
               <Ionicons name={focused ? iconActive : icon} size={size} color={color as string} />
             ),

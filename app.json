@@ -33,7 +33,7 @@
           "imageWidth": 76
         }
       ],
-      "expo-localization",
+      ["expo-localization", { "supportsRTL": false }],
       "expo-sqlite"
     ],
     "experiments": {

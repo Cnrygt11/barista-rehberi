@@ -15,8 +15,9 @@ jest.mock("./src/theme/systemScheme", () =>
 );
 
 // Yazı tipi yüklemesi jest'te hemen tamamlanır.
+// useFonts jest.fn: yükleme hatası yolu için testte mockReturnValueOnce kullanılabilir.
 jest.mock("expo-font", () => ({
-  useFonts: () => [true, null],
+  useFonts: jest.fn(() => [true, null]),
   isLoaded: () => true,
 }));
 
