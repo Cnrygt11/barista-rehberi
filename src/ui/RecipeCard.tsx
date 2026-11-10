@@ -1,9 +1,10 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 
 import type { Recipe } from "@/content/types";
 import { useLang } from "@/i18n/LanguageProvider";
-import { ProfileDots } from "@/ui/ProfileDots";
-import { colors, radius, spacing, typography } from "@/ui/theme";
+import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { ProfileMeter } from "@/ui/ProfileMeter";
+import { spacing } from "@/ui/theme";
 
 interface Props {
   recipe: Recipe;
@@ -12,40 +13,57 @@ interface Props {
 
 export function RecipeCard({ recipe, onPress }: Props) {
   const { t, loc } = useLang();
+  const { c } = useTheme();
+  const styles = useStyles();
   const { profile } = recipe;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      android_ripple={{ color: c.track }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
       <View style={styles.body}>
-        <Text style={styles.name}>{loc(recipe.name)}</Text>
-        <View style={styles.profile}>
-          <ProfileDots label={t.profile.strength} value={profile.strength} />
-          <ProfileDots label={t.profile.sweetness} value={profile.sweetness} />
-          <ProfileDots label={t.profile.milkiness} value={profile.milkiness} />
+        <View>
+          <Text style={styles.name}>{loc(recipe.name)}</Text>
+          <Text style={styles.difficulty}>{t.difficulty[recipe.difficulty]}</Text>
         </View>
-        <Text style={styles.difficulty}>{t.difficulty[recipe.difficulty]}</Text>
+        <View style={styles.serving}>
+          <Text style={styles.number}>{recipe.servingMl}</Text>
+          <Text style={styles.unit}>ml</Text>
+        </View>
+        <View style={styles.profile}>
+          <ProfileMeter label={t.profile.strength} value={profile.strength} />
+          <ProfileMeter label={t.profile.sweetness} value={profile.sweetness} />
+          <ProfileMeter label={t.profile.milkiness} value={profile.milkiness} />
+        </View>
       </View>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+// Fotoğraf kartın içine 8 birim gömülür; kart köşesi 20, fotoğraf köşesi 14.
+const useStyles = makeStyles(({ c, type }) => ({
   card: {
     flex: 1,
-    backgroundColor: colors.milk,
-    borderRadius: radius.md,
+    padding: spacing.sm,
+    borderRadius: 20,
     overflow: "hidden",
-    borderWidth: 1,
-    borderColor: colors.caramel,
+    backgroundColor: c.surface,
   },
   pressed: { opacity: 0.85 },
-  photo: { width: "100%", height: 120, backgroundColor: colors.caramel },
-  body: { padding: spacing.sm + 4, gap: spacing.sm },
-  name: { ...typography.cardTitle, color: colors.espresso },
+  photo: { width: "100%", height: 110, borderRadius: 14, backgroundColor: c.track },
+  body: {
+    paddingHorizontal: spacing.xs,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+    gap: spacing.sm,
+  },
+  name: { ...type.cardTitle, color: c.text },
+  difficulty: { ...type.caption, color: c.textMuted },
+  serving: { flexDirection: "row", alignItems: "baseline", gap: spacing.xs },
+  number: { ...type.number, color: c.number },
+  unit: { ...type.unit, color: c.number },
   profile: { gap: spacing.xs },
-  difficulty: { ...typography.caption, color: colors.espresso },
-});
+}));

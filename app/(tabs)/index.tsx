@@ -1,18 +1,21 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
 import { filterRecipes } from "@/domain/filter";
 import { useLang } from "@/i18n/LanguageProvider";
+import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { RecipeCard } from "@/ui/RecipeCard";
 import { TagFilterBar } from "@/ui/TagFilterBar";
-import { colors, radius, spacing, typography } from "@/ui/theme";
+import { spacing } from "@/ui/theme";
 
 export default function KesfetScreen() {
   const { t } = useLang();
+  const { c } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
@@ -35,7 +38,7 @@ export default function KesfetScreen() {
       numColumns={2}
       testID="kesfet-liste"
       style={styles.list}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.md }]}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}
       columnWrapperStyle={styles.column}
       ListHeaderComponent={
         <View style={styles.header}>
@@ -49,7 +52,8 @@ export default function KesfetScreen() {
           <Pressable
             onPress={() => setSelected(new Set())}
             accessibilityRole="button"
-            style={styles.clear}
+            android_ripple={{ color: c.textMuted }}
+            style={({ pressed }) => [styles.clear, pressed && styles.pressed]}
           >
             <Text style={styles.clearText}>{t.kesfet.clearFilters}</Text>
           </Pressable>
@@ -69,21 +73,23 @@ export default function KesfetScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  list: { flex: 1 },
+const useStyles = makeStyles(({ c, type }) => ({
+  list: { flex: 1, backgroundColor: c.bg },
   content: { padding: spacing.md, gap: spacing.md },
   column: { gap: spacing.md },
   spacer: { flex: 1 },
-  header: { gap: spacing.md, marginBottom: spacing.xs },
-  title: { ...typography.title, color: colors.espresso },
-  empty: { alignItems: "center", gap: spacing.md, paddingVertical: spacing.xl },
-  emptyText: { ...typography.body, color: colors.espresso },
+  header: { gap: spacing.md, marginBottom: spacing.sm },
+  title: { ...type.display, color: c.text },
+  empty: { alignItems: "flex-start", gap: spacing.md, paddingVertical: spacing.lg },
+  emptyText: { ...type.displaySmall, color: c.text },
   clear: {
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.espresso,
+    borderRadius: 999,
+    overflow: "hidden",
+    backgroundColor: c.selected,
   },
-  clearText: { ...typography.body, fontWeight: "700", color: colors.milk },
-});
+  pressed: { opacity: 0.85 },
+  clearText: { ...type.cardTitle, color: c.onSelected },
+}));

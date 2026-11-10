@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getRecipe } from "@/content/recipes";
 import { useLang } from "@/i18n/LanguageProvider";
 import { MethodSelector } from "@/ui/MethodSelector";
-import { ProfileDots } from "@/ui/ProfileDots";
+import { ProfileMeter } from "@/ui/ProfileMeter";
 import { RequirementList } from "@/ui/RequirementList";
 import { colors, radius, spacing, typography } from "@/ui/theme";
 
@@ -65,9 +65,9 @@ export default function DetayScreen() {
         </View>
         <Text style={styles.description}>{loc(recipe.description)}</Text>
         <View style={styles.profile}>
-          <ProfileDots label={t.profile.strength} value={profile.strength} />
-          <ProfileDots label={t.profile.sweetness} value={profile.sweetness} />
-          <ProfileDots label={t.profile.milkiness} value={profile.milkiness} />
+          <ProfileMeter label={t.profile.strength} value={profile.strength} />
+          <ProfileMeter label={t.profile.sweetness} value={profile.sweetness} />
+          <ProfileMeter label={t.profile.milkiness} value={profile.milkiness} />
         </View>
         <Text style={styles.serving}>{`${t.detay.serving}: ${recipe.servingMl} ml`}</Text>
         <MethodSelector methods={recipe.methods} selectedId={method.id} onSelect={setMethodId} />
