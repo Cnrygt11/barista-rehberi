@@ -7,6 +7,7 @@ import PagerView from "react-native-pager-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SceneCanvas } from "@/animation/SceneCanvas";
+import { SceneFontsProvider } from "@/animation/SceneFonts";
 import type { AnimationSpec } from "@/animation/types";
 import { getRecipe } from "@/content/recipes";
 import type { TimerState } from "@/domain/timer";
@@ -67,19 +68,21 @@ export default function AdimScreen() {
 
   if (finished) {
     return (
-      <View
-        testID="adim-bitis"
-        style={[styles.closing, { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg }]}
-      >
-        <View style={styles.closingScene}>
-          <SceneCanvas spec={CLOSING_SCENE} active />
+      <SceneFontsProvider>
+        <View
+          testID="adim-bitis"
+          style={[styles.closing, { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg }]}
+        >
+          <View style={styles.closingScene}>
+            <SceneCanvas spec={CLOSING_SCENE} active />
+          </View>
+          <View style={styles.closingText}>
+            <Text style={styles.closingTitle}>{t.bitis.title}</Text>
+            <Text style={styles.closingName}>{loc(recipe.name)}</Text>
+          </View>
+          <Button label={t.bitis.back} onPress={goBack} minHeight={48} />
         </View>
-        <View style={styles.closingText}>
-          <Text style={styles.closingTitle}>{t.bitis.title}</Text>
-          <Text style={styles.closingName}>{loc(recipe.name)}</Text>
-        </View>
-        <Button label={t.bitis.back} onPress={goBack} minHeight={48} />
-      </View>
+      </SceneFontsProvider>
     );
   }
 
@@ -90,6 +93,7 @@ export default function AdimScreen() {
   const last = index === steps.length - 1;
 
   return (
+    <SceneFontsProvider>
     <View testID="adim-ekran" style={[styles.screen, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topBar}>
         <Pressable
@@ -151,6 +155,7 @@ export default function AdimScreen() {
         </View>
       </View>
     </View>
+    </SceneFontsProvider>
   );
 }
 

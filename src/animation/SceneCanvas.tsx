@@ -1,5 +1,3 @@
-import { BigShouldersDisplay_700Bold, BigShouldersDisplay_900Black } from "@expo-google-fonts/big-shoulders-display";
-import { InstrumentSans_500Medium } from "@expo-google-fonts/instrument-sans";
 import {
   Canvas,
   Circle,
@@ -11,8 +9,6 @@ import {
   RoundedRect,
   Skia,
   Text,
-  matchFont,
-  useFont,
   vec,
   type SkFont,
 } from "@shopify/react-native-skia";
@@ -24,6 +20,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import type { Palette } from "@/theme/palette";
 import { TYPE } from "@/theme/typography";
+import { useSceneFonts } from "./SceneFonts";
 import { composeScene, useScenePlayback } from "./useScenePlayback";
 import { COUNTER_UNIT } from "./types";
 import type { AnimationSpec, LiquidId, SceneState } from "./types";
@@ -395,13 +392,6 @@ function svgPath(d: string) {
   return Skia.Path.MakeFromSVGString(d) ?? d;
 }
 
-/** Font yüklenemezse (ya da yüklenene kadar) sistem yazı tipi. */
-function useSceneFont(source: number, size: number, weight: "bold" | "500"): SkFont {
-  const loaded = useFont(source, size);
-  const fallback = useMemo(() => matchFont({ fontSize: size, fontWeight: weight }), [size, weight]);
-  return loaded ?? fallback;
-}
-
 /**
  * Adımın "ölçü fişi" sahnesi: düz renkli kesit, ölçek, sayaç ve katman adları.
  * memo: zamanlayıcı tikinde prop'ları değişmeyen sahne yeniden çizilmez.
@@ -444,9 +434,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
   const interior = useMemo(() => svgPath(v.interior), [v]);
   const cover = useMemo(() => (v.cover ? svgPath(v.cover) : null), [v]);
 
-  const numberFont = useSceneFont(BigShouldersDisplay_900Black, TYPE.hero.fontSize, "bold");
-  const unitFont = useSceneFont(BigShouldersDisplay_700Bold, TYPE.unit.fontSize, "bold");
-  const labelFont = useSceneFont(InstrumentSans_500Medium, TYPE.caption.fontSize, "500");
+  const { number: numberFont, unit: unitFont, label: labelFont } = useSceneFonts();
 
   // Yapı (sayaç var mı, hangi süsler) spec'ten bir kez çıkar; değerler karede türetilir.
   const hasCounter = useMemo(() => sceneAt(spec, 1, ctx).counter !== undefined, [spec, ctx]);

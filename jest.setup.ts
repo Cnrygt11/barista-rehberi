@@ -50,7 +50,7 @@ jest.mock("@shopify/react-native-skia", () => {
     LinearGradient: Null,
     vec: (x = 0, y = x) => ({ x, y }),
     Skia: { Path: { MakeFromSVGString: (svg: string) => ({ svg }) } },
-    useFont: () => null,
+    useFont: jest.fn(() => null), // çağrı sayısı testte okunur (SceneFonts.test)
     matchFont: () => ({ getTextWidth: () => 0 }),
   };
 });
