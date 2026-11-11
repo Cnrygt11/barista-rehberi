@@ -43,8 +43,10 @@ const bgOf = (el: { props: { style?: unknown } }) =>
 /** Sayfa sırasıyla her sahnenin Canvas'ının şimdiye kadarki çizim sayısı. */
 const sceneRenders = () =>
   screen
-    .getAllByTestId(/^scene/)
-    .map((scene) => within(scene).getByTestId("skia-canvas").props.renders as number);
+    // Yer tutucu ekran okuyucudan gizli: sorgu gizlileri de saymalı.
+    .getAllByTestId(/^scene(-static)?$|^scene-placeholder$/, { includeHiddenElements: true })
+    // Yer tutucunun Canvas'ı yok: hiç çizilmez.
+    .map((scene) => within(scene).queryByTestId("skia-canvas")?.props.renders ?? 0);
 
 beforeEach(() => setDeviceLanguage("tr"));
 afterEach(() => jest.useRealTimers());
@@ -83,4 +85,34 @@ test("Adım Modu açıkken sistem teması değişince sayfalar koyu paleti kulla
   await act(async () => setSystemScheme("dark"));
   expect(bgOf(screen.getByTestId("adim-ekran"))).toBe(PALETTES.dark.bg);
   expect(bgOf(screen.getAllByTestId(/^scene/)[0])).toBe(PALETTES.dark.surface);
+});
+
+const openFrench = () => renderRouter("./app", { initialUrl: "/kahve/french-press/adim" });
+const sceneCount = () => screen.queryAllByTestId(/^scene(-static)?$/).length;
+const placeholderCount = () => screen.queryAllByTestId("scene-placeholder", { includeHiddenElements: true }).length;
+
+test("yalnızca görünen sayfa ve komşuları sahne çizer", async () => {
+  await openFrench();
+  // 5 adım, görünen 0: sahneler 0 ve 1
+  expect(sceneCount()).toBe(2);
+  expect(placeholderCount()).toBe(3);
+  await fireEvent.press(screen.getByRole("button", { name: "İleri" }));
+  await fireEvent.press(screen.getByRole("button", { name: "İleri" }));
+  // görünen 2: sahneler 1, 2 ve 3
+  expect(sceneCount()).toBe(3);
+  expect(placeholderCount()).toBe(2);
+});
+
+test("hapla uzak sayfaya atlayınca sahne çizilir ve baştan oynar", async () => {
+  await openFrench();
+  for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByRole("button", { name: "İleri" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Başlat" })); // 4. adım (zamanlayıcı)
+  for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByRole("button", { name: "Geri" }));
+  // görünen 0: 3. sayfa uzakta, yer tutucu
+  expect(sceneCount()).toBe(2);
+  await fireEvent.press(screen.getByLabelText(CHIP));
+  // görünen 3: sayfa 2, 3, 4 sahne çizer; 3. sayfanın sahnesi var
+  expect(sceneCount()).toBe(3);
+  expect(placeholderCount()).toBe(2);
+  expect(screen.getAllByTestId(/^scene(-static)?$/).length).toBe(3);
 });

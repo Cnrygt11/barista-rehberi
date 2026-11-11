@@ -3,6 +3,7 @@ import { memo, useRef } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { SceneCanvas } from "@/animation/SceneCanvas";
+import { SCENE_H, SCENE_W } from "@/animation/vessels";
 import { useReduceMotion } from "@/animation/reducedMotion";
 import type { Step } from "@/content/types";
 import { pause, remainingMs, reset, resume, start, type TimerState } from "@/domain/timer";
@@ -17,6 +18,8 @@ interface StepPageProps {
   number: number;
   total: number;
   active: boolean;
+  /** Sahne yalnızca görünen sayfada ve komşularında çizilir; uzaktakinde aynı boyda yer tutucu durur. */
+  renderScene: boolean;
   timer?: TimerState;
   /** Yalnızca `timer` varken verilir: zamanlayıcısız sayfa tikte yeniden çizilmez. */
   now?: number;
@@ -24,7 +27,7 @@ interface StepPageProps {
 }
 
 /** Tek adım: sahne, iri adım numarası, talimat, ipucu ve zamanlayıcı. */
-export const StepPage = memo(function StepPage({ step, number, total, active, timer, now, onTimer }: StepPageProps) {
+export const StepPage = memo(function StepPage({ step, number, total, active, renderScene, timer, now, onTimer }: StepPageProps) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -40,14 +43,23 @@ export const StepPage = memo(function StepPage({ step, number, total, active, ti
   return (
     <ScrollView contentContainerStyle={styles.pageContent}>
       <View>
-        <SceneCanvas
-          spec={step.animation}
-          timerSec={step.timerSec}
-          active={active}
-          externalProgress={externalProgress}
-          onReplayRef={replayRef}
-        />
-        {canReplay && (
+        {renderScene ? (
+          <SceneCanvas
+            spec={step.animation}
+            timerSec={step.timerSec}
+            active={active}
+            externalProgress={externalProgress}
+            onReplayRef={replayRef}
+          />
+        ) : (
+          <View
+            testID="scene-placeholder"
+            style={styles.placeholder}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          />
+        )}
+        {renderScene && canReplay && (
           <Pressable
             onPress={() => replayRef.current?.()}
             accessibilityRole="button"
@@ -99,6 +111,8 @@ const useStyles = makeStyles(({ c, type }) => ({
     borderRadius: 22,
     overflow: "hidden",
   },
+  // SceneCanvas kartıyla aynı ölçü, köşe ve zemin: sayfa düzeni değişmez
+  placeholder: { backgroundColor: c.surface, borderRadius: 20, aspectRatio: SCENE_W / SCENE_H },
   replay: { position: "absolute", right: spacing.sm, bottom: spacing.sm, backgroundColor: c.bg },
   stepNo: { flexDirection: "row", alignItems: "baseline", gap: spacing.xs, marginTop: spacing.sm },
   stepNumber: { ...type.numberSmall, color: c.number },

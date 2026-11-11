@@ -94,67 +94,68 @@ export default function AdimScreen() {
 
   return (
     <SceneFontsProvider>
-    <View testID="adim-ekran" style={[styles.screen, { paddingTop: insets.top + spacing.sm }]}>
-      <View style={styles.topBar}>
-        <Pressable
-          onPress={goBack}
-          accessibilityRole="button"
-          accessibilityLabel={t.adim.close}
-          android_ripple={{ color: c.track }}
-          style={({ pressed }) => [styles.circle, styles.closeButton, pressed && styles.pressed]}
-        >
-          <Ionicons name="close" size={24} color={c.text} />
-        </Pressable>
-        <View style={styles.progress}>
-          <StepProgress count={steps.length} index={index} />
-        </View>
-        {chip && (
-          <TimerChip remainingMs={chip.remainingMs} done={chip.done} onPress={() => goTo(chip.index)} />
-        )}
-      </View>
-
-      <PagerView
-        ref={pager}
-        style={styles.pager}
-        initialPage={0}
-        onPageSelected={(e) => setIndex(e.nativeEvent.position)}
-      >
-        {steps.map((step, i) => (
-          <View key={i} style={styles.page} collapsable={false}>
-            <StepPage
-              step={step}
-              number={i + 1}
-              total={steps.length}
-              active={i === index}
-              timer={clock.timers[i]}
-              now={clock.timers[i] ? clock.now : undefined}
-              onTimer={onTimers[i]}
-            />
+      <View testID="adim-ekran" style={[styles.screen, { paddingTop: insets.top + spacing.sm }]}>
+        <View style={styles.topBar}>
+          <Pressable
+            onPress={goBack}
+            accessibilityRole="button"
+            accessibilityLabel={t.adim.close}
+            android_ripple={{ color: c.track }}
+            style={({ pressed }) => [styles.circle, styles.closeButton, pressed && styles.pressed]}
+          >
+            <Ionicons name="close" size={24} color={c.text} />
+          </Pressable>
+          <View style={styles.progress}>
+            <StepProgress count={steps.length} index={index} />
           </View>
-        ))}
-      </PagerView>
-
-      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
-        {index > 0 && (
-          <Button label={t.adim.prev} onPress={() => goTo(index - 1)} variant="secondary" minHeight={48} />
-        )}
-        <View style={styles.footerMain}>
-          {last ? (
-            <Button
-              label={t.adim.done}
-              onPress={() => {
-                stopAll();
-                setFinished(true);
-              }}
-              minHeight={48}
-              fullWidth
-            />
-          ) : (
-            <Button label={t.adim.next} onPress={() => goTo(index + 1)} minHeight={48} fullWidth />
+          {chip && (
+            <TimerChip remainingMs={chip.remainingMs} done={chip.done} onPress={() => goTo(chip.index)} />
           )}
         </View>
+
+        <PagerView
+          ref={pager}
+          style={styles.pager}
+          initialPage={0}
+          onPageSelected={(e) => setIndex(e.nativeEvent.position)}
+        >
+          {steps.map((step, i) => (
+            <View key={i} style={styles.page} collapsable={false}>
+              <StepPage
+                step={step}
+                number={i + 1}
+                total={steps.length}
+                active={i === index}
+                renderScene={Math.abs(i - index) <= 1}
+                timer={clock.timers[i]}
+                now={clock.timers[i] ? clock.now : undefined}
+                onTimer={onTimers[i]}
+              />
+            </View>
+          ))}
+        </PagerView>
+
+        <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+          {index > 0 && (
+            <Button label={t.adim.prev} onPress={() => goTo(index - 1)} variant="secondary" minHeight={48} />
+          )}
+          <View style={styles.footerMain}>
+            {last ? (
+              <Button
+                label={t.adim.done}
+                onPress={() => {
+                  stopAll();
+                  setFinished(true);
+                }}
+                minHeight={48}
+                fullWidth
+              />
+            ) : (
+              <Button label={t.adim.next} onPress={() => goTo(index + 1)} minHeight={48} fullWidth />
+            )}
+          </View>
+        </View>
       </View>
-    </View>
     </SceneFontsProvider>
   );
 }
