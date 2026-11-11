@@ -18,6 +18,7 @@
 - **Ortam (2026-11-11'den itibaren):**
   - Çalışma VS Code'da, Claude Code doğrudan kullanıcının Windows bilgisayarında (proje klasöründe) çalışır. Telefon Android, Expo Go (SDK 58) kullanılıyor.
   - Typecheck ve testler doğrudan proje klasöründe koşar: `npx tsc --noEmit` ve `npm test`.
+  - **Dikkat:** Jest, çalışma yolu küçük harfli sürücüyle (`c:\…`) başlarsa bazı modülleri iki kez yükler; 12 ekran testi "Cannot read properties of null (reading 'useState')" ile kalır. Testler PowerShell'de önce `Set-Location 'C:\Users\acer\Desktop\barista-rehberi'` (büyük `C:`) yapılarak koşulur. Tam suite ~150 sn.
   - Telefonda test için kullanıcı `npx expo start` çalıştırır.
   - `git commit -a` kullanılmaz; dosyalar adıyla eklenir.
 
