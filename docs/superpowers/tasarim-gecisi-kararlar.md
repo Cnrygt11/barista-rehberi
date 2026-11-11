@@ -1,6 +1,6 @@
 # Tasarım Geçişi "Bar Tezgâhı" — Kararlar ve Ertelenenler
 
-- **Dal:** `tasarim-gecisi` (b865a3b..f92ca20), GitHub'a gönderildi. Telefonda doğrulama bekliyor.
+- **Dal:** `tasarim-gecisi` (b865a3b..c0ae968), main'e birleşti ve GitHub'a gönderildi. Telefonda doğrulama bekliyor.
 - **Testler:** 20 suite, 141 test (83 eski + 58 yeni). `tsc` temiz. Soğuk ve sıcak çalıştırma geçti.
 
 ## Yürütme sırasında verilen kararlar
