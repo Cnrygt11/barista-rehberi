@@ -53,6 +53,25 @@ export function getItem(id: string): Item | undefined {
   return ITEMS.find((item) => item.id === id);
 }
 
+/**
+ * Envanter ekranının bölümleri: önce ekipman, sonra malzeme kategorileri,
+ * her grupta sözlükteki ilk görünüş sırasıyla. Temel öğeler yok.
+ * `key` dilden bağımsızdır (category.en).
+ */
+export function inventorySections(): { key: string; category: LocalizedText; items: Item[] }[] {
+  const sections = new Map<string, { key: string; category: LocalizedText; items: Item[] }>();
+  for (const kind of ["equipment", "ingredient"] as const) {
+    for (const item of ITEMS) {
+      if (item.kind !== kind || item.basic) continue;
+      const key = item.category.en;
+      const section = sections.get(key) ?? { key, category: item.category, items: [] };
+      section.items.push(item);
+      sections.set(key, section);
+    }
+  }
+  return [...sections.values()];
+}
+
 export function isBasic(id: string): boolean {
   return getItem(id)?.basic === true;
 }

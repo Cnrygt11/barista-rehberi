@@ -1,4 +1,4 @@
-import { isBasic, ITEMS } from "../items";
+import { inventorySections, isBasic, ITEMS } from "../items";
 import { BARISTA_PATH } from "../path";
 import { getRecipe, RECIPES } from "../recipes";
 import { validateCatalog } from "../validate";
@@ -28,5 +28,24 @@ test.each(["espresso", "french-press"])("%s: terazi isteğe bağlı ve ipucu var
   expect(method.steps[0].tip).toEqual({
     tr: "Terazin yoksa: 1 ölçü kaşığı yaklaşık 7 g.",
     en: "No scale? One coffee scoop is about 7 g.",
+  });
+});
+
+describe("inventorySections", () => {
+  test("önce ekipman kategorileri, sözlük sırasıyla", () =>
+    expect(inventorySections().map((s) => s.key)).toEqual([
+      "Coffee machines",
+      "Brewing gear",
+      "Accessories",
+      "Coffee",
+      "Dairy",
+      "Sweeteners",
+      "Other",
+    ]));
+
+  test("temel öğeler yok", () => {
+    const ids = inventorySections().flatMap((s) => s.items.map((i) => i.id));
+    for (const id of ["su", "fincan", "bardak"]) expect(ids).not.toContain(id);
+    expect(ids).toHaveLength(ITEMS.length - 3);
   });
 });
