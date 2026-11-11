@@ -54,6 +54,21 @@ test("alışveriş butonu üç durum", async () => {
   await fireEvent.press(screen.getByRole("button", { name: "Alışveriş listesini aç" }));
   await waitFor(() => expect(screen).toHavePathname("/mutfagim"));
   expect(screen.getByRole("checkbox", { name: "Süt" })).toBeTruthy();
+  expect(
+    screen.getByRole("radio", { name: /^Alışveriş/ }).props.accessibilityState,
+  ).toMatchObject({ checked: true });
+});
+
+test("listeyi açmak mevcut sekmelere döner, yığına yeni sekme eklemez", async () => {
+  const app = await renderRouter("./app");
+  await fireEvent.press(screen.getAllByText("Latte")[0]);
+  await waitFor(() => expect(screen).toHavePathname("/kahve/latte"));
+  await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Alışveriş listesini aç" }));
+
+  await waitFor(() => expect(screen).toHavePathname("/mutfagim"));
+  const root = app.getRouterState()!.routes[0].state!;
+  expect(root.routes.map((r) => r.name)).toEqual(["(tabs)"]);
 });
 
 test("eksik yoksa alışveriş butonu yok", async () => {

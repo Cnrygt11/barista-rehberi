@@ -89,7 +89,8 @@ export default function DetayScreen() {
             <Button
               label={t.detay.openList}
               variant="secondary"
-              onPress={() => router.push("/mutfagim?gorunum=alisveris")}
+              // Yığına yeni sekme eklemeden mevcut sekmelere dönülür; Detay yığından çıkar.
+              onPress={() => router.dismissTo("/mutfagim?gorunum=alisveris")}
               fullWidth
             />
           ) : (
