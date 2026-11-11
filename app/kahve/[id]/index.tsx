@@ -8,7 +8,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getRecipe } from "@/content/recipes";
 import { useLang } from "@/i18n/LanguageProvider";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { Button } from "@/ui/Button";
 import { MethodSelector } from "@/ui/MethodSelector";
+import { NotFound } from "@/ui/NotFound";
 import { ProfileMeter } from "@/ui/ProfileMeter";
 import { RequirementList } from "@/ui/RequirementList";
 import { spacing } from "@/ui/theme";
@@ -28,22 +30,7 @@ export default function DetayScreen() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   if (!recipe) {
-    return (
-      <View
-        testID="detay-bulunamadi"
-        style={[styles.notFound, { paddingTop: insets.top + spacing.lg }]}
-      >
-        <Text style={styles.notFoundText}>{t.detay.notFound}</Text>
-        <Pressable
-          onPress={goBack}
-          accessibilityRole="button"
-          android_ripple={{ color: c.textMuted }}
-          style={({ pressed }) => [styles.notFoundButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.notFoundButtonText}>{t.detay.back}</Text>
-        </Pressable>
-      </View>
-    );
+    return <NotFound testID="detay-bulunamadi" onBack={goBack} />;
   }
 
   const method = recipe.methods.find((m) => m.id === methodId) ?? recipe.methods[0];
@@ -89,16 +76,14 @@ export default function DetayScreen() {
         </View>
         <MethodSelector methods={recipe.methods} selectedId={method.id} onSelect={setMethodId} />
         <RequirementList method={method} />
-        <Pressable
+        <Button
+          label={t.detay.start}
           onPress={() =>
             router.push({ pathname: "/kahve/[id]/adim", params: { id: recipe.id, yontem: method.id } })
           }
-          accessibilityRole="button"
-          android_ripple={{ color: c.textMuted }}
-          style={({ pressed }) => [styles.startButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.startButtonText}>{t.detay.start}</Text>
-        </Pressable>
+          minHeight={52}
+          fullWidth
+        />
       </View>
     </ScrollView>
   );
@@ -130,31 +115,4 @@ const useStyles = makeStyles(({ c, type }) => ({
   number: { ...type.numberSmall, color: c.number },
   statLabel: { ...type.label, color: c.textMuted },
   profile: { gap: spacing.sm },
-  notFound: {
-    flex: 1,
-    alignItems: "flex-start",
-    gap: spacing.md,
-    padding: spacing.md,
-    backgroundColor: c.bg,
-  },
-  notFoundText: { ...type.displaySmall, color: c.text },
-  notFoundButton: {
-    minHeight: 44,
-    justifyContent: "center",
-    paddingHorizontal: spacing.lg,
-    borderRadius: 999,
-    overflow: "hidden",
-    backgroundColor: c.selected,
-  },
-  notFoundButtonText: { ...type.cardTitle, color: c.onSelected },
-  startButton: {
-    minHeight: 52,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: spacing.lg,
-    borderRadius: 999,
-    overflow: "hidden",
-    backgroundColor: c.selected,
-  },
-  startButtonText: { ...type.cardTitle, color: c.onSelected },
 }));

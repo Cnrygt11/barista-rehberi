@@ -1,8 +1,9 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { remainingMs, formatClock, type TimerState } from "@/domain/timer";
 import { useLang } from "@/i18n/LanguageProvider";
-import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { makeStyles } from "@/theme/ThemeProvider";
+import { Button } from "@/ui/Button";
 import { spacing } from "@/ui/theme";
 
 interface Props {
@@ -17,7 +18,6 @@ interface Props {
 /** Adım zamanlayıcısı: durum dışarıda tutulur, burası yalnızca çizer. */
 export function TimerBlock({ state, now, onStart, onPause, onResume, onReset }: Props) {
   const { t } = useLang();
-  const { c } = useTheme();
   const styles = useStyles();
 
   const primary =
@@ -36,24 +36,10 @@ export function TimerBlock({ state, now, onStart, onPause, onResume, onReset }: 
       </Text>
       <View style={styles.actions}>
         {primary && (
-          <Pressable
-            onPress={primary.onPress}
-            accessibilityRole="button"
-            android_ripple={{ color: c.track }}
-            style={({ pressed }) => [styles.pill, styles.primary, pressed && styles.pressed]}
-          >
-            <Text style={[styles.label, styles.primaryText]}>{primary.label}</Text>
-          </Pressable>
+          <Button label={primary.label} onPress={primary.onPress} compact />
         )}
         {state.status !== "idle" && (
-          <Pressable
-            onPress={onReset}
-            accessibilityRole="button"
-            android_ripple={{ color: c.textMuted }}
-            style={({ pressed }) => [styles.pill, styles.secondary, pressed && styles.pressed]}
-          >
-            <Text style={[styles.label, styles.secondaryText]}>{t.timer.reset}</Text>
-          </Pressable>
+          <Button label={t.timer.reset} onPress={onReset} variant="secondary" on="surface" compact />
         )}
       </View>
     </View>
@@ -72,17 +58,4 @@ const useStyles = makeStyles(({ c, type }) => ({
   },
   time: { ...type.number, color: c.number },
   actions: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  pill: {
-    minHeight: 44,
-    justifyContent: "center",
-    paddingHorizontal: spacing.md,
-    borderRadius: 999,
-    overflow: "hidden",
-  },
-  primary: { backgroundColor: c.selected },
-  secondary: { backgroundColor: c.track },
-  pressed: { opacity: 0.85 },
-  label: { ...type.label },
-  primaryText: { color: c.onSelected },
-  secondaryText: { color: c.text },
 }));

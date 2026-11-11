@@ -26,6 +26,8 @@ import { alertTimerDone } from "@/feedback/alert";
 import { useLang } from "@/i18n/LanguageProvider";
 import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { Button } from "@/ui/Button";
+import { NotFound } from "@/ui/NotFound";
 import { StepProgress } from "@/ui/StepProgress";
 import { TimerBlock } from "@/ui/TimerBlock";
 import { TimerChip } from "@/ui/TimerChip";
@@ -165,12 +167,7 @@ export default function AdimScreen() {
   };
 
   if (!recipe || !method) {
-    return (
-      <View style={[styles.notFound, { paddingTop: insets.top + spacing.lg }]}>
-        <Text style={styles.notFoundText}>{t.detay.notFound}</Text>
-        <Pill label={t.detay.back} onPress={goBack} primary />
-      </View>
-    );
+    return <NotFound onBack={goBack} />;
   }
 
   if (finished) {
@@ -186,7 +183,7 @@ export default function AdimScreen() {
           <Text style={styles.closingTitle}>{t.bitis.title}</Text>
           <Text style={styles.closingName}>{loc(recipe.name)}</Text>
         </View>
-        <Pill label={t.bitis.back} onPress={goBack} primary />
+        <Button label={t.bitis.back} onPress={goBack} minHeight={48} />
       </View>
     );
   }
@@ -239,19 +236,22 @@ export default function AdimScreen() {
       </PagerView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
-        {index > 0 && <Pill label={t.adim.prev} onPress={() => goTo(index - 1)} />}
+        {index > 0 && (
+          <Button label={t.adim.prev} onPress={() => goTo(index - 1)} variant="secondary" minHeight={48} />
+        )}
         <View style={styles.footerMain}>
           {last ? (
-            <Pill
+            <Button
               label={t.adim.done}
               onPress={() => {
                 stopAll();
                 setFinished(true);
               }}
-              primary
+              minHeight={48}
+              fullWidth
             />
           ) : (
-            <Pill label={t.adim.next} onPress={() => goTo(index + 1)} primary />
+            <Button label={t.adim.next} onPress={() => goTo(index + 1)} minHeight={48} fullWidth />
           )}
         </View>
       </View>
@@ -334,22 +334,6 @@ function StepPage({ step, number, total, active, timer, now, onTimer }: StepPage
   );
 }
 
-/** Tam yuvarlak buton: birincil `selected`, ikincil `surface` zeminli. */
-function Pill({ label, onPress, primary = false }: { label: string; onPress(): void; primary?: boolean }) {
-  const { c } = useTheme();
-  const styles = useStyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      android_ripple={{ color: primary ? c.textMuted : c.track }}
-      style={({ pressed }) => [styles.pill, primary ? styles.pillPrimary : styles.pillSecondary, pressed && styles.pressed]}
-    >
-      <Text style={[styles.pillText, { color: primary ? c.onSelected : c.text }]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const useStyles = makeStyles(({ c, type }) => ({
   screen: { flex: 1, backgroundColor: c.bg },
   topBar: {
@@ -389,17 +373,6 @@ const useStyles = makeStyles(({ c, type }) => ({
   tipText: { ...type.body, color: c.textMuted, flex: 1 },
   footer: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   footerMain: { flex: 1 },
-  pill: {
-    minHeight: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    borderRadius: 999,
-    overflow: "hidden",
-  },
-  pillPrimary: { backgroundColor: c.selected },
-  pillSecondary: { backgroundColor: c.surface },
-  pillText: { ...type.cardTitle },
   pressed: { opacity: 0.85 },
   closing: {
     flex: 1,
@@ -413,12 +386,4 @@ const useStyles = makeStyles(({ c, type }) => ({
   closingText: { alignItems: "center", gap: spacing.xs },
   closingTitle: { ...type.display, color: c.text, textAlign: "center" },
   closingName: { ...type.cardTitle, color: c.textMuted, textAlign: "center" },
-  notFound: {
-    flex: 1,
-    alignItems: "flex-start",
-    gap: spacing.md,
-    padding: spacing.md,
-    backgroundColor: c.bg,
-  },
-  notFoundText: { ...type.displaySmall, color: c.text },
 }));

@@ -1,20 +1,20 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
 import { filterRecipes } from "@/domain/filter";
 import { useLang } from "@/i18n/LanguageProvider";
-import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { makeStyles } from "@/theme/ThemeProvider";
+import { Button } from "@/ui/Button";
 import { RecipeCard } from "@/ui/RecipeCard";
 import { TagFilterBar } from "@/ui/TagFilterBar";
 import { spacing } from "@/ui/theme";
 
 export default function KesfetScreen() {
   const { t } = useLang();
-  const { c } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -49,14 +49,7 @@ export default function KesfetScreen() {
       ListEmptyComponent={
         <View style={styles.empty}>
           <Text style={styles.emptyText}>{t.kesfet.empty}</Text>
-          <Pressable
-            onPress={() => setSelected(new Set())}
-            accessibilityRole="button"
-            android_ripple={{ color: c.textMuted }}
-            style={({ pressed }) => [styles.clear, pressed && styles.pressed]}
-          >
-            <Text style={styles.clearText}>{t.kesfet.clearFilters}</Text>
-          </Pressable>
+          <Button label={t.kesfet.clearFilters} onPress={() => setSelected(new Set())} />
         </View>
       }
       renderItem={({ item }) =>
@@ -82,14 +75,4 @@ const useStyles = makeStyles(({ c, type }) => ({
   title: { ...type.display, color: c.text },
   empty: { alignItems: "flex-start", gap: spacing.md, paddingVertical: spacing.lg },
   emptyText: { ...type.displaySmall, color: c.text },
-  clear: {
-    minHeight: 44,
-    justifyContent: "center",
-    paddingHorizontal: spacing.lg,
-    borderRadius: 999,
-    overflow: "hidden",
-    backgroundColor: c.selected,
-  },
-  pressed: { opacity: 0.85 },
-  clearText: { ...type.cardTitle, color: c.onSelected },
 }));
