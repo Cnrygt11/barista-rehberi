@@ -6,8 +6,8 @@
   - Aşama 1 — İskelet (65f5f58..04e6f70). Kararlar ve ertelenenler: `docs/superpowers/asama-1-kararlar.md`
   - Aşama 1b — Çok dil (64d1626..f5b3ab5). Kararlar ve ertelenenler: `docs/superpowers/asama-1b-kararlar.md`
   - Kullanıcı ikisini de telefonda (Expo Go) doğruladı.
-  - Tasarım geçişi "Bar tezgâhı": main'e birleşti (b865a3b..c0ae968). Kararlar ve ertelenenler: `docs/superpowers/tasarim-gecisi-kararlar.md`. Telefonda kontrol bekleniyor.
-- **Ardından:** Aşama 2 (animasyon sistemi, Adım Modu).
+  - Tasarım geçişi "Bar tezgâhı": main'e birleşti (b865a3b..c0ae968). Kararlar ve ertelenenler: `docs/superpowers/tasarim-gecisi-kararlar.md`. Kullanıcı telefonda doğruladı (2026-11-11): iki dil, iki tema, Türkçe karakterler sorunsuz.
+- **Sıradaki iş:** Aşama 2 (animasyon sistemi, Adım Modu). Önce `superpowers:brainstorming`, sonra `superpowers:writing-plans`.
 - **Kalıcı kural:** Aşama 1b'den sonra yazılan her kullanıcı metni ve tarif metni baştan iki dilli (`tr` + `en`) yazılır (AGENTS.md kuralları).
 - **Yürütme yöntemi:** Subagent-driven (kullanıcının seçimi). Kullanıcı aşamalar arasında durmadan devam edilmesini istiyor; kontrol listeleri işi durdurmadan iletilir.
 - **Dil:** Kullanıcıyla Türkçe konuşulur.
