@@ -1,32 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRef, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useMemo, useRef, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import PagerView from "react-native-pager-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SceneCanvas } from "@/animation/SceneCanvas";
-import { useReduceMotion } from "@/animation/reducedMotion";
 import type { AnimationSpec } from "@/animation/types";
 import { getRecipe } from "@/content/recipes";
-import type { Step } from "@/content/types";
-import {
-  pause,
-  remainingMs,
-  reset,
-  resume,
-  start,
-  type TimerState,
-} from "@/domain/timer";
+import type { TimerState } from "@/domain/timer";
 import { useStepTimers } from "@/domain/useStepTimers";
 import { useLang } from "@/i18n/LanguageProvider";
-import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
 import { NotFound } from "@/ui/NotFound";
+import { StepPage } from "@/ui/StepPage";
 import { StepProgress } from "@/ui/StepProgress";
-import { TimerBlock } from "@/ui/TimerBlock";
 import { TimerChip } from "@/ui/TimerChip";
 import { spacing } from "@/ui/theme";
 
@@ -58,6 +48,11 @@ export default function AdimScreen() {
   const [finished, setFinished] = useState(false);
   const pager = useRef<PagerView>(null);
   const { clock, chip, update, stopAll } = useStepTimers(steps, index);
+  // Sayfa başına sabit geri çağrı: memo'lu sayfalar yalnızca kendi zamanlayıcıları değişince çizilir.
+  const onTimers = useMemo(
+    () => steps.map((_, i) => (change: (s: TimerState, now: number) => TimerState) => update(i, change)),
+    [steps, update],
+  );
 
   // Detay'a döner; derin linkle açıldıysa Detay'ı (kahve yoksa Keşfet'i) açar.
   const goBack = () => {
@@ -95,7 +90,7 @@ export default function AdimScreen() {
   const last = index === steps.length - 1;
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + spacing.sm }]}>
+    <View testID="adim-ekran" style={[styles.screen, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topBar}>
         <Pressable
           onPress={goBack}
@@ -128,8 +123,8 @@ export default function AdimScreen() {
               total={steps.length}
               active={i === index}
               timer={clock.timers[i]}
-              now={clock.now}
-              onTimer={(change) => update(i, change)}
+              now={clock.timers[i] ? clock.now : undefined}
+              onTimer={onTimers[i]}
             />
           </View>
         ))}
@@ -159,81 +154,6 @@ export default function AdimScreen() {
   );
 }
 
-interface StepPageProps {
-  step: Step;
-  number: number;
-  total: number;
-  active: boolean;
-  timer: TimerState | undefined;
-  now: number;
-  onTimer(change: (s: TimerState, now: number) => TimerState): void;
-}
-
-/** Tek adım: sahne, iri adım numarası, talimat, ipucu ve zamanlayıcı. */
-function StepPage({ step, number, total, active, timer, now, onTimer }: StepPageProps) {
-  const { t, loc } = useLang();
-  const { c } = useTheme();
-  const styles = useStyles();
-  const reduce = useReduceMotion();
-  const replayRef = useRef<(() => void) | null>(null);
-
-  // timer sahnesinin halkası zamanlayıcıyı izler; başlamadıysa 0.
-  const followsTimer = step.animation.type === "timer" && timer !== undefined;
-  const externalProgress = followsTimer ? 1 - remainingMs(timer, now) / timer.totalMs : undefined;
-  // Statik ya da zamanlayıcıyı izleyen sahnede tekrar oynatılacak bir şey yok.
-  const canReplay = !reduce && !followsTimer;
-
-  return (
-    <ScrollView contentContainerStyle={styles.pageContent}>
-      <View>
-        <SceneCanvas
-          spec={step.animation}
-          timerSec={step.timerSec}
-          active={active}
-          externalProgress={externalProgress}
-          onReplayRef={replayRef}
-        />
-        {canReplay && (
-          <Pressable
-            onPress={() => replayRef.current?.()}
-            accessibilityRole="button"
-            accessibilityLabel={t.adim.replay}
-            android_ripple={{ color: c.track }}
-            style={({ pressed }) => [styles.circle, styles.replay, pressed && styles.pressed]}
-          >
-            <Ionicons name="refresh" size={22} color={c.text} />
-          </Pressable>
-        )}
-      </View>
-
-      <View style={styles.stepNo} accessible accessibilityLabel={format(t.adim.stepOf, { n: number, total })}>
-        <Text style={styles.stepNumber}>{number}</Text>
-        <Text style={styles.stepTotal}>/ {total}</Text>
-      </View>
-
-      <Text style={styles.instruction}>{loc(step.text)}</Text>
-
-      {step.tip && (
-        <View style={styles.tip} accessible accessibilityLabel={`${t.adim.tip}: ${loc(step.tip)}`}>
-          <Ionicons name="bulb-outline" size={20} color={c.textMuted} />
-          <Text style={styles.tipText}>{loc(step.tip)}</Text>
-        </View>
-      )}
-
-      {timer && (
-        <TimerBlock
-          state={timer}
-          now={now}
-          onStart={() => onTimer(start)}
-          onPause={() => onTimer(pause)}
-          onResume={() => onTimer(resume)}
-          onReset={() => onTimer(reset)}
-        />
-      )}
-    </ScrollView>
-  );
-}
-
 const useStyles = makeStyles(({ c, type }) => ({
   screen: { flex: 1, backgroundColor: c.bg },
   topBar: {
@@ -255,22 +175,6 @@ const useStyles = makeStyles(({ c, type }) => ({
   progress: { flex: 1 },
   pager: { flex: 1 },
   page: { flex: 1 },
-  pageContent: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.lg },
-  // sahne kartı surface; buton ondan bg ile ayrışır
-  replay: { position: "absolute", right: spacing.sm, bottom: spacing.sm, backgroundColor: c.bg },
-  stepNo: { flexDirection: "row", alignItems: "baseline", gap: spacing.xs, marginTop: spacing.sm },
-  stepNumber: { ...type.numberSmall, color: c.number },
-  stepTotal: { ...type.label, color: c.textMuted },
-  instruction: { ...type.bodyLarge, color: c.text },
-  tip: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: 16,
-    backgroundColor: c.surface,
-  },
-  tipText: { ...type.body, color: c.textMuted, flex: 1 },
   footer: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   footerMain: { flex: 1 },
   pressed: { opacity: 0.85 },

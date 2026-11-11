@@ -16,7 +16,7 @@ import {
   vec,
   type SkFont,
 } from "@shopify/react-native-skia";
-import { useCallback, useEffect, useMemo, type MutableRefObject } from "react";
+import { memo, useCallback, useEffect, useMemo, type MutableRefObject } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import { useDerivedValue, useSharedValue, type SharedValue } from "react-native-reanimated";
 
@@ -402,8 +402,11 @@ function useSceneFont(source: number, size: number, weight: "bold" | "500"): SkF
   return loaded ?? fallback;
 }
 
-/** Adımın "ölçü fişi" sahnesi: düz renkli kesit, ölçek, sayaç ve katman adları. */
-export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplayRef }: Props) {
+/**
+ * Adımın "ölçü fişi" sahnesi: düz renkli kesit, ölçek, sayaç ve katman adları.
+ * memo: zamanlayıcı tikinde prop'ları değişmeyen sahne yeniden çizilmez.
+ */
+export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, externalProgress, onReplayRef }: Props) {
   const { t } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -549,7 +552,7 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
       </Canvas>
     </View>
   );
-}
+});
 
 const useStyles = makeStyles(({ c }) => ({
   card: {

@@ -1,0 +1,117 @@
+import { Ionicons } from "@expo/vector-icons";
+import { memo, useRef } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+
+import { SceneCanvas } from "@/animation/SceneCanvas";
+import { useReduceMotion } from "@/animation/reducedMotion";
+import type { Step } from "@/content/types";
+import { pause, remainingMs, reset, resume, start, type TimerState } from "@/domain/timer";
+import { useLang } from "@/i18n/LanguageProvider";
+import { format } from "@/strings/format";
+import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { TimerBlock } from "@/ui/TimerBlock";
+import { spacing } from "@/ui/theme";
+
+interface StepPageProps {
+  step: Step;
+  number: number;
+  total: number;
+  active: boolean;
+  timer?: TimerState;
+  /** Yalnızca `timer` varken verilir: zamanlayıcısız sayfa tikte yeniden çizilmez. */
+  now?: number;
+  onTimer: (change: (s: TimerState, now: number) => TimerState) => void;
+}
+
+/** Tek adım: sahne, iri adım numarası, talimat, ipucu ve zamanlayıcı. */
+export const StepPage = memo(function StepPage({ step, number, total, active, timer, now, onTimer }: StepPageProps) {
+  const { t, loc } = useLang();
+  const { c } = useTheme();
+  const styles = useStyles();
+  const reduce = useReduceMotion();
+  const replayRef = useRef<(() => void) | null>(null);
+
+  // timer sahnesinin halkası zamanlayıcıyı izler; başlamadıysa 0.
+  const followsTimer = step.animation.type === "timer" && timer !== undefined && now !== undefined;
+  const externalProgress = followsTimer ? 1 - remainingMs(timer, now) / timer.totalMs : undefined;
+  // Statik ya da zamanlayıcıyı izleyen sahnede tekrar oynatılacak bir şey yok.
+  const canReplay = !reduce && !followsTimer;
+
+  return (
+    <ScrollView contentContainerStyle={styles.pageContent}>
+      <View>
+        <SceneCanvas
+          spec={step.animation}
+          timerSec={step.timerSec}
+          active={active}
+          externalProgress={externalProgress}
+          onReplayRef={replayRef}
+        />
+        {canReplay && (
+          <Pressable
+            onPress={() => replayRef.current?.()}
+            accessibilityRole="button"
+            accessibilityLabel={t.adim.replay}
+            android_ripple={{ color: c.track }}
+            style={({ pressed }) => [styles.circle, styles.replay, pressed && styles.pressed]}
+          >
+            <Ionicons name="refresh" size={22} color={c.text} />
+          </Pressable>
+        )}
+      </View>
+
+      <View style={styles.stepNo} accessible accessibilityLabel={format(t.adim.stepOf, { n: number, total })}>
+        <Text style={styles.stepNumber}>{number}</Text>
+        <Text style={styles.stepTotal}>/ {total}</Text>
+      </View>
+
+      <Text style={styles.instruction}>{loc(step.text)}</Text>
+
+      {step.tip && (
+        <View style={styles.tip} accessible accessibilityLabel={`${t.adim.tip}: ${loc(step.tip)}`}>
+          <Ionicons name="bulb-outline" size={20} color={c.textMuted} />
+          <Text style={styles.tipText}>{loc(step.tip)}</Text>
+        </View>
+      )}
+
+      {timer && now !== undefined && (
+        <TimerBlock
+          state={timer}
+          now={now}
+          onStart={() => onTimer(start)}
+          onPause={() => onTimer(pause)}
+          onResume={() => onTimer(resume)}
+          onReset={() => onTimer(reset)}
+        />
+      )}
+    </ScrollView>
+  );
+});
+
+const useStyles = makeStyles(({ c, type }) => ({
+  pageContent: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.lg },
+  // sahne kartı surface; buton ondan bg ile ayrışır
+  circle: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 22,
+    overflow: "hidden",
+  },
+  replay: { position: "absolute", right: spacing.sm, bottom: spacing.sm, backgroundColor: c.bg },
+  stepNo: { flexDirection: "row", alignItems: "baseline", gap: spacing.xs, marginTop: spacing.sm },
+  stepNumber: { ...type.numberSmall, color: c.number },
+  stepTotal: { ...type.label, color: c.textMuted },
+  instruction: { ...type.bodyLarge, color: c.text },
+  tip: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: 16,
+    backgroundColor: c.surface,
+  },
+  tipText: { ...type.body, color: c.textMuted, flex: 1 },
+  pressed: { opacity: 0.85 },
+}));

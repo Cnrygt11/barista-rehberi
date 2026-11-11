@@ -27,11 +27,18 @@ jest.mock("expo-splash-screen", () => ({
 }));
 
 // Skia jest'te çizmez: Canvas düz View, çizim bileşenleri boş.
+// Canvas her örneğin kaç kez çizildiğini `renders` prop'unda taşır (testID "skia-canvas").
 jest.mock("@shopify/react-native-skia", () => {
+  const React = require("react");
   const { View } = require("react-native");
   const Null = () => null;
+  function Canvas(props: object) {
+    const renders = React.useRef(0);
+    renders.current += 1;
+    return React.createElement(View, { ...props, testID: "skia-canvas", renders: renders.current });
+  }
   return {
-    Canvas: View,
+    Canvas,
     // Group çocuklarını çizer: alt bileşenlerin türetilmiş değerleri testte de koşar
     Group: ({ children }: { children?: unknown }) => children ?? null,
     Path: jest.fn(Null), // çağrıları testte okunur (ör. akış kaynağı)
