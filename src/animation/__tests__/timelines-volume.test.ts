@@ -48,12 +48,8 @@ describe("yardımcılar", () => {
 });
 
 describe("kayıt", () => {
-  test("11 tipin hepsi kayıtta; Task 4 tipleri şimdilik null", () => {
-    for (const type of ANIMATION_TYPES) {
-      const part = getPart(type);
-      if (type in SPECS) expect(part).not.toBeNull();
-      else expect(part).toBeNull();
-    }
+  test("11 tipin hepsi kayıtlı", () => {
+    for (const type of ANIMATION_TYPES) expect(getPart(type)).not.toBeNull();
   });
   test("bilinmeyen ve prototip adları null", () => {
     expect(getPart("dance")).toBeNull();
@@ -227,9 +223,6 @@ describe("ice", () => {
 describe("hata durumları", () => {
   test("bilinmeyen tip boş sahne", () => {
     expect(sceneAt({ type: "dance", vessel: "cup" } as any, 1)).toEqual({ vessel: "cup", layers: [] });
-  });
-  test("Task 4 tipi henüz boş sahne", () => {
-    expect(sceneAt({ type: "steam", vessel: "moka" }, 0.5)).toEqual({ vessel: "moka", layers: [] });
   });
   test("bilinmeyen kap cup'a düşer", () => {
     expect(sceneAt({ type: "dance", vessel: "bucket" } as any, 1)).toEqual({ vessel: "cup", layers: [] });

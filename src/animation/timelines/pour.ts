@@ -8,6 +8,11 @@ const BASE_TOTAL = 0.25;
 const TARGET_HEIGHT = 0.55;
 const STREAM_END = 0.85;
 
+function isHot(liquid: string): boolean {
+  "worklet";
+  return liquid !== "grounds" && liquid !== "ice";
+}
+
 export const pourPart: Part<PourSpec> = {
   durationMs: 3000,
   timeline(spec, progress) {
@@ -29,12 +34,13 @@ export const pourPart: Part<PourSpec> = {
         x: 0.5,
       };
     }
+    // sıcak sıvılardan hafif, yavaş buhar: akış bitince belirir, döngüye aynı yoğunlukla geçer
+    if (isHot(spec.params.liquid)) state.steam = 0.2 * easeInOut(segment(p, STREAM_END, 1));
     return state;
   },
   idle(spec, t) {
     "worklet";
-    // sıcak sıvılardan hafif, yavaş buhar
-    const hot = spec.params.liquid !== "grounds" && spec.params.liquid !== "ice";
+    const hot = isHot(spec.params.liquid);
     return hot ? { steam: 0.2 + 0.08 * Math.sin(t * 1.3) } : {};
   },
 };

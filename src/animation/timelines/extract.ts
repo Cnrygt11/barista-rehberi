@@ -17,7 +17,10 @@ export const extractPart: Part<ExtractSpec> = {
     // crema sona doğru, espresso dolarken üstte oluşur
     const crema = CREMA_HEIGHT * easeInOut(segment(p, 0.5, 0.95));
     const layers = stack(["espresso"], [ESPRESSO_HEIGHT * rise], { liquid: "crema", height: crema });
-    const state: ReturnType<Part<ExtractSpec>["timeline"]> = { vessel: spec.vessel, layers, counter: counterAt(spec, p) };
+    const state: ReturnType<Part<ExtractSpec>["timeline"]> = { vessel: spec.vessel, layers, counter: counterAt(spec, p),
+      // buhar sonda belirir ve döngünün başlangıç yoğunluğuna (0.25) ulaşır
+      steam: 0.25 * easeInOut(segment(p, 0.85, 1)),
+    };
     if (p < STREAM_END) {
       const surface = layers.length > 0 ? layers[layers.length - 1].to : 0;
       state.stream = {

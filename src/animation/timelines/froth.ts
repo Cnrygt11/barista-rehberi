@@ -14,11 +14,12 @@ export const frothPart: Part<FrothSpec> = {
     const p = clamp01(progress);
     const foam = FOAM_HEIGHT * easeInOut(segment(p, 0.05, 0.9));
     // kabarcıklar köpük oluşurken yoğunlaşır, sonda yatışır
-    const bubbles = easeInOut(segment(p, 0, 0.4)) * (1 - 0.6 * easeInOut(segment(p, 0.85, 1)));
+    const bubbles = easeInOut(segment(p, 0, 0.4)) * (1 - 0.65 * easeInOut(segment(p, 0.85, 1)));
     return {
       vessel: spec.vessel,
       layers: stack(["milk"], [MILK_HEIGHT], { liquid: "foam", height: foam }),
       bubbles,
+      steam: 0.2 * easeInOut(segment(p, 0.85, 1)),
       counter: counterAt(spec, p),
     };
   },

@@ -7,23 +7,28 @@ import { extractPart } from "./extract";
 import { frothPart } from "./froth";
 import { icePart } from "./ice";
 import { pourPart } from "./pour";
+import { steamPart } from "./steam";
+import { stirPart } from "./stir";
+import { drizzlePart } from "./drizzle";
+import { pressPart } from "./press";
+import { grindPart } from "./grind";
+import { timerPart } from "./timer";
 
 export type { Part, SceneContext } from "./helpers";
 export * from "./helpers";
 
-/** Task 4 parçaları kayda eklenene kadar null. */
-const PARTS: Record<AnimationType, Part<any> | null> = {
+const PARTS: Record<AnimationType, Part<any>> = {
   pour: pourPart,
   extract: extractPart,
   froth: frothPart,
   bloom: bloomPart,
   ice: icePart,
-  steam: null,
-  stir: null,
-  drizzle: null,
-  press: null,
-  grind: null,
-  timer: null,
+  steam: steamPart,
+  stir: stirPart,
+  drizzle: drizzlePart,
+  press: pressPart,
+  grind: grindPart,
+  timer: timerPart,
 };
 
 export function getPart(type: string): Part<AnimationSpec> | null {

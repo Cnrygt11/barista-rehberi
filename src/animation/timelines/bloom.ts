@@ -21,7 +21,8 @@ export const bloomPart: Part<BloomSpec> = {
     const state: ReturnType<Part<BloomSpec>["timeline"]> = {
       vessel: spec.vessel,
       layers,
-      bubbles: easeInOut(segment(p, 0.3, 0.9)),
+      // kabarcıklar tepe yapıp döngünün başlangıç yoğunluğuna (0.45) yatışır
+      bubbles: easeInOut(segment(p, 0.3, 0.9)) * (1 - 0.55 * easeInOut(segment(p, 0.9, 1))),
       counter: counterAt(spec, p),
     };
     if (p < STREAM_END) {

@@ -1,0 +1,136 @@
+import { ANIMATION_TYPES } from "../types";
+import type { AnimationSpec, SceneState } from "../types";
+import { getPart, sceneAt } from "../timelines";
+import { expectValidScene } from "./timeline-invariants";
+
+const PROGRESS = [0, 0.25, 0.5, 0.75, 1];
+
+const MOTION: Record<string, AnimationSpec> = {
+  steam: { type: "steam", vessel: "cup", params: { base: ["espresso", "milk"] } },
+  stir: { type: "stir", vessel: "glass", params: { base: ["espresso", "milk"] } },
+  drizzle: { type: "drizzle", vessel: "cup", params: { liquid: "chocolate", base: ["milk"] } },
+  press: { type: "press", vessel: "frenchPress", params: { base: ["brewedCoffee"] } },
+  grind: { type: "grind", vessel: "grinder", params: { amount: 18 } },
+  timer: { type: "timer", vessel: "v60", params: { base: ["brewedCoffee"] } },
+};
+
+const ALL: Record<string, AnimationSpec> = {
+  pour: { type: "pour", vessel: "cup", params: { liquid: "milk", amount: 200, base: ["espresso"] } },
+  extract: { type: "extract", vessel: "machine", params: { amount: 36 } },
+  froth: { type: "froth", vessel: "pitcher", params: { amount: 200 } },
+  bloom: { type: "bloom", vessel: "v60", params: { amount: 60 } },
+  ice: { type: "ice", vessel: "glass", params: { base: ["espresso"] } },
+  ...MOTION,
+};
+
+describe.each(Object.keys(MOTION))("%s geçerli sahne", (type) => {
+  const spec = MOTION[type];
+  test("ilerlemelerde geçerli, süre 2000–4000 ms, saf", () => {
+    PROGRESS.forEach((p) => expectValidScene(sceneAt(spec, p, { timerSec: 240 })));
+    const d = getPart(type)!.durationMs;
+    expect(d).toBeGreaterThanOrEqual(2000);
+    expect(d).toBeLessThanOrEqual(4000);
+    expect(sceneAt(spec, 0.37)).toEqual(sceneAt(spec, 0.37));
+  });
+  test("aralık dışı ilerleme kırpılır, kap spec'ten gelir", () => {
+    expect(sceneAt(spec, -2)).toEqual(sceneAt(spec, 0));
+    expect(sceneAt(spec, 9)).toEqual(sceneAt(spec, 1));
+    expect(sceneAt(spec, 0.5).vessel).toBe(spec.vessel);
+  });
+  test("idle katman eklemez ve yoğunluklar 0..1", () => {
+    for (const t of [0, 0.7, 1.9, 5, 123.4]) {
+      const idle = getPart(type)!.idle(spec, t);
+      expect(idle).not.toHaveProperty("layers");
+      for (const v of [idle.steam, idle.bubbles]) {
+        if (v !== undefined) {
+          expect(v).toBeGreaterThanOrEqual(0);
+          expect(v).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+});
+
+test("11 tipin hepsi kayıtlı", () => {
+  ANIMATION_TYPES.forEach((t) => expect(getPart(t)).not.toBeNull());
+});
+
+describe("grind", () => {
+  const spec = MOTION.grind;
+  test("1'de alt hazne kahve tozuyla dolu, sayaç 18 g", () => {
+    const end = sceneAt(spec, 1);
+    expect(end.layers[end.layers.length - 1].liquid).toBe("grounds");
+    expect(end.layers[end.layers.length - 1].to).toBeGreaterThan(0.5);
+    expect(end.counter).toEqual({ value: 18, unit: "g" });
+  });
+  test("kol döner: spin artar; toz 0'da yok", () => {
+    expect(sceneAt(spec, 0.25).spin!).toBeLessThan(sceneAt(spec, 0.75).spin!);
+    expect(sceneAt(spec, 0).layers).toEqual([]);
+  });
+});
+
+describe("press", () => {
+  test("piston 0'da 0, 1'de 1, monoton", () => {
+    const s = MOTION.press;
+    expect(sceneAt(s, 0).piston).toBe(0);
+    expect(sceneAt(s, 1).piston).toBe(1);
+    expect(sceneAt(s, 0.3).piston!).toBeLessThanOrEqual(sceneAt(s, 0.6).piston!);
+  });
+});
+
+describe("drizzle", () => {
+  test("1'de tam çizgi, 0'da yok", () => {
+    expect(sceneAt(MOTION.drizzle, 1).drizzle).toBe(1);
+    expect(sceneAt(MOTION.drizzle, 0).drizzle).toBe(0);
+  });
+});
+
+describe("stir", () => {
+  test("kaşık açısı 0.5'te 0'dan farklı", () => {
+    expect(Math.abs(sceneAt(MOTION.stir, 0.5).spoon!)).toBeGreaterThan(0.1);
+  });
+});
+
+describe("steam", () => {
+  test("1'de buhar > 0", () => {
+    expect(sceneAt(MOTION.steam, 1).steam!).toBeGreaterThan(0);
+  });
+});
+
+describe("timer", () => {
+  const spec = MOTION.timer;
+  test("halka progress'i izler, sayaç kalan saniye", () => {
+    const s = sceneAt(spec, 0.25, { timerSec: 240 });
+    expect(s.ring).toBe(0.25);
+    expect(s.counter).toEqual({ value: 180, unit: "s" });
+  });
+  test("sayaç yukarı yuvarlanır, bitişte 0, kayan nokta sapması yok", () => {
+    expect(sceneAt(spec, 1, { timerSec: 240 }).counter).toEqual({ value: 0, unit: "s" });
+    expect(sceneAt(spec, 0, { timerSec: 240 }).counter!.value).toBe(240);
+    expect(sceneAt(spec, 0.1, { timerSec: 240 }).counter!.value).toBe(216);
+    expect(sceneAt(spec, 0.001, { timerSec: 90 }).counter!.value).toBe(90);
+  });
+  test("timerSec yoksa sayaç yok", () => {
+    expect(sceneAt(spec, 0.5).counter).toBeUndefined();
+  });
+  test("idle halkayı değiştirmez", () => {
+    expect(getPart("timer")!.idle(spec, 3)).not.toHaveProperty("ring");
+  });
+});
+
+describe("timeline(1) ile idle(0) süreklidir", () => {
+  const KEYS = ["steam", "bubbles", "spoon", "spin", "drizzle", "piston", "ring"] as const;
+  test.each(Object.keys(ALL))("%s: sürekli", (type) => {
+    const part = getPart(type)!;
+    const end: SceneState = sceneAt(ALL[type], 1, { timerSec: 240 });
+    const idle = part.idle(ALL[type], 0);
+    for (const k of KEYS) {
+      if (idle[k] !== undefined) expect(end[k] ?? 0).toBeCloseTo(idle[k]!, 5);
+    }
+  });
+  test("sıcak parçaların sonunda buhar idle'la aynı (pour sütle, froth, extract)", () => {
+    for (const type of ["pour", "froth", "extract"]) {
+      expect(sceneAt(ALL[type], 1).steam).toBeCloseTo(getPart(type)!.idle(ALL[type], 0).steam!, 5);
+    }
+  });
+});
