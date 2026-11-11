@@ -81,5 +81,6 @@ export interface SceneState {
   ring?: number; // 0..1 zamanlayıcı halkası
   spin?: number; // değirmen dönüş açısı
   bubbles?: number; // 0..1
+  blend?: number; // 0..1 katman sınırlarının yumuşaması (stir)
   counter?: { value: number; unit: CounterUnit };
 }

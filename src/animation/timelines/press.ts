@@ -21,6 +21,6 @@ export const pressPart: Part<PressSpec> = {
   },
   idle() {
     "worklet";
-    return {};
+    return { piston: 1 }; // piston aşağıda kalır
   },
 };

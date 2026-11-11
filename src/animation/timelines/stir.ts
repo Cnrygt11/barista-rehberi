@@ -1,4 +1,4 @@
-import { clamp01, stack } from "./helpers";
+import { clamp01, easeInOut, segment, stack } from "./helpers";
 import type { Part } from "./helpers";
 import type { AnimationSpec } from "../types";
 
@@ -16,10 +16,12 @@ export const stirPart: Part<StirSpec> = {
     const base = spec.params?.base && spec.params.base.length > 0 ? spec.params.base : (["espresso", "milk"] as const);
     // sinüs zarfı: kaşık yavaşça hızlanır, sonda sıfıra yatışır
     const spoon = SWING * Math.sin(Math.PI * TURNS * 2 * p) * Math.sin(Math.PI * p);
-    return { vessel: spec.vessel, layers: stack([...base], base.map(() => LEVEL / base.length)), spoon };
+    // katman sınırları kaşıkla birlikte yumuşar ve karışık kalır
+    const blend = easeInOut(segment(p, 0.1, 0.9));
+    return { vessel: spec.vessel, layers: stack([...base], base.map(() => LEVEL / base.length)), spoon, blend };
   },
   idle(_spec, t) {
     "worklet";
-    return { spoon: 0.08 * Math.sin(t * 1.4) };
+    return { spoon: 0.08 * Math.sin(t * 1.4), blend: 1 };
   },
 };

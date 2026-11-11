@@ -91,6 +91,27 @@ describe("stir", () => {
   });
 });
 
+describe("stir katman yumuşaması", () => {
+  const spec = MOTION.stir;
+  test("blend 0'da 0, ortada ara, 1'de 1; idle 1 tutar", () => {
+    expect(sceneAt(spec, 0).blend).toBe(0);
+    const mid = sceneAt(spec, 0.5).blend!;
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(1);
+    expect(sceneAt(spec, 1).blend).toBe(1);
+    expect(sceneAt(spec, 0.3).blend!).toBeLessThanOrEqual(sceneAt(spec, 0.6).blend!);
+    for (const t of [0, 2, 50]) expect(getPart("stir")!.idle(spec, t).blend).toBe(1);
+  });
+});
+
+describe("idle son değeri tutar (süreklilik boş değil)", () => {
+  test("press, drizzle, grind idle son değeri döndürür", () => {
+    expect(getPart("press")!.idle(MOTION.press, 4)).toEqual({ piston: 1 });
+    expect(getPart("drizzle")!.idle(MOTION.drizzle, 4)).toEqual({ drizzle: 1 });
+    expect(getPart("grind")!.idle(MOTION.grind, 4).spin).toBe(sceneAt(MOTION.grind, 1).spin);
+  });
+});
+
 describe("steam", () => {
   test("1'de buhar > 0", () => {
     expect(sceneAt(MOTION.steam, 1).steam!).toBeGreaterThan(0);
@@ -119,7 +140,7 @@ describe("timer", () => {
 });
 
 describe("timeline(1) ile idle(0) süreklidir", () => {
-  const KEYS = ["steam", "bubbles", "spoon", "spin", "drizzle", "piston", "ring"] as const;
+  const KEYS = ["steam", "bubbles", "spoon", "spin", "drizzle", "piston", "ring", "blend"] as const;
   test.each(Object.keys(ALL))("%s: sürekli", (type) => {
     const part = getPart(type)!;
     const end: SceneState = sceneAt(ALL[type], 1, { timerSec: 240 });

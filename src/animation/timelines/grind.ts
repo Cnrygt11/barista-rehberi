@@ -22,6 +22,6 @@ export const grindPart: Part<GrindSpec> = {
   },
   idle() {
     "worklet";
-    return {}; // kol durur
+    return { spin: 2 * Math.PI * TURNS }; // kol son açısında durur
   },
 };

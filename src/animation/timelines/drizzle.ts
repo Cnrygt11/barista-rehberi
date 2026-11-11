@@ -20,6 +20,6 @@ export const drizzlePart: Part<DrizzleSpec> = {
   },
   idle() {
     "worklet";
-    return {};
+    return { drizzle: 1 }; // çizgi tam kalır
   },
 };
