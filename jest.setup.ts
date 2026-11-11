@@ -52,3 +52,15 @@ jest.mock("@shopify/react-native-skia", () => {
 jest.mock("./src/animation/reducedMotion", () =>
   require("./src/test-utils/motionMocks").reducedMotionMock,
 );
+
+// Titreşim ve ses: gerçek donanım yok, çağrılar jest.fn.
+jest.mock("expo-haptics", () => ({
+  NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
+  ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  impactAsync: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock("expo-audio", () => ({
+  createAudioPlayer: jest.fn(() => ({ play: jest.fn(), remove: jest.fn() })),
+}));
