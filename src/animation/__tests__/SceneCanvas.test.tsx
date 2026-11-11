@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
 import { LanguageProvider } from "@/i18n/LanguageProvider";
@@ -84,6 +84,33 @@ describe("SceneCanvas", () => {
     await draw(<SceneCanvas spec={POUR} active onReplayRef={ref} />);
     expect(typeof ref.current).toBe("function");
     await act(async () => ref.current!());
+  });
+});
+
+describe("sahne boyutu", () => {
+  const scaleOf = (group: jest.SpyInstance) => {
+    const roots = group.mock.calls
+      .map(([props]) => val(props.transform) as { scale?: number }[] | undefined)
+      .filter((t) => Array.isArray(t) && t[0]?.scale !== undefined);
+    return roots[0]![0].scale;
+  };
+
+  test("Canvas'a onSize verilmez (Skia her karede ölçmesin)", async () => {
+    await draw(<SceneCanvas spec={POUR} active />);
+    // Skia taklidinde Canvas düz View: verilen prop'lar ana makinede görünür
+    const [canvas] = screen.getByTestId("scene").children as unknown as { props: object }[];
+    expect(canvas.props).not.toHaveProperty("onSize");
+  });
+
+  test("kart yerleşince sahne genişliğe göre ölçeklenir", async () => {
+    const skia = jest.requireMock<Record<string, unknown>>("@shopify/react-native-skia");
+    const group = jest.spyOn(skia, "Group" as never) as unknown as jest.SpyInstance;
+    await draw(<SceneCanvas spec={POUR} active />);
+    await act(async () => {
+      fireEvent(screen.getByTestId("scene"), "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 640, height: 480 } } });
+    });
+    expect(scaleOf(group)).toBe(2);
+    group.mockRestore();
   });
 });
 

@@ -16,8 +16,8 @@ import {
   vec,
   type SkFont,
 } from "@shopify/react-native-skia";
-import { useEffect, useMemo, type MutableRefObject } from "react";
-import { View } from "react-native";
+import { useCallback, useEffect, useMemo, type MutableRefObject } from "react";
+import { View, type LayoutChangeEvent } from "react-native";
 import { useDerivedValue, useSharedValue, type SharedValue } from "react-native-reanimated";
 
 import { useLang } from "@/i18n/LanguageProvider";
@@ -426,8 +426,16 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
 
   const labels = useDerivedValue(() => labelLayout(scene.value, inner));
 
-  const size = useSharedValue({ width: 0, height: 0 });
-  const transform = useDerivedValue(() => [{ scale: size.value.width / SCENE_W }]);
+  // Kart genişliği onLayout ile (yalnızca yerleşim değişince) alınır; Canvas onSize
+  // her karede measure() çağırır ve yerleşmemiş sayfalarda Reanimated uyarısı basar.
+  const width = useSharedValue(0);
+  const onLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      width.value = e.nativeEvent.layout.width;
+    },
+    [width],
+  );
+  const transform = useDerivedValue(() => [{ scale: width.value / SCENE_W }]);
 
   const body = useMemo(() => svgPath(v.body), [v]);
   const interior = useMemo(() => svgPath(v.interior), [v]);
@@ -457,12 +465,13 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
   return (
     <View
       style={styles.card}
+      onLayout={onLayout}
       accessible
       accessibilityRole="image"
       accessibilityLabel={t.adim.scene}
       testID={isStatic ? "scene-static" : "scene"}
     >
-      <Canvas style={styles.canvas} onSize={size}>
+      <Canvas style={styles.canvas}>
         <Group transform={transform}>
           <Path path={body} color={palette.vessel} />
 
