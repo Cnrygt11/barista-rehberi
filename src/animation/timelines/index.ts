@@ -17,7 +17,8 @@ import { timerPart } from "./timer";
 export type { Part, SceneContext } from "./helpers";
 export * from "./helpers";
 
-const PARTS: Record<AnimationType, Part<any>> = {
+/** Her tipin parçası kendi spec tipine bağlıdır. */
+export const PARTS: { [K in AnimationType]: Part<Extract<AnimationSpec, { type: K }>> } = {
   pour: pourPart,
   extract: extractPart,
   froth: frothPart,
@@ -33,7 +34,9 @@ const PARTS: Record<AnimationType, Part<any>> = {
 
 export function getPart(type: string): Part<AnimationSpec> | null {
   "worklet";
-  return Object.prototype.hasOwnProperty.call(PARTS, type) ? PARTS[type as AnimationType] : null;
+  if (!Object.prototype.hasOwnProperty.call(PARTS, type)) return null;
+  // Tek dar dönüşüm: çağıranlar tipi çalışma anında `spec.type` ile eşler.
+  return PARTS[type as AnimationType] as Part<AnimationSpec>;
 }
 
 /** Bilinmeyen kap `cup`a düşer. */

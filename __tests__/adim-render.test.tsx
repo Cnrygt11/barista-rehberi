@@ -58,12 +58,17 @@ test("zamanlayıcı tikinde zamanlayıcısız sayfaların sahnesi yeniden çizil
   jest.useFakeTimers();
   await open();
   await fireEvent.press(screen.getByRole("button", { name: "Başlat" }));
+  // Sahne penceresi görünen sayfanın komşularıyla sınırlı: orta sayfadayken
+  // üç sayfanın da gerçek sahnesi bağlıdır (yer tutucu kalmaz), zamanlayıcı çalışır.
+  await fireEvent.press(screen.getByRole("button", { name: "İleri" }));
   const before = sceneRenders();
   expect(before).toHaveLength(3);
+  expect(before.every((n) => n > 0)).toBe(true); // hiçbiri yer tutucu değil
   await advance(1000); // 4 tik
   const after = sceneRenders();
   expect(after[1] - before[1]).toBe(0);
   expect(after[2] - before[2]).toBe(0);
+  await fireEvent.press(screen.getByLabelText(CHIP));
   // memo zamanlayıcı göstergesini dondurmaz
   expect(screen.getByText("0:29")).toBeTruthy();
 });
