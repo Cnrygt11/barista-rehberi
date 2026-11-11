@@ -1,7 +1,7 @@
 # Aşama 2 — Animasyon Sistemi ve Adım Modu — Kararlar ve Ertelenenler
 
-- **Dal:** `asama-2` (47c920a..d1d40a0), GitHub'a gönderildi. Telefonda doğrulama bekliyor.
-- **Testler:** 30 suite, 473 test (141 eski + 332 yeni). `tsc` temiz. Soğuk (önbellek silinip gruplar hâlinde) ve sıcak çalıştırma geçti.
+- **Dal:** `asama-2` (47c920a..b2bfa3e), main'e birleşti ve GitHub'a gönderildi. Kullanıcı telefonda doğruladı (2026-11-11).
+- **Testler:** 30 suite, 478 test (141 eski + 337 yeni). `tsc` temiz. Soğuk (önbellek silinip gruplar hâlinde) ve sıcak çalıştırma geçti.
 - **Yeni paketler** (hepsi Expo Go SDK 58'de hazır): `@shopify/react-native-skia` 2.14.0, `react-native-pager-view` 9.0.7, `expo-haptics`, `expo-audio`, `expo-keep-awake`. `app.json` değişmedi.
 
 ## Yürütme sırasında verilen kararlar
@@ -15,6 +15,11 @@
 7. **Zamanlayıcı halkası** chemex, moka, aeropress ve makinede sağ üste taşındı, kaplarla çakışmasın diye.
 8. **Doğrulayıcı** `base` dizisinin en fazla 4 katman olmasını şart koşuyor (çizici 5 katmanı destekliyor).
 9. **Uygulama ön plana döndükten sonraki ilk zamanlayıcı kontrolü uyarı vermiyor.** Telefon arka planda zamanlayıcıyı durdurabildiği için, uygulama dışındayken dolan süre geri dönüşte yanlışlıkla zil çaldırmasın diye.
+
+## Telefonda bulunan ve düzeltilen hatalar
+
+1. **Reanimated `LayoutMetrics` uyarısı (944e3f9):** Skia `Canvas`'ın `onSize` seçeneği her karede `measure()` çağırıyordu; Adım Modu'nun ekranda olmayan sayfalarında ölçüm başarısız olup uyarı basıyordu. Sahne boyutu artık kartın `onLayout` olayından bir kez alınıyor.
+2. **Ekran geçişlerinde beyaz parlama (b2bfa3e):** Uygulamanın kök zemini hiç ayarlanmamıştı (Expo Go'da beyaz), ekranlar arası kayma animasyonunda açıkta kalıyordu. Kök zemin `expo-system-ui` ile temanın `bg` rengine bağlandı; `app.json`'a açılış için krem zemin eklendi. Hata ekran geçişleri ilk eklendiğinden beri vardı.
 
 ## Ertelenen küçük işler
 

@@ -7,7 +7,7 @@
   - Aşama 1b — Çok dil (64d1626..f5b3ab5). Kararlar ve ertelenenler: `docs/superpowers/asama-1b-kararlar.md`
   - Kullanıcı ikisini de telefonda (Expo Go) doğruladı.
   - Tasarım geçişi "Bar tezgâhı": main'e birleşti (b865a3b..c0ae968). Kararlar ve ertelenenler: `docs/superpowers/tasarim-gecisi-kararlar.md`. Kullanıcı telefonda doğruladı (2026-11-11): iki dil, iki tema, Türkçe karakterler sorunsuz.
-- **Aşama 2 — Animasyon sistemi ve Adım Modu:** `asama-2` dalında tamamlandı (47c920a..d1d40a0). Spec `docs/superpowers/specs/2026-11-11-asama-2-animasyon-design.md`, plan `docs/superpowers/plans/2026-11-11-asama-2-animasyon.md`. Kararlar ve ertelenenler: `docs/superpowers/asama-2-kararlar.md`. Kullanıcının telefonda kontrol etmesi ve birleştirme kararı bekleniyor.
+- **Aşama 2 — Animasyon sistemi ve Adım Modu:** main'e birleşti (47c920a..b2bfa3e). Spec `docs/superpowers/specs/2026-11-11-asama-2-animasyon-design.md`, plan `docs/superpowers/plans/2026-11-11-asama-2-animasyon.md`. Kararlar ve ertelenenler: `docs/superpowers/asama-2-kararlar.md`. Kullanıcı telefonda doğruladı (2026-11-11); telefonda bulunan iki hata (Reanimated LayoutMetrics uyarısı, ekran geçişlerinde beyaz parlama) düzeltildi.
 - **Ardından:** Aşama 3 (Mutfağım: envanter, yapılabilirlik, alışveriş listesi). Önce `superpowers:brainstorming`, sonra `superpowers:writing-plans`.
 - **Kalıcı kural:** Aşama 1b'den sonra yazılan her kullanıcı metni ve tarif metni baştan iki dilli (`tr` + `en`) yazılır (AGENTS.md kuralları).
 - **Yürütme yöntemi:** Subagent-driven (kullanıcının seçimi). Kullanıcı aşamalar arasında durmadan devam edilmesini istiyor; kontrol listeleri işi durdurmadan iletilir.
