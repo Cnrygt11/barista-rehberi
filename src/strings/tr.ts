@@ -38,6 +38,10 @@ export const tr = {
     notFound: "Kahve bulunamadı",
     back: "Geri dön",
     start: "Yapmaya başla",
+    have: "mutfağında var",
+    missing: "eksik",
+    addMissing: "Eksikleri listeye ekle",
+    openList: "Alışveriş listesini aç",
   },
   adim: {
     close: "Kapat",

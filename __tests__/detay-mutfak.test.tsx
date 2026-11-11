@@ -1,0 +1,75 @@
+import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+
+import { useUserStore } from "@/store/userStore";
+import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+
+// Depo render'dan önce act olmadan doldurulur: render öncesi act() ilk çizimi bozuyor.
+beforeEach(() => setDeviceLanguage("tr"));
+
+function own(...ids: string[]) {
+  for (const id of ids) useUserStore.getState().toggleInventory(id);
+}
+
+const selected = (name: string) =>
+  screen.getByRole("button", { name }).props.accessibilityState?.selected;
+
+test("varsayılan yöntem envantere en uygun olan", async () => {
+  own("moka-pot", "filtre-kahve", "sut", "sut-kopurtucu");
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(selected("Moka pot ile")).toBe(true);
+  expect(selected("Espresso makinesiyle")).toBe(false);
+});
+
+test("boş envanterde ilk yöntem", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(selected("Espresso makinesiyle")).toBe(true);
+});
+
+test("satır göstergeleri", async () => {
+  own("sut");
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(screen.getByLabelText("Süt, 200 ml, mutfağında var")).toBeTruthy();
+  expect(screen.getByLabelText("Espresso makinesi, eksik")).toBeTruthy();
+  expect(screen.getByLabelText("Fincan, mutfağında var")).toBeTruthy();
+  expect(screen.getByLabelText("Şeker, isteğe göre, isteğe bağlı, eksik")).toBeTruthy();
+});
+
+test("isteğe bağlı ekipman etiketi", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/espresso" });
+  expect(screen.getByLabelText("Terazi, isteğe bağlı, eksik")).toBeTruthy();
+});
+
+test("alışveriş butonu üç durum", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+
+  await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
+  expect(useUserStore.getState().shoppingList.items.map((i) => i.itemId)).toEqual([
+    "espresso-makinesi",
+    "sut-kopurtucu",
+    "kahve-cekirdegi",
+    "sut",
+  ]);
+  expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
+
+  await fireEvent.press(screen.getByRole("button", { name: "Alışveriş listesini aç" }));
+  await waitFor(() => expect(screen).toHavePathname("/mutfagim"));
+  expect(screen.getByRole("checkbox", { name: "Süt" })).toBeTruthy();
+});
+
+test("eksik yoksa alışveriş butonu yok", async () => {
+  own("french-press", "su-isiticisi", "kahve-degirmeni", "kahve-cekirdegi");
+  await renderRouter("./app", { initialUrl: "/kahve/french-press" });
+  expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Alışveriş listesini aç" })).toBeNull();
+});
+
+test("yöntem değişince göstergeler ve buton güncellenir", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
+  expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
+
+  await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
+
+  expect(screen.getByRole("button", { name: "Eksikleri listeye ekle" })).toBeTruthy();
+  expect(screen.getByLabelText("Moka pot, eksik")).toBeTruthy();
+});

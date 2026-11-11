@@ -40,6 +40,10 @@ export const en: Strings = {
     notFound: "Coffee not found",
     back: "Go back",
     start: "Start making",
+    have: "in your kitchen",
+    missing: "missing",
+    addMissing: "Add missing to list",
+    openList: "Open shopping list",
   },
   adim: {
     close: "Close",
