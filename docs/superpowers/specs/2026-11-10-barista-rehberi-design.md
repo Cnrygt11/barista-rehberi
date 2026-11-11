@@ -1,7 +1,7 @@
 # Barista Rehberi — Tasarım Dokümanı (Spec)
 
 - **Tarih:** 2026-11-10
-- **Durum:** Onaylandı (2026-11-10). Güncellemeler: §15 Çok dil eklendi, yerel depolama MMKV yerine `expo-sqlite/kv-store` (2026-11-10); tasarım geçişi "Bar tezgâhı" ve karanlık mod, bkz. `2026-11-11-tasarim-gecisi-design.md` (2026-11-11)
+- **Durum:** Onaylandı (2026-11-10). Aşama 2 ayrıntıları: `2026-11-11-asama-2-animasyon-design.md` (2026-11-11). Güncellemeler: §15 Çok dil eklendi, yerel depolama MMKV yerine `expo-sqlite/kv-store` (2026-11-10); tasarım geçişi "Bar tezgâhı" ve karanlık mod, bkz. `2026-11-11-tasarim-gecisi-design.md` (2026-11-11)
 - **Platform:** Android (ilk sürüm)
 
 ---
@@ -152,7 +152,8 @@ Alt menüde 4 sekme bulunur.
 - Her sayfada üstte animasyon sahnesi ve "tekrar oynat" butonu, altta talimat, varsa ipucu
 - `timerSec` olan adımlarda başlat/duraklat destekli zamanlayıcı. Süre bitince titreşim ve sesli uyarı verilir (uygulama açıkken).
 - Ekran bu modda kapanmaz.
-- Son sayfa: **"Yaptım! 🎉"** butonu, ardından kazanılan XP animasyonu, level atlama ve yeni rozet gösterimi. Kullanıcı "Yaptım"a basmadan çıkarsa kayıt yapılmaz.
+- Son sayfa: **"Yaptım! 🎉"** butonu, ardından kazanılan XP animasyonu, level atlama ve yeni rozet gösterimi. Kullanıcı "Yaptım"a basmadan çıkarsa kayıt yapılmaz. Aşama 2'de "Yaptım!" yalnızca "Afiyet olsun" kapanışını gösterir; kayıt ve XP Aşama 4'te eklenir.
+- Başka bir adımda çalışan zamanlayıcı varsa üst şeritte kalan süreyi gösteren bir hap görünür; dokununca o adıma dönülür (`2026-11-11-asama-2-animasyon-design.md` §6.3).
 
 ---
 
@@ -242,6 +243,7 @@ interface AnimationSpec {
   params?: Record<string, number | string>;  // tipe özel, tip güvenli alt türlerle
 }
 ```
+Uygulamada `AnimationSpec`, `type` alanına göre ayrışan tipli bir birleşimdir ve sıvılar `LiquidId` listesiyle sınırlıdır (`2026-11-11-asama-2-animasyon-design.md` §3).
 
 ### 6.2 Animasyon parçaları
 
@@ -262,7 +264,7 @@ interface AnimationSpec {
 ### 6.3 Davranış
 - Adım açılınca animasyon bir kez oynar, ardından hafif bir döngü durumuna geçer (örn. buhar). "Tekrar oynat" butonu baştan başlatır.
 - Tüm animasyonlar Reanimated paylaşımlı değerleriyle UI thread'de çalışır. Hedef, orta seviye Android cihazlarda 60 fps'tir.
-- **Animasyonları azalt** açıksa her sahnenin son karesi statik olarak çizilir.
+- **Animasyonları azalt** açıksa her sahnenin son karesi statik olarak çizilir. Bu bilgi yalnızca telefonun ayarından okunur; uygulamada ayrı bir ayar yoktur.
 - Bilinmeyen bir `type` gelirse uygulama çökmez, statik kap gösterilir. Bu durum ayrıca §11.1'deki tarif doğrulayıcı testiyle derleme öncesinde engellenir.
 
 ### 6.4 Görsel stil
@@ -270,6 +272,7 @@ interface AnimationSpec {
 - Yuvarlak hatlar, kalın olmayan konturlar, hafif iç gölgeler, "flat illustration" havası
 - Arayüz ve animasyonlar aynı paleti paylaşır (`src/ui/theme.ts`).
 - Arayüzün görsel dili ("Bar tezgâhı": Big Shoulders Display + Instrument Sans, iri rakamlar, kenarlıksız yüzeyler), koyu palet ve karanlık mod `2026-11-11-tasarim-gecisi-design.md`'de tanımlıdır. Animasyonlar bu bölümdeki "flat illustration" havasını korur.
+- Animasyon stili "Ölçü fişi": düz renk kesit, ölçek çentikleri, iri rakamlı sayaç ve katman adları; sıvı renkleri iki temalı (`2026-11-11-asama-2-animasyon-design.md` §4).
 
 ---
 

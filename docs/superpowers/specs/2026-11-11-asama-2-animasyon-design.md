@@ -1,7 +1,7 @@
 # Aşama 2 — Animasyon Sistemi ve Adım Modu — Tasarım Dokümanı (Spec)
 
 - **Tarih:** 2026-11-11
-- **Durum:** Taslak (kullanıcı incelemesi bekliyor)
+- **Durum:** Onaylandı (2026-11-11)
 - **Ana spec:** `docs/superpowers/specs/2026-11-10-barista-rehberi-design.md` (§4.6 Adım Modu, §6 Animasyon Sistemi, §14 Aşama 2). Görsel dil: `docs/superpowers/specs/2026-11-11-tasarim-gecisi-design.md`.
 - **Sıra:** Tasarım geçişinden (1c) sonra, Aşama 3'ten önce
 
