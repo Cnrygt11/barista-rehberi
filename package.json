@@ -52,6 +52,10 @@
   "jest": {
     "preset": "jest-expo",
     "testTimeout": 30000,
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/__tests__/timeline-invariants\\.ts$"
+    ],
     "moduleNameMapper": {
       "\\.(png|ttf)$": "<rootDir>/__mocks__/fileStub.js"
     },
