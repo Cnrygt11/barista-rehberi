@@ -49,7 +49,7 @@ export function TimerBlock({ state, now, onStart, onPause, onResume, onReset }: 
           <Pressable
             onPress={onReset}
             accessibilityRole="button"
-            android_ripple={{ color: c.track }}
+            android_ripple={{ color: c.textMuted }}
             style={({ pressed }) => [styles.pill, styles.secondary, pressed && styles.pressed]}
           >
             <Text style={[styles.label, styles.secondaryText]}>{t.timer.reset}</Text>

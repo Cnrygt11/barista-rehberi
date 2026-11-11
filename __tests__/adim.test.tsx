@@ -185,6 +185,19 @@ test("arka planda dolan süre, dönüşte ilk tik önce gelse de uyarısız", as
   expect(screen.getByText("Bitti")).toBeTruthy();
 });
 
+test("Yaptım! bütün zamanlayıcıları kapatır, kapanışta uyarı gelmez", async () => {
+  jest.useFakeTimers();
+  await open();
+  await fireEvent.press(screen.getByRole("button", { name: "Başlat" }));
+  await next();
+  await next();
+  await fireEvent.press(screen.getByRole("button", { name: "Yaptım!" }));
+  await advance(31000);
+  expect(alertMock).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText(CHIP)).toBeNull();
+  expect(screen.getByText("Afiyet olsun")).toBeTruthy();
+});
+
 test("timer adımında halka zamanlayıcıyı izler", async () => {
   jest.useFakeTimers();
   setReducedMotion(true);

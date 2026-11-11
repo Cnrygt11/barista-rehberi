@@ -110,6 +110,11 @@ function useStepTimers(steps: readonly Step[], visibleIndex: number) {
     [commit],
   );
 
+  // Adım Modu'ndan çıkış (kapanış): zamanlayıcılar kapanır, saat durur.
+  const stopAll = useCallback(() => {
+    commit({ timers: {}, doneAt: {}, now: Date.now() });
+  }, [commit]);
+
   const chip = earliestOtherTimer(clock.timers, visibleIndex, clock.now, clock.doneAt);
   const running = Object.values(clock.timers).some((s) => s.status === "running");
   const ticking = running || chip !== null;
@@ -127,7 +132,7 @@ function useStepTimers(steps: readonly Step[], visibleIndex: number) {
     return () => sub.remove();
   }, [advance]);
 
-  return { clock, chip, update };
+  return { clock, chip, update, stopAll };
 }
 
 export default function AdimScreen() {
@@ -150,7 +155,7 @@ export default function AdimScreen() {
   const [index, setIndex] = useState(0);
   const [finished, setFinished] = useState(false);
   const pager = useRef<PagerView>(null);
-  const { clock, chip, update } = useStepTimers(steps, index);
+  const { clock, chip, update, stopAll } = useStepTimers(steps, index);
 
   // Detay'a döner; derin linkle açıldıysa Detay'ı (kahve yoksa Keşfet'i) açar.
   const goBack = () => {
@@ -237,7 +242,10 @@ export default function AdimScreen() {
         {index > 0 && <Pill label={t.adim.prev} onPress={() => goTo(index - 1)} />}
         <View style={styles.footerMain}>
           {last ? (
-            <Pill label={t.adim.done} onPress={() => setFinished(true)} primary />
+            <Pill label={t.adim.done} onPress={() => {
+                stopAll();
+                setFinished(true);
+              }} primary />
           ) : (
             <Pill label={t.adim.next} onPress={() => goTo(index + 1)} primary />
           )}
