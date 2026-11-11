@@ -78,3 +78,12 @@ test("keşfetten gelen detayda geri butonu önceki ekrana döner", async () => {
   // back() yığından bir ekran çıkarır; replace("/") ise Detay'ı Keşfet ile değiştirip yığını iki ekranlı bırakırdı.
   expect(router.canGoBack()).toBe(false);
 });
+
+test("Yapmaya başla seçili yöntemle Adım Modu'nu açar", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Yapmaya başla" }));
+  expect(screen).toHavePathname("/kahve/latte/adim");
+  expect(screen).toHaveSearchParams({ id: "latte", yontem: "moka" });
+  expect(screen.getByText("Alt hazneye valf hizasına kadar sıcak su koy.")).toBeTruthy();
+});

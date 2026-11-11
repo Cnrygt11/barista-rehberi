@@ -80,7 +80,7 @@ const useStyles = makeStyles(({ c, type }) => ({
     overflow: "hidden",
   },
   primary: { backgroundColor: c.selected },
-  secondary: { backgroundColor: c.surface },
+  secondary: { backgroundColor: c.track },
   pressed: { opacity: 0.85 },
   label: { ...type.label },
   primaryText: { color: c.onSelected },

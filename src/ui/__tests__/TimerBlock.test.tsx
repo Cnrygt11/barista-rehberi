@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import { StyleSheet } from "react-native";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 import { ThemeProvider } from "@/theme/ThemeProvider";
+import { PALETTES } from "@/theme/palette";
 import { createTimer, pause, start, tick, type TimerState } from "@/domain/timer";
 import { TimerBlock } from "../TimerBlock";
 import { TimerChip } from "../TimerChip";
@@ -52,6 +54,12 @@ describe("TimerBlock", () => {
     expect(await screen.findByText("Bitti")).toBeTruthy();
     expect(screen.queryByText("0:00")).toBeNull();
     expect(await screen.findByText("Sıfırla")).toBeTruthy();
+  });
+
+  test("Sıfırla hapı surface blokta track zeminiyle seçilir", async () => {
+    await renderBlock(start(createTimer(240), 0), 1000);
+    const style = StyleSheet.flatten(screen.getByRole("button", { name: "Sıfırla" }).props.style);
+    expect(style.backgroundColor).toBe(PALETTES.light.track);
   });
 });
 

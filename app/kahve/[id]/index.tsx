@@ -89,6 +89,16 @@ export default function DetayScreen() {
         </View>
         <MethodSelector methods={recipe.methods} selectedId={method.id} onSelect={setMethodId} />
         <RequirementList method={method} />
+        <Pressable
+          onPress={() =>
+            router.push({ pathname: "/kahve/[id]/adim", params: { id: recipe.id, yontem: method.id } })
+          }
+          accessibilityRole="button"
+          android_ripple={{ color: c.textMuted }}
+          style={({ pressed }) => [styles.startButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.startButtonText}>{t.detay.start}</Text>
+        </Pressable>
       </View>
     </ScrollView>
   );
@@ -137,4 +147,14 @@ const useStyles = makeStyles(({ c, type }) => ({
     backgroundColor: c.selected,
   },
   notFoundButtonText: { ...type.cardTitle, color: c.onSelected },
+  startButton: {
+    minHeight: 52,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: 999,
+    overflow: "hidden",
+    backgroundColor: c.selected,
+  },
+  startButtonText: { ...type.cardTitle, color: c.onSelected },
 }));

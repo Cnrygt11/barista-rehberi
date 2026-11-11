@@ -64,3 +64,34 @@ jest.mock("expo-haptics", () => ({
 jest.mock("expo-audio", () => ({
   createAudioPlayer: jest.fn(() => ({ play: jest.fn(), remove: jest.fn() })),
 }));
+
+// Sayfalayıcı: yalnızca seçili sayfayı çizen düz View. ref.setPage(i), gerçek
+// bileşendeki gibi onPageSelected({ nativeEvent: { position: i } }) tetikler.
+jest.mock("react-native-pager-view", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  type MockPagerProps = {
+    initialPage?: number;
+    onPageSelected?: (e: { nativeEvent: { position: number } }) => void;
+    children?: unknown;
+  };
+  const PagerView = React.forwardRef(
+    ({ initialPage = 0, onPageSelected, children, ...rest }: MockPagerProps, ref: unknown) => {
+      const [page, setPageState] = React.useState(initialPage);
+      const onSelected = React.useRef(onPageSelected);
+      onSelected.current = onPageSelected;
+      React.useImperativeHandle(ref, () => {
+        const setPage = (i: number) => {
+          setPageState(i);
+          onSelected.current?.({ nativeEvent: { position: i } });
+        };
+        return { setPage, setPageWithoutAnimation: setPage, setScrollEnabled: () => {} };
+      });
+      return React.createElement(View, rest, React.Children.toArray(children)[page]);
+    },
+  );
+  return { __esModule: true, default: PagerView };
+});
+
+// Ekranı açık tutma: çağrısı testte okunur.
+jest.mock("expo-keep-awake", () => ({ useKeepAwake: jest.fn() }));
