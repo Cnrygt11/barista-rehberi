@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+import { StyleSheet } from "react-native";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 
 beforeEach(() => setDeviceLanguage("tr"));
@@ -60,6 +61,13 @@ test("bilinmeyen id çökmez, geri dön ana sayfaya gider", async () => {
   expect(screen.getByText("Kahve bulunamadı")).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "Geri dön" }));
   expect(screen).toHavePathname("/");
+});
+
+test("bilinmeyen id: Geri dön butonu 44 yüksekliğinde", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/yok" });
+  expect(StyleSheet.flatten(screen.getByRole("button", { name: "Geri dön" }).props.style)).toMatchObject({
+    minHeight: 44,
+  });
 });
 
 test("derin linkle açılan detayda geri butonu ana sayfaya gider", async () => {

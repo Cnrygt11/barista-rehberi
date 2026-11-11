@@ -9,17 +9,19 @@ import { spacing } from "@/ui/theme";
 interface Props {
   onBack(): void;
   testID?: string;
+  /** Geri butonunun en az yüksekliği (dp); verilmezse Button'un varsayılanı. */
+  minHeight?: number;
 }
 
 /** Bilinmeyen kahve: mesaj ve geri dönüş butonu, durum çubuğunun altında. */
-export function NotFound({ onBack, testID }: Props) {
+export function NotFound({ onBack, testID, minHeight }: Props) {
   const { t } = useLang();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View testID={testID} style={[styles.screen, { paddingTop: insets.top + spacing.lg }]}>
       <Text style={styles.text}>{t.detay.notFound}</Text>
-      <Button label={t.detay.back} onPress={onBack} />
+      <Button label={t.detay.back} onPress={onBack} minHeight={minHeight} />
     </View>
   );
 }

@@ -63,7 +63,7 @@ export default function AdimScreen() {
   };
 
   if (!recipe || !method) {
-    return <NotFound onBack={goBack} />;
+    return <NotFound onBack={goBack} minHeight={48} />;
   }
 
   if (finished) {

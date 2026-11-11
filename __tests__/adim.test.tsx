@@ -2,7 +2,7 @@ import { Path } from "@shopify/react-native-skia";
 import { useKeepAwake } from "expo-keep-awake";
 import { router } from "expo-router";
 import { act, fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
-import { AppState } from "react-native";
+import { AppState, StyleSheet } from "react-native";
 
 import { alertTimerDone } from "@/feedback/alert";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
@@ -226,6 +226,13 @@ test.each(["/kahve/latte/adim?yontem=xyz", "/kahve/yok/adim"])("%s: Kahve buluna
   await open(url);
   expect(screen.getByText("Kahve bulunamadı")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Geri dön" })).toBeTruthy();
+});
+
+test("Kahve bulunamadı: Geri dön butonu 48 yüksekliğinde", async () => {
+  await open("/kahve/latte/adim?yontem=xyz");
+  expect(StyleSheet.flatten(screen.getByRole("button", { name: "Geri dön" }).props.style)).toMatchObject({
+    minHeight: 48,
+  });
 });
 
 test("Kapat Detay'a döner", async () => {
