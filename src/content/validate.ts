@@ -1,6 +1,6 @@
-import { ANIMATION_TYPES, VESSEL_IDS } from "../animation/types";
+import { ANIMATION_TYPES, LIQUID_IDS, VESSEL_IDS } from "../animation/types";
 import type { LocalizedText } from "../i18n/lang";
-import type { Item, Recipe } from "./types";
+import type { Item, Recipe, Step } from "./types";
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -11,6 +11,39 @@ function checkText(errors: string[], context: string, field: string, text: Local
     if (typeof text?.[lang] !== "string" || text[lang].trim() === "") {
       errors.push(`${context}: missing ${lang} text at ${field}`);
     }
+  }
+}
+
+function checkLiquid(errors: string[], context: string, liquid: unknown): void {
+  if (!(LIQUID_IDS as readonly unknown[]).includes(liquid)) {
+    errors.push(`${context}: unknown liquid "${String(liquid)}"`);
+  }
+}
+
+function checkStep(errors: string[], context: string, step: Step): void {
+  const { type } = step.animation;
+  const params = (step.animation as { params?: Record<string, unknown> }).params;
+
+  if (type === "pour" || type === "drizzle") {
+    if (params === undefined || params.liquid === undefined) {
+      errors.push(`${context}: ${type} needs params.liquid`);
+    } else if (type === "drizzle" && params.liquid !== "syrup" && params.liquid !== "chocolate") {
+      errors.push(`${context}: drizzle liquid must be syrup or chocolate`);
+    } else {
+      checkLiquid(errors, context, params.liquid);
+    }
+  }
+  if (params?.amount !== undefined && !(typeof params.amount === "number" && params.amount > 0)) {
+    errors.push(`${context}: amount must be > 0`);
+  }
+  if (params?.base !== undefined) {
+    if (Array.isArray(params.base)) for (const liquid of params.base) checkLiquid(errors, context, liquid);
+    else errors.push(`${context}: base must be an array`);
+  }
+
+  if (type === "timer" && step.timerSec === undefined) errors.push(`${context}: timer step needs timerSec`);
+  if (step.timerSec !== undefined && !(typeof step.timerSec === "number" && step.timerSec > 0)) {
+    errors.push(`${context}: timerSec must be > 0`);
   }
 }
 
@@ -75,6 +108,7 @@ export function validateCatalog(input: {
         if (!(VESSEL_IDS as readonly string[]).includes(step.animation.vessel)) {
           errors.push(`${s}: unknown vessel "${step.animation.vessel}"`);
         }
+        checkStep(errors, s, step);
       });
     }
   }

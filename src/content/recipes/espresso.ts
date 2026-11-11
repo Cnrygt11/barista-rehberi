@@ -18,15 +18,15 @@ export const espresso: Recipe = {
       steps: [
         {
           text: { tr: "18 g kahve çekirdeğini ince öğüt.", en: "Grind 18 g of coffee beans fine." },
-          animation: { type: "grind", vessel: "grinder" },
+          animation: { type: "grind", vessel: "grinder", params: { amount: 18 } },
         },
         {
           text: { tr: "Öğütülmüş kahveyi portafiltreye koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the ground coffee in the portafilter, level the surface and tamp it down firmly." },
-          animation: { type: "press", vessel: "machine" },
+          animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
         },
         {
           text: { tr: "25–30 saniye içinde yaklaşık 36 g espresso al.", en: "Pull about 36 g of espresso in 25–30 seconds." },
-          animation: { type: "extract", vessel: "machine" },
+          animation: { type: "extract", vessel: "machine", params: { amount: 36 } },
           timerSec: 30,
           tip: { tr: "Çok hızlı akıyorsa daha ince, çok yavaş akıyorsa daha kalın öğüt dene.", en: "If it runs too fast, try a finer grind; if it runs too slow, try a coarser one." },
         },

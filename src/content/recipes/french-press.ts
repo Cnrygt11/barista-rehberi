@@ -21,24 +21,24 @@ export const frenchPress: Recipe = {
       steps: [
         {
           text: { tr: "30 g kahve çekirdeğini iri öğüt.", en: "Grind 30 g of coffee beans coarse." },
-          animation: { type: "grind", vessel: "grinder" },
+          animation: { type: "grind", vessel: "grinder", params: { amount: 30 } },
         },
         {
           text: { tr: "Kahveyi presse koy ve 93–96°C'deki suyu ekle.", en: "Put the coffee in the press and add water at 93–96°C." },
-          animation: { type: "pour", vessel: "frenchPress" },
+          animation: { type: "pour", vessel: "frenchPress", params: { liquid: "water", amount: 450, base: ["grounds"] } },
         },
         {
           text: { tr: "Karıştır ve kapağı kapat.", en: "Stir and put the lid on." },
-          animation: { type: "stir", vessel: "frenchPress" },
+          animation: { type: "stir", vessel: "frenchPress", params: { base: ["brewedCoffee"] } },
         },
         {
           text: { tr: "4 dakika bekle.", en: "Wait 4 minutes." },
-          animation: { type: "timer", vessel: "frenchPress" },
+          animation: { type: "timer", vessel: "frenchPress", params: { base: ["brewedCoffee"] } },
           timerSec: 240,
         },
         {
           text: { tr: "Pistonu yavaşça bastır ve hemen servis et.", en: "Slowly press the plunger down and serve immediately." },
-          animation: { type: "press", vessel: "frenchPress" },
+          animation: { type: "press", vessel: "frenchPress", params: { base: ["brewedCoffee"] } },
           tip: { tr: "Bekletirsen kahve acılaşır; hepsini başka bir kaba aktar.", en: "If left sitting, the coffee turns bitter; pour it all into another container." },
         },
       ],

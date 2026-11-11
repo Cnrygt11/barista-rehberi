@@ -199,4 +199,69 @@ describe("validateCatalog", () => {
       expectError(input, "recipe latte/makine step 1: missing en text at tip");
     });
   });
+
+  describe("animasyon params", () => {
+    function withStep(animation: unknown, timerSec?: number) {
+      const input = ok();
+      const step = input.recipes[0].methods[0].steps[0];
+      step.animation = animation as never;
+      if (timerSec !== undefined) step.timerSec = timerSec;
+      return input;
+    }
+
+    function expectOnly(input: ReturnType<typeof ok>, part: string) {
+      const errors = validateCatalog(input);
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toContain(part);
+    }
+
+    test("geçerli tipli parametreler hata vermez", () => {
+      expect(
+        validateCatalog(withStep({ type: "pour", vessel: "cup", params: { liquid: "milk", amount: 200, base: ["espresso"] } })),
+      ).toEqual([]);
+      expect(validateCatalog(withStep({ type: "drizzle", vessel: "cup", params: { liquid: "syrup" } }))).toEqual([]);
+      expect(validateCatalog(withStep({ type: "timer", vessel: "frenchPress" }, 240))).toEqual([]);
+    });
+
+    test("pour params yok", () => {
+      expectOnly(withStep({ type: "pour", vessel: "cup" }), "pour needs params.liquid");
+    });
+
+    test("pour bilinmeyen sıvı", () => {
+      expectOnly(withStep({ type: "pour", vessel: "cup", params: { liquid: "cola" } }), 'unknown liquid "cola"');
+    });
+
+    test.each([0, -5, "200"])("amount %p pozitif sayı değil", (amount) => {
+      expectOnly(
+        withStep({ type: "pour", vessel: "cup", params: { liquid: "milk", amount } }),
+        "amount must be > 0",
+      );
+    });
+
+    test("base içinde bilinmeyen sıvı", () => {
+      expectOnly(
+        withStep({ type: "stir", vessel: "cup", params: { base: ["milk", "tea"] } }),
+        'unknown liquid "tea"',
+      );
+    });
+
+    test("drizzle yalnızca syrup ya da chocolate", () => {
+      expectOnly(
+        withStep({ type: "drizzle", vessel: "cup", params: { liquid: "milk" } }),
+        "drizzle liquid must be syrup or chocolate",
+      );
+    });
+
+    test("timer adımı timerSec olmadan", () => {
+      expectOnly(withStep({ type: "timer", vessel: "frenchPress" }), "timer step needs timerSec");
+    });
+
+    test("timerSec 0", () => {
+      expectOnly(withStep({ type: "timer", vessel: "frenchPress" }, 0), "timerSec must be > 0");
+    });
+
+    test("timer dışı parçada da timerSec > 0 olmalı", () => {
+      expectOnly(withStep({ type: "extract", vessel: "machine" }, -1), "timerSec must be > 0");
+    });
+  });
 });
