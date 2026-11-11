@@ -93,5 +93,10 @@ jest.mock("react-native-pager-view", () => {
   return { __esModule: true, default: PagerView };
 });
 
+// Kök görünüm zemini: çağrısı testte okunur.
+jest.mock("expo-system-ui", () => ({
+  setBackgroundColorAsync: jest.fn(() => Promise.resolve()),
+}));
+
 // Ekranı açık tutma: çağrısı testte okunur.
 jest.mock("expo-keep-awake", () => ({ useKeepAwake: jest.fn() }));

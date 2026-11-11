@@ -11,6 +11,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
 import { I18nManager } from "react-native";
 
@@ -26,6 +27,11 @@ I18nManager.forceRTL(false);
 
 function ThemedStack() {
   const { c, scheme } = useTheme();
+  // Ekran geçişlerinde yığının arkasındaki kök görünüm açığa çıkar; zemini temayla
+  // eşleşmezse (Expo Go'da beyaz) geçişte beyaz parlama olur.
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(c.bg).catch(() => {});
+  }, [c.bg]);
   return (
     <>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />

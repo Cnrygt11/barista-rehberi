@@ -1,5 +1,6 @@
 import { act } from "react";
 import { useFonts } from "expo-font";
+import * as SystemUI from "expo-system-ui";
 import { renderRouter, screen } from "expo-router/testing-library";
 import { StyleSheet } from "react-native";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
@@ -58,4 +59,23 @@ test("aktif sekme etiketi yazı tipi semibold", async () => {
   await renderRouter("./app");
   const labels = screen.getAllByText("Keşfet");
   expect(flatStyle(labels[0]).fontFamily).toBe(FONTS.semibold);
+});
+
+test("açık temada kök zemin açık tema rengine ayarlanır", async () => {
+  await renderRouter("./app");
+  expect(SystemUI.setBackgroundColorAsync).toHaveBeenLastCalledWith(PALETTES.light.bg);
+});
+
+test("sistem teması koyuya dönünce kök zemin koyu tema rengine geçer", async () => {
+  await renderRouter("./app");
+  act(() => setSystemScheme("dark"));
+  expect(SystemUI.setBackgroundColorAsync).toHaveBeenLastCalledWith(PALETTES.dark.bg);
+});
+
+test("kök zemin ayarlanamazsa uygulama yine açılır", async () => {
+  jest
+    .mocked(SystemUI.setBackgroundColorAsync)
+    .mockImplementationOnce(() => Promise.reject(new Error("x")));
+  await renderRouter("./app");
+  expect(screen.getAllByText("Keşfet").length).toBeGreaterThan(0);
 });
