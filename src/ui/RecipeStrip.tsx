@@ -1,0 +1,75 @@
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
+
+import type { Recipe } from "@/content/types";
+import { useLang } from "@/i18n/LanguageProvider";
+import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { spacing } from "@/ui/theme";
+
+interface Props {
+  title: string;
+  entries: readonly { recipe: Recipe; missing?: string }[];
+  onOpen(id: string): void;
+}
+
+/** Başlıkta iri rakamla tarif sayısı, altında yatay kayan mini kartlar. */
+export function RecipeStrip({ title, entries, onOpen }: Props) {
+  const { loc } = useLang();
+  const { c } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.header}>
+        <Text style={styles.count}>{entries.length}</Text>
+        <Text style={styles.title}>{title}</Text>
+      </View>
+      {/* Şerit ekran kenarına kadar uzanır; ilk kart sayfa kenar boşluğuyla hizalı. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.bleed}
+        contentContainerStyle={styles.row}
+      >
+        {entries.map(({ recipe, missing }) => {
+          const name = loc(recipe.name);
+          return (
+            <Pressable
+              key={recipe.id}
+              onPress={() => onOpen(recipe.id)}
+              accessibilityRole="button"
+              accessibilityLabel={missing ? `${name}, ${missing}` : name}
+              android_ripple={{ color: c.track }}
+              style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+            >
+              <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
+              <Text style={styles.name} numberOfLines={2}>
+                {name}
+              </Text>
+              {missing && <Text style={styles.missing}>{missing}</Text>}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+const useStyles = makeStyles(({ c, type }) => ({
+  wrap: { gap: spacing.sm },
+  header: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm },
+  count: { ...type.number, color: c.number },
+  title: { ...type.cardTitle, color: c.text, flexShrink: 1 },
+  bleed: { marginHorizontal: -spacing.md },
+  row: { gap: spacing.sm, paddingHorizontal: spacing.md },
+  card: {
+    width: 140,
+    padding: spacing.sm,
+    gap: spacing.xs,
+    borderRadius: 20,
+    overflow: "hidden",
+    backgroundColor: c.surface,
+  },
+  pressed: { opacity: 0.85 },
+  photo: { width: "100%", height: 80, borderRadius: 14, backgroundColor: c.track },
+  name: { ...type.cardTitle, color: c.text, paddingHorizontal: spacing.xs, paddingTop: spacing.xs },
+  missing: { ...type.caption, color: c.textMuted, paddingHorizontal: spacing.xs },
+}));

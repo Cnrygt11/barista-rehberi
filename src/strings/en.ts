@@ -24,6 +24,12 @@ export const en: Strings = {
     title: "What shall we drink today?",
     empty: "No coffees match these filters",
     clearFilters: "Clear filters",
+    makeableTitle: "You can make now",
+    oneMissingTitle: "One item away",
+    missing: "Missing: {name}",
+    introTitle: "What's in your kitchen?",
+    introBody: "Mark what you have and we'll show the coffees you can make.",
+    introCta: "Set up your kitchen",
   },
   detay: {
     equipment: "Equipment",

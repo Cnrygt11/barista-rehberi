@@ -22,6 +22,12 @@ export const tr = {
     title: "Bugün ne içelim?",
     empty: "Bu filtrelere uyan kahve yok",
     clearFilters: "Filtreleri temizle",
+    makeableTitle: "Şu an yapabileceklerin",
+    oneMissingTitle: "Bir eksikle",
+    missing: "Eksik: {name}",
+    introTitle: "Mutfağında ne var?",
+    introBody: "Elindekileri işaretle, yapabileceğin kahveleri gösterelim.",
+    introCta: "Mutfağını tanıt",
   },
   detay: {
     equipment: "Ekipman",

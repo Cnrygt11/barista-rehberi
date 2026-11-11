@@ -1,24 +1,50 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { getItem } from "@/content/items";
 import { RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
+import { isMakeable, oneMissing } from "@/domain/availability";
 import { filterRecipes } from "@/domain/filter";
 import { useLang } from "@/i18n/LanguageProvider";
+import { useUserStore } from "@/store/userStore";
+import { format } from "@/strings/format";
 import { makeStyles } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
+import { KitchenIntro } from "@/ui/KitchenIntro";
 import { RecipeCard } from "@/ui/RecipeCard";
+import { RecipeStrip } from "@/ui/RecipeStrip";
 import { TagFilterBar } from "@/ui/TagFilterBar";
 import { spacing } from "@/ui/theme";
 
 export default function KesfetScreen() {
-  const { t } = useLang();
+  const { t, loc } = useLang();
   const styles = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
+  const inventory = useUserStore((s) => s.inventory);
+
+  // Şeritler filtreden bağımsız, her zaman tüm katalogdan hesaplanır.
+  const makeable = useMemo(
+    () => RECIPES.filter((r) => isMakeable(r, inventory)).map((recipe) => ({ recipe })),
+    [inventory],
+  );
+  const almost = useMemo(
+    () =>
+      RECIPES.flatMap((recipe) => {
+        const gap = oneMissing(recipe, inventory);
+        return gap ? [{ recipe, itemId: gap.itemId }] : [];
+      }),
+    [inventory],
+  );
+  const almostEntries = almost.map(({ recipe, itemId }) => {
+    const item = getItem(itemId);
+    return { recipe, missing: format(t.kesfet.missing, { name: item ? loc(item.name) : itemId }) };
+  });
+  const openRecipe = (id: string) => router.push(`/kahve/${id}`);
 
   const toggle = (tag: TagId) =>
     setSelected((prev) => {
@@ -43,6 +69,18 @@ export default function KesfetScreen() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.title}>{t.kesfet.title}</Text>
+          {inventory.ids.length === 0 ? (
+            <KitchenIntro onPress={() => router.push("/mutfagim")} />
+          ) : (
+            <>
+              {makeable.length > 0 && (
+                <RecipeStrip title={t.kesfet.makeableTitle} entries={makeable} onOpen={openRecipe} />
+              )}
+              {almostEntries.length > 0 && (
+                <RecipeStrip title={t.kesfet.oneMissingTitle} entries={almostEntries} onOpen={openRecipe} />
+              )}
+            </>
+          )}
           <TagFilterBar selected={selected} onToggle={toggle} />
         </View>
       }
@@ -56,7 +94,7 @@ export default function KesfetScreen() {
         item ? (
           <RecipeCard
             recipe={item}
-            onPress={() => router.push(`/kahve/${item.id}`)}
+            onPress={() => openRecipe(item.id)}
           />
         ) : (
           <View style={styles.spacer} />
