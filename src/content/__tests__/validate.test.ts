@@ -245,6 +245,16 @@ describe("validateCatalog", () => {
       );
     });
 
+    test("base en fazla 4 katman (çizici 5 katman çizer)", () => {
+      expect(
+        validateCatalog(withStep({ type: "stir", vessel: "cup", params: { base: ["espresso", "milk", "foam", "syrup"] } })),
+      ).toEqual([]);
+      expectOnly(
+        withStep({ type: "stir", vessel: "cup", params: { base: ["espresso", "milk", "foam", "syrup", "water"] } }),
+        "base too long",
+      );
+    });
+
     test("drizzle yalnızca syrup ya da chocolate", () => {
       expectOnly(
         withStep({ type: "drizzle", vessel: "cup", params: { liquid: "milk" } }),

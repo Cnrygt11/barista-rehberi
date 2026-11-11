@@ -1,5 +1,5 @@
 import { VESSEL_IDS } from "../types";
-import { SCENE_H, SCENE_W, VESSELS, blendBand } from "../vessels";
+import { MACHINE_SPOUT_Y, RING_R, SCENE_H, SCENE_W, VESSELS, blendBand, streamSource } from "../vessels";
 
 const FRACTIONS = [0, 0.25, 0.5, 0.75, 1];
 
@@ -52,5 +52,77 @@ describe("blendBand", () => {
   test("bant ince katmanın yarısını aşmaz", () => {
     const thin = { liquid: "crema" as const, from: 0.3, to: 0.34 };
     expect(blendBand(lower, thin, 1)).toBeLessThanOrEqual(0.02 + 1e-9);
+  });
+});
+
+/** SVG yolunun kaba sınır kutusu (M/L/Q/C noktaları; yaylarda yarıçap payı). */
+function bbox(d: string) {
+  const tokens = d.match(/[MLQCAZ]|-?\d+(?:\.\d+)?/g) ?? [];
+  const xs: number[] = [];
+  const ys: number[] = [];
+  let i = 0;
+  while (i < tokens.length) {
+    const cmd = tokens[i++];
+    const arity = { M: 2, L: 2, Q: 4, C: 6, A: 7, Z: 0 }[cmd as "M"] ?? 0;
+    const args = tokens.slice(i, i + arity).map(Number);
+    i += arity;
+    if (cmd === "A") {
+      xs.push(args[5] - args[0], args[5] + args[0]);
+      ys.push(args[6] - args[1], args[6] + args[1]);
+    } else for (let k = 0; k < args.length; k += 2) { xs.push(args[k]); ys.push(args[k + 1]); }
+  }
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+}
+
+const apart = (a: ReturnType<typeof bbox>, b: ReturnType<typeof bbox>) =>
+  a.right < b.left || b.right < a.left || a.bottom < b.top || b.bottom < a.top;
+
+test.each(VESSEL_IDS)("%s zamanlayıcı halkası kaba ve parçalarına binmez", (id) => {
+  const v = VESSELS[id];
+  const pad = RING_R + 4; // yarıçap + yarım çizgi kalınlığı + boşluk
+  const ring = { left: v.ring.x - pad, right: v.ring.x + pad, top: v.ring.y - pad, bottom: v.ring.y + pad };
+  expect(ring.left).toBeGreaterThanOrEqual(0);
+  expect(ring.right).toBeLessThanOrEqual(SCENE_W);
+  expect(ring.top).toBeGreaterThanOrEqual(0);
+  expect(apart(ring, bbox(v.body))).toBe(true);
+  if (v.cover) expect(apart(ring, bbox(v.cover))).toBe(true);
+});
+
+describe("streamSource", () => {
+  test.each(VESSEL_IDS)("%s dökmede sürahi, ağız kabın hemen üstünde", (id) => {
+    const v = VESSELS[id];
+    const src = streamSource("pour", v);
+    expect(src).not.toBeNull();
+    expect(src!.spout.x).toBe(v.inlet.x);
+    if (v.accessory === "machineHead") {
+      expect(src!.spout.y).toBe(MACHINE_SPOUT_Y);
+    } else {
+      expect(src!.shape).toMatch(/^M/);
+      const gap = v.inlet.y - src!.spout.y;
+      expect(gap).toBeGreaterThanOrEqual(8);
+      expect(gap).toBeLessThanOrEqual(15);
+      // kaynak sahnenin içinde ve ağzın üstünde
+      const b = bbox(src!.shape!);
+      expect(b.left).toBeGreaterThanOrEqual(0);
+      expect(b.top).toBeGreaterThanOrEqual(0);
+      expect(b.bottom).toBeLessThanOrEqual(v.inlet.y);
+    }
+  });
+
+  test("bloomda su ısıtıcısı, sürahiden farklı", () => {
+    const v = VESSELS.v60;
+    expect(streamSource("bloom", v)!.shape).toMatch(/^M/);
+    expect(streamSource("bloom", v)!.shape).not.toBe(streamSource("pour", v)!.shape);
+  });
+
+  test("makinede demleme ağzı başlıktadır, ayrı şekil yok", () => {
+    const src = streamSource("extract", VESSELS.machine)!;
+    expect(src.spout.y).toBe(MACHINE_SPOUT_Y);
+    expect(src.shape).toBeUndefined();
+  });
+
+  test("akışsız tiplerde kaynak yok", () => {
+    expect(streamSource("stir", VESSELS.cup)).toBeNull();
+    expect(streamSource("timer", VESSELS.cup)).toBeNull();
   });
 });

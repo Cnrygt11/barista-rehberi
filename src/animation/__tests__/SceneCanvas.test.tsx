@@ -6,7 +6,8 @@ import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 import { setReducedMotion } from "@/test-utils/motionMocks";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import { SceneCanvas, labelLayout } from "../SceneCanvas";
-import { VESSELS } from "../vessels";
+import { VESSELS, streamSource } from "../vessels";
+import { Path } from "@shopify/react-native-skia";
 import { ANIMATION_TYPES } from "../types";
 import type { AnimationSpec } from "../types";
 import { getPart, sceneAt } from "../timelines";
@@ -41,6 +42,17 @@ describe("SceneCanvas", () => {
     setReducedMotion(true);
     await draw(<SceneCanvas spec={POUR} active />);
     expect(screen.getByTestId("scene-static")).toBeTruthy();
+  });
+
+  test.each([
+    ["pour", POUR],
+    ["bloom", { type: "bloom", vessel: "v60", params: { amount: 60 } } as AnimationSpec],
+  ])("%s akışının kaynağı kabın üstünde çizilir", async (_t, spec) => {
+    (Path as unknown as jest.Mock).mockClear();
+    await draw(<SceneCanvas spec={spec} active />);
+    const shape = streamSource(spec.type, VESSELS[spec.vessel])!.shape!;
+    const drawn = (Path as unknown as jest.Mock).mock.calls.map(([props]) => props.path);
+    expect(drawn).toContainEqual(expect.objectContaining({ svg: shape }));
   });
 
   test("normalde animasyonlu", async () => {

@@ -20,6 +20,8 @@ function checkLiquid(errors: string[], context: string, liquid: unknown): void {
   }
 }
 
+const MAX_BASE = 4;
+
 function checkStep(errors: string[], context: string, step: Step): void {
   const { type } = step.animation;
   const params = (step.animation as { params?: Record<string, unknown> }).params;
@@ -37,8 +39,11 @@ function checkStep(errors: string[], context: string, step: Step): void {
     errors.push(`${context}: amount must be > 0`);
   }
   if (params?.base !== undefined) {
-    if (Array.isArray(params.base)) for (const liquid of params.base) checkLiquid(errors, context, liquid);
-    else errors.push(`${context}: base must be an array`);
+    if (Array.isArray(params.base)) {
+      for (const liquid of params.base) checkLiquid(errors, context, liquid);
+      // çizici en fazla 5 katman çizer: 4 base + adımın kendi katmanı
+      if (params.base.length > MAX_BASE) errors.push(`${context}: base too long (max ${MAX_BASE})`);
+    } else errors.push(`${context}: base must be an array`);
   }
 
   if (type === "timer" && step.timerSec === undefined) errors.push(`${context}: timer step needs timerSec`);

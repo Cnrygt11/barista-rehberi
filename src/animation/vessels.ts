@@ -7,6 +7,11 @@ export const SCENE_H = 240;
 /** Makine başlığındaki ağzın alt ucu: espresso akışı buradan başlar. */
 export const MACHINE_SPOUT_Y = 72;
 
+/** Zamanlayıcı halkasının yarıçapı. */
+export const RING_R = 19;
+/** Sürahi ya da ısıtıcı ağzının kabın ağzına uzaklığı: akışın boşlukta kalan kısmı. */
+const SOURCE_GAP = 12;
+
 /** Sıvıların dolduğu iç alanın sınırları (sahne koordinatları). */
 export interface InnerBox {
   left: number;
@@ -31,6 +36,8 @@ export interface VesselGeometry {
   scaleX: number;
   /** Sıvıların önünde, aynı tonda çizilen sabit parçalar (kapak, başlık, bilezik). */
   cover?: string;
+  /** Zamanlayıcı halkasının merkezi: kabın üstü, yer yoksa sayacın üstü. */
+  ring: { x: number; y: number };
 }
 
 /** `levelY`nin worklet karşılığı: yalnızca düz sayılar yakalar. */
@@ -94,6 +101,10 @@ function poly(points: [number, number][]): string {
 
 const CX = 160;
 
+/** Halka kabın üstünde; kabın tepesi yüksekse sağ sütunda, sayacın üstünde. */
+const RING_ABOVE = { x: CX, y: 34 };
+const RING_SIDE = { x: SCENE_W - 14 - RING_R - 3, y: 28 };
+
 interface TubSpec {
   top: number;
   bottom: number;
@@ -106,7 +117,13 @@ interface TubSpec {
 
 function fromTub(
   t: TubSpec,
-  extra: { body?: string[]; cover?: string[]; accessory?: VesselGeometry["accessory"]; scaleX?: number } = {},
+  extra: {
+    body?: string[];
+    cover?: string[];
+    accessory?: VesselGeometry["accessory"];
+    scaleX?: number;
+    ring?: VesselGeometry["ring"];
+  } = {},
 ): VesselGeometry {
   const inner: InnerBox = {
     left: CX - Math.max(t.wTop, t.wBot),
@@ -124,6 +141,7 @@ function fromTub(
     inner,
     scaleX: extra.scaleX ?? inner.left - t.wall - 8,
     cover: extra.cover && extra.cover.length > 0 ? extra.cover.join(" ") : undefined,
+    ring: extra.ring ?? RING_ABOVE,
   };
 }
 
@@ -192,6 +210,7 @@ const chemex: VesselGeometry = {
   accessory: "filterCone",
   inner: chemexInner,
   scaleX: CX - 62 - 8,
+  ring: RING_SIDE,
   // ahşap bilezik ve filtre kenarı
   cover: [poly([[CX - 27, 112], [CX + 27, 112], [CX + 22, 140], [CX - 22, 140]]), filterRim(52, 62)].join(" "),
 };
@@ -202,6 +221,7 @@ const frenchPress = fromTub(
     body: [handle(CX + 50, 154, 25, 16), rect(CX - 52, 212, 104, 4)],
     cover: [rect(CX - 50, 102, 100, 10)],
     accessory: "plunger",
+    ring: { x: CX + 46, y: 34 }, // mil ve topuz ortada
   },
 );
 
@@ -212,6 +232,7 @@ const aeropress = fromTub(
     body: [rect(CX - 40, 184, 80, 8), tub(CX, 194, 214, 46, 40, 8)],
     cover: [rect(CX - 41, 94, 82, 6)],
     accessory: "plunger",
+    ring: RING_SIDE, // yukarıdaki piston geniş
   },
 );
 
@@ -228,6 +249,7 @@ const moka: VesselGeometry = {
   inlet: { x: CX, y: 66 },
   inner: mokaInner,
   scaleX: CX - 46 - 8,
+  ring: RING_SIDE,
   // kapak ve topuz
   cover: [poly([[CX - 46, 66], [CX - 30, 56], [CX + 30, 56], [CX + 46, 66]]), circle(CX, 52, 6)].join(" "),
 };
@@ -266,8 +288,67 @@ const machine = fromTub(
       rect(CX - 5, 60, 10, MACHINE_SPOUT_Y - 60), // ağız
     ],
     accessory: "machineHead",
+    ring: RING_SIDE,
   },
 );
+
+// ---- akış kaynakları ----
+
+/** Noktaları (ağız ucuna göre) döndürür, ölçekler ve ağza taşır. */
+function place(points: [number, number][], angle: number, k: number, at: { x: number; y: number }): [number, number][] {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return points.map(([x, y]) => [at.x + k * (x * cos - y * sin), at.y + k * (x * sin + y * cos)]);
+}
+
+/** Döküş açısıyla eğilmiş süt sürahisi; ağız ucu `at`ta, gövde sol üstte. */
+function pitcherSource(at: { x: number; y: number }): string {
+  const k = Math.min(1, (at.y - 2) / 46); // alçak tavanlı kaplarda (chemex) küçülür
+  const angle = (72 * Math.PI) / 180;
+  const body = place(
+    [[0, 0], [-9, 10], [-8, 38], [-12, 42], [-40, 42], [-44, 38], [-42, 6], [-12, 4]],
+    angle,
+    k,
+    at,
+  );
+  const [[hx, hy]] = place([[-46, 22]], angle, k, at);
+  return `${poly(body)} ${handle(hx, hy, 8 * k, 4 * k)}`;
+}
+
+/** Kuğu boyunlu su ısıtıcısı: gövde sol üstte, ince boyun ağız ucuna iner. */
+function kettleSource(at: { x: number; y: number }): string {
+  const k = Math.min(1, (at.y - 2) / 54);
+  const p = (x: number, y: number) => `${n(at.x + k * x)} ${n(at.y + k * y)}`;
+  const body = poly(
+    ([[-40, -12], [-42, -40], [-48, -46], [-74, -46], [-80, -40], [-82, -12]] as [number, number][]).map(
+      ([x, y]) => [at.x + k * x, at.y + k * y] as [number, number],
+    ),
+  );
+  const lid = rect(at.x + k * -65, at.y + k * -52, 8 * k, 6 * k);
+  const neck = `M${p(-41, -24)} Q${p(-12, -26)} ${p(2, -1)} L${p(-1, 1)} Q${p(-14, -19)} ${p(-41, -17)} Z`;
+  return `${body} ${lid} ${neck} ${handle(at.x + k * -86, at.y + k * -30, 10 * k, 5 * k)}`;
+}
+
+export interface StreamSource {
+  /** Akışın başladığı nokta. */
+  spout: { x: number; y: number };
+  /** Kabın üstünde `vessel` tonunda çizilen kaynak (makinede başlık zaten `cover`da). */
+  shape?: string;
+}
+
+/**
+ * Akışlı tiplerin kaynağı. Makinede başlığın ağzı; dökmede eğik sürahi,
+ * bloom'da su ısıtıcısı. Ağız ucu kabın ağzının `SOURCE_GAP` üstündedir:
+ * akışın çoğu kabın tonu üzerinde akar (açık temada süt `surface` üzerinde
+ * görünmez). Akışsız tiplerde null.
+ */
+export function streamSource(type: string, v: VesselGeometry): StreamSource | null {
+  if (type !== "pour" && type !== "bloom" && type !== "extract") return null;
+  if (v.accessory === "machineHead") return { spout: { x: v.inlet.x, y: MACHINE_SPOUT_Y } };
+  const spout = { x: v.inlet.x, y: v.inlet.y - SOURCE_GAP };
+  if (type === "extract") return { spout };
+  return { spout, shape: type === "bloom" ? kettleSource(spout) : pitcherSource(spout) };
+}
 
 export const VESSELS: Record<VesselId, VesselGeometry> = {
   cup,

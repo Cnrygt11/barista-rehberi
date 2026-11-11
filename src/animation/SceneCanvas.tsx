@@ -28,7 +28,7 @@ import { composeScene, useScenePlayback } from "./useScenePlayback";
 import { COUNTER_UNIT } from "./types";
 import type { AnimationSpec, LiquidId, SceneState } from "./types";
 import { sceneAt } from "./timelines";
-import { MACHINE_SPOUT_Y, SCENE_H, SCENE_W, blendBand, levelAt, vesselOf, type InnerBox, type VesselGeometry } from "./vessels";
+import { RING_R, SCENE_H, SCENE_W, blendBand, levelAt, streamSource, vesselOf, type InnerBox, type VesselGeometry } from "./vessels";
 
 type ScenePalette = Palette["scene"];
 
@@ -49,10 +49,6 @@ const LABEL_X = 10;
 const COUNTER_RIGHT = SCENE_W - 14;
 const UNIT_BASELINE = 66;
 const NUMBER_BASELINE = 120;
-const RING_Y = 34;
-const RING_R = 19;
-/** Akışın ağzın üstünde görünen boyu. */
-const STREAM_ABOVE = 40;
 /** Komşu katman adları arasındaki en küçük satır aralığı. */
 const LABEL_GAP = 14;
 
@@ -325,19 +321,29 @@ function Crank({ scene, v, color }: { scene: SharedValue<SceneState>; v: VesselG
   );
 }
 
-/** Zamanlayıcı halkası: kabın üstünde, geçen süre kadar dolu. */
-function Ring({ scene, cx, track, fill }: { scene: SharedValue<SceneState>; cx: number; track: string; fill: string }) {
+/** Zamanlayıcı halkası: kabın üstünde (yer yoksa sayacın üstünde), geçen süre kadar dolu. */
+function Ring({ scene, at, track, fill }: { scene: SharedValue<SceneState>; at: { x: number; y: number }; track: string; fill: string }) {
+  const { x, y } = at;
   const arc = useMemo(
-    () => `M${cx} ${RING_Y - RING_R} A${RING_R} ${RING_R} 0 1 1 ${cx} ${RING_Y + RING_R} A${RING_R} ${RING_R} 0 1 1 ${cx} ${RING_Y - RING_R}`,
-    [cx],
+    () => `M${x} ${y - RING_R} A${RING_R} ${RING_R} 0 1 1 ${x} ${y + RING_R} A${RING_R} ${RING_R} 0 1 1 ${x} ${y - RING_R}`,
+    [x, y],
   );
   const end = useDerivedValue(() => scene.value.ring ?? 0);
   return (
     <Group>
-      <Circle cx={cx} cy={RING_Y} r={RING_R} style="stroke" strokeWidth={5} color={track} opacity={0.3} />
+      <Circle cx={x} cy={y} r={RING_R} style="stroke" strokeWidth={5} color={track} opacity={0.3} />
       <Path path={arc} start={0} end={end} style="stroke" strokeWidth={5} strokeCap="round" color={fill} />
     </Group>
   );
+}
+
+/** Sürahi ya da ısıtıcı: akışla birlikte belirir ve kaybolur. */
+function Source({ scene, path, color }: { scene: SharedValue<SceneState>; path: ReturnType<typeof svgPath>; color: string }) {
+  const opacity = useDerivedValue(() => {
+    const w = scene.value.stream?.width ?? 0;
+    return w <= 0 ? 0 : Math.min(1, w / 0.01);
+  });
+  return <Path path={path} color={color} opacity={opacity} />;
 }
 
 function Counter({ scene, unit, numberFont, unitFont, color }: { scene: SharedValue<SceneState>; unit: string; numberFont: SkFont; unitFont: SkFont; color: string }) {
@@ -410,8 +416,10 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
     () => Array.from({ length: 9 }, (_, i) => ({ y: levelAt(inner, i / 8), len: i % 2 === 0 ? 12 : 6 })),
     [inner],
   );
-  // akış makinenin ağzından ya da kabın biraz üstünden gelir
-  const streamTop = v.accessory === "machineHead" ? MACHINE_SPOUT_Y : inner.top - STREAM_ABOVE;
+  // akış kaynağın ağzından gelir: makine başlığı, sürahi ya da ısıtıcı
+  const source = useMemo(() => streamSource(spec.type, v), [spec.type, v]);
+  const sourceShape = useMemo(() => (source?.shape ? svgPath(source.shape) : null), [source]);
+  const streamTop = source?.spout.y ?? inner.top;
   const slots = Array.from({ length: MAX_LAYERS }, (_, i) => i);
 
   return (
@@ -446,10 +454,11 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
           {v.accessory === "plunger" && (
             <Plunger scene={scene} v={v} color={palette.vessel} wide={spec.vessel === "aeropress"} />
           )}
+          {/* akış kapak ve bileziklerin arkasından geçer */}
+          <Stream scene={scene} inner={inner} top={streamTop} palette={palette} />
           {cover && <Path path={cover} color={palette.vessel} />}
           {v.accessory === "grinderCrank" && <Crank scene={scene} v={v} color={palette.vessel} />}
-
-          <Stream scene={scene} inner={inner} top={streamTop} palette={palette} />
+          {sourceShape && <Source scene={scene} path={sourceShape} color={palette.vessel} />}
           {spec.type === "stir" && <Spoon scene={scene} v={v} color={c.textMuted} />}
           {WISPS.map((w, i) => (
             <Wisp
@@ -489,7 +498,7 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
 
           {hasCounter && <Counter scene={scene} unit={unit} numberFont={numberFont} unitFont={unitFont} color={c.number} />}
           {spec.type === "timer" && (
-            <Ring scene={scene} cx={v.accessory === "plunger" ? v.inlet.x + 46 : v.inlet.x} track={c.textMuted} fill={c.number} />
+            <Ring scene={scene} at={v.ring} track={c.textMuted} fill={c.number} />
           )}
         </Group>
       </Canvas>

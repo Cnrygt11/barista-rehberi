@@ -32,16 +32,17 @@ jest.mock("@shopify/react-native-skia", () => {
   const Null = () => null;
   return {
     Canvas: View,
-    Group: Null,
-    Path: Null,
-    Rect: Null,
+    // Group çocuklarını çizer: alt bileşenlerin türetilmiş değerleri testte de koşar
+    Group: ({ children }: { children?: unknown }) => children ?? null,
+    Path: jest.fn(Null), // çağrıları testte okunur (ör. akış kaynağı)
+    Rect: ({ children }: { children?: unknown }) => children ?? null,
     RoundedRect: Null,
     Circle: Null,
     Line: Null,
     Text: Null,
     LinearGradient: Null,
     vec: (x = 0, y = x) => ({ x, y }),
-    Skia: { Path: { MakeFromSVGString: () => ({}) } },
+    Skia: { Path: { MakeFromSVGString: (svg: string) => ({ svg }) } },
     useFont: () => null,
     matchFont: () => ({ getTextWidth: () => 0 }),
   };
