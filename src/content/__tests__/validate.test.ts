@@ -26,7 +26,7 @@ function validRecipe(): Recipe {
       {
         id: "makine",
         label: L("Espresso makinesiyle", "With an espresso machine"),
-        equipment: ["espresso-makinesi"],
+        equipment: [{ itemId: "espresso-makinesi" }],
         ingredients: [
           { itemId: "kahve-cekirdegi", amount: L("18 g") },
           { itemId: "sut", amount: L("200 ml") },
@@ -81,8 +81,27 @@ describe("validateCatalog", () => {
 
   test("ekipman alanında malzeme", () => {
     const input = ok();
-    input.recipes[0].methods[0].equipment = ["sut"];
+    input.recipes[0].methods[0].equipment = [{ itemId: "sut" }];
     expectError(input, 'recipe latte/makine: "sut" is not equipment');
+  });
+
+  test("aynı yöntem id'si iki kez", () => {
+    const input = ok();
+    input.recipes[0].methods.push({ ...input.recipes[0].methods[0] });
+    expectError(input, 'recipe latte: duplicate method id "makine"');
+  });
+
+  test("yöntemde aynı öğe iki kez", () => {
+    const input = ok();
+    input.recipes[0].methods[0].ingredients.push({ itemId: "kahve-cekirdegi", amount: L("5 g") });
+    expectError(input, 'recipe latte/makine: duplicate item "kahve-cekirdegi"');
+  });
+
+  test("ekipman ve malzemede aynı öğe", () => {
+    const input = ok();
+    input.recipes[0].methods[0].equipment.push({ itemId: "sut" });
+    expectError(input, '"sut" is not equipment');
+    expectError(input, 'recipe latte/makine: duplicate item "sut"');
   });
 
   test("malzeme alanında ekipman", () => {

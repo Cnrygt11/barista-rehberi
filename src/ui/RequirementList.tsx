@@ -24,7 +24,7 @@ export function RequirementList({ method }: Props) {
       <View style={styles.group}>
         <Text style={styles.heading}>{t.detay.equipment}</Text>
         <View style={styles.surface}>
-          {method.equipment.map((id, i) => (
+          {method.equipment.map(({ itemId: id }, i) => (
             <View key={id} style={[styles.row, i > 0 && styles.divided]}>
               <Text style={styles.name}>{nameOf(id)}</Text>
             </View>

@@ -86,13 +86,21 @@ export function validateCatalog(input: {
     }
     if (![1, 2, 3].includes(recipe.difficulty)) errors.push(`${r}: difficulty out of range`);
 
+    const methodIds = new Set<string>();
     for (const method of recipe.methods) {
       const m = `${r}/${method.id}`;
+      if (methodIds.has(method.id)) errors.push(`${r}: duplicate method id "${method.id}"`);
+      methodIds.add(method.id);
       checkText(errors, m, "label", method.label);
       for (const { itemId, amount } of method.ingredients) {
         checkText(errors, m, `ingredients[${itemId}].amount`, amount);
       }
-      for (const id of method.equipment) {
+      const usedItems = new Set<string>();
+      for (const { itemId } of [...method.equipment, ...method.ingredients]) {
+        if (usedItems.has(itemId)) errors.push(`${m}: duplicate item "${itemId}"`);
+        usedItems.add(itemId);
+      }
+      for (const { itemId: id } of method.equipment) {
         const item = itemsById.get(id);
         if (!item) errors.push(`${m}: unknown item "${id}"`);
         else if (item.kind !== "equipment") errors.push(`${m}: "${id}" is not equipment`);
