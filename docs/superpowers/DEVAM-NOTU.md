@@ -7,7 +7,8 @@
   - Aşama 1b — Çok dil (64d1626..f5b3ab5). Kararlar ve ertelenenler: `docs/superpowers/asama-1b-kararlar.md`
   - Kullanıcı ikisini de telefonda (Expo Go) doğruladı.
   - Tasarım geçişi "Bar tezgâhı": main'e birleşti (b865a3b..c0ae968). Kararlar ve ertelenenler: `docs/superpowers/tasarim-gecisi-kararlar.md`. Kullanıcı telefonda doğruladı (2026-11-11): iki dil, iki tema, Türkçe karakterler sorunsuz.
-- **Sıradaki iş:** Aşama 2 (animasyon sistemi, Adım Modu). Önce `superpowers:brainstorming`, sonra `superpowers:writing-plans`.
+- **Aşama 2 — Animasyon sistemi ve Adım Modu:** `asama-2` dalında tamamlandı (47c920a..d1d40a0). Spec `docs/superpowers/specs/2026-11-11-asama-2-animasyon-design.md`, plan `docs/superpowers/plans/2026-11-11-asama-2-animasyon.md`. Kararlar ve ertelenenler: `docs/superpowers/asama-2-kararlar.md`. Kullanıcının telefonda kontrol etmesi ve birleştirme kararı bekleniyor.
+- **Ardından:** Aşama 3 (Mutfağım: envanter, yapılabilirlik, alışveriş listesi). Önce `superpowers:brainstorming`, sonra `superpowers:writing-plans`.
 - **Kalıcı kural:** Aşama 1b'den sonra yazılan her kullanıcı metni ve tarif metni baştan iki dilli (`tr` + `en`) yazılır (AGENTS.md kuralları).
 - **Yürütme yöntemi:** Subagent-driven (kullanıcının seçimi). Kullanıcı aşamalar arasında durmadan devam edilmesini istiyor; kontrol listeleri işi durdurmadan iletilir.
 - **Dil:** Kullanıcıyla Türkçe konuşulur.
@@ -17,7 +18,8 @@
   - Telefonda test için kullanıcı kendi Windows terminalinde `npm install` ve `npx expo start` çalıştırır.
   - **Her yeni oturumda** klasör için `device_request_delete_permission` istenir; yoksa git kilit dosyalarını silemez (oturum yenilenince izin düşer).
   - Bağlı Windows klasörü yavaş: testler VM'de `$HOME/build` kopyasında koşar (`rsync -a --delete --exclude node_modules --exclude .git --exclude .superpowers <repo>/ $HOME/build/`, sonra `npx tsc --noEmit` ve `npm test`). Kopya silinmişse kopyalanıp `npm ci` çalıştırılır.
-  - `device_bash` arka plan işleri çağrı bitince öldürülür; testler ön planda koşulur (çağrı başına en fazla 180 sn). Soğuk önbellekte tam suite ~90 sn.
+  - `device_bash` arka plan işleri çağrı bitince donar/ölür; testler ön planda koşulur. Çağrı süresi bazen ~60 sn ile sınırlı olabiliyor: o durumda testler gruplar hâlinde koşulur (`src/content src/domain src/strings src/i18n` / `src/animation src/theme src/ui` / `__tests__/adim` / diğer `__tests__` + `src/feedback`). Sıcak tam suite ~25 sn.
+  - `git commit -a` kullanılmaz; dosyalar adıyla eklenir (Windows `npm install`'ın `package-lock.json` değişikliği yanlışlıkla commit'e girmesin).
   - Kullanıcının Windows'taki `npm install`'ı `package-lock.json`'dan bazı `"dev": true` satırlarını siler; bu değişiklik commit'lenmez, `git checkout -- package-lock.json` ile geri alınır.
 
 ## Alt ajanlar için zorunlu kural
