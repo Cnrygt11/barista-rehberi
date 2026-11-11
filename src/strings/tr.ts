@@ -90,6 +90,8 @@ export const tr = {
     viewLabel: "Mutfağım bölümü",
     makeable: "kahve yapabilirsin",
     makeableA11y: "{count} kahve yapabilirsin",
+    makeableOne: "kahve yapabilirsin",
+    makeableA11yOne: "{count} kahve yapabilirsin",
     emptyTitle: "Listen boş",
     emptyBody: "Bir kahvenin sayfasından eksikleri listeye ekleyebilirsin.",
     clearChecked: "İşaretlileri temizle",

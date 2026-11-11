@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { Alert, type AlertButton } from "react-native";
 
@@ -114,4 +115,24 @@ test("dil değişince gruplar ve işaretler korunur", async () => {
 
   expect(checkbox("French press").props.accessibilityState).toMatchObject({ checked: true });
   expect(screen.getByText("Brewing gear")).toBeTruthy();
+});
+
+test("sekme açıkken aynı parametreyle tekrar gelince Alışveriş açılır", async () => {
+  await openShopping();
+  await fireEvent.press(screen.getByRole("radio", { name: "Envanter" }));
+  expect(screen.getByLabelText("0 kahve yapabilirsin")).toBeTruthy();
+
+  await act(async () => router.push("/mutfagim?gorunum=alisveris"));
+
+  expect(screen.getByText("Listen boş")).toBeTruthy();
+});
+
+test("İngilizcede tek kahve tekil yazılır", async () => {
+  setDeviceLanguage("en");
+  for (const id of ["french-press", "kahve-degirmeni", "kahve-cekirdegi", "su-isiticisi"]) {
+    useUserStore.getState().toggleInventory(id);
+  }
+  await renderRouter("./app", { initialUrl: "/mutfagim" });
+  expect(screen.getByLabelText("You can make 1 coffee")).toBeTruthy();
+  expect(screen.getByText("coffee you can make")).toBeTruthy();
 });

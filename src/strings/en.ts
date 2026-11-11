@@ -92,6 +92,8 @@ export const en: Strings = {
     viewLabel: "Kitchen section",
     makeable: "coffees you can make",
     makeableA11y: "You can make {count} coffees",
+    makeableOne: "coffee you can make",
+    makeableA11yOne: "You can make {count} coffee",
     emptyTitle: "Your list is empty",
     emptyBody: "Add missing items from a coffee's page.",
     clearChecked: "Clear checked",

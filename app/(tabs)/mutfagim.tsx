@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useNavigation } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,12 +23,17 @@ export default function MutfagimScreen() {
   const { t } = useLang();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<{ setParams(params: { gorunum?: string }): void }>();
   const { gorunum } = useLocalSearchParams<{ gorunum?: string }>();
   const [view, setView] = useState<Mode>(gorunum === "alisveris" ? "alisveris" : "envanter");
-  // Sekme açıkken "Alışveriş listesini aç" ile gelinirse de doğru görünüm açılır.
+  // Sekme açıkken "Alışveriş listesini aç" ile gelinirse de doğru görünüm açılır. Parametre
+  // uygulanınca temizlenir: aynı parametreyle tekrar gelmek de görünümü değiştirsin.
   useEffect(() => {
-    if (gorunum === "alisveris") setView("alisveris");
-  }, [gorunum]);
+    if (gorunum !== "alisveris") return;
+    setView("alisveris");
+    // Ekranın kendi navigation nesnesi: kök yönlendirici ilk karede henüz hazır değil.
+    navigation.setParams({ gorunum: undefined });
+  }, [gorunum, navigation]);
 
   const unchecked = useUserStore((s) => s.shoppingList.items.filter((i) => !i.checked).length);
 
@@ -68,11 +73,16 @@ function InventoryView() {
     <>
       <View
         accessible
-        accessibilityLabel={format(t.mutfagim.makeableA11y, { count: makeable })}
+        accessibilityLabel={format(
+          makeable === 1 ? t.mutfagim.makeableA11yOne : t.mutfagim.makeableA11y,
+          { count: makeable },
+        )}
         style={styles.makeable}
       >
         <Text style={styles.number}>{makeable}</Text>
-        <Text style={styles.makeableText}>{t.mutfagim.makeable}</Text>
+        <Text style={styles.makeableText}>
+          {makeable === 1 ? t.mutfagim.makeableOne : t.mutfagim.makeable}
+        </Text>
       </View>
       {SECTIONS.map((section) => (
         <View key={section.key} style={styles.group}>
