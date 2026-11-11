@@ -292,6 +292,19 @@ const machine = fromTub(
   },
 );
 
+/** Makinede tamp: portafiltrenin içindeki kahve tozu (sahne koordinatları). */
+export const PORTAFILTER_GROUNDS = poly([[CX - 30, 45], [CX + 30, 45], [CX + 27, 57], [CX - 27, 57]]);
+
+/** Tamper: taban, boyun ve topuz. Yerel koordinat: tabanın alt ucu y=0, ortası x=0. */
+export const TAMPER = [rect(-30, -5, 60, 5), rect(-4, -14, 8, 10), circle(0, -21, 8)].join(" ");
+export const TAMPER_X = CX;
+
+/** Tamper tabanının alt ucu: piston 0'da portafiltrenin üstünde, 1'de tozu bastırmış. */
+export function tamperY(piston: number): number {
+  "worklet";
+  return 30 + 19 * piston;
+}
+
 // ---- akış kaynakları ----
 
 /** Noktaları (ağız ucuna göre) döndürür, ölçekler ve ağza taşır. */

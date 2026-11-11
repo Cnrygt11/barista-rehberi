@@ -220,7 +220,7 @@ Hiçbir şey kaydedilmez. Aşama 4 bu görünüme XP, level ve rozet gösterimin
 
 `timerSec` alanı olan her adımda talimatın altında bir `surface` blok bulunur:
 - solda kalan süre `number` boyutunda (32/38), `number` renginde, `m:ss` biçiminde;
-- sağda "Başlat / Duraklat / Devam" butonu (`selected` hap) ve "Sıfırla" butonu (`surface` hap). "Sıfırla" yalnızca zamanlayıcı başlamışsa görünür.
+- sağda "Başlat / Duraklat / Devam" butonu (`selected` hap) ve "Sıfırla" butonu (`track` zeminli hap). "Sıfırla" yalnızca zamanlayıcı başlamışsa görünür.
 - Süre bitince rakamın yerine `t.timer.done` ("Bitti") yazar.
 
 ### 6.2 Mantık (`src/domain/timer.ts`, saf)
@@ -266,8 +266,9 @@ Hepsi `npx expo install` ile kurulur ve Expo Go'da hazır gelir:
 - `react-native-pager-view`
 - `expo-haptics`
 - `expo-audio`
+- `expo-keep-awake`
 
-`expo-keep-awake` ve `react-native-reanimated` zaten kurulu.
+`react-native-reanimated` zaten kurulu.
 
 ### 7.2 Dosyalar
 

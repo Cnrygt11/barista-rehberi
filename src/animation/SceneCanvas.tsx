@@ -28,7 +28,21 @@ import { composeScene, useScenePlayback } from "./useScenePlayback";
 import { COUNTER_UNIT } from "./types";
 import type { AnimationSpec, LiquidId, SceneState } from "./types";
 import { sceneAt } from "./timelines";
-import { RING_R, SCENE_H, SCENE_W, blendBand, levelAt, streamSource, vesselOf, type InnerBox, type VesselGeometry } from "./vessels";
+import {
+  PORTAFILTER_GROUNDS,
+  RING_R,
+  SCENE_H,
+  SCENE_W,
+  TAMPER,
+  TAMPER_X,
+  blendBand,
+  levelAt,
+  streamSource,
+  tamperY,
+  vesselOf,
+  type InnerBox,
+  type VesselGeometry,
+} from "./vessels";
 
 type ScenePalette = Palette["scene"];
 
@@ -308,6 +322,22 @@ function Plunger({ scene, v, color, wide }: { scene: SharedValue<SceneState>; v:
   );
 }
 
+/**
+ * Makinede tamp: toz fincanda değil portafiltrededir; tamper pistonla iner.
+ * Tamper `textMuted` (metal): makinenin başlığı `vessel` tonunda, aynı tonla görünmezdi.
+ */
+function Tamp({ scene, grounds, color }: { scene: SharedValue<SceneState>; grounds: string; color: string }) {
+  const puck = useMemo(() => svgPath(PORTAFILTER_GROUNDS), []);
+  const tamper = useMemo(() => svgPath(TAMPER), []);
+  const transform = useDerivedValue(() => [{ translateX: TAMPER_X }, { translateY: tamperY(scene.value.piston ?? 0) }]);
+  return (
+    <Group>
+      <Path path={puck} color={grounds} />
+      <Path path={tamper} color={color} transform={transform} />
+    </Group>
+  );
+}
+
 /** El değirmeninin kolu: yandan bakışta dönüş, kolun boyunun kısalıp uzaması. */
 function Crank({ scene, v, color }: { scene: SharedValue<SceneState>; v: VesselGeometry; color: string }) {
   const y = 72;
@@ -421,6 +451,8 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
   const sourceShape = useMemo(() => (source?.shape ? svgPath(source.shape) : null), [source]);
   const streamTop = source?.spout.y ?? inner.top;
   const slots = Array.from({ length: MAX_LAYERS }, (_, i) => i);
+  // makinede tamp: fincan boş kalır, toz portafiltrede çizilir
+  const tamp = spec.type === "press" && v.accessory === "machineHead";
 
   return (
     <View
@@ -434,22 +466,24 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
         <Group transform={transform}>
           <Path path={body} color={palette.vessel} />
 
-          <Group clip={interior}>
-            {slots.map((i) => (
-              <LayerSlot key={i} scene={scene} index={i} inner={inner} palette={palette} />
-            ))}
-            {slots.slice(0, -1).map((i) => (
-              <BandSlot key={i} scene={scene} index={i} inner={inner} palette={palette} />
-            ))}
-            {DOTS.map((d, i) => (
-              <Dot key={i} scene={scene} inner={inner} color={palette.vessel} {...d} />
-            ))}
-            {drizzleLiquid && <Drizzle scene={scene} inner={inner} color={palette[drizzleLiquid]} />}
-            {spec.type === "ice" &&
-              Array.from({ length: MAX_CUBES }, (_, i) => (
-                <Cube key={i} scene={scene} index={i} inner={inner} color={palette.ice} />
+          {!tamp && (
+            <Group clip={interior}>
+              {slots.map((i) => (
+                <LayerSlot key={i} scene={scene} index={i} inner={inner} palette={palette} />
               ))}
-          </Group>
+              {slots.slice(0, -1).map((i) => (
+                <BandSlot key={i} scene={scene} index={i} inner={inner} palette={palette} />
+              ))}
+              {DOTS.map((d, i) => (
+                <Dot key={i} scene={scene} inner={inner} color={palette.vessel} {...d} />
+              ))}
+              {drizzleLiquid && <Drizzle scene={scene} inner={inner} color={palette[drizzleLiquid]} />}
+              {spec.type === "ice" &&
+                Array.from({ length: MAX_CUBES }, (_, i) => (
+                  <Cube key={i} scene={scene} index={i} inner={inner} color={palette.ice} />
+                ))}
+            </Group>
+          )}
 
           {v.accessory === "plunger" && (
             <Plunger scene={scene} v={v} color={palette.vessel} wide={spec.vessel === "aeropress"} />
@@ -457,6 +491,7 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
           {/* akış kapak ve bileziklerin arkasından geçer */}
           <Stream scene={scene} inner={inner} top={streamTop} palette={palette} />
           {cover && <Path path={cover} color={palette.vessel} />}
+          {tamp && <Tamp scene={scene} grounds={palette.grounds} color={c.textMuted} />}
           {v.accessory === "grinderCrank" && <Crank scene={scene} v={v} color={palette.vessel} />}
           {sourceShape && <Source scene={scene} path={sourceShape} color={palette.vessel} />}
           {spec.type === "stir" && <Spoon scene={scene} v={v} color={c.textMuted} />}
@@ -484,17 +519,18 @@ export function SceneCanvas({ spec, timerSec, active, externalProgress, onReplay
               color={c.textMuted}
             />
           ))}
-          {slots.map((i) => (
-            <LabelSlot
-              key={i}
-              layout={labels}
-              scene={scene}
-              index={i}
-              font={labelFont}
-              color={c.textMuted}
-              names={t.liquids}
-            />
-          ))}
+          {!tamp &&
+            slots.map((i) => (
+              <LabelSlot
+                key={i}
+                layout={labels}
+                scene={scene}
+                index={i}
+                font={labelFont}
+                color={c.textMuted}
+                names={t.liquids}
+              />
+            ))}
 
           {hasCounter && <Counter scene={scene} unit={unit} numberFont={numberFont} unitFont={unitFont} color={c.number} />}
           {spec.type === "timer" && (

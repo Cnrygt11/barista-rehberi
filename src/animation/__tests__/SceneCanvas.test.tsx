@@ -6,7 +6,8 @@ import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 import { setReducedMotion } from "@/test-utils/motionMocks";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import { SceneCanvas, labelLayout } from "../SceneCanvas";
-import { VESSELS, streamSource } from "../vessels";
+import { PALETTES } from "@/theme/palette";
+import { TAMPER, VESSELS, streamSource } from "../vessels";
 import { Path } from "@shopify/react-native-skia";
 import { ANIMATION_TYPES } from "../types";
 import type { AnimationSpec } from "../types";
@@ -83,6 +84,52 @@ describe("SceneCanvas", () => {
     await draw(<SceneCanvas spec={POUR} active onReplayRef={ref} />);
     expect(typeof ref.current).toBe("function");
     await act(async () => ref.current!());
+  });
+});
+
+// Skia taklidindeki çizim çağrıları: türetilmiş değerler `.value` ile okunur.
+const val = (x: unknown): unknown => (x !== null && typeof x === "object" && "value" in x ? (x as { value: unknown }).value : x);
+const pathProps = () => (Path as unknown as jest.Mock).mock.calls.map(([props]) => props);
+
+describe("makinede tamp", () => {
+  const TAMP: AnimationSpec = { type: "press", vessel: "machine", params: { base: ["grounds"] } };
+
+  test("tamper çizilir ve pistonla aşağı iner", async () => {
+    setReducedMotion(true); // ilerleme dış değeri geçişsiz izler
+    const ys: number[] = [];
+    for (const ext of [0, 0.5, 1]) {
+      (Path as unknown as jest.Mock).mockClear();
+      const { unmount } = await draw(<SceneCanvas spec={TAMP} active externalProgress={ext} />);
+      const tamper = pathProps().filter((p) => p.path?.svg === TAMPER);
+      expect(tamper.length).toBeGreaterThan(0);
+      const steps = val(tamper[tamper.length - 1].transform) as { translateY?: number }[];
+      ys.push(steps.find((s) => s.translateY !== undefined)!.translateY!);
+      await unmount();
+    }
+    expect(ys[1]).toBeGreaterThan(ys[0]);
+    expect(ys[2]).toBeGreaterThan(ys[1]);
+  });
+
+  test("kahve tozu fincanda değil, portafiltrede çizilir", async () => {
+    const skia = jest.requireMock<Record<string, unknown>>("@shopify/react-native-skia");
+    const rect = jest.spyOn(skia, "Rect" as never) as unknown as jest.SpyInstance;
+    (Path as unknown as jest.Mock).mockClear();
+    await draw(<SceneCanvas spec={TAMP} active />);
+    const grounds = PALETTES.light.scene.grounds;
+    const cup = VESSELS.machine.inner;
+    const inCup = rect.mock.calls
+      .map(([props]) => props)
+      .filter((p) => val(p.color) === grounds && Number(val(p.y)) + Number(val(p.height)) > cup.top);
+    expect(inCup).toEqual([]);
+    const puck = pathProps().filter((p) => p.color === grounds);
+    expect(puck.length).toBeGreaterThan(0);
+    rect.mockRestore();
+  });
+
+  test("french press pistonunda tamper yok", async () => {
+    (Path as unknown as jest.Mock).mockClear();
+    await draw(<SceneCanvas spec={{ type: "press", vessel: "frenchPress", params: { base: ["brewedCoffee"] } }} active />);
+    expect(pathProps().filter((p) => p.path?.svg === TAMPER)).toEqual([]);
   });
 });
 

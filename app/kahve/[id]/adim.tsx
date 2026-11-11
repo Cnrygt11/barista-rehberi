@@ -224,7 +224,7 @@ export default function AdimScreen() {
         onPageSelected={(e) => setIndex(e.nativeEvent.position)}
       >
         {steps.map((step, i) => (
-          <View key={i} style={styles.page}>
+          <View key={i} style={styles.page} collapsable={false}>
             <StepPage
               step={step}
               number={i + 1}
@@ -242,10 +242,14 @@ export default function AdimScreen() {
         {index > 0 && <Pill label={t.adim.prev} onPress={() => goTo(index - 1)} />}
         <View style={styles.footerMain}>
           {last ? (
-            <Pill label={t.adim.done} onPress={() => {
+            <Pill
+              label={t.adim.done}
+              onPress={() => {
                 stopAll();
                 setFinished(true);
-              }} primary />
+              }}
+              primary
+            />
           ) : (
             <Pill label={t.adim.next} onPress={() => goTo(index + 1)} primary />
           )}
