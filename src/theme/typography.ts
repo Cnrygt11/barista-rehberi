@@ -22,6 +22,7 @@ export interface Typography {
   unit: TextStyleToken;
   cardTitle: TextStyleToken;
   body: TextStyleToken;
+  bodyLarge: TextStyleToken;
   label: TextStyleToken;
   caption: TextStyleToken;
 }
@@ -35,6 +36,7 @@ export const TYPE: Typography = {
   unit: { fontFamily: FONTS.unit, fontSize: 16, lineHeight: 20 },
   cardTitle: { fontFamily: FONTS.semibold, fontSize: 16, lineHeight: 20 },
   body: { fontFamily: FONTS.regular, fontSize: 15, lineHeight: 22 },
+  bodyLarge: { fontFamily: FONTS.regular, fontSize: 17, lineHeight: 24 },
   label: { fontFamily: FONTS.medium, fontSize: 13, lineHeight: 18 },
   caption: { fontFamily: FONTS.medium, fontSize: 12, lineHeight: 16 },
 };

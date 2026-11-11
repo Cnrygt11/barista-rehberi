@@ -1,4 +1,5 @@
 import { colors } from "@/ui/theme";
+import type { LiquidId } from "@/animation/types";
 import type { Scheme } from "./themeMode";
 
 export interface Palette {
@@ -13,6 +14,7 @@ export interface Palette {
   onSelected: string;
   meterFill: string;
   accent: string;
+  scene: { vessel: string } & Record<LiquidId, string>;
 }
 
 const NIGHT = "#1A110C";
@@ -30,6 +32,19 @@ export const PALETTES: Record<Scheme, Palette> = {
     onSelected: colors.milk,
     meterFill: colors.espresso,
     accent: colors.accent,
+    scene: {
+      vessel: "#D9C3A8",
+      espresso: "#3B2418",
+      crema: "#C68B59",
+      milk: "#FBF3E8",
+      foam: "#FFFFFF",
+      water: "#76A0AA",
+      ice: "#EEF5F6",
+      syrup: "#B9832B",
+      chocolate: "#5A3A2A",
+      brewedCoffee: "#6B4430",
+      grounds: "#4A2E20",
+    },
   },
   dark: {
     bg: NIGHT,
@@ -43,5 +58,18 @@ export const PALETTES: Record<Scheme, Palette> = {
     onSelected: NIGHT,
     meterFill: colors.milk,
     accent: colors.accent,
+    scene: {
+      vessel: "#4A3528",
+      espresso: "#7A4A30",
+      crema: "#E0A874",
+      milk: "#E8D6C0",
+      foam: "#FFF8F0",
+      water: "#7FA3AA",
+      ice: "#B9D0D4",
+      syrup: "#C9902F",
+      chocolate: "#A0694A",
+      brewedCoffee: "#9A6242",
+      grounds: "#9A6847",
+    },
   },
 };

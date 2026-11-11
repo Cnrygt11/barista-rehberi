@@ -1,4 +1,5 @@
 import { colors } from "@/ui/theme";
+import { LIQUID_IDS } from "@/animation/types";
 import { PALETTES } from "../palette";
 import { FONTS, TYPE } from "../typography";
 
@@ -36,6 +37,64 @@ describe.each(["light", "dark"] as const)("%s palet kontrastı", (scheme) => {
 
   test("meterFill, track üzerinde en az 3:1", () => {
     expect(contrast(p.meterFill, p.track)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe.each(["light", "dark"] as const)("%s sahne renkleri kontrastı", (scheme) => {
+  const p = PALETTES[scheme];
+
+  test("vessel, surface üzerinde en az 1.4:1", () => {
+    expect(contrast(p.scene.vessel, p.surface)).toBeGreaterThanOrEqual(1.4);
+  });
+
+  test.each([...LIQUID_IDS])("%s, vessel üzerinde en az 1.5:1", (l) => {
+    expect(contrast(p.scene[l], p.scene.vessel)).toBeGreaterThanOrEqual(1.5);
+  });
+
+  test.each([
+    ["espresso", "milk"],
+    ["espresso", "crema"],
+    ["chocolate", "milk"],
+    ["syrup", "milk"],
+    ["espresso", "ice"],
+    ["grounds", "water"],
+    ["ice", "water"],
+  ] as const)("%s / %s en az 1.5:1", (a, b) => {
+    expect(contrast(p.scene[a], p.scene[b])).toBeGreaterThanOrEqual(1.5);
+  });
+});
+
+describe("sahne renk değerleri", () => {
+  test("açık tema spec 4.5 ile birebir", () => {
+    expect(PALETTES.light.scene).toEqual({
+      vessel: "#D9C3A8",
+      espresso: "#3B2418",
+      crema: "#C68B59",
+      milk: "#FBF3E8",
+      foam: "#FFFFFF",
+      water: "#76A0AA",
+      ice: "#EEF5F6",
+      syrup: "#B9832B",
+      chocolate: "#5A3A2A",
+      brewedCoffee: "#6B4430",
+      grounds: "#4A2E20",
+    });
+  });
+
+  test("koyu tema spec 4.5 ile birebir", () => {
+    expect(PALETTES.dark.scene).toEqual({
+      vessel: "#4A3528",
+      espresso: "#7A4A30",
+      crema: "#E0A874",
+      milk: "#E8D6C0",
+      foam: "#FFF8F0",
+      water: "#7FA3AA",
+      ice: "#B9D0D4",
+      syrup: "#C9902F",
+      chocolate: "#A0694A",
+      brewedCoffee: "#9A6242",
+      grounds: "#9A6847",
+    });
   });
 });
 
@@ -85,6 +144,7 @@ describe("yazı ölçeği", () => {
     expect(row("unit")).toEqual([FONTS.unit, 16, 20]);
     expect(row("cardTitle")).toEqual([FONTS.semibold, 16, 20]);
     expect(row("body")).toEqual([FONTS.regular, 15, 22]);
+    expect(row("bodyLarge")).toEqual([FONTS.regular, 17, 24]);
     expect(row("label")).toEqual([FONTS.medium, 13, 18]);
     expect(row("caption")).toEqual([FONTS.medium, 12, 16]);
   });
