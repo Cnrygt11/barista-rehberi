@@ -1,0 +1,290 @@
+import type { SceneState, VesselId } from "./types";
+
+/** Sahnenin mantıksal alanı; çizici ekran genişliğine ölçekler. */
+export const SCENE_W = 320;
+export const SCENE_H = 240;
+
+/** Makine başlığındaki ağzın alt ucu: espresso akışı buradan başlar. */
+export const MACHINE_SPOUT_Y = 72;
+
+/** Sıvıların dolduğu iç alanın sınırları (sahne koordinatları). */
+export interface InnerBox {
+  left: number;
+  right: number;
+  top: number; // ağız: dolum 1
+  bottom: number; // dip: dolum 0
+}
+
+export interface VesselGeometry {
+  /** Dış silüet (SVG yolu, 320×240). Kontursuz, `vessel` tonunda dolu çizilir. */
+  body: string;
+  /** Sıvıların kırpıldığı iç alan (SVG yolu). */
+  interior: string;
+  /** 0..1 dolumun y karşılığı. Doğrusal; 1'in üstü ağzın üstüne uzar. */
+  levelY(f: number): number;
+  /** Akışın girdiği nokta (ağzın ortası). */
+  inlet: { x: number; y: number };
+  accessory?: "machineHead" | "pitcherSpout" | "plunger" | "grinderCrank" | "filterCone";
+  /** İç alanın kutusu: x oranları ve worklet içindeki y hesabı için. */
+  inner: InnerBox;
+  /** Ölçek çentiklerinin sağ ucu. */
+  scaleX: number;
+  /** Sıvıların önünde, aynı tonda çizilen sabit parçalar (kapak, başlık, bilezik). */
+  cover?: string;
+}
+
+/** `levelY`nin worklet karşılığı: yalnızca düz sayılar yakalar. */
+export function levelAt(inner: InnerBox, f: number): number {
+  "worklet";
+  return inner.bottom - f * (inner.bottom - inner.top);
+}
+
+const MAX_BAND = 0.16;
+
+/**
+ * Karıştırmada iki katman arasındaki geçiş bandının toplam kalınlığı (iç
+ * yüksekliğe oranla). `blend` yoksa ya da 0 ise sınır keskindir; bant,
+ * komşu katmanların incesinin yarısını aşmaz.
+ */
+export function blendBand(
+  lower: SceneState["layers"][number],
+  upper: SceneState["layers"][number],
+  blend: number | undefined,
+): number {
+  "worklet";
+  if (!blend || blend <= 0) return 0;
+  const thinnest = Math.min(lower.to - lower.from, upper.to - upper.from);
+  return Math.max(0, Math.min(blend * MAX_BAND, 0.5 * thinnest));
+}
+
+// ---- SVG yolu yardımcıları ----
+
+const n = (v: number) => String(Math.round(v * 10) / 10);
+
+/** Ağzı açık, dibi yuvarlatılmış konik gövde (ağız genişliği wTop, dip wBot; yarı genişlik). */
+function tub(cx: number, top: number, bottom: number, wTop: number, wBot: number, r: number): string {
+  return [
+    `M${n(cx - wTop)} ${n(top)}`,
+    `L${n(cx + wTop)} ${n(top)}`,
+    `L${n(cx + wBot)} ${n(bottom - r)}`,
+    `Q${n(cx + wBot)} ${n(bottom)} ${n(cx + wBot - r)} ${n(bottom)}`,
+    `L${n(cx - wBot + r)} ${n(bottom)}`,
+    `Q${n(cx - wBot)} ${n(bottom)} ${n(cx - wBot)} ${n(bottom - r)}`,
+    "Z",
+  ].join(" ");
+}
+
+function rect(x: number, y: number, w: number, h: number): string {
+  return `M${n(x)} ${n(y)} L${n(x + w)} ${n(y)} L${n(x + w)} ${n(y + h)} L${n(x)} ${n(y + h)} Z`;
+}
+
+function circle(cx: number, cy: number, r: number, reverse = false): string {
+  const s = reverse ? 0 : 1;
+  return `M${n(cx - r)} ${n(cy)} A${n(r)} ${n(r)} 0 1 ${s} ${n(cx + r)} ${n(cy)} A${n(r)} ${n(r)} 0 1 ${s} ${n(cx - r)} ${n(cy)} Z`;
+}
+
+/** Kulp: dış daire ve ters yönde iç daire (sıfırdan farklı sarım kuralıyla delik). */
+function handle(cx: number, cy: number, outer: number, inner: number): string {
+  return `${circle(cx, cy, outer)} ${circle(cx, cy, inner, true)}`;
+}
+
+function poly(points: [number, number][]): string {
+  return points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${n(x)} ${n(y)}`).join(" ") + " Z";
+}
+
+const CX = 160;
+
+interface TubSpec {
+  top: number;
+  bottom: number;
+  wTop: number;
+  wBot: number;
+  r: number;
+  wall: number;
+  base: number;
+}
+
+function fromTub(
+  t: TubSpec,
+  extra: { body?: string[]; cover?: string[]; accessory?: VesselGeometry["accessory"]; scaleX?: number } = {},
+): VesselGeometry {
+  const inner: InnerBox = {
+    left: CX - Math.max(t.wTop, t.wBot),
+    right: CX + Math.max(t.wTop, t.wBot),
+    top: t.top,
+    bottom: t.bottom,
+  };
+  const body = [tub(CX, t.top, t.bottom + t.base, t.wTop + t.wall, t.wBot + t.wall, t.r + t.wall * 0.6), ...(extra.body ?? [])];
+  return {
+    body: body.join(" "),
+    interior: tub(CX, t.top, t.bottom, t.wTop, t.wBot, t.r),
+    levelY: (f) => levelAt(inner, f),
+    inlet: { x: CX, y: t.top },
+    accessory: extra.accessory,
+    inner,
+    scaleX: extra.scaleX ?? inner.left - t.wall - 8,
+    cover: extra.cover && extra.cover.length > 0 ? extra.cover.join(" ") : undefined,
+  };
+}
+
+// ---- kaplar ----
+
+const cup = fromTub(
+  { top: 116, bottom: 202, wTop: 52, wBot: 42, r: 16, wall: 7, base: 8 },
+  { body: [handle(CX + 56, 150, 21, 11), rect(CX - 74, 210, 148, 7)] },
+);
+
+const glass = fromTub({ top: 64, bottom: 200, wTop: 44, wBot: 37, r: 6, wall: 5, base: 12 });
+
+const demitasse = fromTub(
+  { top: 150, bottom: 202, wTop: 36, wBot: 28, r: 14, wall: 6, base: 6 },
+  { body: [handle(CX + 38, 170, 14, 7), rect(CX - 52, 208, 104, 6)] },
+);
+
+const pitcher = fromTub(
+  { top: 100, bottom: 202, wTop: 44, wBot: 50, r: 10, wall: 6, base: 8 },
+  {
+    body: [handle(CX + 56, 142, 23, 13)],
+    // ağzın solundaki gaga; çentikler gagaya çarpmasın diye ölçek biraz solda
+    cover: [poly([[CX - 50, 100], [CX - 66, 90], [CX - 62, 100], [CX - 46, 112]])],
+    accessory: "pitcherSpout",
+    scaleX: CX - 50 - 18,
+  },
+);
+
+/** Kâğıt filtrenin ağzın üstünden taşan kenarı. */
+function filterRim(top: number, w: number): string {
+  return poly([[CX - w - 3, top], [CX - w + 2, top - 9], [CX + w - 2, top - 9], [CX + w + 3, top]]);
+}
+
+const v60 = fromTub(
+  { top: 70, bottom: 158, wTop: 60, wBot: 10, r: 4, wall: 6, base: 8 },
+  {
+    // altlık ve altındaki sürahi
+    body: [rect(CX - 42, 166, 84, 7), tub(CX, 180, 214, 38, 46, 14)],
+    cover: [filterRim(70, 66)],
+    accessory: "filterCone",
+  },
+);
+
+function hourglass(cx: number, top: number, wTop: number, neckY: number, wNeck: number, bulbY: number, wBulb: number, bottom: number, wBot: number, r: number): string {
+  return [
+    `M${n(cx - wTop)} ${n(top)}`,
+    `L${n(cx + wTop)} ${n(top)}`,
+    `L${n(cx + wNeck)} ${n(neckY)}`,
+    `C${n(cx + wNeck + 10)} ${n(neckY + 8)} ${n(cx + wBulb)} ${n(neckY + 22)} ${n(cx + wBulb)} ${n(bulbY)}`,
+    `L${n(cx + wBot + 2)} ${n(bottom - r)}`,
+    `Q${n(cx + wBot)} ${n(bottom)} ${n(cx + wBot - r)} ${n(bottom)}`,
+    `L${n(cx - wBot + r)} ${n(bottom)}`,
+    `Q${n(cx - wBot)} ${n(bottom)} ${n(cx - wBot - 2)} ${n(bottom - r)}`,
+    `L${n(cx - wBulb)} ${n(bulbY)}`,
+    `C${n(cx - wBulb)} ${n(neckY + 22)} ${n(cx - wNeck - 10)} ${n(neckY + 8)} ${n(cx - wNeck)} ${n(neckY)}`,
+    "Z",
+  ].join(" ");
+}
+
+const chemexInner: InnerBox = { left: CX - 56, right: CX + 56, top: 52, bottom: 204 };
+const chemex: VesselGeometry = {
+  body: hourglass(CX, 52, 62, 124, 16, 170, 60, 212, 52, 16),
+  interior: hourglass(CX, 52, 56, 124, 10, 170, 54, 204, 46, 14),
+  levelY: (f) => levelAt(chemexInner, f),
+  inlet: { x: CX, y: 52 },
+  accessory: "filterCone",
+  inner: chemexInner,
+  scaleX: CX - 62 - 8,
+  // ahşap bilezik ve filtre kenarı
+  cover: [poly([[CX - 27, 112], [CX + 27, 112], [CX + 22, 140], [CX - 22, 140]]), filterRim(52, 62)].join(" "),
+};
+
+const frenchPress = fromTub(
+  { top: 112, bottom: 202, wTop: 42, wBot: 42, r: 6, wall: 6, base: 6 },
+  {
+    body: [handle(CX + 50, 154, 25, 16), rect(CX - 52, 212, 104, 4)],
+    cover: [rect(CX - 50, 102, 100, 10)],
+    accessory: "plunger",
+  },
+);
+
+const aeropress = fromTub(
+  { top: 100, bottom: 184, wTop: 30, wBot: 30, r: 2, wall: 5, base: 2 },
+  {
+    // filtre kapağı ve altındaki fincan
+    body: [rect(CX - 40, 184, 80, 8), tub(CX, 194, 214, 46, 40, 8)],
+    cover: [rect(CX - 41, 94, 82, 6)],
+    accessory: "plunger",
+  },
+);
+
+const mokaInner: InnerBox = { left: CX - 40, right: CX + 40, top: 66, bottom: 128 };
+const moka: VesselGeometry = {
+  body: [
+    tub(CX, 66, 134, 46, 38, 4),
+    rect(CX - 32, 132, 64, 10),
+    poly([[CX - 38, 140], [CX + 38, 140], [CX + 50, 212], [CX - 50, 212]]),
+    poly([[CX + 42, 74], [CX + 84, 80], [CX + 82, 96], [CX + 40, 92]]),
+  ].join(" "),
+  interior: tub(CX, 66, 128, 40, 32, 4),
+  levelY: (f) => levelAt(mokaInner, f),
+  inlet: { x: CX, y: 66 },
+  inner: mokaInner,
+  scaleX: CX - 46 - 8,
+  // kapak ve topuz
+  cover: [poly([[CX - 46, 66], [CX - 30, 56], [CX + 30, 56], [CX + 46, 66]]), circle(CX, 52, 6)].join(" "),
+};
+
+const cezve = fromTub(
+  { top: 122, bottom: 202, wTop: 34, wBot: 46, r: 10, wall: 6, base: 8 },
+  {
+    // ağız kenarı ve uzun sap
+    body: [
+      poly([[CX - 44, 116], [CX + 44, 116], [CX + 40, 124], [CX - 40, 124]]),
+      poly([[CX + 36, 124], [CX + 96, 104], [CX + 99, 112], [CX + 39, 134]]),
+    ],
+  },
+);
+
+const grinder = fromTub(
+  { top: 146, bottom: 202, wTop: 38, wBot: 38, r: 8, wall: 6, base: 8 },
+  {
+    // hazne ve gövde boynu
+    body: [poly([[CX - 36, 96], [CX + 36, 96], [CX + 30, 138], [CX - 30, 138]]), rect(CX - 26, 136, 52, 12)],
+    // kolun mili
+    cover: [rect(CX - 3, 70, 6, 28)],
+    accessory: "grinderCrank",
+  },
+);
+
+const machine = fromTub(
+  { top: 160, bottom: 202, wTop: 30, wBot: 24, r: 12, wall: 6, base: 6 },
+  {
+    body: [handle(CX + 33, 178, 13, 7), rect(CX - 68, 210, 136, 8)],
+    cover: [
+      rect(CX - 74, 6, 148, 14), // makinenin üst gövdesi
+      rect(CX - 44, 20, 88, 22), // grup başlığı
+      poly([[CX - 36, 42], [CX + 36, 42], [CX + 30, 60], [CX - 30, 60]]), // portafiltre
+      poly([[CX + 30, 46], [CX + 94, 52], [CX + 94, 60], [CX + 28, 56]]), // portafiltre sapı
+      rect(CX - 5, 60, 10, MACHINE_SPOUT_Y - 60), // ağız
+    ],
+    accessory: "machineHead",
+  },
+);
+
+export const VESSELS: Record<VesselId, VesselGeometry> = {
+  cup,
+  glass,
+  demitasse,
+  pitcher,
+  v60,
+  chemex,
+  frenchPress,
+  aeropress,
+  moka,
+  cezve,
+  grinder,
+  machine,
+};
+
+/** Bilinmeyen kap `cup`a düşer. */
+export function vesselOf(id: string): VesselGeometry {
+  return Object.prototype.hasOwnProperty.call(VESSELS, id) ? VESSELS[id as VesselId] : VESSELS.cup;
+}

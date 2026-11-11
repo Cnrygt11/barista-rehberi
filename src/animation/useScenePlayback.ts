@@ -1,0 +1,103 @@
+import { useCallback, useEffect } from "react";
+import {
+  cancelAnimation,
+  Easing,
+  useFrameCallback,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from "react-native-reanimated";
+
+import { useReduceMotion } from "./reducedMotion";
+import { getPart, sceneAt } from "./timelines";
+import type { SceneContext } from "./timelines";
+import type { AnimationSpec, SceneState } from "./types";
+
+/** Zamanlayıcı ilerlemesinin yumuşak geçiş süresi (animasyonlar açıkken). */
+const FOLLOW_MS = 300;
+
+/**
+ * Bir karedeki sahne. Oynarken zaman çizelgesidir; oynatma bitince
+ * (`progress` 1) ve döngü açıkken son kareye `idle` eklenir. `timeline(1)`
+ * ile `idle(0)` eşit olduğundan geçişte sıçrama olmaz. `idle` katman vermez.
+ */
+export function composeScene(
+  spec: AnimationSpec,
+  progress: number,
+  idleT: number,
+  ctx: SceneContext,
+  looping: boolean,
+): SceneState {
+  "worklet";
+  const scene = sceneAt(spec, progress, ctx);
+  if (!looping || progress < 1) return scene;
+  const part = getPart(spec.type);
+  if (!part) return scene;
+  return { ...scene, ...part.idle(spec, idleT), layers: scene.layers, vessel: scene.vessel };
+}
+
+export interface ScenePlayback {
+  /** 0..1 zaman çizelgesi ilerlemesi. */
+  progress: SharedValue<number>;
+  /** Oynatma bittikten sonra geçen süre (sn); döngüyü sürer. */
+  idleT: SharedValue<number>;
+  replay(): void;
+  /** Animasyonlar azaltılmış: son kare, döngü yok. */
+  isStatic: boolean;
+}
+
+/**
+ * Sahnenin oynatılması. `active` false iken ilerleme 0'da bekler, true olunca
+ * 0'dan oynar ve döngüye geçer. `externalProgress` (zamanlayıcı) verilirse
+ * ilerleme onu izler. Animasyonlar azaltılmışsa ilerleme 1'dir ya da dış
+ * ilerlemeyi geçişsiz izler.
+ */
+export function useScenePlayback(
+  spec: AnimationSpec,
+  opts: { active: boolean; externalProgress?: number },
+): ScenePlayback {
+  const { active, externalProgress } = opts;
+  const reduce = useReduceMotion();
+  const external = externalProgress !== undefined;
+  const progress = useSharedValue(external ? externalProgress : reduce ? 1 : 0);
+  const idleT = useSharedValue(0);
+  const durationMs = getPart(spec.type)?.durationMs ?? 0;
+  const looping = active && !reduce && !external;
+
+  const clock = useFrameCallback((frame) => {
+    "worklet";
+    if (progress.value >= 1) idleT.value += (frame.timeSincePreviousFrame ?? 0) / 1000;
+  }, false);
+
+  const play = useCallback(() => {
+    cancelAnimation(progress);
+    idleT.value = 0;
+    progress.value = 0;
+    progress.value = withTiming(1, { duration: durationMs, easing: Easing.linear });
+  }, [progress, idleT, durationMs]);
+
+  useEffect(() => {
+    if (external) {
+      progress.value = reduce ? externalProgress : withTiming(externalProgress, { duration: FOLLOW_MS, easing: Easing.linear });
+      return;
+    }
+    cancelAnimation(progress);
+    idleT.value = 0;
+    if (reduce) progress.value = 1;
+    else if (!active) progress.value = 0;
+    else play();
+  }, [external, externalProgress, reduce, active, play, progress, idleT]);
+
+  const { setActive } = clock;
+  useEffect(() => {
+    setActive(looping);
+    return () => setActive(false);
+  }, [looping, setActive]);
+
+  const replay = useCallback(() => {
+    if (reduce || external) return;
+    play();
+  }, [reduce, external, play]);
+
+  return { progress, idleT, replay, isStatic: reduce };
+}

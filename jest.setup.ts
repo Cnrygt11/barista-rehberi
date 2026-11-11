@@ -25,3 +25,29 @@ jest.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: () => Promise.resolve(),
   hideAsync: () => Promise.resolve(),
 }));
+
+// Skia jest'te çizmez: Canvas düz View, çizim bileşenleri boş.
+jest.mock("@shopify/react-native-skia", () => {
+  const { View } = require("react-native");
+  const Null = () => null;
+  return {
+    Canvas: View,
+    Group: Null,
+    Path: Null,
+    Rect: Null,
+    RoundedRect: Null,
+    Circle: Null,
+    Line: Null,
+    Text: Null,
+    LinearGradient: Null,
+    vec: (x = 0, y = x) => ({ x, y }),
+    Skia: { Path: { MakeFromSVGString: () => ({}) } },
+    useFont: () => null,
+    matchFont: () => ({ getTextWidth: () => 0 }),
+  };
+});
+
+// Animasyonları azaltma ayarı: abone olunabilir sahte depo (src/test-utils/motionMocks.ts).
+jest.mock("./src/animation/reducedMotion", () =>
+  require("./src/test-utils/motionMocks").reducedMotionMock,
+);
