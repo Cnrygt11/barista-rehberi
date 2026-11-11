@@ -13,15 +13,12 @@
 - **Kalıcı kural:** Aşama 1b'den sonra yazılan her kullanıcı metni ve tarif metni baştan iki dilli (`tr` + `en`) yazılır (AGENTS.md kuralları).
 - **Yürütme yöntemi:** Subagent-driven (kullanıcının seçimi). Kullanıcı aşamalar arasında durmadan devam edilmesini istiyor; kontrol listeleri işi durdurmadan iletilir.
 - **Dil:** Kullanıcıyla Türkçe konuşulur.
-- **GitHub:** `https://github.com/Cnrygt11/barista-rehberi`. Commit'ler oraya gönderilir. VM'de GitHub kimlik bilgisi olmadığı için gönderme şöyle yapılır: cihazda `git bundle create <dosya> main..<dal>` → `device_stage_files` → bulut klonunda (`add_repo` ile, push erişimi) `git fetch <bundle> <dal>:<dal>` → `git push origin <dal>`.
-- **Ortam:**
-  - Kullanıcının bilgisayarı Windows. Komutlar masaüstü uygulamasının Linux VM'inde (`device_bash`) çalışır. Telefon Android, Expo Go (SDK 58) kullanılıyor.
-  - Telefonda test için kullanıcı kendi Windows terminalinde `npm install` ve `npx expo start` çalıştırır.
-  - **Her yeni oturumda** klasör için `device_request_delete_permission` istenir; yoksa git kilit dosyalarını silemez (oturum yenilenince izin düşer).
-  - Bağlı Windows klasörü yavaş: testler VM'de `$HOME/build` kopyasında koşar (`rsync -a --delete --exclude node_modules --exclude .git --exclude .superpowers <repo>/ $HOME/build/`, sonra `npx tsc --noEmit` ve `npm test`). Kopya silinmişse kopyalanıp `npm ci` çalıştırılır.
-  - `device_bash` arka plan işleri çağrı bitince donar/ölür; testler ön planda koşulur. Çağrı süresi bazen ~60 sn ile sınırlı olabiliyor: o durumda testler gruplar hâlinde koşulur (`src/content src/domain src/strings src/i18n` / `src/animation src/theme src/ui` / `__tests__/adim` / diğer `__tests__` + `src/feedback`). Sıcak tam suite ~25 sn.
-  - `git commit -a` kullanılmaz; dosyalar adıyla eklenir (Windows `npm install`'ın `package-lock.json` değişikliği yanlışlıkla commit'e girmesin).
-  - Kullanıcının Windows'taki `npm install`'ı `package-lock.json`'dan bazı `"dev": true` satırlarını siler; bu değişiklik commit'lenmez, `git checkout -- package-lock.json` ile geri alınır.
+- **GitHub:** `https://github.com/Cnrygt11/barista-rehberi`. Commit'ler oraya doğrudan `git push` ile gönderilir.
+- **Ortam (2026-11-11'den itibaren):**
+  - Çalışma VS Code'da, Claude Code doğrudan kullanıcının Windows bilgisayarında (proje klasöründe) çalışır. Telefon Android, Expo Go (SDK 58) kullanılıyor.
+  - Typecheck ve testler doğrudan proje klasöründe koşar: `npx tsc --noEmit` ve `npm test`.
+  - Telefonda test için kullanıcı `npx expo start` çalıştırır.
+  - `git commit -a` kullanılmaz; dosyalar adıyla eklenir.
 
 ## Alt ajanlar için zorunlu kural
 
