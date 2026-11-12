@@ -31,7 +31,9 @@ describe("parseStoredUserState", () => {
     expect(parseStoredUserState(serializeUserState(VALID))).toEqual(VALID);
   });
 
-  test("sözlükte olmayan ve temel id'ler atılır", () => {
+  // F4: sözlükte olmayan (ör. sonradan kaldırılan ya da adı değişen) öğe kaydı silinmez;
+  // ekranlar onu göstermez. Temel öğeler (su, fincan) envantere hiç girmez.
+  test("sözlükte olmayan id'ler korunur, temel id'ler atılır", () => {
     const state = parseStoredUserState(
       raw({
         v: 1,
@@ -46,8 +48,11 @@ describe("parseStoredUserState", () => {
         },
       }),
     );
-    expect(state.inventory.ids).toEqual(["sut"]);
-    expect(state.shoppingList.items).toEqual([{ itemId: "buz", checked: true }]);
+    expect(state.inventory.ids).toEqual(["sut", "yok"]);
+    expect(state.shoppingList.items).toEqual([
+      { itemId: "yok", checked: false },
+      { itemId: "buz", checked: true },
+    ]);
   });
 
   test("tekrarlar teke iner, hatalı satır atılır", () => {

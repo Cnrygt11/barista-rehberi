@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { getItem } from "@/content/items";
+import { getItem, isKnownItem } from "@/content/items";
 import { RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
 import { isMakeable, oneMissing } from "@/domain/availability";
@@ -85,7 +85,7 @@ export default function KesfetScreen() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.title}>{t.kesfet.title}</Text>
-          {inventory.ids.length === 0 ? (
+          {!inventory.ids.some(isKnownItem) ? (
             <KitchenIntro onPress={() => router.push("/mutfagim")} />
           ) : (
             <>

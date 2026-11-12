@@ -75,6 +75,11 @@ export function inventorySections(): { key: string; category: LocalizedText; ite
   return [...sections.values()];
 }
 
+/** Sözlükte olan öğe (kayıtta sözlük dışı id kalabilir; ekranlar onu göstermez). */
+export function isKnownItem(id: string): boolean {
+  return BY_ID.has(id);
+}
+
 export function isBasic(id: string): boolean {
   return getItem(id)?.basic === true;
 }

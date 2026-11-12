@@ -38,11 +38,12 @@ export function serializeUserState(state: UserState): string {
   });
 }
 
-/** Sözlükte olan ve temel olmayan öğe id'si. */
+/**
+ * Saklanabilir öğe id'si: boş olmayan metin ve temel öğe değil. Sözlükte olmayan id (sonradan
+ * kaldırılan ya da adı değişen öğe) kayıtta korunur; ekranlar onu göstermez (tamamlanma kaydıyla aynı kural).
+ */
 function isStorableId(id: unknown): id is string {
-  if (typeof id !== "string") return false;
-  const item = getItem(id);
-  return item !== undefined && item.basic !== true;
+  return typeof id === "string" && id !== "" && getItem(id)?.basic !== true;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
