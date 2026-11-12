@@ -1,9 +1,67 @@
+import kv from "expo-sqlite/kv-store";
+import { AppState } from "react-native";
+
 import { parseStoredUserState, serializeUserState } from "@/domain/userState";
 import { getStoredValue, setKvReadThrows, setKvWriteThrows, setStoredValue } from "@/test-utils/i18nMocks";
 
-import { hydrateUserStore, useUserStore } from "../userStore";
+import { flushUserStore, hydrateUserStore, useUserStore, WRITE_DELAY_MS } from "../userStore";
 
 const stored = () => parseStoredUserState(getStoredValue("user-state"));
+
+// B7: envanter ve liste değişiklikleri toplanıp tek yazımla, "Yaptım!" kaydı hemen yazılır;
+// arka plana geçişte bekleyen yazım yapılır.
+describe("yazım zamanlaması", () => {
+  const appStateListener = () =>
+    (AppState.addEventListener as jest.Mock).mock.calls.find(([type]) => type === "change")![1] as (s: string) => void;
+  let writes: jest.SpyInstance;
+  beforeEach(() => {
+    jest.useFakeTimers();
+    writes = jest.spyOn(kv, "setItemSync");
+  });
+  afterEach(() => {
+    writes.mockRestore();
+    jest.useRealTimers();
+  });
+
+  test("hızlı ardışık değişiklikler tek yazıma iner, son durum yazılır", () => {
+    useUserStore.getState().toggleInventory("sut");
+    useUserStore.getState().toggleInventory("buz");
+    useUserStore.getState().addMissing(["krema"]);
+    expect(writes).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(WRITE_DELAY_MS);
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(stored().inventory.ids).toEqual(["sut", "buz"]);
+    expect(stored().shoppingList.items).toEqual([{ itemId: "krema", checked: false }]);
+  });
+
+  test("arka plana geçişte bekleyen yazım hemen yapılır", () => {
+    useUserStore.getState().toggleInventory("sut");
+    appStateListener()("background");
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(stored().inventory.ids).toEqual(["sut"]);
+    jest.advanceTimersByTime(WRITE_DELAY_MS);
+    expect(writes).toHaveBeenCalledTimes(1); // ikinci yazım yok
+  });
+
+  test("ön plana dönüş yazım yapmaz", () => {
+    appStateListener()("active");
+    expect(writes).not.toHaveBeenCalled();
+  });
+
+  test("'Yaptım!' kaydı beklemeden yazılır", () => {
+    useUserStore.getState().toggleInventory("sut");
+    useUserStore.getState().complete("latte", "makine");
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(stored().completions.map((c) => c.recipeId)).toEqual(["latte"]);
+    expect(stored().inventory.ids).toEqual(["sut"]); // bekleyen envanter de aynı yazımda
+  });
+
+  test("yeniden yükleme bekleyen değişikliği düşürmez", () => {
+    useUserStore.getState().toggleInventory("sut");
+    hydrateUserStore();
+    expect(useUserStore.getState().inventory.ids).toEqual(["sut"]);
+  });
+});
 
 test("açılışta kayıt okunur", () => {
   setStoredValue(
@@ -40,26 +98,31 @@ test("complete kaydı ekler, döner ve kaydeder", () => {
 test("her işlem kaydedilir", () => {
   const store = useUserStore.getState();
   store.toggleInventory("sut");
+  flushUserStore();
   expect(stored().inventory.ids).toEqual(["sut"]);
 
   useUserStore.getState().addMissing(["buz", "krema"]);
   useUserStore.getState().toggleChecked("buz");
+  flushUserStore();
   expect(stored().shoppingList.items).toEqual([
     { itemId: "buz", checked: true },
     { itemId: "krema", checked: false },
   ]);
 
   useUserStore.getState().moveToInventory("buz");
+  flushUserStore();
   expect(stored().inventory.ids).toEqual(["sut", "buz"]);
 
   useUserStore.getState().toggleChecked("krema");
   useUserStore.getState().clearChecked();
+  flushUserStore();
   expect(stored().shoppingList.items).toEqual([]);
 });
 
 test("yazma hatası yutulur, durum güncellenir", () => {
   setKvWriteThrows(true);
   expect(() => useUserStore.getState().toggleInventory("sut")).not.toThrow();
+  expect(() => flushUserStore()).not.toThrow();
   expect(useUserStore.getState().inventory.ids).toEqual(["sut"]);
 });
 
@@ -97,5 +160,6 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
 test("listeden çıkarma kaydedilir", () => {
   useUserStore.getState().addMissing(["buz", "krema"]);
   useUserStore.getState().removeFromList("buz");
+  flushUserStore();
   expect(stored().shoppingList.items).toEqual([{ itemId: "krema", checked: false }]);
 });
