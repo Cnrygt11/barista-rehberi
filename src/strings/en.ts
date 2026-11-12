@@ -48,6 +48,7 @@ export const en: Strings = {
     listed: "on your list",
     addToList: "add to list",
     removeFromList: "remove from list",
+    needs: "Missing: {name}",
   },
   adim: {
     close: "Close",

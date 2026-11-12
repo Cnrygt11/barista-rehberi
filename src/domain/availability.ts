@@ -12,11 +12,20 @@ export function has(inv: Inventory, itemId: string): boolean {
   );
 }
 
-/** Zorunlu ekipman ve malzemelerden eksik olanlar; tarifteki sırayla, önce ekipman. */
+/**
+ * Mutfakta olmayan bir öğe için alınması gereken öğe. Çekirdeği olup değirmeni olmayan
+ * kullanıcıda öğütülmüş kahvenin asıl eksiği değirmendir; diğer öğeler kendisidir.
+ */
+export function neededFor(inv: Inventory, itemId: string): string {
+  return itemId === "filtre-kahve" && inv.ids.includes("kahve-cekirdegi") ? "kahve-degirmeni" : itemId;
+}
+
+/** Zorunlu ekipman ve malzemelerden eksik olanlar (alınması gereken öğe); tarifteki sırayla, önce ekipman. */
 export function missingFor(method: Method, inv: Inventory): string[] {
-  return [...method.equipment, ...method.ingredients]
+  const missing = [...method.equipment, ...method.ingredients]
     .filter((entry) => !entry.optional && !has(inv, entry.itemId))
-    .map((entry) => entry.itemId);
+    .map((entry) => neededFor(inv, entry.itemId));
+  return [...new Set(missing)];
 }
 
 /** En az eksiği olan yöntem; eşitlikte tarifteki ilk yöntem. */

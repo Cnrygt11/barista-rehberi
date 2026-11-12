@@ -3,9 +3,10 @@ import { Pressable, Text, View } from "react-native";
 
 import { getItem } from "@/content/items";
 import type { Method } from "@/content/types";
-import { has } from "@/domain/availability";
+import { has, neededFor } from "@/domain/availability";
 import type { Inventory } from "@/domain/userState";
 import { useLang } from "@/i18n/LanguageProvider";
+import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { FONTS } from "@/theme/typography";
 import { CheckDot } from "@/ui/CheckDot";
@@ -37,14 +38,20 @@ export function RequirementList({ method, inventory, listedIds, onToggleListed }
   const renderRow = ({ itemId, optional, qty }: Row, i: number) => {
     const name = nameOf(itemId);
     const owned = has(inventory, itemId);
-    const listed = !owned && listedIds.includes(itemId);
+    // Alınması gereken öğe (çekirdek var, değirmen yok: değirmen); sepet düğmesi onu listeler.
+    const need = neededFor(inventory, itemId);
+    const needName = nameOf(need);
+    const hint = !owned && need !== itemId ? format(t.detay.needs, { name: needName }) : undefined;
+    const listed = !owned && listedIds.includes(need);
     // Ekran okuyucu etiketi: ad, varsa miktar, isteğe bağlıysa belirtilir, mutfakta olup
-    // olmadığı ve listedeyse "listede". İsteğe bağlılık görünür etiketle değil, soluk renkle belirtilir.
+    // olmadığı, asıl eksik başka öğeyse o ve listedeyse "listede". İsteğe bağlılık görünür
+    // etiketle değil, soluk renkle belirtilir.
     const label = [
       name,
       qty,
       optional ? t.detay.optional : undefined,
       owned ? t.detay.have : t.detay.missing,
+      hint,
       listed ? t.detay.listed : undefined,
     ]
       .filter((part) => part !== undefined)
@@ -53,14 +60,17 @@ export function RequirementList({ method, inventory, listedIds, onToggleListed }
       <View key={itemId} style={[styles.row, i > 0 && styles.divided]}>
         <View accessible accessibilityLabel={label} style={styles.content}>
           <CheckDot checked={owned} />
-          <Text style={[styles.name, styles.grow, optional && styles.muted]}>{name}</Text>
+          <View style={styles.grow}>
+            <Text style={[styles.name, optional && styles.muted]}>{name}</Text>
+            {hint !== undefined && <Text style={styles.hint}>{hint}</Text>}
+          </View>
           {qty !== undefined && <Text style={[styles.amount, optional && styles.muted]}>{qty}</Text>}
         </View>
         {!owned && (
           <Pressable
-            onPress={() => onToggleListed(itemId)}
+            onPress={() => onToggleListed(need)}
             accessibilityRole="button"
-            accessibilityLabel={`${name}, ${listed ? t.detay.removeFromList : t.detay.addToList}`}
+            accessibilityLabel={`${needName}, ${listed ? t.detay.removeFromList : t.detay.addToList}`}
             android_ripple={{ color: c.track, borderless: true, radius: 22 }}
             style={({ pressed }) => [styles.listButton, pressed && styles.pressed]}
           >
@@ -111,6 +121,7 @@ const useStyles = makeStyles(({ c, type }) => ({
   grow: { flex: 1 },
   amount: { ...type.label, fontFamily: FONTS.semibold, color: c.text, textAlign: "right" },
   muted: { color: c.textMuted },
+  hint: { ...type.label, color: c.textMuted },
   listButton: {
     width: 44,
     height: 44,

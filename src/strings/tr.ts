@@ -46,6 +46,7 @@ export const tr = {
     listed: "listede",
     addToList: "listeye ekle",
     removeFromList: "listeden çıkar",
+    needs: "Eksik: {name}",
   },
   adim: {
     close: "Kapat",
