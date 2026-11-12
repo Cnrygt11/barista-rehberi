@@ -1,5 +1,5 @@
 import type { Recipe } from "../types";
-import { TABLESPOON_TIP } from "./steps";
+import { BREW_WATER_TIP, TABLESPOON_TIP } from "./steps";
 
 export const chemex: Recipe = {
   id: "chemex",
@@ -42,7 +42,7 @@ export const chemex: Recipe = {
           text: { tr: "Kahveyi 60–80 g 94–96°C suyla ıslat ve 30–45 saniye kabarmasını bekle.", en: "Wet the coffee with 60–80 g of water at 94–96°C and let it bloom for 30–45 seconds." },
           animation: { type: "bloom", vessel: "chemex", params: { amount: 80 } },
           timerSec: 45,
-          tip: { tr: "Termometren yoksa kaynayan suyu kısa bir süre dinlendir.", en: "No thermometer? Let boiling water rest briefly." },
+          tip: BREW_WATER_TIP,
         },
         {
           text: { tr: "Kalan suyu yavaş ve dairesel dökerek toplam 500 g'a tamamla.", en: "Pour the rest of the water slowly in circles, up to 500 g in total." },

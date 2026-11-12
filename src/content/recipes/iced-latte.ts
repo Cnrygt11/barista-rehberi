@@ -1,15 +1,5 @@
-import type { Recipe, Step } from "../types";
-import { doubleShot, mokaBrew, mokaPour } from "./steps";
-
-const ICE_STEP: Step = {
-  text: { tr: "350–400 ml'lik bir bardağı yarısı ile üçte ikisi arasında buzla doldur.", en: "Fill a 350–400 ml glass between half and two-thirds full with ice." },
-  animation: { type: "ice", vessel: "glass" },
-};
-
-const MILK_STEP: Step = {
-  text: { tr: "Buzun üstüne 150 ml soğuk süt dök.", en: "Pour 150 ml of cold milk over the ice." },
-  animation: { type: "pour", vessel: "glass", params: { liquid: "milk", amount: 150, base: ["ice"] } },
-};
+import type { Recipe } from "../types";
+import { doubleShot, ICED_MILK_GLASS_STEP, ICED_MILK_STEP, mokaBrew, mokaPour } from "./steps";
 
 export const icedLatte: Recipe = {
   id: "iced-latte",
@@ -37,8 +27,8 @@ export const icedLatte: Recipe = {
       ],
       steps: [
         ...doubleShot({ tr: "Küçük bir fincana", en: "into a small cup" }),
-        ICE_STEP,
-        MILK_STEP,
+        ICED_MILK_GLASS_STEP,
+        ICED_MILK_STEP,
         {
           text: { tr: "Espressoyu sütün üstüne yavaşça dök.", en: "Slowly pour the espresso over the milk." },
           animation: { type: "pour", vessel: "glass", params: { liquid: "espresso", amount: 36, base: ["ice", "milk"] } },
@@ -61,8 +51,8 @@ export const icedLatte: Recipe = {
       ],
       steps: [
         ...mokaBrew(),
-        ICE_STEP,
-        MILK_STEP,
+        ICED_MILK_GLASS_STEP,
+        ICED_MILK_STEP,
         mokaPour({ tr: "Sütün üstüne yavaşça", en: "slowly over the milk" }, "glass", ["ice", "milk"]),
       ],
     },

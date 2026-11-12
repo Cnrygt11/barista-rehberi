@@ -1,4 +1,5 @@
 import type { Recipe } from "../types";
+import { tampShot, weighShot } from "./steps";
 
 export const doppio: Recipe = {
   id: "doppio",
@@ -20,15 +21,8 @@ export const doppio: Recipe = {
       ],
       ingredients: [{ itemId: "filtre-kahve", amount: { tr: "18 g", en: "18 g" } }],
       steps: [
-        {
-          text: { tr: "18 g ince öğütülmüş kahve tart.", en: "Weigh out 18 g of finely ground coffee." },
-          animation: { type: "grind", vessel: "grinder", params: { amount: 18 } },
-          tip: { tr: "Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "No scale? 1 level tablespoon is about 5 g." },
-        },
-        {
-          text: { tr: "Kahveyi çift shot sepetine koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the coffee in the double-shot basket, level the surface and tamp it down firmly." },
-          animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
-        },
+        weighShot(18),
+        tampShot("double"),
         {
           text: { tr: "25–30 saniye içinde yaklaşık 36 g espresso al.", en: "Pull about 36 g of espresso in 25–30 seconds." },
           animation: { type: "extract", vessel: "machine", params: { amount: 36 } },

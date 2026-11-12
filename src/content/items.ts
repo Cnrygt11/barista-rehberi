@@ -26,7 +26,7 @@ export const ITEMS: readonly Item[] = [
   ing("dondurma", L("Vanilyalı dondurma", "Vanilla ice cream"), L("Süt ürünleri", "Dairy")),
   ing("seker", L("Şeker", "Sugar"), L("Tatlandırıcılar", "Sweeteners")),
   // Kimlik kullanıcı envanterine bağlı olduğu için değişmez; tariflerdeki kullanımı karamel sos (Aşama 6).
-  ing("karamel-surubu", L("Karamel sos", "Caramel sauce"),L("Tatlandırıcılar", "Sweeteners")),
+  ing("karamel-surubu", L("Karamel sos", "Caramel sauce"), L("Tatlandırıcılar", "Sweeteners")),
   ing("vanilya-surubu", L("Vanilya şurubu", "Vanilla syrup"), L("Tatlandırıcılar", "Sweeteners")),
   ing("cikolata-sosu", L("Çikolata sosu", "Chocolate sauce"), L("Tatlandırıcılar", "Sweeteners")),
   { ...ing("su", L("Su", "Water"), L("Diğer", "Other")), basic: true },

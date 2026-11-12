@@ -20,18 +20,71 @@ export const THERMOMETER_TIP: LocalizedText = {
   en: "If you have no thermometer, stop when the pitcher gets too hot to hold.",
 };
 
+/** Demlemelerde (V60, Chemex, French Press) su sıcaklığı ipucu. */
+export const BREW_WATER_TIP: LocalizedText = {
+  tr: "Termometren yoksa kaynayan suyu kısa bir süre dinlendir.",
+  en: "No thermometer? Let boiling water rest briefly.",
+};
+
+/** Sütlü kahvelerde espresso ya da moka kahvesinin konduğu yer. */
+export const INTO_CUP: LocalizedText = { tr: "Fincana", en: "into the cup" };
+
+/** Buzlu sütlü kahveler (Iced Latte, Iced Mocha): bardak ve buz. */
+export const ICED_MILK_GLASS_STEP: Step = {
+  text: { tr: "350–400 ml'lik bir bardağı yarısı ile üçte ikisi arasında buzla doldur.", en: "Fill a 350–400 ml glass between half and two-thirds full with ice." },
+  animation: { type: "ice", vessel: "glass" },
+};
+
+/** Buzlu sütlü kahveler: buzun üstüne soğuk süt. */
+export const ICED_MILK_STEP: Step = {
+  text: { tr: "Buzun üstüne 150 ml soğuk süt dök.", en: "Pour 150 ml of cold milk over the ice." },
+  animation: { type: "pour", vessel: "glass", params: { liquid: "milk", amount: 150, base: ["ice"] } },
+};
+
+/** Espresso öğütme inceliği: espresso için ince, Ristretto için biraz daha ince, Lungo için biraz daha iri. */
+export type ShotGrind = "fine" | "finer" | "coarser";
+
+const WEIGH_TEXT: Record<ShotGrind, (g: number) => LocalizedText> = {
+  fine: (g) => ({ tr: `${g} g ince öğütülmüş kahve tart.`, en: `Weigh out ${g} g of finely ground coffee.` }),
+  finer: (g) => ({
+    tr: `Espressodan biraz daha ince öğütülmüş ${g} g kahve tart.`,
+    en: `Weigh out ${g} g of coffee ground slightly finer than for espresso.`,
+  }),
+  coarser: (g) => ({
+    tr: `Espressodan biraz daha iri öğütülmüş ${g} g kahve tart.`,
+    en: `Weigh out ${g} g of coffee ground slightly coarser than for espresso.`,
+  }),
+};
+
+/** Espresso makinesi için kahve tartma adımı: tek shot 9 g, çift shot 18 g. */
+export function weighShot(grams: 9 | 18, grind: ShotGrind = "fine"): Step {
+  return {
+    text: WEIGH_TEXT[grind](grams),
+    animation: { type: "grind", vessel: "grinder", params: { amount: grams } },
+    tip: TABLESPOON_TIP,
+  };
+}
+
+/** Kahveyi tek ya da çift shot sepetine koyup tamp etme adımı. */
+export function tampShot(basket: "single" | "double"): Step {
+  if (basket === "single") {
+    return {
+      text: { tr: "Kahveyi tek shot sepetine koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the coffee in the single-shot basket, level the surface and tamp it down firmly." },
+      animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
+      tip: { tr: "Tek dozu çift sepette çekersen shot sulu ve acı olur.", en: "A single dose in a double basket gives a watery, bitter shot." },
+    };
+  }
+  return {
+    text: { tr: "Kahveyi çift shot sepetine koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the coffee in the double-shot basket, level the surface and tamp it down firmly." },
+    animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
+  };
+}
+
 /** Çift shot: 18 g tart, çift sepete tamp, `into` kabına ~36 g çek. */
 export function doubleShot(into: LocalizedText): Step[] {
   return [
-    {
-      text: { tr: "18 g ince öğütülmüş kahve tart.", en: "Weigh out 18 g of finely ground coffee." },
-      animation: { type: "grind", vessel: "grinder", params: { amount: 18 } },
-      tip: TABLESPOON_TIP,
-    },
-    {
-      text: { tr: "Kahveyi çift shot sepetine koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the coffee in the double-shot basket, level the surface and tamp it down firmly." },
-      animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
-    },
+    weighShot(18),
+    tampShot("double"),
     {
       text: { tr: `${into.tr} 25–30 saniyede yaklaşık 36 g espresso al.`, en: `In 25–30 seconds, pull about 36 g of espresso ${into.en}.` },
       animation: { type: "extract", vessel: "machine", params: { amount: 36 } },
@@ -52,7 +105,7 @@ export function mokaBrew(): Step[] {
     {
       text: { tr: "Huniyi alt hazneye yerleştir ve 15 g kahveyle bastırmadan, düz bir şekilde doldur.", en: "Set the funnel in the bottom chamber and fill it with 15 g of coffee, level and untamped." },
       animation: { type: "pour", vessel: "moka", params: { liquid: "grounds", base: ["water"] } },
-      tip: { tr: "Kahve espressodan biraz iri öğütülmüş olmalı. Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "Use a grind slightly coarser than espresso. No scale? 1 level tablespoon is about 5 g." },
+      tip: { tr: `Kahve espressodan biraz iri öğütülmüş olmalı. ${TABLESPOON_TIP.tr}`, en: `Use a grind slightly coarser than espresso. ${TABLESPOON_TIP.en}` },
     },
     {
       text: { tr: "Üst parçayı alt hazneye sıkıca vidala.", en: "Screw the top part firmly onto the bottom chamber." },

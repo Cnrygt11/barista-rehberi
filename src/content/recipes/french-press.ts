@@ -1,4 +1,5 @@
 import type { Recipe } from "../types";
+import { BREW_WATER_TIP, TABLESPOON_TIP } from "./steps";
 
 export const frenchPress: Recipe = {
   id: "french-press",
@@ -26,11 +27,11 @@ export const frenchPress: Recipe = {
         {
           text: { tr: "30 g iri öğütülmüş kahve tart.", en: "Weigh out 30 g of coarsely ground coffee." },
           animation: { type: "pour", vessel: "frenchPress", params: { liquid: "grounds", amount: 30 } },
-          tip: { tr: "Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "No scale? 1 level tablespoon is about 5 g." },
+          tip: TABLESPOON_TIP,
         },
         {
           text: { tr: "Kahveyi presse koy ve 450 ml 93–96°C suyu ekle.", en: "Put the coffee in the press and add 450 ml of water at 93–96°C." },
-          tip: { tr: "Termometren yoksa kaynayan suyu kısa bir süre dinlendir.", en: "No thermometer? Let boiling water rest briefly." },
+          tip: BREW_WATER_TIP,
           animation: { type: "pour", vessel: "frenchPress", params: { liquid: "water", amount: 450, base: ["grounds"] } },
         },
         {

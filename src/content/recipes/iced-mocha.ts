@@ -1,19 +1,9 @@
 import type { Recipe, Step } from "../types";
-import { doubleShot, mokaBrew, mokaPour } from "./steps";
+import { doubleShot, ICED_MILK_GLASS_STEP, ICED_MILK_STEP, mokaBrew, mokaPour } from "./steps";
 
 const SAUCE_STEP: Step = {
   text: { tr: "Küçük bir fincana 20–30 ml çikolata sosu koy.", en: "Put 20–30 ml of chocolate sauce in a small cup." },
   animation: { type: "pour", vessel: "cup", params: { liquid: "chocolate", amount: 30 } },
-};
-
-const ICE_STEP: Step = {
-  text: { tr: "350–400 ml'lik bir bardağı yarısı ile üçte ikisi arasında buzla doldur.", en: "Fill a 350–400 ml glass between half and two-thirds full with ice." },
-  animation: { type: "ice", vessel: "glass" },
-};
-
-const MILK_STEP: Step = {
-  text: { tr: "Buzun üstüne 150 ml soğuk süt dök.", en: "Pour 150 ml of cold milk over the ice." },
-  animation: { type: "pour", vessel: "glass", params: { liquid: "milk", amount: 150, base: ["ice"] } },
 };
 
 export const icedMocha: Recipe = {
@@ -48,8 +38,8 @@ export const icedMocha: Recipe = {
           text: { tr: "Çikolata eriyene kadar karıştır.", en: "Stir until the chocolate has melted." },
           animation: { type: "stir", vessel: "cup", params: { base: ["chocolate", "espresso"] } },
         },
-        ICE_STEP,
-        MILK_STEP,
+        ICED_MILK_GLASS_STEP,
+        ICED_MILK_STEP,
         {
           text: { tr: "Çikolatalı espressoyu sütün üstüne dök.", en: "Pour the chocolate espresso over the milk." },
           animation: { type: "pour", vessel: "glass", params: { liquid: "espresso", amount: 60, base: ["ice", "milk"] } },
@@ -80,8 +70,8 @@ export const icedMocha: Recipe = {
           text: { tr: "Çikolata eriyene kadar karıştır.", en: "Stir until the chocolate has melted." },
           animation: { type: "stir", vessel: "cup", params: { base: ["chocolate", "brewedCoffee"] } },
         },
-        ICE_STEP,
-        MILK_STEP,
+        ICED_MILK_GLASS_STEP,
+        ICED_MILK_STEP,
         {
           text: { tr: "Çikolatalı kahveyi sütün üstüne dök.", en: "Pour the chocolate coffee over the milk." },
           animation: { type: "pour", vessel: "glass", params: { liquid: "brewedCoffee", amount: 90, base: ["ice", "milk"] } },

@@ -1,7 +1,5 @@
 import type { Recipe } from "../types";
-import { doubleShot, JAR_FROTH_TIP, mokaBrew, mokaPour, THERMOMETER_TIP } from "./steps";
-
-const INTO_CUP = { tr: "Fincana", en: "into the cup" };
+import { doubleShot, INTO_CUP, JAR_FROTH_TIP, mokaBrew, mokaPour, THERMOMETER_TIP } from "./steps";
 
 export const latte: Recipe = {
   id: "latte",

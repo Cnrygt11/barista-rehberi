@@ -1,4 +1,5 @@
 import type { Recipe } from "../types";
+import { mokaBrew, mokaPour, tampShot, weighShot } from "./steps";
 
 export const americano: Recipe = {
   id: "americano",
@@ -24,15 +25,8 @@ export const americano: Recipe = {
         { itemId: "su", amount: { tr: "120–150 ml", en: "120–150 ml" } },
       ],
       steps: [
-        {
-          text: { tr: "18 g ince öğütülmüş kahve tart.", en: "Weigh out 18 g of finely ground coffee." },
-          animation: { type: "grind", vessel: "grinder", params: { amount: 18 } },
-          tip: { tr: "Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "No scale? 1 level tablespoon is about 5 g." },
-        },
-        {
-          text: { tr: "Kahveyi çift shot sepetine koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the coffee in the double-shot basket, level the surface and tamp it down firmly." },
-          animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
-        },
+        weighShot(18),
+        tampShot("double"),
         {
           text: { tr: "Fincana 120–150 ml sıcak su koy.", en: "Pour 120–150 ml of hot water into the cup." },
           animation: { type: "pour", vessel: "cup", params: { liquid: "water", amount: 150 } },
@@ -60,33 +54,14 @@ export const americano: Recipe = {
         { itemId: "su", amount: { tr: "yaklaşık 150 ml + 120 ml", en: "about 150 ml + 120 ml" } },
       ],
       steps: [
-        {
-          text: { tr: "Alt hazneye valf hizasına kadar (yaklaşık 150 ml) oda sıcaklığında su koy.", en: "Fill the bottom chamber with room-temperature water up to the valve (about 150 ml)." },
-          animation: { type: "pour", vessel: "moka", params: { liquid: "water", amount: 150 } },
-          tip: { tr: "Sıcak suyla başlarsan kahve daha az acı olur; alt hazneyi bezle tut.", en: "Starting with hot water makes the coffee less bitter; hold the bottom chamber with a cloth." },
-        },
-        {
-          text: { tr: "Huniyi alt hazneye yerleştir ve 15 g kahveyle bastırmadan, düz bir şekilde doldur.", en: "Set the funnel in the bottom chamber and fill it with 15 g of coffee, level and untamped." },
-          animation: { type: "pour", vessel: "moka", params: { liquid: "grounds", base: ["water"] } },
-          tip: { tr: "Kahve espressodan biraz iri öğütülmüş olmalı. Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "Use a grind slightly coarser than espresso. No scale? 1 level tablespoon is about 5 g." },
-        },
-        {
-          text: { tr: "Üst parçayı alt hazneye sıkıca vidala.", en: "Screw the top part firmly onto the bottom chamber." },
-          animation: { type: "press", vessel: "moka", params: { base: ["water"] } },
-        },
-        {
-          text: { tr: "Kısık-orta ateşte, fokurdama sesi gelene kadar demle.", en: "Brew over low to medium heat until you hear it gurgle." },
-          animation: { type: "steam", vessel: "moka", params: { base: ["brewedCoffee"] } },
-          tip: { tr: "Fokurdama başlayınca hemen ocaktan al.", en: "Take it off the heat as soon as it starts to gurgle." },
-        },
+        ...mokaBrew(),
         {
           text: { tr: "Fincana 120 ml sıcak su koy.", en: "Pour 120 ml of hot water into the cup." },
           animation: { type: "pour", vessel: "cup", params: { liquid: "water", amount: 120 } },
           tip: { tr: "Su ısıtıcın yoksa suyu ocakta ısıt.", en: "No kettle? Heat the water on the stove." },
         },
         {
-          text: { tr: "Suyun üstüne yaklaşık 60 ml moka kahvesi dök.", en: "Pour about 60 ml of moka coffee over the water." },
-          animation: { type: "pour", vessel: "cup", params: { liquid: "brewedCoffee", amount: 60, base: ["water"] } },
+          ...mokaPour({ tr: "Suyun üstüne", en: "over the water" }, "cup", ["water"]),
           tip: { tr: "3 fincanlık moka pot 2 fincan Americano'ya yeter.", en: "A 3-cup moka pot makes enough for 2 cups of Americano." },
         },
       ],

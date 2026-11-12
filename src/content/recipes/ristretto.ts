@@ -1,4 +1,5 @@
 import type { Recipe } from "../types";
+import { tampShot, weighShot } from "./steps";
 
 export const ristretto: Recipe = {
   id: "ristretto",
@@ -20,15 +21,8 @@ export const ristretto: Recipe = {
       ],
       ingredients: [{ itemId: "filtre-kahve", amount: { tr: "18 g", en: "18 g" } }],
       steps: [
-        {
-          text: { tr: "Espressodan biraz daha ince öğütülmüş 18 g kahve tart.", en: "Weigh out 18 g of coffee ground slightly finer than for espresso." },
-          animation: { type: "grind", vessel: "grinder", params: { amount: 18 } },
-          tip: { tr: "Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "No scale? 1 level tablespoon is about 5 g." },
-        },
-        {
-          text: { tr: "Kahveyi çift shot sepetine koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the coffee in the double-shot basket, level the surface and tamp it down firmly." },
-          animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
-        },
+        weighShot(18, "finer"),
+        tampShot("double"),
         {
           text: { tr: "20–25 saniye içinde yaklaşık 27 g ristretto al.", en: "Pull about 27 g of ristretto in 20–25 seconds." },
           animation: { type: "extract", vessel: "machine", params: { amount: 27 } },
