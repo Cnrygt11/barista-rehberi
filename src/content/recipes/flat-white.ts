@@ -65,6 +65,7 @@ export const flatWhite: Recipe = {
         {
           text: { tr: "Sütü kahvenin ortasından, fincanın kenarına kadar yavaşça dök.", en: "Slowly pour the milk into the center of the coffee, filling the cup to the rim." },
           animation: { type: "pour", vessel: "cup", params: { liquid: "milk", amount: 120, base: ["brewedCoffee"] } },
+          tip: { tr: "Fincan 150–180 ml olmalı; latte fincanı fazla büyük gelir.", en: "Use a 150–180 ml cup; a latte cup is too big." },
         },
       ],
     },

@@ -66,7 +66,7 @@ export const americano: Recipe = {
           tip: { tr: "Sıcak suyla başlarsan kahve daha az acı olur; alt hazneyi bezle tut.", en: "Starting with hot water makes the coffee less bitter; hold the bottom chamber with a cloth." },
         },
         {
-          text: { tr: "15 g kahveyi hazneye bastırmadan, düz bir şekilde doldur.", en: "Fill the basket with 15 g of coffee, level and untamped." },
+          text: { tr: "Huniyi alt hazneye yerleştir ve 15 g kahveyle bastırmadan, düz bir şekilde doldur.", en: "Set the funnel in the bottom chamber and fill it with 15 g of coffee, level and untamped." },
           animation: { type: "pour", vessel: "moka", params: { liquid: "grounds", base: ["water"] } },
           tip: { tr: "Kahve espressodan biraz iri öğütülmüş olmalı. Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "Use a grind slightly coarser than espresso. No scale? 1 level tablespoon is about 5 g." },
         },
@@ -77,7 +77,7 @@ export const americano: Recipe = {
         {
           text: { tr: "Kısık-orta ateşte, fokurdama sesi gelene kadar demle.", en: "Brew over low to medium heat until you hear it gurgle." },
           animation: { type: "steam", vessel: "moka", params: { base: ["brewedCoffee"] } },
-          tip: { tr: "Fokurdama başlayınca hemen ocaktan al; uzarsa kahve yanık tat alır.", en: "Take it off the heat as soon as it gurgles; any longer and the coffee tastes burnt." },
+          tip: { tr: "Fokurdama başlayınca hemen ocaktan al.", en: "Take it off the heat as soon as it starts to gurgle." },
         },
         {
           text: { tr: "Fincana 120 ml sıcak su koy.", en: "Pour 120 ml of hot water into the cup." },

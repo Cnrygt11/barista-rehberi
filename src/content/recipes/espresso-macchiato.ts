@@ -1,5 +1,5 @@
 import type { Recipe } from "../types";
-import { doubleShot, JAR_FROTH_TIP, mokaBrew, mokaPour } from "./steps";
+import { doubleShot, JAR_FROTH_TIP, mokaBrew, mokaPour, THERMOMETER_TIP } from "./steps";
 
 const INTO_CUP = { tr: "Espresso fincanına", en: "into an espresso cup" };
 
@@ -31,6 +31,7 @@ export const espressoMacchiato: Recipe = {
         {
           text: { tr: "Biraz sütü 60–65°C'ye ısıtıp köpürt.", en: "Heat a little milk to 60–65°C and froth it." },
           animation: { type: "froth", vessel: "pitcher", params: { amount: 50 } },
+          tip: THERMOMETER_TIP,
         },
         {
           text: { tr: "Espressonun ortasına 1–2 tatlı kaşığı süt köpüğü koy.", en: "Spoon 1–2 dessert spoons of milk foam onto the center of the espresso." },

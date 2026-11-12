@@ -4,8 +4,8 @@ import { doubleShot, JAR_FROTH_TIP, mokaBrew, mokaPour, THERMOMETER_TIP } from "
 const INTO_CUP = { tr: "Fincana", en: "into the cup" };
 
 const FOAM_TIP = {
-  tr: "Köpük, içeceğin yaklaşık üçte biri olmalı: üçte bir espresso, üçte bir süt, üçte bir köpük.",
-  en: "The foam should be about a third of the drink: one third espresso, one third milk, one third foam.",
+  tr: "Köpük, içeceğin yaklaşık üçte biri olmalı.",
+  en: "The foam should be about a third of the drink.",
 };
 
 export const cappuccino: Recipe = {

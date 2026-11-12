@@ -51,7 +51,7 @@ export const cortado: Recipe = {
       ingredients: [
         { itemId: "filtre-kahve", amount: { tr: "15 g", en: "15 g" } },
         { itemId: "su", amount: { tr: "yaklaşık 150 ml", en: "about 150 ml" } },
-        { itemId: "sut", amount: { tr: "yaklaşık 60 ml", en: "about 60 ml" } },
+        { itemId: "sut", amount: { tr: "yaklaşık 60 ml (kahveyle eşit)", en: "about 60 ml (equal to the coffee)" } },
       ],
       steps: [
         ...mokaBrew(),
