@@ -7,9 +7,9 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { useSceneFonts } from "./SceneFonts";
 import { composeScene, useScenePlayback } from "./useScenePlayback";
-import { COUNTER_UNIT } from "./types";
 import type { AnimationSpec } from "./types";
 import { sceneAt } from "./timelines";
+import { counterUnit } from "./timelines/helpers";
 import { SCENE_H, SCENE_W, levelAt, streamSource, vesselOf } from "./vessels";
 import { Counter, Ring } from "./scene/overlay";
 import { BandSlot, LabelSlot, LayerSlot, labelLayout } from "./scene/layers";
@@ -77,7 +77,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
 
   // Yapı (sayaç var mı, hangi süsler) spec'ten bir kez çıkar; değerler karede türetilir.
   const hasCounter = useMemo(() => sceneAt(spec, 1, ctx).counter !== undefined, [spec, ctx]);
-  const unitKey = COUNTER_UNIT[spec.type as keyof typeof COUNTER_UNIT];
+  const unitKey = counterUnit(spec);
   const unit = unitKey === "s" ? t.units.seconds : unitKey ?? "";
   const drizzleLiquid = spec.type === "drizzle" ? spec.params.liquid : undefined;
   const ticks = useMemo(
@@ -172,7 +172,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
             ))}
 
           {hasCounter && <Counter scene={scene} unit={unit} numberFont={numberFont} unitFont={unitFont} color={c.number} />}
-          {spec.type === "timer" && (
+          {spec.type === "timer" && timerSec !== undefined && (
             <Ring scene={scene} at={v.ring} track={c.textMuted} fill={c.number} />
           )}
         </Group>

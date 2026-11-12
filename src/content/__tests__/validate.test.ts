@@ -289,8 +289,9 @@ describe("validateCatalog", () => {
       );
     });
 
-    test("timer adımı timerSec olmadan", () => {
-      expectOnly(withStep({ type: "timer", vessel: "frenchPress" }), "timer step needs timerSec");
+    // C4: timerSec'siz timer sayaçsız, durağan bekleme sahnesidir (süzülme, saatlik demleme).
+    test("timer adımı timerSec olmadan geçerli (sayaçsız bekleme)", () => {
+      expect(validateCatalog(withStep({ type: "timer", vessel: "frenchPress" }))).toEqual([]);
     });
 
     test("timerSec 0", () => {

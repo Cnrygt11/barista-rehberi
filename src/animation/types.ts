@@ -46,7 +46,19 @@ export const LIQUID_IDS = [
 export type LiquidId = (typeof LIQUID_IDS)[number];
 
 export type AnimationSpec =
-  | { type: "pour"; vessel: VesselId; params: { liquid: LiquidId; amount?: number; base?: LiquidId[] } }
+  | {
+      type: "pour";
+      vessel: VesselId;
+      params: {
+        liquid: LiquidId;
+        amount?: number;
+        base?: LiquidId[];
+        /** Soğuk ya da oda sıcaklığında: buhar yok (tabanda buz varsa kendiliğinden soğuk sayılır). */
+        cold?: true;
+        /** Sıvı son taban katmanının altına iner (köpüğün altına dökülen kahve). */
+        under?: true;
+      };
+    }
   | { type: "extract"; vessel: VesselId; params?: { amount?: number } }
   | { type: "froth"; vessel: VesselId; params?: { amount?: number } }
   | { type: "grind"; vessel: VesselId; params?: { amount?: number } }
