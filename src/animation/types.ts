@@ -68,7 +68,12 @@ export type AnimationSpec =
   | { type: "stir"; vessel: VesselId; params?: { base?: LiquidId[] } }
   | { type: "drizzle"; vessel: VesselId; params: { liquid: "syrup" | "chocolate"; base?: LiquidId[] } }
   | { type: "press"; vessel: VesselId; params?: { base?: LiquidId[] } }
-  | { type: "timer"; vessel: VesselId; params?: { base?: LiquidId[] } };
+  | {
+      type: "timer";
+      vessel: VesselId;
+      /** `still`: sayaçsız, durağan sahne (süzülme, saatlik bekleme, boş kap); adımda timerSec olmaz. */
+      params?: { base?: LiquidId[]; still?: true };
+    };
 
 export type CounterUnit = "ml" | "g" | "s";
 

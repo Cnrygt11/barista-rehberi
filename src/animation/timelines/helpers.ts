@@ -61,10 +61,13 @@ export function stack(
   return layers;
 }
 
-/** Sahnenin sayaç birimi: tipin birimi; öğütülmüş kahve dökümü tartılır (g). */
+/**
+ * Sahnenin sayaç birimi: tipin birimi. Öğütülmüş kahve ve espresso tartılır (g): espresso
+ * dökümü çekim adımıyla ("36 g espresso") aynı birimi gösterir.
+ */
 export function counterUnit(spec: AnimationSpec): CounterUnit | undefined {
   "worklet";
-  if (spec.type === "pour" && spec.params.liquid === "grounds") return "g";
+  if (spec.type === "pour" && (spec.params.liquid === "grounds" || spec.params.liquid === "espresso")) return "g";
   return COUNTER_UNIT[spec.type];
 }
 

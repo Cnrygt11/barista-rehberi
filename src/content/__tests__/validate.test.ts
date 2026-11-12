@@ -289,9 +289,17 @@ describe("validateCatalog", () => {
       );
     });
 
-    // C4: timerSec'siz timer sayaçsız, durağan bekleme sahnesidir (süzülme, saatlik demleme).
-    test("timer adımı timerSec olmadan geçerli (sayaçsız bekleme)", () => {
-      expect(validateCatalog(withStep({ type: "timer", vessel: "frenchPress" }))).toEqual([]);
+    // Sayaçlı adımda timerSec unutulursa yakalanır; sayaçsız durağan sahne açıkça işaretlenir (C4).
+    test("timer adımı timerSec olmadan", () => {
+      expectOnly(withStep({ type: "timer", vessel: "frenchPress" }), "timer step needs timerSec or params.still");
+    });
+
+    test("durağan timer timerSec olmadan geçerli", () => {
+      expect(validateCatalog(withStep({ type: "timer", vessel: "frenchPress", params: { still: true } }))).toEqual([]);
+    });
+
+    test("durağan timer'a timerSec verilmez", () => {
+      expectOnly(withStep({ type: "timer", vessel: "frenchPress", params: { still: true } }, 60), "still timer has no timerSec");
     });
 
     test("timerSec 0", () => {

@@ -22,6 +22,18 @@ test("C1: öğütülmüş kahve dökümünün sayacı gram gösterir", () => {
   for (const { where, step } of grounds) expect([where, sceneAt(step.animation, 1).counter?.unit]).toEqual([where, "g"]);
 });
 
+test("C1: espresso dökümü çekim adımıyla aynı birimde (g) sayar", () => {
+  const espresso = ALL.filter(({ step: { animation: a } }) => a.type === "pour" && a.params.liquid === "espresso" && a.params.amount !== undefined);
+  expect(espresso.length).toBeGreaterThan(5);
+  for (const { where, step } of espresso) expect([where, sceneAt(step.animation, 1).counter?.unit]).toEqual([where, "g"]);
+});
+
+test("C4: sayaçsız timer adımı açıkça durağan işaretlidir", () => {
+  for (const { where, step } of ALL.filter(({ step }) => step.animation.type === "timer" && step.timerSec === undefined)) {
+    expect([where, (step.animation.params as { still?: boolean }).still]).toEqual([where, true]);
+  }
+});
+
 test("C2: tabanında buz olan döküm buhar çizmez", () => {
   const iced = ALL.filter(({ step: { animation: a } }) => a.type === "pour" && (a.params.base ?? []).includes("ice"));
   expect(iced.length).toBeGreaterThan(5);

@@ -47,7 +47,7 @@ export const v60: Recipe = {
         },
         {
           text: { tr: "Kahve tamamen süzülene kadar bekle.", en: "Wait until the coffee has fully drained." },
-          animation: { type: "timer", vessel: "v60", params: { base: ["brewedCoffee"] } },
+          animation: { type: "timer", vessel: "v60", params: { base: ["brewedCoffee"], still: true } },
           tip: { tr: "Ön demleme dahil tüm demleme yaklaşık 3–3,5 dakika sürer. Çok hızlı süzülüyorsa daha ince, çok yavaş süzülüyorsa daha iri öğüt.", en: "The whole brew, bloom included, takes about 3–3.5 minutes. If it drains too fast, grind finer; if too slow, coarser." },
         },
       ],

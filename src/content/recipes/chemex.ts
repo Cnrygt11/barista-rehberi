@@ -28,7 +28,7 @@ export const chemex: Recipe = {
         {
           text: { tr: "Kâğıt filtreyi, kalın (üç katlı) tarafı ağız kısmına gelecek şekilde yerleştir.", en: "Place the paper filter with its thick (three-layer) side toward the spout." },
           // Kuru filtre: boş, durağan Chemex (su yok).
-          animation: { type: "timer", vessel: "chemex", params: { base: [] } },
+          animation: { type: "timer", vessel: "chemex", params: { base: [], still: true } },
         },
         {
           text: { tr: "Filtreyi sıcak suyla ıslat ve bu suyu dök.", en: "Rinse the filter with hot water and discard the water." },
@@ -52,7 +52,7 @@ export const chemex: Recipe = {
         },
         {
           text: { tr: "Kahve tamamen süzülene kadar bekle.", en: "Wait until the coffee has fully drained." },
-          animation: { type: "timer", vessel: "chemex", params: { base: ["brewedCoffee"] } },
+          animation: { type: "timer", vessel: "chemex", params: { base: ["brewedCoffee"], still: true } },
           tip: { tr: "Ön demleme dahil tüm demleme 4–5 dakika sürer.", en: "The whole brew, bloom included, takes 4–5 minutes." },
         },
       ],

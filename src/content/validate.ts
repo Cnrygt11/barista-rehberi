@@ -47,6 +47,12 @@ function checkStep(errors: string[], context: string, step: Step): void {
     } else errors.push(`${context}: base must be an array`);
   }
 
+  // Sayaçlı adımda timerSec unutulmasın; sayaçsız durağan sahne açıkça `still` ile işaretlenir.
+  if (type === "timer") {
+    const still = params?.still === true;
+    if (!still && step.timerSec === undefined) errors.push(`${context}: timer step needs timerSec or params.still`);
+    if (still && step.timerSec !== undefined) errors.push(`${context}: still timer has no timerSec`);
+  }
   if (step.timerSec !== undefined && !(typeof step.timerSec === "number" && step.timerSec > 0)) {
     errors.push(`${context}: timerSec must be > 0`);
   }

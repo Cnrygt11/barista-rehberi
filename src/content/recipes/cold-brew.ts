@@ -41,7 +41,7 @@ export const coldBrew: Recipe = {
         },
         {
           text: { tr: "Buzdolabında 12–16 saat demlenmeye bırak.", en: "Leave it to steep in the fridge for 12–16 hours." },
-          animation: { type: "timer", vessel: "frenchPress", params: { base: ["brewedCoffee"] } },
+          animation: { type: "timer", vessel: "frenchPress", params: { base: ["brewedCoffee"], still: true } },
           tip: { tr: "Bu adımda sayaç yok; akşam hazırlayıp sabah süzebilirsin.", en: "There's no timer for this step; set it up in the evening and strain it in the morning." },
         },
         {

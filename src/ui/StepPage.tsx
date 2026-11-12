@@ -42,8 +42,8 @@ export const StepPage = memo(function StepPage({ step, number, total, active, re
   const clockNow = now ?? 0;
   const followsTimer = step.animation.type === "timer" && timer !== undefined;
   const externalProgress = followsTimer ? 1 - remainingMs(timer, clockNow) / timer.totalMs : undefined;
-  // Statik ya da zamanlayıcıyı izleyen sahnede tekrar oynatılacak bir şey yok.
-  const canReplay = !reduce && !followsTimer;
+  // Statik, zamanlayıcıyı izleyen ya da durağan (sayaçsız timer) sahnede tekrar oynatılacak bir şey yok.
+  const canReplay = !reduce && step.animation.type !== "timer";
 
   return (
     <ScrollView contentContainerStyle={styles.pageContent}>
