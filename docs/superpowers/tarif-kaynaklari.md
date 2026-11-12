@@ -49,6 +49,7 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 | Cortado | Çift espresso + eşit miktarda (~40–60 ml) ılık süt, çok az köpük, ~120 ml bardak | ~1:1, ~120 ml | Cortado (Wikipedia), regionscoffeesupply.com, ticafew.ma |
 | Espresso Macchiato | Espresso + 1–2 tatlı kaşığı süt köpüğü ("lekelenmiş"), espresso fincanı | En küçük içecek. Kaynakların oranları ters yönde çelişiyor; ortak nokta "bir kaşık köpük". | homegrounds.co, majestycoffee.com |
 | Latte Macchiato | Uzun cam bardakta önce ~200 ml köpürtülmüş süt (~65 °C). Biraz bekletilip espresso köpüğün ortasından yavaşça dökülür; katmanlar oluşur. | Süt 200–240 ml, espresso tek ya da çift. Süt espressodan sıcak olmalı ama çok değil. | arlafoods.co.uk, nespresso.com, completehomebarista.com |
+| Moka ile sütlü ve tatlı içecekler | Çift shot espressonun yerine **~60 ml Moka kahvesi** (3 fincanlık potun yaklaşık yarısı). Süt, köpük ve şurup miktarları makine tarifindekiyle aynı kalır. | Tek bir yetkili dönüşüm yok. Moka "fincanı" ~50 ml. Moka kahvesi espresso yerine "2 oz (≈60 ml) shot" olarak kullanılıyor. Latte için ~1 ölçü Moka kahvesine 3 ölçü köpürtülmüş süt öneriliyor. Eklendi: 2026-11-12, Aşama 6 Görev 5. | copykat.com (2 oz moka shot), baristalife.co (moka pot size guide), completehomebarista.com (moka pot ratio) |
 
 ## 4. Tatlı
 
@@ -193,6 +194,8 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 - https://frenchpressandco.com/ro-ro/blogs/coffee-blog/master-your-bialetti-moka-express-3-cup-for-the-perfect-brew
 - https://copykat.com/starbucks-americano/
 - https://cafely.com/blogs/coffee-brew-guide/americano
+- https://baristalife.co/blogs/blog/moka-pot-size-guide
+- https://completehomebarista.com/faqs/brewing-methods/moka-pot/moka-pot-coffee-to-water-ratio/
 
 **Tek shot espresso**
 - https://kaffeemacher.de/en/blogs/kaffeewissen/double-espresso

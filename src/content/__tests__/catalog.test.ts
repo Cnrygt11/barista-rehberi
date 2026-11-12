@@ -111,7 +111,25 @@ const GROUPS: Record<string, Record<string, string[]>> = {
     americano: ["makine", "moka"],
     "turk-kahvesi": ["cezve"],
   },
+  sutlu: {
+    latte: ["makine", "moka"],
+    cappuccino: ["makine", "moka"],
+    "flat-white": ["makine", "moka"],
+    cortado: ["makine", "moka"],
+    "espresso-macchiato": ["makine", "moka"],
+    "latte-macchiato": ["makine", "moka"],
+  },
 };
+
+test("süt köpürtücü: makine yönteminde zorunlu, moka yönteminde isteğe bağlı (spec §2)", () => {
+  const wrong = allMethods().flatMap(({ recipe, method }) => {
+    const frother = method.equipment.find((e) => e.itemId === "sut-kopurtucu");
+    if (!frother) return [];
+    const expectOptional = method.id === "moka";
+    return Boolean(frother.optional) === expectOptional ? [] : [`${recipe}/${method.id}`];
+  });
+  expect(wrong).toEqual([]);
+});
 
 describe.each(Object.entries(GROUPS))("grup %s", (tag, recipes) => {
   test.each(Object.entries(recipes))("%s: katalogda, yöntemleri ve etiketi doğru", (id, methodIds) => {

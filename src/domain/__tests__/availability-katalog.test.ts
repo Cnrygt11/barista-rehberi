@@ -12,3 +12,9 @@ test("elinde yalnızca öğütülmüş kahve olan kullanıcı Espresso ve French
   expect(isMakeable(getRecipe("espresso")!, groundOnly)).toBe(true);
   expect(isMakeable(getRecipe("french-press")!, groundOnly)).toBe(true);
 });
+
+test("süt köpürtücüsü olmayan Moka kullanıcısı sütlü kahveleri yapabilir", () => {
+  const mokaOnly = inv(["moka-pot", "filtre-kahve", "sut"]);
+  expect(isMakeable(getRecipe("latte")!, mokaOnly)).toBe(true);
+  expect(isMakeable(getRecipe("cappuccino")!, mokaOnly)).toBe(true);
+});
