@@ -77,7 +77,13 @@ function Stop({ recipe, number, first, last, done, isNext, onPress }: StopProps)
   const styles = useStyles();
   const name = loc(recipe.name);
   const difficulty = t.difficulty[recipe.difficulty];
-  const label = [`${number}. ${name}`, difficulty, done && t.yol.stepDone, isNext && t.yol.bonus]
+  const label = [
+    `${number}. ${name}`,
+    difficulty,
+    done && t.yol.stepDone,
+    isNext && t.yol.nextA11y,
+    isNext && t.yol.bonus,
+  ]
     .filter(Boolean)
     .join(", ");
 

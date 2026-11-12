@@ -43,7 +43,8 @@ export function BadgeCard({ badge, earned, accessible = true }: Props) {
 }
 
 const useStyles = makeStyles(({ c, type }) => ({
-  card: { gap: spacing.xs, padding: spacing.md, borderRadius: 20, backgroundColor: c.surface },
+  // flexGrow: ızgarada aynı satırdaki kartlar eşit boyda (açıklama satır sayısı farklı olsa da).
+  card: { flexGrow: 1, gap: spacing.xs, padding: spacing.md, borderRadius: 20, backgroundColor: c.surface },
   locked: { opacity: 0.4 },
   medal: {
     width: 48,

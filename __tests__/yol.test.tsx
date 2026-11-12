@@ -25,7 +25,7 @@ test("boş durumda ilk durak sıradaki", async () => {
   const nextStop = screen.getByTestId("yol-durak-french-press");
   expect(within(nextStop).getByText("SIRADAKİ")).toBeTruthy();
   expect(within(nextStop).getByText("İlk yapışta +%50 XP")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "1. French Press, Kolay, İlk yapışta +%50 XP" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "1. French Press, Kolay, sıradaki, İlk yapışta +%50 XP" })).toBeTruthy();
   expect(screen.getByRole("progressbar", { name: "0 / 3 kahve yapıldı" })).toBeTruthy();
 });
 
@@ -48,13 +48,18 @@ test("hepsi yapılınca tamam, sıradaki yok", async () => {
   expect(screen.queryByText("İlk yapışta +%50 XP")).toBeNull();
 });
 
-test("durağa dokununca Detay açılır, geri Yol'a döner", async () => {
-  await open();
-  await fireEvent.press(screen.getByRole("button", { name: "3. Latte, Orta" }));
-  expect(screen).toHavePathname("/kahve/latte");
-  expect(screen.getByRole("button", { name: "Yapmaya başla" })).toBeTruthy();
-  await act(async () => router.back());
-  expect(screen).toHavePathname("/yol");
+test("durağa dokununca Detay açılır, geri Yol'a döner, yığın büyümez", async () => {
+  const app = await open();
+  const rootNames = () => app.getRouterState()!.routes[0].state!.routes.map((r) => r.name);
+  for (let i = 0; i < 2; i++) {
+    await fireEvent.press(screen.getByRole("button", { name: "3. Latte, Orta" }));
+    expect(screen).toHavePathname("/kahve/latte");
+    expect(screen.getByRole("button", { name: "Yapmaya başla" })).toBeTruthy();
+    expect(rootNames()).toEqual(["(tabs)", "kahve/[id]/index"]);
+    await act(async () => router.back());
+    expect(screen).toHavePathname("/yol");
+    expect(rootNames()).toEqual(["(tabs)"]);
+  }
 });
 
 test("İngilizce", async () => {
@@ -62,5 +67,7 @@ test("İngilizce", async () => {
   await open();
   expect(screen.getByRole("header", { name: "Barista Path" })).toBeTruthy();
   expect(screen.getByText("UP NEXT")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "1. French Press, Easy, up next, +50% XP on first make" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "2. Espresso, Medium" })).toBeTruthy();
   expect(screen.getByRole("progressbar", { name: "0 of 3 coffees made" })).toBeTruthy();
 });

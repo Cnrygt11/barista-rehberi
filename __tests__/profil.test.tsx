@@ -16,7 +16,7 @@ beforeEach(() => setDeviceLanguage("tr"));
 const open = () => renderRouter("./app", { initialUrl: "/profil" });
 
 test("boş durum: LV 1, çağrı Yol'a götürür", async () => {
-  await open();
+  const app = await open();
   expect(screen.getByText("LV 1")).toBeTruthy();
   expect(screen.getByText("Çırak")).toBeTruthy();
   expect(screen.getByText("0 / 100 XP")).toBeTruthy();
@@ -26,6 +26,8 @@ test("boş durum: LV 1, çağrı Yol'a götürür", async () => {
   await fireEvent.press(screen.getByRole("button", { name: "Barista Yolu'na git" }));
   expect(screen).toHavePathname("/yol");
   expect(screen.getByText("SIRADAKİ")).toBeTruthy();
+  // Sekme değişir, kök yığına ikinci bir sekme yapısı eklenmez.
+  expect(app.getRouterState()!.routes[0].state!.routes.map((r) => r.name)).toEqual(["(tabs)"]);
 });
 
 test("kayıtlardan level, XP ve rozetler", async () => {
@@ -50,7 +52,7 @@ test("tam 100 XP: level 2 başında", async () => {
   expect(screen.getByRole("progressbar").props.accessibilityValue).toEqual({ min: 100, max: 300, now: 100 });
 });
 
-test("İngilizce tekil ve çoğul", async () => {
+test("İngilizce tekil", async () => {
   setDeviceLanguage("en");
   useUserStore.setState({ completions: [c("latte", "makine", 1)] });
   await open();

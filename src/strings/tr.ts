@@ -113,6 +113,7 @@ export const tr = {
     title: "Barista Yolu",
     count: "{done} / {total}",
     next: "SIRADAKİ",
+    nextA11y: "sıradaki",
     bonus: "İlk yapışta +%50 XP",
     complete: "Barista Yolu tamam",
     progressA11y: "{done} / {total} kahve yapıldı",

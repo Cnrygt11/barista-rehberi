@@ -115,6 +115,7 @@ export const en: Strings = {
     title: "Barista Path",
     count: "{done} / {total}",
     next: "UP NEXT",
+    nextA11y: "up next",
     bonus: "+50% XP on first make",
     complete: "Barista Path complete",
     progressA11y: "{done} of {total} coffees made",
