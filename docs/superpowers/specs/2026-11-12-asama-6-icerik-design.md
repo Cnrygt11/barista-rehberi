@@ -63,7 +63,7 @@ Grup, kahvenin birincil etiketidir. Ek etiketler tarif yazılırken belirlenir v
 | | Iced Latte | `iced-latte` | makine, moka |
 | | Iced Mocha | `iced-mocha` | makine, moka |
 | | Cold Brew | `cold-brew` | soğuk demleme (French press ya da kavanoz) |
-| | Frappé | `frappe` | blender (hazır kahve) |
+| | Frappé (Yunan) | `frappe` | mikser ya da kavanoz (hazır kahve) |
 | | Espresso Tonic | `espresso-tonic` | makine, moka |
 | Demleme | V60 | `v60` | v60 |
 | | Chemex | `chemex` | chemex |
@@ -77,11 +77,19 @@ Grup, kahvenin birincil etiketidir. Ek etiketler tarif yazılırken belirlenir v
 - espresso bazlılarda `makine` ve `moka`,
 - Türk Kahvesi `cezve`,
 - Dalgona `mikser`,
-- Frappé `blender`,
+- Frappé `mikser`. Mikser isteğe bağlıdır; yoksa kapaklı kavanozda çalkalanır, bu ipucunda anlatılır.
 - Cold Brew `soguk-demleme`. French press isteğe bağlıdır; yoksa kavanoz ve süzgeç kullanılır, bu ipucunda anlatılır.
 - V60 `v60`, Chemex `chemex`, AeroPress `aeropress`, Moka Pot `moka`.
 
 ## 4. İçerik kuralları
+
+**Bağlayıcı referans:** `docs/superpowers/tarif-kaynaklari.md`. Her sayısal değer (gramaj, ml, °C, süre, oran) bu belgedeki "seçilen değer"den gelir. Belgede olmayan bir değer önce araştırılıp belgeye eklenir, sonra tarife girer. Bağımsız içerik denetimi de bu belgeye karşı yapılır.
+
+**Kullanıcı kararları (tarif-kaynaklari.md §0):**
+- Espresso tek shottur (9 g → ~18 g), Doppio çift shottur. Sütlü ve tatlı içecekler çift shot kullanır.
+- Moka pot'a oda sıcaklığında su konur (Bialetti). Sıcak su seçeneği ipucunda verilir.
+- Americano'da önce su, sonra espresso.
+- Frappé, Yunan frappé'sidir.
 
 - **Her tarifte:**
   - iki dilli ad ve kısa açıklama,
@@ -89,7 +97,7 @@ Grup, kahvenin birincil etiketidir. Ek etiketler tarif yazılırken belirlenir v
   - en az bir yöntem, her yöntemde en az bir adım.
 - **Ölçüler:**
   - Gram, ml ve °C ile yazılır. Bu birim sembolleri çevrilmez.
-  - Oranlar standart barista kaynaklarına dayanır: çift shot 18 g → ~36 g (1:2), filtre demlemelerinde ~1:15–1:17, demleme suyu 92–96 °C, süt 60–65 °C.
+  - Oranlar `tarif-kaynaklari.md`'den gelir: çift shot 18 g → ~36 g (1:2), filtre demlemelerinde ~1:15–1:17, demleme suyu 92–96 °C (AeroPress 85 °C), süt 60–65 °C.
 - **Adımlar:**
   - Kısa ve emir kipinde yazılır, adım başına tek iş.
   - Süreli adımlarda `timerSec` kullanılır.
@@ -97,6 +105,8 @@ Grup, kahvenin birincil etiketidir. Ek etiketler tarif yazılırken belirlenir v
 - **İki dil:** Türkçe kaynaktır. İngilizce aynı anlamı taşır, doğal İngilizce barista diliyle yazılır.
 - **Mevcut 3 tarif:**
   - kahve kuralına uyarlanır (`kahve-cekirdegi` → `filtre-kahve`),
+  - Espresso tek shota çevrilir, Latte'nin Moka adımı oda sıcaklığında suya geçer,
+  - "1 ölçü kaşığı ≈ 7 g" ipucu "1 düz yemek kaşığı ≈ 5 g" olur,
   - Latte moka adımındaki İngilizce cilalanır ("level and untamped"),
   - sözlükte "Aeropress" yazımı iki dilde "AeroPress" olur.
 - **Barista Yolu** (`content/path.ts`), ana spec §10.4'teki 18 kahve: French Press → Americano → Espresso → Latte → Cappuccino → Moka Pot → Mocha → Flat White → Cortado → Iced Latte → V60 → Türk Kahvesi → Cold Brew → AeroPress → Chemex → Ristretto → Caramel Macchiato → Espresso Tonic.
@@ -137,7 +147,7 @@ Grup, kahvenin birincil etiketidir. Ek etiketler tarif yazılırken belirlenir v
 Grup sırası: Sert & Yoğun → Sütlü & Yumuşak → Tatlı → Soğuk → Demleme.
 
 1. Grubun tarifleri yazılır. Doğrulayıcı, testler ve `tsc` geçer.
-2. **Bağımsız içerik denetimi:** Temiz bağlamlı bir alt ajan grubu standart barista kaynaklarına karşı denetler. Gramaj, sıcaklık, süre, oran, adım sırası ve TR/EN anlam eşliğine bakar. Bulgular düzeltilir.
+2. **Bağımsız içerik denetimi:** Temiz bağlamlı bir alt ajan grubu `tarif-kaynaklari.md`'ye karşı denetler. Her sayısal değerin belgedeki seçilen değere uyduğuna, adım sırasına ve TR/EN anlam eşliğine bakar. Bulgular düzeltilir.
 3. **İnceleme sayfası:** Grubun her tarifi için yöntemler, malzemeler ve miktarlar, adımlar, ipuçları, süreler ve tat profili TR/EN yan yana bir artifact'ta yayınlanır. Kullanıcı düzeltir, düzeltmeler uygulanır.
 4. Kullanıcı grubun fotoğraflarını üretir. Claude dönüştürüp ekler.
 5. Grup commit'lenir.
