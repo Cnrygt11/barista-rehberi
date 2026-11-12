@@ -22,7 +22,12 @@
     - Ekranlar `src/store/useProgress.ts` kullanır.
     - Kapanış ekranı `src/ui/XpGain.tsx`.
   - **Kural:** Katalogda olmayan tarifin kaydı silinmez, hesaplar onu yok sayar.
-- **Ardından:** Aşama 5 (Firebase, Google girişi, senkron). Önce `superpowers:brainstorming`, sonra `superpowers:writing-plans`. Birleştirme `completions[].id` tekilliğine ve `at` + `id` sırasına dayanır.
+- **Aşama sırası değişti (2026-11-12, kullanıcı kararı):** 4 → **6 (İçerik)** → 5 (Hesap) → 7 (Yayın). Gerekçe ana spec §14'te.
+- **Ardından: Aşama 6 (İçerik).** 29 tarif, thumbnail şablon promptu, fotoğraflar. Expo Go ile yapılır. Önce `superpowers:brainstorming`, sonra `superpowers:writing-plans`.
+- **Aşama 5 (Hesap) yayından hemen önce yapılacak.**
+  - EAS ile development build gerekir (Google girişi ve Crashlytics Expo Go'da çalışmaz). AGENTS.md'deki "yalnızca Expo Go" kuralı o aşamada güncellenecek.
+  - Giriş kütüphanesi Credential Manager destekli olacak.
+  - Birleştirme `completions[].id` tekilliğine ve `at` + `id` sırasına dayanır.
 - **Python ile dosya düzenleme:** Python'un `open(..., "w")` çağrısı Windows'ta satır sonlarını CRLF'ye çevirir. Python kullanılacaksa `newline=""` verilir; tercihen Edit/Write araçları kullanılır.
 - **Kalıcı kural:** Aşama 1b'den sonra yazılan her kullanıcı metni ve tarif metni baştan iki dilli (`tr` + `en`) yazılır (AGENTS.md kuralları).
 - **Yürütme yöntemi (2026-11-12'den itibaren):** Görev başına Claude karar verir (kullanıcının seçimi). Testlerle sıkı kapsanan, iyi belirlenmiş görevler native yapılır (`superpowers:executing-plans`). Ekran/tasarım görevlerinde kodu ana ajan yazar, görev sonunda temiz bağlamlı bir değerlendirici alt ajan inceler. Belirsiz ya da riskli aşamalar (örn. Aşama 5) için tam subagent-driven (`superpowers:subagent-driven-development`) kullanılır. Aşama sonu dal incelemesi her zaman bağımsız bir alt ajanla yapılır. Kullanıcı aşamalar arasında durmadan devam edilmesini istiyor; kontrol listeleri işi durdurmadan iletilir.

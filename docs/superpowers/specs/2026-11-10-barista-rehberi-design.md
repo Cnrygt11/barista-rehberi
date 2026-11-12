@@ -435,6 +435,16 @@ Her aşama telefonda denenebilir bir ara sürümle biter.
 
 Uygulama planı bu aşamaları sırayla, test-önce adımlarla detaylandıracak.
 
+**Sıra değişikliği (2026-11-12, kullanıcı kararı):** Aşama 6 (İçerik), Aşama 5'ten (Hesap) önce yapılır. Uygulanan sıra 4 → 6 → 5 → 7.
+
+Gerekçeler:
+- Uygulama hesapsız tam çalışıyor. Yayından önce kullanıcı olmadığı için senkronun değeri yok.
+- Asıl değer ve risk içerikte.
+- Senkron için gereken veri modeli kararları (kayıt kimliği, `at` + `id` sırası, kayıtlar silinmez) Aşama 4'te verildi.
+- Hesap için gereken development build, yayın derlemesiyle aynı dönemde yapılınca yerel modül işleri tek seferde toplanır.
+
+Araştırma notu: Google girişi Expo Go'da çalışmaz, development build gerekir (Expo'nun Google kimlik doğrulama rehberi). Google, Android'deki eski giriş SDK'sının yerine Credential Manager'ı öneriyor. Aşama 5'te giriş kütüphanesi buna göre seçilecek.
+
 ---
 
 ## 15. Çok Dil (Türkçe + İngilizce)
