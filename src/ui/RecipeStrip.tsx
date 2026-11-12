@@ -1,4 +1,5 @@
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import type { Recipe } from "@/content/types";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -40,7 +41,13 @@ export function RecipeStrip({ title, entries, onOpen }: Props) {
               android_ripple={{ color: c.track }}
               style={({ pressed }) => [styles.card, pressed && styles.pressed]}
             >
-              <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
+              <Image
+                source={recipe.photo}
+                style={styles.photo}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                recyclingKey={recipe.id}
+              />
               <Text style={styles.name} numberOfLines={2}>
                 {name}
               </Text>

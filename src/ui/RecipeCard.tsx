@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { memo } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { Pressable, Text, View } from "react-native";
 
 import type { Recipe } from "@/content/types";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -43,7 +44,14 @@ export const RecipeCard = memo(function RecipeCard({ recipe, onOpen, done }: Pro
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View>
-        <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
+        {/* expo-image 800 px fotoğrafı kutu boyutuna küçültür (allowDownscaling varsayılan). */}
+        <Image
+          source={recipe.photo}
+          style={styles.photo}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          recyclingKey={recipe.id}
+        />
         {done && (
           <View testID="kart-yapildi" style={styles.done}>
             <Ionicons name="checkmark" size={16} color={c.onSelected} />

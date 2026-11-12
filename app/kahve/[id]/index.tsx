@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getRecipe } from "@/content/recipes";
@@ -52,7 +53,7 @@ export default function DetayScreen() {
     <ScrollView testID="detay-kaydirma" style={styles.screen} contentContainerStyle={styles.content}>
       {/* Fotoğraf durum çubuğunun altına uzanır; ikonlar yalnızca bu ekran odaktayken açık renk. */}
       {focused && <StatusBar style="light" />}
-      <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
+      <Image source={recipe.photo} style={styles.photo} contentFit="cover" cachePolicy="memory-disk" />
       <Pressable
         onPress={goBack}
         accessibilityRole="button"
