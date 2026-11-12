@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { memo } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import type { Recipe } from "@/content/types";
@@ -12,8 +13,11 @@ interface Props {
   onOpen(id: string): void;
 }
 
-/** Başlıkta iri rakamla tarif sayısı, altında yatay kayan mini kartlar. */
-export function RecipeStrip({ title, entries, onOpen }: Props) {
+/**
+ * Başlıkta iri rakamla tarif sayısı, altında yatay kayan mini kartlar.
+ * memo: Keşfet'te etiket filtresi değişince veri değişmeyen şerit yeniden çizilmez.
+ */
+export const RecipeStrip = memo(function RecipeStrip({ title, entries, onOpen }: Props) {
   const { loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -58,7 +62,7 @@ export function RecipeStrip({ title, entries, onOpen }: Props) {
       </ScrollView>
     </View>
   );
-}
+});
 
 const useStyles = makeStyles(({ c, type }) => ({
   wrap: { gap: spacing.sm },
