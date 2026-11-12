@@ -109,8 +109,7 @@ export const tr = {
   },
   yol: {
     title: "Barista Yolu",
-    comingTitle: "Barista Yolu yakında",
-    comingBody: "Kolaydan zora sıralı kahve rotası burada açılacak.",
+    count: "{done} / {total}",
     next: "SIRADAKİ",
     bonus: "İlk yapışta +%50 XP",
     complete: "Barista Yolu tamam",

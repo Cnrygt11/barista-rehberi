@@ -111,8 +111,7 @@ export const en: Strings = {
   },
   yol: {
     title: "Barista Path",
-    comingTitle: "Barista Path is coming soon",
-    comingBody: "A coffee route from easy to hard will open here.",
+    count: "{done} / {total}",
     next: "UP NEXT",
     bonus: "+50% XP on first make",
     complete: "Barista Path complete",
