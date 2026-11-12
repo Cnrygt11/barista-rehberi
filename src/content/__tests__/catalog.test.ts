@@ -119,7 +119,21 @@ const GROUPS: Record<string, Record<string, string[]>> = {
     "espresso-macchiato": ["makine", "moka"],
     "latte-macchiato": ["makine", "moka"],
   },
+  tatli: {
+    mocha: ["makine", "moka"],
+    "caramel-macchiato": ["makine", "moka"],
+    "vanilla-latte": ["makine", "moka"],
+    affogato: ["makine", "moka"],
+    "espresso-con-panna": ["makine", "moka"],
+    dalgona: ["mikser"],
+  },
 };
+
+test("Dalgona hazır kahve ister (öğütülmüş kahveyle olmaz)", () => {
+  const ids = getRecipe("dalgona")?.methods[0].ingredients.map((i) => i.itemId);
+  expect(ids).toContain("hazir-kahve");
+  expect(ids).not.toContain("filtre-kahve");
+});
 
 test("süt köpürtücü: makine yönteminde zorunlu, moka yönteminde isteğe bağlı (spec §2)", () => {
   const wrong = allMethods().flatMap(({ recipe, method }) => {
