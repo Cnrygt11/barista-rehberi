@@ -3,7 +3,9 @@ import { act, fireEvent, renderRouter, screen } from "expo-router/testing-librar
 import type { Completion } from "@/domain/userState";
 import { celebrate } from "@/feedback/celebrate";
 import { useUserStore } from "@/store/userStore";
-import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+import { serializeUserState } from "@/domain/userState";
+import { hydrateUserStore } from "@/store/userStore";
+import { setDeviceLanguage, setKvReadThrows, setStoredValue } from "@/test-utils/i18nMocks";
 import { setReducedMotion } from "@/test-utils/motionMocks";
 import { played } from "@/test-utils/played";
 
@@ -35,6 +37,30 @@ async function toLastStep() {
 }
 
 const done = () => fireEvent.press(screen.getByRole("button", { name: "Yaptım!" }));
+
+// İnceleme R2/R3: açılışta kayıt okunamadıysa "Yaptım!" önce kaydı okur; yeni kayıt gerçek
+// geçmişe göre damgalanır ve kapanış yalnızca bu kaydın kazancını gösterir.
+test("okuma hatasından sonraki Yaptım! gerçek geçmişe göre kazanç gösterir", async () => {
+  setStoredValue(
+    "user-state",
+    serializeUserState({
+      inventory: { ids: [], updatedAt: 0 },
+      shoppingList: { items: [], updatedAt: 0 },
+      completions: [c("latte", "makine", 1), c("french-press", "press", 2)], // eski biçim: bonus yok
+    }),
+  );
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  await toLastStep();
+  await done();
+  // Latte tekrarı: 20 XP; yeni rozet yok, geçmiş "yeni kazanılmış" sayılmaz.
+  expect(screen.getByText("+20 XP")).toBeTruthy();
+  expect(screen.queryByText("İlk Fincan")).toBeNull();
+  const { completions } = useUserStore.getState();
+  expect(completions).toHaveLength(3);
+  expect(completions.find((x) => x.at > 2)!.bonus).toBeUndefined();
+});
 
 test("Yaptım kayıt ekler ve kazanımı gösterir", async () => {
   await toLastStep();

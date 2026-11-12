@@ -3,7 +3,7 @@ import kv from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 import { create } from "zustand";
 
-import { rebaseUserState } from "../domain/merge";
+import { unionUserStates } from "../domain/merge";
 import { stampCompletion } from "../domain/progress";
 import * as shopping from "../domain/shopping";
 import {
@@ -45,6 +45,8 @@ export const useUserStore = create<UserStore>()((set, get) => ({
   clearChecked: () =>
     set((s) => ({ shoppingList: shopping.clearChecked(s.shoppingList, Date.now()) })),
   complete: (recipeId, methodId) => {
+    // Açılışta kayıt okunamadıysa önce okunur: yeni kayıt gerçek geçmişe göre damgalanmalı.
+    recoverAfterReadFailure();
     const before = get().completions;
     // Yol bonusu ve yeni rozetler kayıt anında kayda dondurulur (katalog büyüse de kaybolmaz).
     const draft: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
@@ -98,28 +100,52 @@ export function hydrateUserStore(): void {
     raw = null;
     readFailed = true;
   }
-  let state = EMPTY_USER_STATE;
-  if (raw !== null) {
-    const parsed = readStoredUserState(raw);
-    // Tanınmayan kayıt (bozuk ya da daha yeni sürüm) ilk yazımda ezilmeden önce yedeklenir.
-    if (parsed === null) backupUnrecognized(raw);
-    else state = parsed;
-  }
   hydrating = true;
   try {
-    useUserStore.setState(state);
+    useUserStore.setState(raw === null ? EMPTY_USER_STATE : readOrBackup(raw));
   } finally {
     hydrating = false;
   }
 }
 
-/** Ham metni yedek anahtarına bir kez yazar; var olan yedeğin (en eski veri) üstüne yazılmaz. */
+/** Kaydı okur; tanınmayan kayıt (bozuk ya da daha yeni sürüm) ezilmeden önce yedeklenir, boş durum döner. */
+function readOrBackup(raw: string): UserState {
+  const parsed = readStoredUserState(raw);
+  if (parsed !== null) return parsed;
+  backupUnrecognized(raw);
+  return EMPTY_USER_STATE;
+}
+
+/**
+ * Ham metni yedekler. İlk yedek `user-state-yedek`'e yazılır; o doluysa ve metin farklıysa
+ * zaman damgalı ayrı bir anahtara (hiçbir yedeğin üstüne yazılmaz).
+ */
 function backupUnrecognized(raw: string): void {
   try {
-    if (kv.getItemSync(BACKUP_KEY) === null) kv.setItemSync(BACKUP_KEY, raw);
+    const existing = kv.getItemSync(BACKUP_KEY);
+    if (existing === raw) return;
+    kv.setItemSync(existing === null ? BACKUP_KEY : `${BACKUP_KEY}-${Date.now()}`, raw);
   } catch {
     // Yedek yazılamazsa kayıt yine okunamaz durumdadır; uygulama boş durumla devam eder.
   }
+}
+
+/**
+ * Açılışta okuma hata verdiyse kaydı yeniden okumayı dener. Okunursa hata sırasında yapılan
+ * değişiklikler (açılıştaki boş durumdan bu yana) kayıttaki durumla birleştirilir; bu setState
+ * aboneliği çağırır ve sonuç yazılır. Okunamazsa hiçbir şey yazılmaz, kayıt korunur.
+ */
+function recoverAfterReadFailure(): void {
+  if (!readFailed) return;
+  let raw: string | null;
+  try {
+    raw = kv.getItemSync(KEY);
+  } catch {
+    return;
+  }
+  readFailed = false;
+  const stored = raw === null ? EMPTY_USER_STATE : readOrBackup(raw);
+  useUserStore.setState(unionUserStates(stored, useUserStore.getState()));
 }
 
 // kv-store senkron okunur: ilk karede doğru veri görünür.
@@ -135,23 +161,7 @@ useUserStore.subscribe((state, prev) => {
     return;
   }
   if (readFailed) {
-    // Kayıt yeniden okunmaya çalışılır. Okunursa, hata sırasında yapılan değişiklikler (açılıştaki
-    // boş durumdan bu yana) kayıttaki durumun üstüne uygulanır; bu setState aboneliği tekrar çağırır
-    // ve sonuç yazılır. Okunamazsa yazılmaz, kayıt korunur.
-    let raw: string | null;
-    try {
-      raw = kv.getItemSync(KEY);
-    } catch {
-      return;
-    }
-    readFailed = false;
-    let stored = EMPTY_USER_STATE;
-    if (raw !== null) {
-      const parsed = readStoredUserState(raw);
-      if (parsed === null) backupUnrecognized(raw);
-      else stored = parsed;
-    }
-    useUserStore.setState(rebaseUserState(stored, EMPTY_USER_STATE, state));
+    recoverAfterReadFailure();
     return;
   }
   // "Yaptım!" kaydı en değerli veri: hemen yazılır (bekleyen envanter ve liste de bu yazımda).

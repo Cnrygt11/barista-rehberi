@@ -160,6 +160,25 @@ test("okuma hatasından sonraki işaretleme kayıttaki envanter ve listeyi korur
   expect(stored().shoppingList.items.map((i) => i.itemId)).toEqual(["seker", "kakao"]);
 });
 
+// İnceleme R2: okuma hatasından sonraki "Yaptım!" kaydı gerçek geçmişe göre damgalanır.
+test("okuma hatasından sonraki kayıt, okunan geçmişe göre damgalanır", () => {
+  setStoredValue(
+    "user-state",
+    serializeUserState({
+      inventory: { ids: [], updatedAt: 0 },
+      shoppingList: { items: [], updatedAt: 0 },
+      completions: [{ id: "eski", recipeId: "french-press", methodId: "press", at: 1 }],
+    }),
+  );
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  // Boş geçmişe göre French Press Yol'da sıradaki olurdu; gerçekte tekrar.
+  const record = useUserStore.getState().complete("french-press", "press");
+  expect(record.bonus).toBeUndefined();
+  expect(useUserStore.getState().completions.map((x) => x.id)).toEqual(["eski", record.id]);
+});
+
 test("okuma hâlâ hata verirken yazılmaz, kayıt korunur", () => {
   useUserStore.getState().complete("latte", "makine");
   setKvReadThrows(true);
@@ -194,11 +213,23 @@ describe("tanınmayan kayıt", () => {
     expect(getStoredValue("user-state-yedek")).toBe(raw);
   });
 
-  test("var olan yedeğin üstüne yazılmaz", () => {
+  test("var olan yedeğin üstüne yazılmaz; farklı ikinci kayıt ayrı anahtara yedeklenir", () => {
     setStoredValue("user-state-yedek", "ilk");
     setStoredValue("user-state", "{");
+    jest.spyOn(Date, "now").mockReturnValue(1234);
     hydrateUserStore();
+    jest.restoreAllMocks();
     expect(getStoredValue("user-state-yedek")).toBe("ilk");
+    expect(getStoredValue("user-state-yedek-1234")).toBe("{");
+  });
+
+  test("aynı tanınmayan kayıt ikinci kez yedeklenmez", () => {
+    setStoredValue("user-state-yedek", "{");
+    setStoredValue("user-state", "{");
+    const writes = jest.spyOn(jest.requireMock<{ default: { setItemSync: () => void } }>("expo-sqlite/kv-store").default, "setItemSync");
+    hydrateUserStore();
+    expect(writes).not.toHaveBeenCalled();
+    writes.mockRestore();
   });
 
   test("geçerli ya da hiç olmayan kayıt yedeklenmez", () => {

@@ -108,9 +108,14 @@ export default function AdimScreen() {
   const finish = () => {
     if (recorded.current) return;
     recorded.current = true;
-    const before = useUserStore.getState().completions;
-    useUserStore.getState().complete(recipe.id, method.id);
-    const g = gains(before, useUserStore.getState().completions);
+    const record = useUserStore.getState().complete(recipe.id, method.id);
+    // "Önce", yeni kayıt dışındaki her şeydir: complete okuma hatasından kurtulup kayıtlı geçmişi
+    // de eklemiş olabilir; o geçmiş bu kahvenin kazancı sayılmaz.
+    const after = useUserStore.getState().completions;
+    const g = gains(
+      after.filter((c) => c.id !== record.id),
+      after,
+    );
     stopAll();
     setResult(g);
     void celebrate(g);

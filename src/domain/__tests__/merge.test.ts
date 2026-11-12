@@ -1,4 +1,4 @@
-import { mergeUserStates, rebaseUserState } from "../merge";
+import { mergeUserStates, unionUserStates } from "../merge";
 import type { Completion, UserState } from "../userState";
 
 const c = (id: string, at: number): Completion => ({ id, recipeId: "latte", methodId: "makine", at });
@@ -33,8 +33,8 @@ test("birleştirme idempotent", () => {
   expect(mergeUserStates(a, a)).toEqual(a);
 });
 
-// F1: kayıt okunamazken yapılan değişiklikler, kayıt okununca kayıttaki durumun üstüne uygulanır.
-describe("rebaseUserState", () => {
+// F1: kayıt okunamazken (boş durumdan) yapılan değişiklikler, kayıt okununca kayıttakiyle birleşir.
+describe("unionUserStates", () => {
   const stored = state({
     inventory: { ids: ["sut", "buz", "krema"], updatedAt: 5 },
     shoppingList: {
@@ -47,21 +47,18 @@ describe("rebaseUserState", () => {
     completions: [c("a", 1)],
   });
 
-  test("eklenen, çıkarılan ve işaretlenen öğeler kayda uygulanır; kayıttakiler kaybolmaz", () => {
-    const base = state({
-      inventory: { ids: ["buz"], updatedAt: 1 },
-      shoppingList: { items: [{ itemId: "seker", checked: false }, { itemId: "kakao", checked: true }], updatedAt: 1 },
-    });
+  test("kayıttakiler kaybolmaz, yeni öğeler ve kayıtlar eklenir", () => {
     const local = state({
-      inventory: { ids: ["tonik"], updatedAt: 9 }, // buz çıkarıldı, tonik eklendi
+      inventory: { ids: ["buz", "tonik"], updatedAt: 9 },
       shoppingList: { items: [{ itemId: "seker", checked: true }, { itemId: "dondurma", checked: false }], updatedAt: 9 },
       completions: [c("b", 2)],
     });
-    expect(rebaseUserState(stored, base, local)).toEqual({
-      inventory: { ids: ["sut", "krema", "tonik"], updatedAt: 9 },
+    expect(unionUserStates(stored, local)).toEqual({
+      inventory: { ids: ["sut", "buz", "krema", "tonik"], updatedAt: 9 },
       shoppingList: {
         items: [
-          { itemId: "seker", checked: true },
+          { itemId: "seker", checked: false },
+          { itemId: "kakao", checked: true },
           { itemId: "dondurma", checked: false },
         ],
         updatedAt: 9,
@@ -70,13 +67,8 @@ describe("rebaseUserState", () => {
     });
   });
 
-  test("boş taban ve tek ekleme: kayıttaki tam envanter korunur", () => {
-    const local = state({ inventory: { ids: ["tonik"], updatedAt: 9 } });
-    expect(rebaseUserState(stored, state({}), local).inventory).toEqual({ ids: ["sut", "buz", "krema", "tonik"], updatedAt: 9 });
-  });
-
-  test("değişiklik yoksa kayıttaki bölüm aynen kalır", () => {
-    const result = rebaseUserState(stored, state({}), state({}));
+  test("eklenecek öğe yoksa kayıttaki bölüm aynen kalır", () => {
+    const result = unionUserStates(stored, state({}));
     expect(result.inventory).toBe(stored.inventory);
     expect(result.shoppingList).toBe(stored.shoppingList);
   });
