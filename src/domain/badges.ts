@@ -7,6 +7,10 @@ import type { Completion } from "./userState";
 
 export type BadgeStatus = { badge: Badge; earnedAt: number | null };
 
+/** Kazanılmış rozetler, rozet sırasıyla. */
+export const earnedOf = (statuses: readonly BadgeStatus[]): Badge[] =>
+  statuses.filter((s) => s.earnedAt !== null).map((s) => s.badge);
+
 /** Kümedeki her kahvenin yapıldığı an; boş kümede null (boş küme "hepsi yapıldı" sayılmaz). */
 function allDoneAt(sorted: readonly Completion[], ids: readonly string[]): number | null {
   return countDoneAt(sorted, new Set(ids), ids.length);

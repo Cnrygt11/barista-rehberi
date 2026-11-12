@@ -1,6 +1,6 @@
 import { BARISTA_PATH } from "../content/path";
 import { getRecipe } from "../content/recipes";
-import { type BadgeStatus, earnedBadges } from "./badges";
+import { type BadgeStatus, earnedBadges, earnedOf } from "./badges";
 import { nextOnPath, pathProgress } from "./path";
 import { levelFor, type LevelInfo, replay, type XpEntry } from "./progression";
 import type { Completion } from "./userState";
@@ -21,7 +21,7 @@ export type Progress = {
 // Keşfet, Yol, Profil ve kapanış ekranı aynı sonucu paylaşır.
 const cache = new WeakMap<readonly Completion[], Progress>();
 
-/** Kayıtlardan türetilen ilerleme; aynı dizi için aynı nesne. */
+/** Kayıtlardan türetilen ilerleme; aynı dizi için aynı nesne. Verilen dizi sonradan değiştirilmemeli. */
 export function progressOf(completions: readonly Completion[]): Progress {
   const hit = cache.get(completions);
   if (hit) return hit;
@@ -41,9 +41,6 @@ export function progressOf(completions: readonly Completion[]): Progress {
   return progress;
 }
 
-const earnedIds = (statuses: readonly BadgeStatus[]) =>
-  new Set(statuses.filter((s) => s.earnedAt !== null).map((s) => s.badge.id));
-
 /**
  * Yeni kaydı, kayıt anındaki katalog ve Yol'la kazanımlarını dondurarak döner:
  * - `bonus`: tarifin ilk yapışı ve Yol'da sıradaki kahve,
@@ -58,8 +55,12 @@ export function stampCompletion(
   if (getRecipe(draft.recipeId) === undefined) return draft;
   const first = !before.some((c) => c.recipeId === draft.recipeId);
   const bonus = first && nextOnPath(before, path) === draft.recipeId;
-  const had = earnedIds(earnedBadges(before, path));
-  const fresh = [...earnedIds(earnedBadges([...before, draft], path))].filter((id) => !had.has(id));
+  // Varsayılan Yol'da önceki durum ortak hesaptan (ekranlar zaten hesapladı) gelir.
+  const beforeBadges = path === BARISTA_PATH ? progressOf(before).badges : earnedBadges(before, path);
+  const had = new Set(earnedOf(beforeBadges).map((b) => b.id));
+  const fresh = earnedOf(earnedBadges([...before, draft], path))
+    .map((b) => b.id)
+    .filter((id) => !had.has(id));
   return {
     ...draft,
     ...(bonus ? { bonus: true as const } : {}),

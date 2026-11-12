@@ -7,8 +7,9 @@ import type { Completion } from "@/domain/userState";
  * damgalanır (Yol bonusu ve yeni rozetler kayda dondurulur; depodaki `complete` gibi).
  */
 export function played(drafts: readonly Completion[]): Completion[] {
-  const out: Completion[] = [];
-  for (const draft of byTime(drafts)) out.push(stampCompletion(out, draft));
+  // Depodaki gibi her adımda yeni dizi: ilerleme önbelleği (progressOf) dizi kimliğine bağlı.
+  let out: Completion[] = [];
+  for (const draft of byTime(drafts)) out = [...out, stampCompletion(out, draft)];
   return out;
 }
 

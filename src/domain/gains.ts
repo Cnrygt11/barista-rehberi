@@ -1,4 +1,5 @@
 import type { Badge } from "../content/badges";
+import { earnedOf } from "./badges";
 import { levelFor, type LevelInfo } from "./progression";
 import { type Progress, progressOf } from "./progress";
 import type { Completion } from "./userState";
@@ -12,8 +13,7 @@ export type Gains = {
   newBadges: Badge[];
 };
 
-const earnedList = (progress: Progress) =>
-  progress.badges.filter((s) => s.earnedAt !== null).map((s) => s.badge);
+const earnedList = (progress: Progress) => earnedOf(progress.badges);
 
 /**
  * Bir kayıt eklenmeden önceki ve sonraki durum arasındaki kazanımlar (kapanış ekranı).
