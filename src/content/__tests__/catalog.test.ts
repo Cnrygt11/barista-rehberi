@@ -101,6 +101,26 @@ test("her adımda TR ve EN aynı sayıları taşır", () => {
   expect(mismatches).toEqual([]);
 });
 
+// Spec §3: grup (birincil etiket) → tarif → yöntem id'leri. Her grup eklendikçe genişler.
+const GROUPS: Record<string, Record<string, string[]>> = {
+  sert: {
+    espresso: ["makine"],
+    ristretto: ["makine"],
+    doppio: ["makine"],
+    lungo: ["makine"],
+    americano: ["makine", "moka"],
+    "turk-kahvesi": ["cezve"],
+  },
+};
+
+describe.each(Object.entries(GROUPS))("grup %s", (tag, recipes) => {
+  test.each(Object.entries(recipes))("%s: katalogda, yöntemleri ve etiketi doğru", (id, methodIds) => {
+    const recipe = getRecipe(id);
+    expect(recipe?.methods.map((m) => m.id)).toEqual(methodIds);
+    expect(recipe?.tags).toContain(tag);
+  });
+});
+
 test("AeroPress yazımı iki dilde aynı", () =>
   expect(ITEMS.find((i) => i.id === "aeropress")?.name).toEqual({ tr: "AeroPress", en: "AeroPress" }));
 

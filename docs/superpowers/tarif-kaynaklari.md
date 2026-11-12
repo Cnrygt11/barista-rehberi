@@ -80,6 +80,8 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 | Chemex | 30 g orta-iri kahve + 500 g su, 94–96 °C. Ön demleme ~60–80 g, toplam 4–5 dk. Filtre ıslatılır, **kalın (üç katlı) tarafı ağız kısmına** gelir. | 1:16–1:17. Chemex'in kendi oranı daha zayıf (~1:21+). Filtre yönü üreticiden doğrulandı. | chemexcoffeemaker.com (filtre yönü), honestcoffeeguide.com (Hoffmann), cup-timer.com, driproast.com |
 | French Press (mevcut) | 30 g iri kahve + 450 ml su (1:15), 93–96 °C, 4 dk, piston yavaşça | 1:15–1:16,7. Hoffmann yöntemi: 4 dk, kabuk kırılır, köpük alınır, 5–8 dk daha beklenir, piston yalnızca yüzeye indirilir. Mevcut tarif aralıkta. | imbibemagazine.com, honestcoffeeguide.com, pulled.coffee |
 | AeroPress | **Üreticinin talimatı:** 1 tepeleme ölçek ya da 16–18 g orta öğütme kahve, 85 °C su, hazne üzerindeki "4" çizgisine kadar. ~3 sn hafifçe karıştırılır, 60 sn beklenir (orta-ince öğütmede 30 sn). Tıslama sesi gelene dek yavaş ve sabit bastırılır. | Bazı kaynaklar 80 °C ve 10 sn karıştırma diyor. Seçilen değer üreticinin sayfasından. | aeropress.com/pages/how-to-use |
+| Moka pot dozu (3 fincanlık) | **15 g** kahve (hazne düz dolu), su valf hizasına kadar (~150 ml), ~120–130 ml kahve verir. Moka yöntemli tüm tarifler 3 fincanlık moka pot varsayar. | 15–17 g, 130–150 ml su. Bialetti'nin 3 fincanlık için verdiği kapasite 130 ml. Mevcut Latte Moka tarifi (15 g / 150 ml) aralıkta. Eklendi: 2026-11-12, Aşama 6 Görev 4. | honestcoffeeguide.com (moka pot size guide), piccantino.com (Bialetti 3 cup spec), frenchpressandco.com |
+| Americano, Moka ile | ~60 ml Moka kahvesi + 120 ml sıcak su (1:2). Önce su, sonra kahve (§0.4 ile aynı sıra). 3 fincanlık moka pot 2 fincana yeter. | Moka kahvesi espressodan sulu olduğu için kaynaklar 1:3 yerine 1:2 öneriyor (2 oz kahve + 4 oz su). Eklendi: 2026-11-12, Aşama 6 Görev 4. | copykat.com (Starbucks Americano), cafely.com (Americano brew guide) |
 | Moka Pot | Alt hazneye su, emniyet valfinin hizasına kadar (geçmeden). Su oda sıcaklığında (§0.3). Kahve espressodan biraz iri öğütülür, hazne düz doldurulur, **bastırılmaz**. Kısık-orta ateş. Fokurdama başlayınca ocaktan alınır. | Bialetti: oda sıcaklığında su, kısık ateş, valfe kadar su. Kahve bastırılmaz (Bialetti makalesi ve kılavuzlar). Kaynak sıcaklığı konusunda ayrışıyor. | bialetti.com (How the Moka works), Bialetti kılavuzları (manuals.plus), chronic.ch |
 
 ## 7. Mevcut tariflerle karşılaştırma
@@ -186,6 +188,11 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 - https://imbibemagazine.com/?p=91280
 - https://www.pulled.coffee/blog/french-press-coffee-ratio
 - https://chronic.ch/en/blogs/learn/make-coffee-italian-moka-pot
+- https://honestcoffeeguide.com/moka-pot-size-guide/
+- https://www.piccantino.com/bialetti/moka-express-1?sai=12480
+- https://frenchpressandco.com/ro-ro/blogs/coffee-blog/master-your-bialetti-moka-express-3-cup-for-the-perfect-brew
+- https://copykat.com/starbucks-americano/
+- https://cafely.com/blogs/coffee-brew-guide/americano
 
 **Tek shot espresso**
 - https://kaffeemacher.de/en/blogs/kaffeewissen/double-espresso
