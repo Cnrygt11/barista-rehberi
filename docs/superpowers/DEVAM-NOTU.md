@@ -10,8 +10,7 @@
 - **Aşama 2 — Animasyon sistemi ve Adım Modu:** main'e birleşti (47c920a..b2bfa3e). Spec `docs/superpowers/specs/2026-11-11-asama-2-animasyon-design.md`, plan `docs/superpowers/plans/2026-11-11-asama-2-animasyon.md`. Kararlar ve ertelenenler: `docs/superpowers/asama-2-kararlar.md`. Kullanıcı telefonda doğruladı (2026-11-11); telefonda bulunan iki hata (Reanimated LayoutMetrics uyarısı, ekran geçişlerinde beyaz parlama) düzeltildi.
 - **Performans ve düzenleme turu:** main'e birleşti (31429e3..afa8c57), kullanıcı telefonda doğruladı. Kaynak: `docs/superpowers/reviews/2026-11-11-kod-inceleme.md`, plan `docs/superpowers/plans/2026-11-11-performans-duzenleme.md`. Yapılanlar: ortak `src/ui/Button.tsx` (birincil/ikincil, `on`, `minHeight`, `compact`) ve `src/ui/NotFound.tsx`; `src/domain/useStepTimers.ts` (aynı tikte tek uyarı); `src/ui/StepPage.tsx` ve `SceneCanvas` `memo` (zamanlayıcı tikinde yalnızca ilgili sayfa çizilir); `src/animation/SceneFonts.tsx` (`SceneFontsProvider`); sahne yalnızca görünen sayfa ve komşularında; `SceneCanvas` alt bileşenleri `src/animation/scene/` altında; `PARTS` tipli. Yeni ekranlarda butonlar için `Button`, "bulunamadı" için `NotFound` kullanılır. Ertelenen: sahne başına ~90 `useDerivedValue` (yalnızca telefonda takılma görülürse).
 - **Aşama 4: Level.**
-  - **Durum:** `asama-4` dalında tamamlandı, aşama sonu incelemesi yapıldı ve bulguları düzeltildi.
-  - **Bekleyen:** kullanıcının telefonda doğrulaması ve main'e birleştirme.
+  - **Durum:** main'e birleşti (7425dcc..3e83d9b, birleştirme abc5285) ve GitHub'a gönderildi. Kullanıcı telefonda doğruladı (2026-11-12). Aşama sonu incelemesinin bulguları düzeltildi.
   - **Belgeler:**
     - Spec: `docs/superpowers/specs/2026-11-12-asama-4-level-design.md`
     - Plan: `docs/superpowers/plans/2026-11-12-asama-4-level.md`
