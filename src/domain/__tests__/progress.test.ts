@@ -7,7 +7,7 @@ import { progressOf, stampCompletion } from "../progress";
 import type { Completion } from "../userState";
 import { getRecipe } from "../../content/recipes";
 import { BARISTA_PATH } from "../../content/path";
-import { played } from "../../test-utils/played";
+import { played, playOne } from "../../test-utils/played";
 
 const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
 const earned = (completions: Completion[]) =>
@@ -42,6 +42,18 @@ describe("replay damgayı okur", () => {
   test("bonus Yol'dan değil kayıttan gelir", () => {
     expect(replay([{ ...c("latte", 1), bonus: true }]).entries).toEqual([{ id: "latte-1", xp: 90, bonus: true }]);
     expect(replay([c("french-press", 1)]).entries).toEqual([{ id: "french-press-1", xp: 30, bonus: false }]);
+  });
+
+  // F3: saat geri alınıp aynı kahve yeniden yapılınca yeni kayıt zamanca öne geçer; bonus
+  // damgalı kayıtla kalır, toplam XP düşmez.
+  test("bonus damgalı kayıtla gider: önüne daha erken bir kayıt girse de kaybolmaz", () => {
+    const first = played([c("french-press", 2000)]);
+    expect(replay(first).totalXp).toBe(45);
+    const after = playOne(first, c("french-press", 1000));
+    const r = replay(after);
+    expect(r.totalXp).toBe(30 + 10 + 15);
+    expect(r.entries.find((e) => e.id === "french-press-2000")).toEqual({ id: "french-press-2000", xp: 25, bonus: true });
+    expect(gains(first, after).xp).toBe(10);
   });
 
   test("bonus yalnızca tarifin ilk yapışında geçerli (iki cihazdan gelen çift damga)", () => {

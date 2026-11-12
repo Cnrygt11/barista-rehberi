@@ -17,10 +17,13 @@ export const byTime = (completions: readonly Completion[]) => [...completions].s
 
 /**
  * Kayıtları zaman sırasıyla yeniden oynatarak XP hesaplar (ana spec §7.1). Yol bonusu Yol'dan
- * değil, kayıt anında dondurulan `bonus` alanından okunur; yalnızca tarifin ilk yapışında geçerlidir.
+ * değil, kayıt anında dondurulan `bonus` alanından okunur: damgalı kayda, tarif başına bir kez
+ * verilir (ilk yapışın XP'sinin yarısı). Normal kullanımda damgalı kayıt tarifin ilk yapışıdır
+ * (×1,5); saat geri alınıp önüne yeni bir kayıt girse de bonus kaybolmaz.
  */
 export function replay(completions: readonly Completion[]): Replay {
   const counts: Record<string, number> = {};
+  const bonusGiven = new Set<string>();
   const entries: XpEntry[] = [];
   let totalXp = 0;
   for (const completion of byTime(completions)) {
@@ -29,12 +32,12 @@ export function replay(completions: readonly Completion[]): Replay {
     let xp = 0;
     let bonus = false;
     if (recipe) {
-      if (count === 0) {
-        xp = recipe.difficulty * FIRST_XP;
-        bonus = completion.bonus === true;
-        if (bonus) xp *= PATH_BONUS;
-      } else if (count <= MAX_REPEATS) {
-        xp = recipe.difficulty * REPEAT_XP;
+      if (count === 0) xp = recipe.difficulty * FIRST_XP;
+      else if (count <= MAX_REPEATS) xp = recipe.difficulty * REPEAT_XP;
+      if (completion.bonus === true && !bonusGiven.has(recipe.id)) {
+        bonus = true;
+        bonusGiven.add(recipe.id);
+        xp += recipe.difficulty * FIRST_XP * (PATH_BONUS - 1);
       }
     }
     counts[completion.recipeId] = count + 1;
