@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Image, Pressable, Text, View } from "react-native";
 
 import type { Recipe } from "@/content/types";
@@ -9,9 +10,11 @@ import { spacing } from "@/ui/theme";
 interface Props {
   recipe: Recipe;
   onPress: () => void;
+  /** Kahve en az bir kez yapıldı: fotoğraf köşesinde ✓. */
+  done: boolean;
 }
 
-export function RecipeCard({ recipe, onPress }: Props) {
+export function RecipeCard({ recipe, onPress, done }: Props) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -20,10 +23,18 @@ export function RecipeCard({ recipe, onPress }: Props) {
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={done ? `${loc(recipe.name)}, ${t.kesfet.done}` : undefined}
       android_ripple={{ color: c.track }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
+      <View>
+        <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
+        {done && (
+          <View testID="kart-yapildi" style={styles.done}>
+            <Ionicons name="checkmark" size={16} color={c.onSelected} />
+          </View>
+        )}
+      </View>
       <View style={styles.body}>
         <View>
           <Text style={styles.name}>{loc(recipe.name)}</Text>
@@ -54,6 +65,17 @@ const useStyles = makeStyles(({ c, type }) => ({
   },
   pressed: { opacity: 0.85 },
   photo: { width: "100%", height: 110, borderRadius: 14, backgroundColor: c.track },
+  done: {
+    position: "absolute",
+    top: spacing.xs,
+    right: spacing.xs,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: c.accent,
+  },
   body: {
     paddingHorizontal: spacing.xs,
     paddingTop: spacing.sm,
