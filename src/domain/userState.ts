@@ -108,13 +108,21 @@ function parseShoppingList(value: unknown): ShoppingList {
  * v1 kayıtta tamamlanma yoktur. Geçersiz ya da tekrar eden satırlar atılır.
  */
 export function parseStoredUserState(raw: string | null): UserState {
+  return raw === null ? EMPTY_USER_STATE : readStoredUserState(raw) ?? EMPTY_USER_STATE;
+}
+
+/**
+ * Kayıtlı metni okur. Tanınmayan biçimde (bozuk JSON, nesne değil, bilinmeyen sürüm) null döner:
+ * çağıran ezmeden önce ham metni saklayabilir.
+ */
+export function readStoredUserState(raw: string): UserState | null {
   let data: unknown;
   try {
-    data = raw === null ? null : JSON.parse(raw);
+    data = JSON.parse(raw);
   } catch {
-    return EMPTY_USER_STATE;
+    return null;
   }
-  if (!isRecord(data) || (data.v !== 1 && data.v !== 2 && data.v !== VERSION)) return EMPTY_USER_STATE;
+  if (!isRecord(data) || (data.v !== 1 && data.v !== 2 && data.v !== VERSION)) return null;
   return {
     inventory: parseInventory(data.inventory),
     shoppingList: parseShoppingList(data.shoppingList),

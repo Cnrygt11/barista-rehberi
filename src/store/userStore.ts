@@ -10,11 +10,14 @@ import {
   type Completion,
   EMPTY_USER_STATE,
   parseStoredUserState,
+  readStoredUserState,
   serializeUserState,
   type UserState,
 } from "../domain/userState";
 
 const KEY = "user-state";
+/** Tanınmayan kaydın ham kopyası (Aşama 5'te ya da yeni sürümde kurtarılabilir). */
+const BACKUP_KEY = "user-state-yedek";
 
 export type UserStore = UserState & {
   toggleInventory(itemId: string): void;
@@ -96,11 +99,27 @@ export function hydrateUserStore(): void {
     raw = null;
     readFailed = true;
   }
+  let state = EMPTY_USER_STATE;
+  if (raw !== null) {
+    const parsed = readStoredUserState(raw);
+    // Tanınmayan kayıt (bozuk ya da daha yeni sürüm) ilk yazımda ezilmeden önce yedeklenir.
+    if (parsed === null) backupUnrecognized(raw);
+    else state = parsed;
+  }
   hydrating = true;
   try {
-    useUserStore.setState(parseStoredUserState(raw));
+    useUserStore.setState(state);
   } finally {
     hydrating = false;
+  }
+}
+
+/** Ham metni yedek anahtarına bir kez yazar; var olan yedeğin (en eski veri) üstüne yazılmaz. */
+function backupUnrecognized(raw: string): void {
+  try {
+    if (kv.getItemSync(BACKUP_KEY) === null) kv.setItemSync(BACKUP_KEY, raw);
+  } catch {
+    // Yedek yazılamazsa kayıt yine okunamaz durumdadır; uygulama boş durumla devam eder.
   }
 }
 

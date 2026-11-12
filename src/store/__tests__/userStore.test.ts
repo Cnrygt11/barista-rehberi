@@ -157,6 +157,37 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
   expect(stored().inventory.ids).toEqual(["sut"]);
 });
 
+// F2: tanınmayan kayıt (bozuk JSON ya da bilinmeyen sürüm) ilk yazımda ezilmeden önce yedeğe alınır.
+describe("tanınmayan kayıt", () => {
+  test.each([
+    ["bozuk JSON", '{"v":3,"completions":[{"id"'],
+    ["bilinmeyen sürüm", JSON.stringify({ v: 4, completions: [{ id: "a" }] })],
+  ])("%s: yedeğe alınır, uygulama boş durumla devam eder", (_name, raw) => {
+    setStoredValue("user-state", raw);
+    hydrateUserStore();
+    expect(getStoredValue("user-state-yedek")).toBe(raw);
+    expect(useUserStore.getState().completions).toEqual([]);
+    useUserStore.getState().toggleInventory("sut");
+    flushUserStore();
+    expect(stored().inventory.ids).toEqual(["sut"]);
+    expect(getStoredValue("user-state-yedek")).toBe(raw);
+  });
+
+  test("var olan yedeğin üstüne yazılmaz", () => {
+    setStoredValue("user-state-yedek", "ilk");
+    setStoredValue("user-state", "{");
+    hydrateUserStore();
+    expect(getStoredValue("user-state-yedek")).toBe("ilk");
+  });
+
+  test("geçerli ya da hiç olmayan kayıt yedeklenmez", () => {
+    hydrateUserStore();
+    setStoredValue("user-state", serializeUserState({ ...useUserStore.getState(), completions: [] }));
+    hydrateUserStore();
+    expect(getStoredValue("user-state-yedek")).toBeNull();
+  });
+});
+
 test("listeden çıkarma kaydedilir", () => {
   useUserStore.getState().addMissing(["buz", "krema"]);
   useUserStore.getState().removeFromList("buz");
