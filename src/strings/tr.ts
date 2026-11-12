@@ -42,6 +42,9 @@ export const tr = {
     missing: "eksik",
     addMissing: "Eksikleri listeye ekle",
     openList: "Alışveriş listesini aç",
+    listed: "listede",
+    addToList: "listeye ekle",
+    removeFromList: "listeden çıkar",
   },
   adim: {
     close: "Kapat",

@@ -29,6 +29,7 @@ export default function DetayScreen() {
   const inventory = useUserStore((s) => s.inventory);
   const shoppingList = useUserStore((s) => s.shoppingList);
   const addMissing = useUserStore((s) => s.addMissing);
+  const removeFromList = useUserStore((s) => s.removeFromList);
   // Hook'lar, bilinmeyen id için yapılan erken return'den önce çağrılır.
   // Varsayılan yöntem açılışta envantere göre seçilir; ekran açıkken kullanıcının seçimi korunur.
   const [methodId, setMethodId] = useState(() => (recipe ? bestMethod(recipe, inventory).id : ""));
@@ -42,7 +43,10 @@ export default function DetayScreen() {
   const method = recipe.methods.find((m) => m.id === methodId) ?? recipe.methods[0];
   const { profile } = recipe;
   const missing = missingFor(method, inventory);
-  const allListed = missing.every((itemId) => shoppingList.items.some((i) => i.itemId === itemId));
+  const listedIds = shoppingList.items.map((i) => i.itemId);
+  const allListed = missing.every((itemId) => listedIds.includes(itemId));
+  const toggleListed = (itemId: string) =>
+    listedIds.includes(itemId) ? removeFromList(itemId) : addMissing([itemId]);
 
   return (
     <ScrollView testID="detay-kaydirma" style={styles.screen} contentContainerStyle={styles.content}>
@@ -83,7 +87,12 @@ export default function DetayScreen() {
           <ProfileMeter label={t.profile.milkiness} value={profile.milkiness} />
         </View>
         <MethodSelector methods={recipe.methods} selectedId={method.id} onSelect={setMethodId} />
-        <RequirementList method={method} inventory={inventory} />
+        <RequirementList
+          method={method}
+          inventory={inventory}
+          listedIds={listedIds}
+          onToggleListed={toggleListed}
+        />
         {missing.length > 0 &&
           (allListed ? (
             <Button

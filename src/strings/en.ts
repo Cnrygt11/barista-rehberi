@@ -44,6 +44,9 @@ export const en: Strings = {
     missing: "missing",
     addMissing: "Add missing to list",
     openList: "Open shopping list",
+    listed: "on your list",
+    addToList: "add to list",
+    removeFromList: "remove from list",
   },
   adim: {
     close: "Close",

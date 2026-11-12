@@ -14,6 +14,7 @@ const KEY = "user-state";
 export type UserStore = UserState & {
   toggleInventory(itemId: string): void;
   addMissing(itemIds: readonly string[]): void;
+  removeFromList(itemId: string): void;
   toggleChecked(itemId: string): void;
   moveToInventory(itemId: string): void;
   clearChecked(): void;
@@ -26,6 +27,8 @@ export const useUserStore = create<UserStore>()((set) => ({
     set((s) => ({ inventory: shopping.toggleInventory(s.inventory, itemId, Date.now()) })),
   addMissing: (itemIds) =>
     set((s) => ({ shoppingList: shopping.addMissing(s.shoppingList, itemIds, Date.now()) })),
+  removeFromList: (itemId) =>
+    set((s) => ({ shoppingList: shopping.removeFromList(s.shoppingList, itemId, Date.now()) })),
   toggleChecked: (itemId) =>
     set((s) => ({ shoppingList: shopping.toggleChecked(s.shoppingList, itemId, Date.now()) })),
   moveToInventory: (itemId) =>

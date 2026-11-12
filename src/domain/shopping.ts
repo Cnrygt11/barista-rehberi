@@ -19,6 +19,11 @@ export function addMissing(list: ShoppingList, itemIds: readonly string[], now: 
   };
 }
 
+export function removeFromList(list: ShoppingList, itemId: string, now: number): ShoppingList {
+  if (!list.items.some((item) => item.itemId === itemId)) return list;
+  return { items: list.items.filter((item) => item.itemId !== itemId), updatedAt: now };
+}
+
 export function toggleChecked(list: ShoppingList, itemId: string, now: number): ShoppingList {
   if (!list.items.some((item) => item.itemId === itemId)) return list;
   return {

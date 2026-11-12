@@ -88,3 +88,48 @@ test("yöntem değişince göstergeler ve buton güncellenir", async () => {
   expect(screen.getByRole("button", { name: "Eksikleri listeye ekle" })).toBeTruthy();
   expect(screen.getByLabelText("Moka pot, eksik")).toBeTruthy();
 });
+
+describe("tek tek listeye ekleme", () => {
+  const listedIds = () => useUserStore.getState().shoppingList.items.map((i) => i.itemId);
+
+  test("eksik öğe tek başına eklenir ve çıkarılır", async () => {
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Süt, listeye ekle" }));
+    expect(listedIds()).toEqual(["sut"]);
+    expect(screen.getByLabelText("Süt, 200 ml, eksik, listede")).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Süt, listeden çıkar" }));
+    expect(listedIds()).toEqual([]);
+    expect(screen.getByLabelText("Süt, 200 ml, eksik")).toBeTruthy();
+  });
+
+  test("mutfakta olan öğede düğme yok", async () => {
+    own("sut");
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    expect(screen.queryByRole("button", { name: "Süt, listeye ekle" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Fincan, listeye ekle" })).toBeNull();
+  });
+
+  test("isteğe bağlı öğe eklenebilir", async () => {
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    await fireEvent.press(screen.getByRole("button", { name: "Şeker, listeye ekle" }));
+    expect(listedIds()).toEqual(["seker"]);
+    expect(screen.getByLabelText("Şeker, isteğe göre, isteğe bağlı, eksik, listede")).toBeTruthy();
+  });
+
+  test("ekipman da tek başına eklenir", async () => {
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    await fireEvent.press(screen.getByRole("button", { name: "Espresso makinesi, listeye ekle" }));
+    expect(screen.getByLabelText("Espresso makinesi, eksik, listede")).toBeTruthy();
+  });
+
+  test("zorunlu eksikler tek tek eklenince toplu buton listeyi açar", async () => {
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    for (const name of ["Espresso makinesi", "Süt köpürtücü", "Kahve çekirdeği", "Süt"]) {
+      await fireEvent.press(screen.getByRole("button", { name: `${name}, listeye ekle` }));
+    }
+    expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
+  });
+});

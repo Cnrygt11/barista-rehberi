@@ -52,3 +52,9 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
   setKvReadThrows(false);
   expect(stored().inventory.ids).toEqual(["sut"]);
 });
+
+test("listeden çıkarma kaydedilir", () => {
+  useUserStore.getState().addMissing(["buz", "krema"]);
+  useUserStore.getState().removeFromList("buz");
+  expect(stored().shoppingList.items).toEqual([{ itemId: "krema", checked: false }]);
+});

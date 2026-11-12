@@ -2,6 +2,7 @@ import {
   addMissing,
   clearChecked,
   moveToInventory,
+  removeFromList,
   toggleChecked,
   toggleInventory,
 } from "../shopping";
@@ -84,5 +85,17 @@ describe("moveToInventory", () => {
     const result = moveToInventory(i, list({ itemId: "sut", checked: true }), "sut", NOW);
     expect(result.inventory).toBe(i);
     expect(result.shoppingList).toEqual({ items: [], updatedAt: NOW });
+  });
+});
+
+describe("removeFromList", () => {
+  test("öğeyi listeden çıkarır", () =>
+    expect(
+      removeFromList(list({ itemId: "sut", checked: false }, { itemId: "buz", checked: true }), "sut", NOW),
+    ).toEqual({ items: [{ itemId: "buz", checked: true }], updatedAt: NOW }));
+
+  test("listede yoksa aynı nesne", () => {
+    const l = list({ itemId: "buz", checked: false });
+    expect(removeFromList(l, "sut", NOW)).toBe(l);
   });
 });
