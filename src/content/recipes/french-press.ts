@@ -16,18 +16,17 @@ export const frenchPress: Recipe = {
       equipment: [
         { itemId: "french-press" },
         { itemId: "su-isiticisi" },
-        { itemId: "kahve-degirmeni" },
         { itemId: "terazi", optional: true },
       ],
       ingredients: [
-        { itemId: "kahve-cekirdegi", amount: { tr: "30 g", en: "30 g" } },
+        { itemId: "filtre-kahve", amount: { tr: "30 g", en: "30 g" } },
         { itemId: "su", amount: { tr: "450 ml", en: "450 ml" } },
       ],
       steps: [
         {
-          text: { tr: "30 g kahve çekirdeğini iri öğüt.", en: "Grind 30 g of coffee beans coarse." },
+          text: { tr: "30 g iri öğütülmüş kahve tart.", en: "Weigh out 30 g of coarsely ground coffee." },
           animation: { type: "grind", vessel: "grinder", params: { amount: 30 } },
-          tip: { tr: "Terazin yoksa: 1 ölçü kaşığı yaklaşık 7 g.", en: "No scale? One coffee scoop is about 7 g." },
+          tip: { tr: "Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "No scale? 1 level tablespoon is about 5 g." },
         },
         {
           text: { tr: "Kahveyi presse koy ve 93–96°C'deki suyu ekle.", en: "Put the coffee in the press and add water at 93–96°C." },

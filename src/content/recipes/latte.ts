@@ -15,7 +15,7 @@ export const latte: Recipe = {
       label: { tr: "Espresso makinesiyle", en: "With an espresso machine" },
       equipment: [{ itemId: "espresso-makinesi" }, { itemId: "sut-kopurtucu" }, { itemId: "fincan" }],
       ingredients: [
-        { itemId: "kahve-cekirdegi", amount: { tr: "18 g", en: "18 g" } },
+        { itemId: "filtre-kahve", amount: { tr: "18 g", en: "18 g" } },
         { itemId: "sut", amount: { tr: "200 ml", en: "200 ml" } },
         { itemId: "seker", amount: { tr: "isteğe göre", en: "to taste" }, optional: true },
       ],
@@ -24,6 +24,7 @@ export const latte: Recipe = {
           text: { tr: "Fincana çift shot (yaklaşık 36 g) espresso al.", en: "Pull a double shot (about 36 g) of espresso into the cup." },
           animation: { type: "extract", vessel: "machine", params: { amount: 36 } },
           timerSec: 30,
+          tip: { tr: "Kahve espresso için ince öğütülmüş olmalı; filtre kahve öğütümü fazla iridir.", en: "The coffee should be ground fine for espresso; a filter grind is too coarse." },
         },
         {
           text: { tr: "Sütü 60–65°C'ye kadar ısıtıp ince bir köpük oluştur.", en: "Heat the milk to 60–65°C and create a fine foam." },
@@ -48,12 +49,14 @@ export const latte: Recipe = {
       ],
       steps: [
         {
-          text: { tr: "Alt hazneye valf hizasına kadar sıcak su koy.", en: "Fill the bottom chamber with hot water up to the valve." },
+          text: { tr: "Alt hazneye valf hizasına kadar oda sıcaklığında su koy.", en: "Fill the bottom chamber with room-temperature water up to the valve." },
           animation: { type: "pour", vessel: "moka", params: { liquid: "water", amount: 150 } },
+          tip: { tr: "Sıcak suyla başlarsan kahve daha az acı olur; alt hazneyi bezle tut.", en: "Starting with hot water makes the coffee less bitter; hold the bottom chamber with a cloth." },
         },
         {
-          text: { tr: "Kahveyi hazneye bastırmadan, düz bir şekilde doldur.", en: "Fill the basket with coffee, level and without tamping." },
+          text: { tr: "Kahveyi hazneye bastırmadan, düz bir şekilde doldur.", en: "Fill the basket with coffee, level and untamped." },
           animation: { type: "pour", vessel: "moka", params: { liquid: "grounds", base: ["water"] } },
+          tip: { tr: "Kahve espressodan biraz iri öğütülmüş olmalı.", en: "Use a grind slightly coarser than espresso." },
         },
         {
           text: { tr: "Orta ateşte, fokurdama sesi gelene kadar demle.", en: "Brew over medium heat until you hear it gurgle." },

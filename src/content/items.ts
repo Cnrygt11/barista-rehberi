@@ -38,7 +38,7 @@ export const ITEMS: readonly Item[] = [
   eq("v60", L("V60", "V60"), L("Demleme ekipmanı", "Brewing gear")),
   eq("chemex", L("Chemex", "Chemex"), L("Demleme ekipmanı", "Brewing gear")),
   eq("french-press", L("French press", "French press"), L("Demleme ekipmanı", "Brewing gear")),
-  eq("aeropress", L("Aeropress", "AeroPress"), L("Demleme ekipmanı", "Brewing gear")),
+  eq("aeropress", L("AeroPress", "AeroPress"), L("Demleme ekipmanı", "Brewing gear")),
   eq("sut-kopurtucu", L("Süt köpürtücü", "Milk frother"), L("Aksesuarlar", "Accessories")),
   eq("kahve-degirmeni", L("Kahve değirmeni", "Coffee grinder"), L("Aksesuarlar", "Accessories")),
   eq("terazi", L("Terazi", "Scale"), L("Aksesuarlar", "Accessories")),

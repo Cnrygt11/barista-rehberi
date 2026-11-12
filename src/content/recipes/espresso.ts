@@ -8,31 +8,31 @@ export const espresso: Recipe = {
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
   difficulty: 2,
-  servingMl: 36,
+  servingMl: 18,
   methods: [
     {
       id: "makine",
       label: { tr: "Espresso makinesiyle", en: "With an espresso machine" },
       equipment: [
         { itemId: "espresso-makinesi" },
-        { itemId: "kahve-degirmeni" },
         { itemId: "terazi", optional: true },
         { itemId: "fincan" },
       ],
-      ingredients: [{ itemId: "kahve-cekirdegi", amount: { tr: "18 g", en: "18 g" } }],
+      ingredients: [{ itemId: "filtre-kahve", amount: { tr: "9 g", en: "9 g" } }],
       steps: [
         {
-          text: { tr: "18 g kahve çekirdeğini ince öğüt.", en: "Grind 18 g of coffee beans fine." },
-          animation: { type: "grind", vessel: "grinder", params: { amount: 18 } },
-          tip: { tr: "Terazin yoksa: 1 ölçü kaşığı yaklaşık 7 g.", en: "No scale? One coffee scoop is about 7 g." },
+          text: { tr: "9 g ince öğütülmüş kahve tart.", en: "Weigh out 9 g of finely ground coffee." },
+          animation: { type: "grind", vessel: "grinder", params: { amount: 9 } },
+          tip: { tr: "Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "No scale? 1 level tablespoon is about 5 g." },
         },
         {
-          text: { tr: "Öğütülmüş kahveyi portafiltreye koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the ground coffee in the portafilter, level the surface and tamp it down firmly." },
+          text: { tr: "Kahveyi tek shot sepetine koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the coffee in the single-shot basket, level the surface and tamp it down firmly." },
           animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
+          tip: { tr: "Tek dozu çift sepette çekersen shot sulu ve acı olur.", en: "A single dose in a double basket gives a watery, bitter shot." },
         },
         {
-          text: { tr: "25–30 saniye içinde yaklaşık 36 g espresso al.", en: "Pull about 36 g of espresso in 25–30 seconds." },
-          animation: { type: "extract", vessel: "machine", params: { amount: 36 } },
+          text: { tr: "25–30 saniye içinde yaklaşık 18 g espresso al.", en: "Pull about 18 g of espresso in 25–30 seconds." },
+          animation: { type: "extract", vessel: "machine", params: { amount: 18 } },
           timerSec: 30,
           tip: { tr: "Çok hızlı akıyorsa daha ince, çok yavaş akıyorsa daha kalın öğüt dene.", en: "If it runs too fast, try a finer grind; if it runs too slow, try a coarser one." },
         },

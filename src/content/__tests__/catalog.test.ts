@@ -34,10 +34,75 @@ test.each(["espresso", "french-press"])("%s: terazi isteğe bağlı ve ipucu var
   const method = getRecipe(id)!.methods[0];
   expect(method.equipment.find((e) => e.itemId === "terazi")).toEqual({ itemId: "terazi", optional: true });
   expect(method.steps[0].tip).toEqual({
-    tr: "Terazin yoksa: 1 ölçü kaşığı yaklaşık 7 g.",
-    en: "No scale? One coffee scoop is about 7 g.",
+    tr: "Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.",
+    en: "No scale? 1 level tablespoon is about 5 g.",
   });
 });
+
+// Kullanıcının tamamlanma kayıtları bu kimliklere bağlı (Aşama 4); değişirse kayıtlar katalog dışına düşer.
+const PRESERVED_IDS: [string, string][] = [
+  ["espresso", "makine"],
+  ["french-press", "press"],
+  ["latte", "makine"],
+  ["latte", "moka"],
+];
+
+test.each(PRESERVED_IDS)("kimlik korunur: %s/%s", (recipeId, methodId) =>
+  expect(getRecipe(recipeId)?.methods.map((m) => m.id)).toContain(methodId));
+
+const allMethods = () => RECIPES.flatMap((r) => r.methods.map((m) => ({ recipe: r.id, method: m })));
+const allSteps = () =>
+  allMethods().flatMap(({ recipe, method }) =>
+    method.steps.map((step, i) => ({ where: `${recipe}/${method.id}#${i + 1}`, step })));
+
+test("hiçbir yöntem kahve çekirdeği istemez (öğütülmüş kahve kuralı)", () => {
+  const offenders = allMethods()
+    .filter(({ method }) =>
+      [...method.equipment, ...method.ingredients].some((e) => e.itemId === "kahve-cekirdegi"))
+    .map(({ recipe, method }) => `${recipe}/${method.id}`);
+  expect(offenders).toEqual([]);
+});
+
+test("belirsiz 'ölçü kaşığı' ipucu kullanılmaz", () => {
+  const texts = allSteps().flatMap(({ step }) => [step.text, step.tip].filter((t) => t !== undefined));
+  for (const t of texts) {
+    expect(t.tr).not.toMatch(/ölçü kaşığı/i);
+    expect(t.en).not.toMatch(/coffee scoop/i);
+  }
+});
+
+test("espresso tek shot: 9 g kahve, ~18 g çekim", () => {
+  const method = getRecipe("espresso")!.methods.find((m) => m.id === "makine")!;
+  expect(method.ingredients.find((i) => i.itemId === "filtre-kahve")?.amount).toEqual({ tr: "9 g", en: "9 g" });
+  expect(method.steps.find((s) => s.animation?.type === "extract")?.animation).toEqual({
+    type: "extract",
+    vessel: "machine",
+    params: { amount: 18 },
+  });
+});
+
+test("latte moka: alt hazneye sıcak su değil, oda sıcaklığında su", () => {
+  const first = getRecipe("latte")!.methods.find((m) => m.id === "moka")!.steps[0].text;
+  expect(first.tr).toMatch(/oda sıcaklığında/);
+  expect(first.tr).not.toMatch(/sıcak su/i);
+  expect(first.en).not.toMatch(/hot water/i);
+});
+
+// Sayılar sırasız karşılaştırılır: çeviride cümle sırası değişebilir ("25–30 saniye içinde 36 g" ↔ "36 g in 25–30 seconds").
+const numbers = (s: string) =>
+  (s.match(/\d+([.,]\d+)?/g) ?? []).map((n) => n.replace(",", ".")).sort();
+
+test("her adımda TR ve EN aynı sayıları taşır", () => {
+  const mismatches = allSteps().flatMap(({ where, step }) =>
+    [step.text, step.tip]
+      .filter((t) => t !== undefined)
+      .filter((t) => numbers(t.tr).join("|") !== numbers(t.en).join("|"))
+      .map((t) => `${where}: "${t.tr}" ↔ "${t.en}"`));
+  expect(mismatches).toEqual([]);
+});
+
+test("AeroPress yazımı iki dilde aynı", () =>
+  expect(ITEMS.find((i) => i.id === "aeropress")?.name).toEqual({ tr: "AeroPress", en: "AeroPress" }));
 
 describe("inventorySections", () => {
   test("önce ekipman kategorileri, sözlük sırasıyla", () =>
