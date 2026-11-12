@@ -49,8 +49,9 @@ export const useUserStore = create<UserStore>()((set, get) => ({
     recoverAfterReadFailure();
     const before = get().completions;
     // Yol bonusu ve yeni rozetler kayıt anında kayda dondurulur (katalog büyüse de kaybolmaz).
+    // Kayıt hâlâ okunamıyorsa geçmiş bilinmiyor: kazanım damgalanmaz (sonra yanlış bonus kalıcılaşmasın).
     const draft: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
-    const record = stampCompletion(before, draft);
+    const record = readFailed ? draft : stampCompletion(before, draft);
     set({ completions: [...before, record] });
     return record;
   },
@@ -100,33 +101,42 @@ export function hydrateUserStore(): void {
     raw = null;
     readFailed = true;
   }
+  let state = EMPTY_USER_STATE;
+  if (raw !== null) {
+    const parsed = readOrBackup(raw);
+    // Tanınmayan kayıt yedeklenemediyse okuma hatası gibi davranılır: ana kayıt ezilmez.
+    if (parsed === null) readFailed = true;
+    else state = parsed;
+  }
   hydrating = true;
   try {
-    useUserStore.setState(raw === null ? EMPTY_USER_STATE : readOrBackup(raw));
+    useUserStore.setState(state);
   } finally {
     hydrating = false;
   }
 }
 
-/** Kaydı okur; tanınmayan kayıt (bozuk ya da daha yeni sürüm) ezilmeden önce yedeklenir, boş durum döner. */
-function readOrBackup(raw: string): UserState {
+/**
+ * Kaydı okur. Tanınmayan kayıt (bozuk ya da daha yeni sürüm) ezilmeden önce yedeklenir ve boş
+ * durum döner. Yedek yazılamazsa null: çağıran ana kaydın üstüne yazmamalı.
+ */
+function readOrBackup(raw: string): UserState | null {
   const parsed = readStoredUserState(raw);
   if (parsed !== null) return parsed;
-  backupUnrecognized(raw);
-  return EMPTY_USER_STATE;
+  return backupUnrecognized(raw) ? EMPTY_USER_STATE : null;
 }
 
 /**
- * Ham metni yedekler. İlk yedek `user-state-yedek`'e yazılır; o doluysa ve metin farklıysa
- * zaman damgalı ayrı bir anahtara (hiçbir yedeğin üstüne yazılmaz).
+ * Ham metni yedekler; başarılıysa true. İlk yedek `user-state-yedek`'e yazılır; o doluysa ve
+ * metin farklıysa zaman damgalı ayrı bir anahtara (hiçbir yedeğin üstüne yazılmaz).
  */
-function backupUnrecognized(raw: string): void {
+function backupUnrecognized(raw: string): boolean {
   try {
     const existing = kv.getItemSync(BACKUP_KEY);
-    if (existing === raw) return;
-    kv.setItemSync(existing === null ? BACKUP_KEY : `${BACKUP_KEY}-${Date.now()}`, raw);
+    if (existing !== raw) kv.setItemSync(existing === null ? BACKUP_KEY : `${BACKUP_KEY}-${Date.now()}`, raw);
+    return true;
   } catch {
-    // Yedek yazılamazsa kayıt yine okunamaz durumdadır; uygulama boş durumla devam eder.
+    return false;
   }
 }
 
@@ -143,8 +153,10 @@ function recoverAfterReadFailure(): void {
   } catch {
     return;
   }
-  readFailed = false;
   const stored = raw === null ? EMPTY_USER_STATE : readOrBackup(raw);
+  // Tanınmayan kayıt yedeklenemedi: hâlâ okunamaz sayılır, bir sonraki değişiklikte yeniden denenir.
+  if (stored === null) return;
+  readFailed = false;
   useUserStore.setState(unionUserStates(stored, useUserStore.getState()));
 }
 

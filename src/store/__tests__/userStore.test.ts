@@ -180,6 +180,33 @@ test("okuma hatasından sonraki kayıt, okunan geçmişe göre damgalanır", () 
   expect(useUserStore.getState().completions.map((x) => x.id)).toEqual(["eski", record.id]);
 });
 
+// Bağımsız inceleme 1: kurtarma da başarısızsa geçmiş bilinmiyor; kazanım damgalanmaz.
+test("okuma hâlâ hata verirken Yaptım! kaydı damgasız eklenir", () => {
+  setKvReadThrows(true);
+  hydrateUserStore();
+  const record = useUserStore.getState().complete("french-press", "press");
+  expect(record.bonus).toBeUndefined();
+  expect(record.badges).toBeUndefined();
+  setKvReadThrows(false);
+});
+
+// Bağımsız inceleme 2: yedek yazılamazsa tanınmayan kayıt ezilmez; yedek alınınca yazılır.
+test("tanınmayan kaydın yedeği yazılamazsa ana kayıt ezilmez", () => {
+  setStoredValue("user-state", "{");
+  setKvWriteThrows(true);
+  hydrateUserStore();
+  setKvWriteThrows(false);
+  setKvReadThrows(true); // kurtarma henüz okuyamıyor
+  useUserStore.getState().toggleInventory("sut");
+  flushUserStore();
+  expect(getStoredValue("user-state")).toBe("{");
+  setKvReadThrows(false);
+  useUserStore.getState().toggleInventory("buz"); // kurtarma: önce yedek, sonra yazım
+  flushUserStore();
+  expect(getStoredValue("user-state-yedek")).toBe("{");
+  expect(stored().inventory.ids).toEqual(["sut", "buz"]);
+});
+
 test("okuma hâlâ hata verirken yazılmaz, kayıt korunur", () => {
   useUserStore.getState().complete("latte", "makine");
   setKvReadThrows(true);
