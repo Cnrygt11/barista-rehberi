@@ -1,10 +1,14 @@
 import { inventorySections, isBasic, ITEMS } from "../items";
 import { BARISTA_PATH } from "../path";
 import { getRecipe, RECIPES } from "../recipes";
-import { validateCatalog } from "../validate";
+import { BADGES } from "../badges";
+import { TITLES } from "../titles";
+import { validateBadges, validateCatalog } from "../validate";
 
 test("gerçek katalog geçerli", () =>
   expect(validateCatalog({ recipes: RECIPES, items: ITEMS, path: BARISTA_PATH })).toEqual([]));
+
+test("gerçek rozetler ve unvanlar geçerli", () => expect(validateBadges(BADGES, TITLES)).toEqual([]));
 
 test("getRecipe", () => {
   expect(getRecipe("latte")?.name).toEqual({ tr: "Latte", en: "Latte" });

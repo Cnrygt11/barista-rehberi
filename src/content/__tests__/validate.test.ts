@@ -1,4 +1,5 @@
-import { validateCatalog } from "../validate";
+import type { Badge } from "../badges";
+import { validateBadges, validateCatalog } from "../validate";
 import type { Item, Recipe } from "../types";
 
 const L = (tr: string, en: string = tr) => ({ tr, en });
@@ -293,4 +294,32 @@ describe("validateCatalog", () => {
       expectOnly(withStep({ type: "extract", vessel: "machine" }, -1), "timerSec must be > 0");
     });
   });
+});
+
+describe("validateBadges", () => {
+  const badge = (patch: Partial<Badge> = {}): Badge => ({
+    id: "x",
+    name: L("X"),
+    description: L("Y"),
+    icon: "cafe-outline",
+    rule: { kind: "first" },
+    ...patch,
+  });
+  const titles = [{ name: L("Çırak", "Apprentice") }];
+
+  test("geçerli rozet ve unvan hata vermez", () => expect(validateBadges([badge()], titles)).toEqual([]));
+
+  test("boş en adı", () =>
+    expect(validateBadges([badge({ name: { tr: "X", en: " " } })], titles)).toContain("badge x: missing en text at name"));
+
+  test("tekrar eden id", () =>
+    expect(validateBadges([badge(), badge()], titles)).toContain('duplicate badge id "x"'));
+
+  test("bilinmeyen etiket", () =>
+    expect(
+      validateBadges([badge({ rule: { kind: "tag", tag: "y" as never } })], titles),
+    ).toContain('badge x: unknown tag "y"'));
+
+  test("boş unvan", () =>
+    expect(validateBadges([badge()], [{ name: { tr: "", en: "A" } }])).toContain("title 0: missing tr text at name"));
 });

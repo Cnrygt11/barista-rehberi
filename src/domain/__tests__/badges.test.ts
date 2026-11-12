@@ -1,0 +1,68 @@
+import type { Badge } from "../../content/badges";
+import { BADGES } from "../../content/badges";
+import { earnedBadges } from "../badges";
+import type { Completion } from "../userState";
+
+const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
+const L = { tr: "x", en: "x" };
+const at = (completions: Completion[], id: string) =>
+  earnedBadges(completions).find((s) => s.badge.id === id)!.earnedAt;
+
+test("on rozet, spec sırasıyla", () => {
+  expect(BADGES.map((b) => b.id)).toEqual([
+    "ilk-fincan",
+    "kasif",
+    "gezgin",
+    "koleksiyoncu",
+    "soguk-ustasi",
+    "demleme-kasifi",
+    "sutlu-severler",
+    "sabah-rutini",
+    "yolun-yarisi",
+    "yol-tamam",
+  ]);
+});
+
+test("first: ilk kaydın zamanı, boşta null", () => {
+  expect(at([c("latte", 7)], "ilk-fincan")).toBe(7);
+  expect(at([], "ilk-fincan")).toBeNull();
+});
+
+test("distinct: farklı kahve sayısına ulaşılan an", () => {
+  const two: Badge = { id: "iki", name: L, description: L, icon: "cafe-outline", rule: { kind: "distinct", count: 2 } };
+  const [status] = earnedBadges([c("latte", 1), c("latte", 2), c("espresso", 3)], undefined, [two]);
+  expect(status.earnedAt).toBe(3);
+});
+
+test("gezgin şimdilik kazanılamaz", () => {
+  expect(at([c("latte", 1), c("espresso", 2), c("french-press", 3)], "gezgin")).toBeNull();
+});
+
+test("all: tüm katalog", () => {
+  expect(at([c("french-press", 1), c("espresso", 2), c("latte", 3)], "koleksiyoncu")).toBe(3);
+  expect(at([c("french-press", 1), c("latte", 3)], "koleksiyoncu")).toBeNull();
+});
+
+test("tag: etiketli tümü", () => {
+  expect(at([c("latte", 4)], "sutlu-severler")).toBe(4);
+});
+
+test("tag: etiketli tarif yoksa kazanılmaz", () => {
+  expect(at([c("latte", 1), c("espresso", 2), c("french-press", 3)], "soguk-ustasi")).toBeNull();
+});
+
+test("same: aynı kahvenin 5. kaydı", () => {
+  const five = [1, 2, 3, 4, 5].map((t) => c("latte", t));
+  expect(at(five, "sabah-rutini")).toBe(5);
+  expect(at([1, 2, 3, 4].map((t) => c("latte", t)).concat(c("espresso", 5)), "sabah-rutini")).toBeNull();
+});
+
+test("path: yarısı yukarı yuvarlanır, tamamı", () => {
+  expect(at([c("latte", 1), c("french-press", 2)], "yolun-yarisi")).toBe(2);
+  expect(at([c("latte", 1)], "yolun-yarisi")).toBeNull();
+  expect(at([c("latte", 1), c("french-press", 2), c("espresso", 3)], "yol-tamam")).toBe(3);
+});
+
+test("sırasız girdi: en erken kayıt", () => {
+  expect(at([c("latte", 9), c("latte", 2)], "ilk-fincan")).toBe(2);
+});
