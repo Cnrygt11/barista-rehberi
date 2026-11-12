@@ -9,7 +9,22 @@
   - Tasarım geçişi "Bar tezgâhı": main'e birleşti (b865a3b..c0ae968). Kararlar ve ertelenenler: `docs/superpowers/tasarim-gecisi-kararlar.md`. Kullanıcı telefonda doğruladı (2026-11-11): iki dil, iki tema, Türkçe karakterler sorunsuz.
 - **Aşama 2 — Animasyon sistemi ve Adım Modu:** main'e birleşti (47c920a..b2bfa3e). Spec `docs/superpowers/specs/2026-11-11-asama-2-animasyon-design.md`, plan `docs/superpowers/plans/2026-11-11-asama-2-animasyon.md`. Kararlar ve ertelenenler: `docs/superpowers/asama-2-kararlar.md`. Kullanıcı telefonda doğruladı (2026-11-11); telefonda bulunan iki hata (Reanimated LayoutMetrics uyarısı, ekran geçişlerinde beyaz parlama) düzeltildi.
 - **Performans ve düzenleme turu:** main'e birleşti (31429e3..afa8c57), kullanıcı telefonda doğruladı. Kaynak: `docs/superpowers/reviews/2026-11-11-kod-inceleme.md`, plan `docs/superpowers/plans/2026-11-11-performans-duzenleme.md`. Yapılanlar: ortak `src/ui/Button.tsx` (birincil/ikincil, `on`, `minHeight`, `compact`) ve `src/ui/NotFound.tsx`; `src/domain/useStepTimers.ts` (aynı tikte tek uyarı); `src/ui/StepPage.tsx` ve `SceneCanvas` `memo` (zamanlayıcı tikinde yalnızca ilgili sayfa çizilir); `src/animation/SceneFonts.tsx` (`SceneFontsProvider`); sahne yalnızca görünen sayfa ve komşularında; `SceneCanvas` alt bileşenleri `src/animation/scene/` altında; `PARTS` tipli. Yeni ekranlarda butonlar için `Button`, "bulunamadı" için `NotFound` kullanılır. Ertelenen: sahne başına ~90 `useDerivedValue` (yalnızca telefonda takılma görülürse).
-- **Ardından:** Aşama 4 (Level: tamamlanma kaydı, XP/level, rozetler, Barista Yolu, Profil). Önce `superpowers:brainstorming`, sonra `superpowers:writing-plans`.
+- **Aşama 4: Level.**
+  - **Durum:** `asama-4` dalında tamamlandı, aşama sonu incelemesi yapıldı ve bulguları düzeltildi.
+  - **Bekleyen:** kullanıcının telefonda doğrulaması ve main'e birleştirme.
+  - **Belgeler:**
+    - Spec: `docs/superpowers/specs/2026-11-12-asama-4-level-design.md`
+    - Plan: `docs/superpowers/plans/2026-11-12-asama-4-level.md`
+    - Kararlar ve ertelenenler: `docs/superpowers/asama-4-kararlar.md`
+  - **Testler:** 56 suite / 661 test.
+  - **Kod yerleri:**
+    - Kayıtlar `user-state` v2'de (`completions`).
+    - Hesaplar: `src/domain/progression.ts`, `badges.ts`, `gains.ts`, `path.ts`.
+    - Ekranlar `src/store/useProgress.ts` kullanır.
+    - Kapanış ekranı `src/ui/XpGain.tsx`.
+  - **Kural:** Katalogda olmayan tarifin kaydı silinmez, hesaplar onu yok sayar.
+- **Ardından:** Aşama 5 (Firebase, Google girişi, senkron). Önce `superpowers:brainstorming`, sonra `superpowers:writing-plans`. Birleştirme `completions[].id` tekilliğine ve `at` + `id` sırasına dayanır.
+- **Python ile dosya düzenleme:** Python'un `open(..., "w")` çağrısı Windows'ta satır sonlarını CRLF'ye çevirir. Python kullanılacaksa `newline=""` verilir; tercihen Edit/Write araçları kullanılır.
 - **Kalıcı kural:** Aşama 1b'den sonra yazılan her kullanıcı metni ve tarif metni baştan iki dilli (`tr` + `en`) yazılır (AGENTS.md kuralları).
 - **Yürütme yöntemi (2026-11-12'den itibaren):** Görev başına Claude karar verir (kullanıcının seçimi). Testlerle sıkı kapsanan, iyi belirlenmiş görevler native yapılır (`superpowers:executing-plans`). Ekran/tasarım görevlerinde kodu ana ajan yazar, görev sonunda temiz bağlamlı bir değerlendirici alt ajan inceler. Belirsiz ya da riskli aşamalar (örn. Aşama 5) için tam subagent-driven (`superpowers:subagent-driven-development`) kullanılır. Aşama sonu dal incelemesi her zaman bağımsız bir alt ajanla yapılır. Kullanıcı aşamalar arasında durmadan devam edilmesini istiyor; kontrol listeleri işi durdurmadan iletilir.
 - **Aşama 3 — Mutfağım:** main'e birleşti (95aa8d2..48c6ecb, birleştirme d539b2c) ve GitHub'a gönderildi. Kullanıcı telefonda doğruladı (2026-11-12). Kullanıcı isteğiyle eklenen: Detay'da eksik öğeyi tek tek listeye ekleme/çıkarma (sepet düğmesi). 43 suite / 574 test. Spec `docs/superpowers/specs/2026-11-11-asama-3-mutfagim-design.md`, plan `docs/superpowers/plans/2026-11-12-asama-3-mutfagim.md`. Kararlar ve ertelenenler: `docs/superpowers/asama-3-kararlar.md`. Kullanıcı durumu `src/store/userStore.ts` (Zustand, kv-store anahtarı `user-state`); hesaplama `src/domain/availability.ts`, `shopping.ts`, `userState.ts`. Ekran testlerinde depo render öncesi `act` olmadan doldurulur (senkron `act` test ortamını bozuyor).
