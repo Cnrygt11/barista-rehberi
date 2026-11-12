@@ -43,13 +43,12 @@ export const v60: Recipe = {
         {
           text: { tr: "Kalan suyu yavaş ve dairesel dökerek toplam 250 g'a tamamla.", en: "Pour the rest of the water slowly in circles, up to 250 g in total." },
           animation: { type: "pour", vessel: "v60", params: { liquid: "water", amount: 250, base: ["brewedCoffee"] } },
-          tip: { tr: "Terazin yoksa: 250 g su yaklaşık 250 ml.", en: "No scale? 250 g of water is about 250 ml." },
+          tip: { tr: "Terazin yoksa 250 ml suyu önce bir ölçü kabında ölç ve oradan dök; ön demlemede kahveyi ancak ıslatacak kadar su kullan.", en: "No scale? Measure 250 ml of water in a measuring jug first and pour from it; for the bloom, use just enough to wet the coffee." },
         },
         {
-          text: { tr: "Kahvenin süzülmesini bekle; tüm demleme yaklaşık 3–3,5 dakika sürer.", en: "Let the coffee drain; the whole brew takes about 3–3.5 minutes." },
-          animation: { type: "timer", vessel: "v60", params: { base: ["brewedCoffee"] } },
-          timerSec: 210,
-          tip: { tr: "Çok hızlı süzülüyorsa daha ince, çok yavaş süzülüyorsa daha iri öğüt dene.", en: "If it drains too fast, try a finer grind; if too slow, a coarser one." },
+          text: { tr: "Kahve tamamen süzülene kadar bekle.", en: "Wait until the coffee has fully drained." },
+          animation: { type: "bloom", vessel: "v60", params: { amount: 250 } },
+          tip: { tr: "Ön demleme dahil tüm demleme yaklaşık 3–3,5 dakika sürer. Çok hızlı süzülüyorsa daha ince, çok yavaş süzülüyorsa daha iri öğüt.", en: "The whole brew, bloom included, takes about 3–3.5 minutes. If it drains too fast, grind finer; if too slow, coarser." },
         },
       ],
     },

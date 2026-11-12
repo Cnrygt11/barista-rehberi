@@ -25,7 +25,7 @@ export const frenchPress: Recipe = {
       steps: [
         {
           text: { tr: "30 g iri öğütülmüş kahve tart.", en: "Weigh out 30 g of coarsely ground coffee." },
-          animation: { type: "grind", vessel: "grinder", params: { amount: 30 } },
+          animation: { type: "pour", vessel: "frenchPress", params: { liquid: "grounds", amount: 30 } },
           tip: { tr: "Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "No scale? 1 level tablespoon is about 5 g." },
         },
         {

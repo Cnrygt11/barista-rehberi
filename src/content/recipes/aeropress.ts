@@ -31,7 +31,7 @@ export const aeropress: Recipe = {
         {
           text: { tr: "16–18 g orta öğütülmüş kahveyi hazneye koy.", en: "Add 16–18 g of medium ground coffee to the chamber." },
           animation: { type: "pour", vessel: "aeropress", params: { liquid: "grounds", amount: 18 } },
-          tip: { tr: "Terazin yoksa: AeroPress'in kendi ölçeğinden 1 tepeleme ölçek.", en: "No scale? Use 1 heaped scoop of the AeroPress's own scoop." },
+          tip: { tr: "Terazin yoksa: AeroPress'in kendi ölçeğinden 1 tepeleme ölçek.", en: "No scale? Use 1 heaped AeroPress scoop." },
         },
         {
           text: { tr: "85°C suyu haznedeki 4 çizgisine kadar dök.", en: "Pour water at 85°C up to the 4 mark on the chamber." },
@@ -46,7 +46,7 @@ export const aeropress: Recipe = {
           text: { tr: "60 saniye bekle.", en: "Wait 60 seconds." },
           animation: { type: "timer", vessel: "aeropress", params: { base: ["brewedCoffee"] } },
           timerSec: 60,
-          tip: { tr: "Kahven orta-inceyse 30 saniye yeter.", en: "If your grind is medium-fine, 30 seconds is enough." },
+          tip: { tr: "Kahven orta-ince öğütülmüşse 30 saniye yeter.", en: "If your grind is medium-fine, 30 seconds is enough." },
         },
         {
           text: { tr: "Pistonu tak ve tıslama sesi gelene kadar yavaş ve sabit bastır.", en: "Insert the plunger and press slowly and steadily until you hear a hiss." },
