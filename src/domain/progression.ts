@@ -1,0 +1,56 @@
+import { BARISTA_PATH } from "../content/path";
+import { getRecipe } from "../content/recipes";
+import { TITLES } from "../content/titles";
+import type { LocalizedText } from "../i18n/lang";
+import { nextOnPath } from "./path";
+import type { Completion } from "./userState";
+
+export type XpEntry = { id: string; xp: number; bonus: boolean };
+export type Replay = { totalXp: number; entries: XpEntry[]; counts: Record<string, number> };
+export type LevelInfo = { level: number; floor: number; ceil: number; title: LocalizedText };
+
+const FIRST_XP = 30;
+const REPEAT_XP = 10;
+const MAX_REPEATS = 5;
+const PATH_BONUS = 1.5;
+
+/** Kayıtları `at` sırasıyla (kararlı) dizer; girdi sırası sonucu etkilemez. */
+export const byTime = (completions: readonly Completion[]) => [...completions].sort((a, b) => a.at - b.at);
+
+/** Kayıtları zaman sırasıyla yeniden oynatarak XP hesaplar (ana spec §7.1). */
+export function replay(completions: readonly Completion[], path: readonly string[] = BARISTA_PATH): Replay {
+  const counts: Record<string, number> = {};
+  const seen: Completion[] = [];
+  const entries: XpEntry[] = [];
+  let totalXp = 0;
+  for (const completion of byTime(completions)) {
+    const recipe = getRecipe(completion.recipeId);
+    const count = counts[completion.recipeId] ?? 0;
+    let xp = 0;
+    let bonus = false;
+    if (recipe) {
+      if (count === 0) {
+        xp = recipe.difficulty * FIRST_XP;
+        bonus = nextOnPath(seen, path) === recipe.id;
+        if (bonus) xp *= PATH_BONUS;
+      } else if (count <= MAX_REPEATS) {
+        xp = recipe.difficulty * REPEAT_XP;
+      }
+    }
+    counts[completion.recipeId] = count + 1;
+    seen.push(completion);
+    entries.push({ id: completion.id, xp, bonus });
+    totalXp += xp;
+  }
+  return { totalXp, entries, counts };
+}
+
+/** Level n'in eşiği: 50 × n × (n − 1). */
+const threshold = (level: number) => 50 * level * (level - 1);
+
+export function levelFor(xp: number): LevelInfo {
+  let level = 1;
+  while (threshold(level + 1) <= xp) level += 1;
+  const title = [...TITLES].reverse().find((t) => t.minLevel <= level) ?? TITLES[0];
+  return { level, floor: threshold(level), ceil: threshold(level + 1), title: title.name };
+}
