@@ -1,5 +1,6 @@
 import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
 
+import * as closing from "@/animation/closing";
 import type { Completion } from "@/domain/userState";
 import { celebrate } from "@/feedback/celebrate";
 import { useUserStore } from "@/store/userStore";
@@ -60,6 +61,17 @@ test("okuma hatasından sonraki Yaptım! gerçek geçmişe göre kazanç göster
   const { completions } = useUserStore.getState();
   expect(completions).toHaveLength(3);
   expect(completions.find((x) => x.at > 2)!.bonus).toBeUndefined();
+});
+
+// Kapanış sahnesi sabit bir latte değil, yapılan kahvenin kendi yönteminden üretilir.
+test("kapanış sahnesi yapılan kahvenin yönteminden gelir", async () => {
+  const spy = jest.spyOn(closing, "closingScene");
+  await renderRouter("./app", { initialUrl: "/kahve/french-press/adim" });
+  for (let i = 0; i < 4; i++) await next();
+  await done();
+  expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id: "press" }));
+  expect(spy.mock.results[0].value).toMatchObject({ type: "steam", vessel: "cup", params: { base: ["brewedCoffee"] } });
+  spy.mockRestore();
 });
 
 test("Yaptım kayıt ekler ve kazanımı gösterir", async () => {
