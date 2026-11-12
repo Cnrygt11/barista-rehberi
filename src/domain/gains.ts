@@ -26,9 +26,11 @@ export function gains(
   const to = replay(after, path);
   const toLevel = levelFor(to.totalXp);
   const had = new Set(earnedList(before, path).map((b) => b.id));
+  // Yeni kayıt id ile bulunur: zaman sırasında en sonda olmayabilir (saat geri alınmış olabilir).
+  const oldIds = new Set(before.map((c) => c.id));
   return {
     xp: to.totalXp - from.totalXp,
-    bonus: to.entries[to.entries.length - 1]?.bonus ?? false,
+    bonus: to.entries.some((e) => !oldIds.has(e.id) && e.bonus),
     fromXp: from.totalXp,
     toXp: to.totalXp,
     levelUp: toLevel.level > levelFor(from.totalXp).level ? toLevel : null,

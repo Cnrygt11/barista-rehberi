@@ -1,5 +1,4 @@
 import { getItem } from "../content/items";
-import { getRecipe } from "../content/recipes";
 
 export type Inventory = { ids: string[]; updatedAt: number };
 export type ShoppingItem = { itemId: string; checked: boolean };
@@ -37,7 +36,14 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const timestamp = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 
-/** Katalogdaki tarif ve yönteme ait, kimliği ve zamanı geçerli kayıtlar; `at`'e göre kararlı sıralı. */
+/** Kayıt sırası: önce `at`, eşitse `id` (iki cihazın kayıtları birleşince de aynı sıra). */
+export const compareCompletions = (a: Completion, b: Completion) =>
+  a.at - b.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+/**
+ * Biçimi geçerli kayıtlar, `compareCompletions` sırasıyla. Katalogda olmayan tarif ya da yöntem
+ * kaydı korunur (ana spec §5.2: kayıtlar silinmez); hesaplar onları yok sayar.
+ */
 function parseCompletions(value: unknown): Completion[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
@@ -47,12 +53,11 @@ function parseCompletions(value: unknown): Completion[] {
     const { id, recipeId, methodId, at } = row;
     if (typeof id !== "string" || id === "" || seen.has(id)) continue;
     if (typeof recipeId !== "string" || typeof methodId !== "string") continue;
-    if (!getRecipe(recipeId)?.methods.some((m) => m.id === methodId)) continue;
     if (typeof at !== "number" || !Number.isFinite(at)) continue;
     seen.add(id);
     rows.push({ id, recipeId, methodId, at });
   }
-  return rows.sort((a, b) => a.at - b.at);
+  return rows.sort(compareCompletions);
 }
 
 /**

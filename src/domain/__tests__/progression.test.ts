@@ -37,6 +37,17 @@ describe("replay", () => {
     expect(reversed).toEqual(ordered);
   });
 
+  test("eşit at'te girdi sırası sonucu değiştirmez", () => {
+    const fp = { id: "a", recipeId: "french-press", methodId: "x", at: 5 };
+    const latte = { id: "b", recipeId: "latte", methodId: "x", at: 5 };
+    expect(replay([latte, fp])).toEqual(replay([fp, latte]));
+  });
+
+  test("katalogda olmayan tarif 0 XP, sıradakini etkilemez", () => {
+    const r = replay([c("yok", 1), c("french-press", 2)]);
+    expect(r.entries.map((e) => e.xp)).toEqual([0, 45]);
+  });
+
   test("counts tarif başına sayar", () => {
     expect(replay([c("latte", 1), c("latte", 2)]).counts).toEqual({ latte: 2 });
   });

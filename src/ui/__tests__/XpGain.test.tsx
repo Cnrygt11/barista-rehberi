@@ -57,6 +57,15 @@ test("eşiği aşan level atlama da iki aşamalı", async () => {
   expect(lastBar()).toEqual({ xp: 105, level: 2 });
 });
 
+test("animasyonlar kapalıyken ilk çizimden itibaren yeni level", async () => {
+  const before = [c("french-press", 1)];
+  const g = gains(before, [...before, c("latte", 2)]);
+  await render(<XpGain gains={g} reduceMotion />, { wrapper: Providers });
+  const levels = barMock.mock.calls.map(([props]) => props.level.level);
+  expect(levels).not.toContain(1);
+  expect(lastBar()).toEqual({ xp: 105, level: 2 });
+});
+
 test("sayaç sıfırdan sayar", async () => {
   const g = gains([], [c("latte", 1)]);
   await render(<XpGain gains={g} reduceMotion={false} />, { wrapper: Providers });

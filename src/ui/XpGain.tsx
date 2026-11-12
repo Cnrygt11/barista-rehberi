@@ -30,7 +30,9 @@ export function XpGain({ gains, reduceMotion }: Props) {
 
   const [shownXp, setShownXp] = useState(reduceMotion ? xp : 0);
   // Çubuk aşaması: "old" eski levelde, "new" yeni levelde (değer karşılaştırması tam eşikte yanılır).
-  const [bar, setBar] = useState(() => ({ xp: reduceMotion ? toXp : fromXp, phase: "old" as "old" | "new" }));
+  const [bar, setBar] = useState(() =>
+    reduceMotion ? { xp: toXp, phase: "new" as const } : { xp: fromXp, phase: "old" as "old" | "new" },
+  );
 
   // Sayaç: en fazla COUNT_STEPS güncellemeyle 0'dan xp'ye.
   useEffect(() => {

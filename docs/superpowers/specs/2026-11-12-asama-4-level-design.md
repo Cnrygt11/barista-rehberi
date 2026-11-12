@@ -38,14 +38,14 @@ export type UserState = { inventory: Inventory; shoppingList: ShoppingList; comp
   - **v1:** envanter ve liste önceki kurallarla okunur, `completions: []` olur.
   - **v2:** envanter ve liste aynı kurallarla okunur. `completions` dizi değilse boş dizi sayılır, envanter ve liste yine korunur.
   - **Başka sürüm ya da bozuk JSON:** boş durum (değişmedi).
-- Bir tamamlanma satırı şu durumlardan birinde atılır:
+- Bir tamamlanma satırı yalnızca biçimi bozuksa atılır:
   - Satır bir nesne değil.
   - `id` boş ya da metin değil.
-  - `recipeId` katalogda yok.
-  - `methodId` o tarifte yok.
+  - `recipeId` ya da `methodId` metin değil.
   - `at` sonlu bir sayı değil.
   - `id` daha önce görülmüş (tekrar).
-- Kalan satırlar `at`'e göre artan sırada tutulur; sıralama kararlıdır.
+- `recipeId` katalogda olmayan ya da `methodId` o tarifte olmayan kayıt **korunur** (ana spec §5.2, kayıtlar silinmez; aşama sonu incelemesiyle değişti). Hesaplar bu kayıtları yok sayar: 0 XP, rozet ve Yol'a etkisi yok.
+- Kalan satırlar önce `at`, eşitse `id` sırasıyla tutulur.
 - Kayıtlar yalnızca eklenir, silinmez (ana spec §5.2).
 
 ## 4. Depo (`src/store/userStore.ts`)

@@ -3,7 +3,7 @@ import { getRecipe } from "../content/recipes";
 import { TITLES } from "../content/titles";
 import type { LocalizedText } from "../i18n/lang";
 import { nextOnPath } from "./path";
-import type { Completion } from "./userState";
+import { type Completion, compareCompletions } from "./userState";
 
 export type XpEntry = { id: string; xp: number; bonus: boolean };
 export type Replay = { totalXp: number; entries: XpEntry[]; counts: Record<string, number> };
@@ -14,8 +14,8 @@ const REPEAT_XP = 10;
 const MAX_REPEATS = 5;
 const PATH_BONUS = 1.5;
 
-/** Kayıtları `at` sırasıyla (kararlı) dizer; girdi sırası sonucu etkilemez. */
-export const byTime = (completions: readonly Completion[]) => [...completions].sort((a, b) => a.at - b.at);
+/** Kayıtları `at`, eşitse `id` sırasıyla dizer; girdi sırası sonucu etkilemez. */
+export const byTime = (completions: readonly Completion[]) => [...completions].sort(compareCompletions);
 
 /** Kayıtları zaman sırasıyla yeniden oynatarak XP hesaplar (ana spec §7.1). */
 export function replay(completions: readonly Completion[], path: readonly string[] = BARISTA_PATH): Replay {

@@ -115,7 +115,7 @@ describe("v2 tamamlanma kayıtları", () => {
     expect(state.completions).toEqual([]);
   });
 
-  test("geçersiz tamamlanma satırları atılır", () => {
+  test("biçimi bozuk tamamlanma satırları atılır", () => {
     const state = parseStoredUserState(
       raw({
         v: 2,
@@ -125,8 +125,7 @@ describe("v2 tamamlanma kayıtları", () => {
           "x",
           null,
           C("", "latte", "makine", 1),
-          C("k1", "yok", "makine", 2),
-          C("k2", "latte", "yok", 3),
+          { id: "k0", recipeId: 3, methodId: "makine", at: 2 },
           C("k3", "latte", "makine", "x"),
           C("k4", "latte", "makine", 4),
           C("k4", "espresso", "makine", 5),
@@ -135,6 +134,32 @@ describe("v2 tamamlanma kayıtları", () => {
       }),
     );
     expect(state.completions).toEqual([C("k4", "latte", "makine", 4), C("k5", "espresso", "makine", 6)]);
+  });
+
+  // Ana spec §5.2: kayıtlar yalnızca eklenir, silinmez. Katalog değişse de kayıt korunur;
+  // hesaplar katalogda olmayanları zaten yok sayar.
+  test("katalogda olmayan tarif ya da yöntem kaydı korunur", () => {
+    const state = parseStoredUserState(
+      raw({
+        v: 2,
+        inventory: VALID.inventory,
+        shoppingList: VALID.shoppingList,
+        completions: [C("k1", "yok", "makine", 2), C("k2", "latte", "yok", 3)],
+      }),
+    );
+    expect(state.completions).toEqual([C("k1", "yok", "makine", 2), C("k2", "latte", "yok", 3)]);
+  });
+
+  test("eşit at'te id sırası", () => {
+    const state = parseStoredUserState(
+      raw({
+        v: 2,
+        inventory: VALID.inventory,
+        shoppingList: VALID.shoppingList,
+        completions: [C("b", "latte", "makine", 5), C("a", "latte", "makine", 5)],
+      }),
+    );
+    expect(state.completions.map((c) => c.id)).toEqual(["a", "b"]);
   });
 
   test("completions at'e göre kararlı sıralanır", () => {
