@@ -23,7 +23,20 @@
     - Kapanış ekranı `src/ui/XpGain.tsx`.
   - **Kural:** Katalogda olmayan tarifin kaydı silinmez, hesaplar onu yok sayar.
 - **Aşama sırası değişti (2026-11-12, kullanıcı kararı):** 4 → **6 (İçerik)** → 5 (Hesap) → 7 (Yayın). Gerekçe ana spec §14'te.
-- **Ardından: Aşama 6 (İçerik).** 29 tarif, thumbnail şablon promptu, fotoğraflar. Expo Go ile yapılır. Önce `superpowers:brainstorming`, sonra `superpowers:writing-plans`.
+- **Sıradaki: Aşama 6 (İçerik). Tasarım ve plan hazır; uygulama yeni sohbette başlar.**
+  - Spec: `docs/superpowers/specs/2026-11-12-asama-6-icerik-design.md`
+  - Plan: `docs/superpowers/plans/2026-11-12-asama-6-icerik.md`. Görev 0'dan (`asama-6` dalı) başlanır.
+  - **Bağlayıcı tarif referansı: `docs/superpowers/tarif-kaynaklari.md`.** Her sayısal değer buradan gelir; belgede olmayan değer önce araştırılıp eklenir. Kullanıcı yanlış bilgi istemiyor.
+  - **Kullanıcı kararları:**
+    - Espresso tek shot, Doppio çift.
+    - Moka'ya oda sıcaklığında su.
+    - Americano'da önce su.
+    - Frappé, Yunan frappé'si.
+    - Alternatif yöntem yalnızca Moka pot.
+    - İnceleme grup grup, TR/EN yan yana artifact sayfasıyla.
+    - Fotoğraflar her grupla birlikte; kullanıcı kendi aracıyla üretir, Claude WebP'ye dönüştürür.
+  - Ekran ve alan testleri Görev 1'de dondurulmuş 3 tariflik test kataloğuna bağlanır. Gerçek katalog yalnızca `catalog.test.ts` ve `availability-katalog.test.ts`'te denetlenir.
+  - Aşama sonunda `code-review` ve `security-review` skill'leri Skill aracıyla çalıştırılır (kalıcı kural).
 - **Aşama 5 (Hesap) yayından hemen önce yapılacak.**
   - EAS ile development build gerekir (Google girişi ve Crashlytics Expo Go'da çalışmaz). AGENTS.md'deki "yalnızca Expo Go" kuralı o aşamada güncellenecek.
   - Giriş kütüphanesi Credential Manager destekli olacak.
