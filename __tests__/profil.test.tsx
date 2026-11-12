@@ -1,0 +1,72 @@
+import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+
+import type { Completion } from "@/domain/userState";
+import { useUserStore } from "@/store/userStore";
+import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+
+const c = (recipeId: string, methodId: string, at: number): Completion => ({
+  id: `${recipeId}-${at}`,
+  recipeId,
+  methodId,
+  at,
+});
+
+beforeEach(() => setDeviceLanguage("tr"));
+
+const open = () => renderRouter("./app", { initialUrl: "/profil" });
+
+test("boş durum: LV 1, çağrı Yol'a götürür", async () => {
+  await open();
+  expect(screen.getByText("LV 1")).toBeTruthy();
+  expect(screen.getByText("Çırak")).toBeTruthy();
+  expect(screen.getByText("0 / 100 XP")).toBeTruthy();
+  expect(screen.getByText("İlk kahveni yap, XP kazanmaya başla.")).toBeTruthy();
+  expect(screen.getByText("Rozetler")).toBeTruthy();
+  expect(screen.getByText("0 / 10")).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Barista Yolu'na git" }));
+  expect(screen).toHavePathname("/yol");
+  expect(screen.getByText("SIRADAKİ")).toBeTruthy();
+});
+
+test("kayıtlardan level, XP ve rozetler", async () => {
+  useUserStore.setState({ completions: [c("french-press", "press", 1), c("latte", "makine", 2)] });
+  await open();
+  expect(screen.getByText("LV 2")).toBeTruthy();
+  expect(screen.getByText("105 / 300 XP")).toBeTruthy();
+  expect(screen.getByText("Toplam 2 kahve")).toBeTruthy();
+  expect(screen.queryByText("İlk kahveni yap, XP kazanmaya başla.")).toBeNull();
+  expect(screen.getByLabelText("İlk Fincan, kazanıldı")).toBeTruthy();
+  expect(screen.getByLabelText("Gezgin, kazanılmadı. 15 farklı kahve yap")).toBeTruthy();
+  expect(screen.getByText("4 / 10")).toBeTruthy();
+});
+
+test("tam 100 XP: level 2 başında", async () => {
+  useUserStore.setState({
+    completions: [c("latte", "makine", 1), c("latte", "makine", 2), c("latte", "makine", 3)],
+  });
+  await open();
+  expect(screen.getByText("LV 2")).toBeTruthy();
+  expect(screen.getByText("100 / 300 XP")).toBeTruthy();
+  expect(screen.getByRole("progressbar").props.accessibilityValue).toEqual({ min: 100, max: 300, now: 100 });
+});
+
+test("İngilizce tekil ve çoğul", async () => {
+  setDeviceLanguage("en");
+  useUserStore.setState({ completions: [c("latte", "makine", 1)] });
+  await open();
+  expect(screen.getByText("1 coffee in total")).toBeTruthy();
+  expect(screen.getByText("Apprentice")).toBeTruthy();
+});
+
+test("İngilizce çoğul", async () => {
+  setDeviceLanguage("en");
+  useUserStore.setState({ completions: [c("latte", "makine", 1), c("latte", "makine", 2)] });
+  await open();
+  expect(screen.getByText("2 coffees in total")).toBeTruthy();
+});
+
+test("dil ve tema ayarları hâlâ var", async () => {
+  await open();
+  expect(screen.getByLabelText("Dil")).toBeTruthy();
+  expect(screen.getByLabelText("Görünüm")).toBeTruthy();
+});
