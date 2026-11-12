@@ -12,7 +12,7 @@ export const dalgona: Recipe = {
   methods: [
     {
       id: "mikser",
-      label: { tr: "Mikserle", en: "With a hand mixer" },
+      label: { tr: "Çırparak", en: "Whipped" },
       equipment: [
         { itemId: "mikser", optional: true },
         { itemId: "su-isiticisi", optional: true },

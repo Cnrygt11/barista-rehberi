@@ -33,7 +33,7 @@ export function doubleShot(into: LocalizedText): Step[] {
       animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
     },
     {
-      text: { tr: `${into.tr} 25–30 saniyede yaklaşık 36 g espresso al.`, en: `Pull about 36 g of espresso ${into.en} in 25–30 seconds.` },
+      text: { tr: `${into.tr} 25–30 saniyede yaklaşık 36 g espresso al.`, en: `In 25–30 seconds, pull about 36 g of espresso ${into.en}.` },
       animation: { type: "extract", vessel: "machine", params: { amount: 36 } },
       timerSec: 30,
       tip: { tr: "Kahve espresso için ince öğütülmüş olmalı; filtre kahve öğütümü fazla iridir.", en: "The coffee should be ground fine for espresso; a filter grind is too coarse." },
@@ -71,6 +71,6 @@ export function mokaPour(into: LocalizedText, vessel: VesselId, base?: LiquidId[
   return {
     text: { tr: `${into.tr} yaklaşık 60 ml moka kahvesi dök.`, en: `Pour about 60 ml of moka coffee ${into.en}.` },
     animation: { type: "pour", vessel, params: { liquid: "brewedCoffee", amount: 60, ...(base ? { base } : {}) } },
-    tip: { tr: "3 fincanlık moka pot 2 fincana yeter.", en: "A 3-cup moka pot makes enough for 2 drinks." },
+    tip: { tr: "3 fincanlık moka pot 2 içeceğe yeter.", en: "A 3-cup moka pot makes enough for 2 drinks." },
   };
 }

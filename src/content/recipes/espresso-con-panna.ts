@@ -52,10 +52,10 @@ export const espressoConPanna: Recipe = {
       ],
       steps: [
         ...mokaBrew(),
-        mokaPour({ tr: "Espresso fincanına", en: "into an espresso cup" }, "demitasse"),
+        mokaPour({ tr: "Küçük bir fincana", en: "into a small cup" }, "cup"),
         {
           text: { tr: "Kahvenin üstüne 1–2 yemek kaşığı çırpılmış krema koy.", en: "Top the coffee with 1–2 tablespoons of whipped cream." },
-          animation: { type: "pour", vessel: "demitasse", params: { liquid: "foam", base: ["brewedCoffee"] } },
+          animation: { type: "pour", vessel: "cup", params: { liquid: "foam", base: ["brewedCoffee"] } },
           tip: CREAM_TIP,
         },
       ],

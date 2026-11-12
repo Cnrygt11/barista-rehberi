@@ -6,7 +6,7 @@ const INTO_CUP = { tr: "Sosun üstüne, fincana", en: "into the cup, over the sa
 const SAUCE_STEP: Step = {
   text: { tr: "Fincana 2 yemek kaşığı (yaklaşık 30 ml) çikolata sosu koy.", en: "Put 2 tablespoons (about 30 ml) of chocolate sauce in the cup." },
   animation: { type: "pour", vessel: "cup", params: { liquid: "chocolate", amount: 30 } },
-  tip: { tr: "Sos yerine 20 g bitter çikolata da olur; daha zor erir, sıcak kahvede iyice karıştır.", en: "You can use 20 g of dark chocolate instead; it melts less easily, so stir it well into the hot coffee." },
+  tip: { tr: "Sos yerine 20 g bitter çikolata da olur; daha zor erir, ince doğrayıp sıcak kahvede iyice karıştır.", en: "You can use 20 g of dark chocolate instead; it melts less easily, so chop it finely and stir it well into the hot coffee." },
 };
 
 const STIR_STEP: Step = {
@@ -22,7 +22,7 @@ export const mocha: Recipe = {
   tags: ["tatli", "sutlu"],
   profile: { strength: 1, sweetness: 2, milkiness: 3 },
   difficulty: 2,
-  servingMl: 250,
+  servingMl: 270,
   methods: [
     {
       id: "makine",
