@@ -76,9 +76,16 @@ export function makeStyles<
 >(
   factory: (t: { c: Palette; type: Typography }) => T,
 ): () => T {
+  // Fabrika başına, palet nesnesine göre önbellek: aynı temada bütün bileşen örnekleri aynı stil
+  // nesnesini paylaşır, tema değişince yeni palet yeni stil üretir. `type` sabittir.
+  const cache = new WeakMap<Palette, T>();
   return function useStyles() {
     const { c, type } = useTheme();
-    // c yalnızca scheme değişince değişir; type sabittir.
-    return useMemo(() => factory({ c, type }), [c, type]);
+    let styles = cache.get(c);
+    if (!styles) {
+      styles = factory({ c, type });
+      cache.set(c, styles);
+    }
+    return styles;
   };
 }
