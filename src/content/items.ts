@@ -28,7 +28,7 @@ export const ITEMS: readonly Item[] = [
   ing("karamel-surubu", L("Karamel şurubu", "Caramel syrup"), L("Tatlandırıcılar", "Sweeteners")),
   ing("vanilya-surubu", L("Vanilya şurubu", "Vanilla syrup"), L("Tatlandırıcılar", "Sweeteners")),
   ing("cikolata-sosu", L("Çikolata sosu", "Chocolate sauce"), L("Tatlandırıcılar", "Sweeteners")),
-  ing("su", L("Su", "Water"), L("Diğer", "Other")),
+  { ...ing("su", L("Su", "Water"), L("Diğer", "Other")), basic: true },
   ing("buz", L("Buz", "Ice"), L("Diğer", "Other")),
   ing("kakao", L("Kakao", "Cocoa"), L("Diğer", "Other")),
   ing("tonik", L("Tonik", "Tonic water"), L("Diğer", "Other")),
@@ -45,10 +45,33 @@ export const ITEMS: readonly Item[] = [
   eq("su-isiticisi", L("Su ısıtıcısı", "Kettle"), L("Aksesuarlar", "Accessories")),
   eq("blender", L("Blender", "Blender"), L("Aksesuarlar", "Accessories")),
   eq("mikser", L("Mikser", "Hand mixer"), L("Aksesuarlar", "Accessories")),
-  eq("fincan", L("Fincan", "Cup"), L("Aksesuarlar", "Accessories")),
-  eq("bardak", L("Bardak", "Glass"), L("Aksesuarlar", "Accessories")),
+  { ...eq("fincan", L("Fincan", "Cup"), L("Aksesuarlar", "Accessories")), basic: true },
+  { ...eq("bardak", L("Bardak", "Glass"), L("Aksesuarlar", "Accessories")), basic: true },
 ];
 
 export function getItem(id: string): Item | undefined {
   return ITEMS.find((item) => item.id === id);
+}
+
+/**
+ * Envanter ekranının bölümleri: önce ekipman, sonra malzeme kategorileri,
+ * her grupta sözlükteki ilk görünüş sırasıyla. Temel öğeler yok.
+ * `key` dilden bağımsızdır (category.en).
+ */
+export function inventorySections(): { key: string; category: LocalizedText; items: Item[] }[] {
+  const sections = new Map<string, { key: string; category: LocalizedText; items: Item[] }>();
+  for (const kind of ["equipment", "ingredient"] as const) {
+    for (const item of ITEMS) {
+      if (item.kind !== kind || item.basic) continue;
+      const key = item.category.en;
+      const section = sections.get(key) ?? { key, category: item.category, items: [] };
+      section.items.push(item);
+      sections.set(key, section);
+    }
+  }
+  return [...sections.values()];
+}
+
+export function isBasic(id: string): boolean {
+  return getItem(id)?.basic === true;
 }

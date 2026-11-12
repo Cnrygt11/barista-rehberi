@@ -37,26 +37,35 @@ export function setDeviceLanguage(code: string | null): void {
   state.deviceLanguageCode = code;
 }
 
+/** kv-store'daki bir anahtarın değerini ayarlar. null: kayıt yok. Geçersiz değer de verilebilir. */
+export function setStoredValue(key: string, value: string | null): void {
+  if (value === null) state.stored.delete(key);
+  else state.stored.set(key, value);
+}
+
+/** kv-store'daki bir anahtarın değerini okur. */
+export function getStoredValue(key: string): string | null {
+  return state.stored.get(key) ?? null;
+}
+
 /** kv-store'daki "lang" değerini ayarlar. null: kayıt yok. Geçersiz değer de verilebilir. */
 export function setStoredLang(value: string | null): void {
-  if (value === null) state.stored.delete("lang");
-  else state.stored.set("lang", value);
+  setStoredValue("lang", value);
 }
 
 /** kv-store'daki "lang" değerini okur. */
 export function getStoredLang(): string | null {
-  return state.stored.get("lang") ?? null;
+  return getStoredValue("lang");
 }
 
 /** kv-store'daki "theme" değerini ayarlar. null: kayıt yok. Geçersiz değer de verilebilir. */
 export function setStoredTheme(value: string | null): void {
-  if (value === null) state.stored.delete("theme");
-  else state.stored.set("theme", value);
+  setStoredValue("theme", value);
 }
 
 /** kv-store'daki "theme" değerini okur. */
 export function getStoredTheme(): string | null {
-  return state.stored.get("theme") ?? null;
+  return getStoredValue("theme");
 }
 
 export function resetI18nMocks(): void {

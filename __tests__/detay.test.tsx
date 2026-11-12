@@ -22,7 +22,7 @@ test("yöntem değişimi malzeme listesini günceller", async () => {
   await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
 
   expect(screen.getByText("Moka pot")).toBeTruthy();
-  expect(screen.getByLabelText("Öğütülmüş kahve, 15 g")).toBeTruthy();
+  expect(screen.getByLabelText("Öğütülmüş kahve, 15 g, eksik")).toBeTruthy();
   expect(screen.queryByText("Espresso makinesi")).toBeNull();
   expect(
     screen.getByRole("button", { name: "Moka pot ile" }).props.accessibilityState,
@@ -34,12 +34,12 @@ test("isteğe bağlı malzeme yalnızca ad ve miktar gösterir", async () => {
   expect(screen.getByText("Şeker")).toBeTruthy();
   expect(screen.getByText("isteğe göre")).toBeTruthy();
   expect(screen.queryByText(/isteğe bağlı/)).toBeNull();
-  expect(screen.getByLabelText("Şeker, isteğe göre, isteğe bağlı")).toBeTruthy();
+  expect(screen.getByLabelText("Şeker, isteğe göre, isteğe bağlı, eksik")).toBeTruthy();
 });
 
 test("zorunlu malzemenin ekran okuyucu etiketi ad ve miktar", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
-  expect(screen.getByLabelText("Süt, 200 ml")).toBeTruthy();
+  expect(screen.getByLabelText("Süt, 200 ml, eksik")).toBeTruthy();
 });
 
 test("porsiyon ve zorluk iri rakamla", async () => {

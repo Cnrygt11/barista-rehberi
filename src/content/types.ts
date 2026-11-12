@@ -16,7 +16,7 @@ export interface Step {
 export interface Method {
   id: string;
   label: LocalizedText;
-  equipment: string[];
+  equipment: { itemId: string; optional?: boolean }[];
   ingredients: { itemId: string; amount: LocalizedText; optional?: boolean }[];
   steps: Step[];
 }
@@ -38,4 +38,6 @@ export interface Item {
   name: LocalizedText;
   kind: "ingredient" | "equipment";
   category: LocalizedText;
+  /** Hep var sayılır: envanterde gösterilmez, hiçbir zaman eksik sayılmaz. */
+  basic?: true;
 }

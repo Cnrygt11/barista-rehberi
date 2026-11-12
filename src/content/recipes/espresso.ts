@@ -13,12 +13,18 @@ export const espresso: Recipe = {
     {
       id: "makine",
       label: { tr: "Espresso makinesiyle", en: "With an espresso machine" },
-      equipment: ["espresso-makinesi", "kahve-degirmeni", "terazi", "fincan"],
+      equipment: [
+        { itemId: "espresso-makinesi" },
+        { itemId: "kahve-degirmeni" },
+        { itemId: "terazi", optional: true },
+        { itemId: "fincan" },
+      ],
       ingredients: [{ itemId: "kahve-cekirdegi", amount: { tr: "18 g", en: "18 g" } }],
       steps: [
         {
           text: { tr: "18 g kahve çekirdeğini ince öğüt.", en: "Grind 18 g of coffee beans fine." },
           animation: { type: "grind", vessel: "grinder", params: { amount: 18 } },
+          tip: { tr: "Terazin yoksa: 1 ölçü kaşığı yaklaşık 7 g.", en: "No scale? One coffee scoop is about 7 g." },
         },
         {
           text: { tr: "Öğütülmüş kahveyi portafiltreye koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the ground coffee in the portafilter, level the surface and tamp it down firmly." },

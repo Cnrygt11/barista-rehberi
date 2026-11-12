@@ -1,14 +1,176 @@
+import { useLocalSearchParams, useNavigation } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import { Alert, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { getItem, inventorySections } from "@/content/items";
+import { RECIPES } from "@/content/recipes";
+import { isMakeable } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
-import { ComingSoon } from "@/ui/ComingSoon";
+import { useUserStore } from "@/store/userStore";
+import { format } from "@/strings/format";
+import { makeStyles } from "@/theme/ThemeProvider";
+import { Button } from "@/ui/Button";
+import { CheckRow } from "@/ui/CheckRow";
+import { Segmented } from "@/ui/Segmented";
+import { spacing } from "@/ui/theme";
+
+type Mode = "envanter" | "alisveris";
+
+const SECTIONS = inventorySections();
 
 export default function MutfagimScreen() {
   const { t } = useLang();
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<{ setParams(params: { gorunum?: string }): void }>();
+  const { gorunum } = useLocalSearchParams<{ gorunum?: string }>();
+  const [view, setView] = useState<Mode>(gorunum === "alisveris" ? "alisveris" : "envanter");
+  // Sekme açıkken "Alışveriş listesini aç" ile gelinirse de doğru görünüm açılır. Parametre
+  // uygulanınca temizlenir: aynı parametreyle tekrar gelmek de görünümü değiştirsin.
+  useEffect(() => {
+    if (gorunum !== "alisveris") return;
+    setView("alisveris");
+    // Ekranın kendi navigation nesnesi: kök yönlendirici ilk karede henüz hazır değil.
+    navigation.setParams({ gorunum: undefined });
+  }, [gorunum, navigation]);
+
+  const unchecked = useUserStore((s) => s.shoppingList.items.filter((i) => !i.checked).length);
+
   return (
-    <ComingSoon
-      title={t.mutfagim.title}
-      heading={t.mutfagim.comingTitle}
-      body={t.mutfagim.comingBody}
-      icon="basket-outline"
-    />
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}
+    >
+      <Text accessibilityRole="header" style={styles.title}>
+        {t.mutfagim.title}
+      </Text>
+      <Segmented<Mode>
+        label={t.mutfagim.viewLabel}
+        options={[
+          { value: "envanter", text: t.mutfagim.inventory },
+          {
+            value: "alisveris",
+            text: unchecked > 0 ? format(t.mutfagim.shoppingCount, { count: unchecked }) : t.mutfagim.shopping,
+          },
+        ]}
+        value={view}
+        onChange={setView}
+      />
+      {view === "envanter" ? <InventoryView /> : <ShoppingView />}
+    </ScrollView>
   );
 }
+
+function InventoryView() {
+  const { t, loc } = useLang();
+  const styles = useStyles();
+  const inventory = useUserStore((s) => s.inventory);
+  const toggle = useUserStore((s) => s.toggleInventory);
+  const makeable = useMemo(() => RECIPES.filter((r) => isMakeable(r, inventory)).length, [inventory]);
+
+  return (
+    <>
+      <View
+        accessible
+        accessibilityLabel={format(
+          makeable === 1 ? t.mutfagim.makeableA11yOne : t.mutfagim.makeableA11y,
+          { count: makeable },
+        )}
+        style={styles.makeable}
+      >
+        <Text style={styles.number}>{makeable}</Text>
+        <Text style={styles.makeableText}>
+          {makeable === 1 ? t.mutfagim.makeableOne : t.mutfagim.makeable}
+        </Text>
+      </View>
+      {SECTIONS.map((section) => (
+        <View key={section.key} style={styles.group}>
+          <Text style={styles.heading}>{loc(section.category)}</Text>
+          <View style={styles.surface}>
+            {section.items.map((item, i) => (
+              <CheckRow
+                key={item.id}
+                label={loc(item.name)}
+                checked={inventory.ids.includes(item.id)}
+                onPress={() => toggle(item.id)}
+                divided={i > 0}
+              />
+            ))}
+          </View>
+        </View>
+      ))}
+    </>
+  );
+}
+
+function ShoppingView() {
+  const { t, loc } = useLang();
+  const styles = useStyles();
+  const items = useUserStore((s) => s.shoppingList.items);
+  const toggleChecked = useUserStore((s) => s.toggleChecked);
+  const moveToInventory = useUserStore((s) => s.moveToInventory);
+  const clearChecked = useUserStore((s) => s.clearChecked);
+
+  if (items.length === 0) {
+    return (
+      <View style={styles.empty}>
+        <Text style={styles.emptyTitle}>{t.mutfagim.emptyTitle}</Text>
+        <Text style={styles.emptyBody}>{t.mutfagim.emptyBody}</Text>
+      </View>
+    );
+  }
+
+  const press = (itemId: string, checked: boolean, name: string) => {
+    toggleChecked(itemId);
+    if (checked) return;
+    // "Hayır" ya da geri tuşu: öğe listede işaretli kalır.
+    Alert.alert(
+      format(t.mutfagim.askTitle, { name }),
+      undefined,
+      [
+        { text: t.mutfagim.askNo, style: "cancel" },
+        { text: t.mutfagim.askYes, onPress: () => moveToInventory(itemId) },
+      ],
+      { cancelable: true },
+    );
+  };
+
+  return (
+    <>
+      <View style={styles.surface}>
+        {items.map(({ itemId, checked }, i) => {
+          const item = getItem(itemId);
+          const name = item ? loc(item.name) : itemId;
+          return (
+            <CheckRow
+              key={itemId}
+              label={name}
+              checked={checked}
+              onPress={() => press(itemId, checked, name)}
+              divided={i > 0}
+            />
+          );
+        })}
+      </View>
+      {items.some((i) => i.checked) && (
+        <Button label={t.mutfagim.clearChecked} variant="secondary" onPress={clearChecked} />
+      )}
+    </>
+  );
+}
+
+const useStyles = makeStyles(({ c, type }) => ({
+  screen: { flex: 1, backgroundColor: c.bg },
+  content: { padding: spacing.md, gap: spacing.lg },
+  title: { ...type.display, color: c.text },
+  makeable: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm },
+  number: { ...type.number, color: c.number },
+  makeableText: { ...type.body, color: c.text },
+  group: { gap: spacing.sm },
+  heading: { ...type.cardTitle, color: c.text },
+  surface: { borderRadius: 16, paddingHorizontal: spacing.md, backgroundColor: c.surface },
+  empty: { gap: spacing.sm },
+  emptyTitle: { ...type.displaySmall, color: c.text },
+  emptyBody: { ...type.body, color: c.textMuted },
+}));

@@ -13,7 +13,7 @@ export const latte: Recipe = {
     {
       id: "makine",
       label: { tr: "Espresso makinesiyle", en: "With an espresso machine" },
-      equipment: ["espresso-makinesi", "sut-kopurtucu", "fincan"],
+      equipment: [{ itemId: "espresso-makinesi" }, { itemId: "sut-kopurtucu" }, { itemId: "fincan" }],
       ingredients: [
         { itemId: "kahve-cekirdegi", amount: { tr: "18 g", en: "18 g" } },
         { itemId: "sut", amount: { tr: "200 ml", en: "200 ml" } },
@@ -39,7 +39,7 @@ export const latte: Recipe = {
     {
       id: "moka",
       label: { tr: "Moka pot ile", en: "With a moka pot" },
-      equipment: ["moka-pot", "sut-kopurtucu", "fincan"],
+      equipment: [{ itemId: "moka-pot" }, { itemId: "sut-kopurtucu" }, { itemId: "fincan" }],
       ingredients: [
         { itemId: "filtre-kahve", amount: { tr: "15 g", en: "15 g" } },
         { itemId: "su", amount: { tr: "150 ml", en: "150 ml" } },

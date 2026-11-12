@@ -123,6 +123,7 @@ Alt menüde 4 sekme bulunur.
 ### 4.1 Keşfet
 - Üstte etiket filtreleri (çoklu seçim): **Sert & Yoğun · Sütlü & Yumuşak · Tatlı · Soğuk · Demleme**
 - **"Şu an yapabileceklerin"** yatay şeridi (envanter boşsa gizlenir, yerine "Mutfağını tanıt" çağrısı çıkar)
+- Şeritler etiket filtresinden etkilenmez ve filtre çiplerinin üstünde durur (`2026-11-11-asama-3-mutfagim-design.md` §6.3)
 - **"Bir eksikle yapabileceklerin"** şeridi, eksik öğe adıyla birlikte
 - Kahve kartları: fotoğraf, isim, sertlik/tatlılık/sütlülük göstergesi (0–3 nokta), zorluk, yapıldıysa ✓
 
@@ -133,6 +134,7 @@ Alt menüde 4 sekme bulunur.
 ### 4.3 Mutfağım
 - **Envanter sekmesi:** Ekipmanlar ve malzemeler kategorili listeler halinde, işaretlenebilir kutularla
 - **Alışveriş sekmesi:** Liste; işaretlenen öğe için "Envantere ekleyeyim mi?" sorusu; "İşaretlileri temizle"
+- Ayrıntılar: `2026-11-11-asama-3-mutfagim-design.md` §6.2
 
 ### 4.4 Profil
 - Unvan, level, XP çubuğu, toplam yapılan kahve, rozet ızgarası (kazanılmamışlar soluk)
@@ -181,7 +183,7 @@ interface Recipe {
 interface Method {
   id: string;                 // "makine", "moka"
   label: LocalizedText;       // { tr: "Espresso makinesiyle", en: "With an espresso machine" }
-  equipment: string[];        // items.ts id'leri, hepsi zorunlu
+  equipment: { itemId: string; optional?: boolean }[];  // items.ts id'leri (Aşama 3'te string[] yerine)
   ingredients: { itemId: string; amount: LocalizedText; optional?: boolean }[];
   steps: Step[];              // en az 1
 }
@@ -201,6 +203,7 @@ interface Item {
   name: LocalizedText;                // { tr: "Süt", en: "Milk" }
   kind: "ingredient" | "equipment";
   category: LocalizedText;            // { tr: "Süt ürünleri", en: "Dairy" }…
+  basic?: true;                       // hep var sayılır (su, fincan, bardak)
 }
 ```
 Tarifler malzeme ve ekipmanlara yalnızca id ile referans verir.
@@ -295,13 +298,15 @@ Her rozet, `UserState`'i alıp kazanılıp kazanılmadığını ve kazanma zaman
 - **Yolun Yarısı / Barista Yolu Tamam:** rotanın %50'si / %100'ü
 
 ### 7.3 Yapılabilirlik (`domain/availability.ts`)
-- Bir yöntem, tüm `equipment` ve zorunlu (`optional` olmayan) `ingredients` envanterdeyse **yapılabilir**dir.
+- Bir yöntem, zorunlu (`optional` olmayan) tüm `equipment` ve `ingredients` envanterdeyse **yapılabilir**dir.
+- Temel öğeler (`basic`) hep var sayılır. Kahve çekirdeği ve kahve değirmeni birlikte varsa öğütülmüş kahve de var sayılır.
 - Bir kahve, en az bir yöntemi yapılabilirse yapılabilir sayılır.
 - "Bir eksikle": kahvenin herhangi bir yönteminde tam olarak 1 zorunlu öğe eksikse bu şeride girer. Gösterilen eksik, en az eksikli yöntemden seçilir.
 
 ### 7.4 Alışveriş listesi (`domain/shopping.ts`)
 - "Eksikleri ekle": seçili yöntemin envanterde olmayan zorunlu öğelerini ekler. Listede zaten olanlar tekrar eklenmez.
 - Listeden bir öğe işaretlendiğinde kullanıcıya "Envantere ekle?" diye sorulur. Onaylanırsa öğe envantere eklenir ve listeden çıkar.
+- `updatedAt` yalnızca içerik gerçekten değiştiğinde güncellenir (Aşama 5 birleştirmesi için).
 
 ---
 

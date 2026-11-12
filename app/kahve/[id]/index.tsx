@@ -6,7 +6,9 @@ import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getRecipe } from "@/content/recipes";
+import { bestMethod, missingFor } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
+import { useUserStore } from "@/store/userStore";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
 import { MethodSelector } from "@/ui/MethodSelector";
@@ -24,8 +26,13 @@ export default function DetayScreen() {
   const focused = useIsFocused();
   const { id } = useLocalSearchParams<{ id: string }>();
   const recipe = getRecipe(String(id));
-  // Hook, bilinmeyen id için yapılan erken return'den önce çağrılır.
-  const [methodId, setMethodId] = useState(recipe?.methods[0]?.id ?? "");
+  const inventory = useUserStore((s) => s.inventory);
+  const shoppingList = useUserStore((s) => s.shoppingList);
+  const addMissing = useUserStore((s) => s.addMissing);
+  const removeFromList = useUserStore((s) => s.removeFromList);
+  // Hook'lar, bilinmeyen id için yapılan erken return'den önce çağrılır.
+  // Varsayılan yöntem açılışta envantere göre seçilir; ekran açıkken kullanıcının seçimi korunur.
+  const [methodId, setMethodId] = useState(() => (recipe ? bestMethod(recipe, inventory).id : ""));
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
@@ -35,6 +42,11 @@ export default function DetayScreen() {
 
   const method = recipe.methods.find((m) => m.id === methodId) ?? recipe.methods[0];
   const { profile } = recipe;
+  const missing = missingFor(method, inventory);
+  const listedIds = shoppingList.items.map((i) => i.itemId);
+  const allListed = missing.every((itemId) => listedIds.includes(itemId));
+  const toggleListed = (itemId: string) =>
+    listedIds.includes(itemId) ? removeFromList(itemId) : addMissing([itemId]);
 
   return (
     <ScrollView testID="detay-kaydirma" style={styles.screen} contentContainerStyle={styles.content}>
@@ -75,7 +87,29 @@ export default function DetayScreen() {
           <ProfileMeter label={t.profile.milkiness} value={profile.milkiness} />
         </View>
         <MethodSelector methods={recipe.methods} selectedId={method.id} onSelect={setMethodId} />
-        <RequirementList method={method} />
+        <RequirementList
+          method={method}
+          inventory={inventory}
+          listedIds={listedIds}
+          onToggleListed={toggleListed}
+        />
+        {missing.length > 0 &&
+          (allListed ? (
+            <Button
+              label={t.detay.openList}
+              variant="secondary"
+              // Yığına yeni sekme eklemeden mevcut sekmelere dönülür; Detay yığından çıkar.
+              onPress={() => router.dismissTo("/mutfagim?gorunum=alisveris")}
+              fullWidth
+            />
+          ) : (
+            <Button
+              label={t.detay.addMissing}
+              variant="secondary"
+              onPress={() => addMissing(missing)}
+              fullWidth
+            />
+          ))}
         <Button
           label={t.detay.start}
           onPress={() =>
