@@ -1,8 +1,10 @@
 import type { Recipe } from "../types";
+import { aeropress } from "./aeropress";
 import { affogato } from "./affogato";
 import { americano } from "./americano";
 import { cappuccino } from "./cappuccino";
 import { caramelMacchiato } from "./caramel-macchiato";
+import { chemex } from "./chemex";
 import { coldBrew } from "./cold-brew";
 import { cortado } from "./cortado";
 import { dalgona } from "./dalgona";
@@ -21,6 +23,8 @@ import { latte } from "./latte";
 import { latteMacchiato } from "./latte-macchiato";
 import { lungo } from "./lungo";
 import { mocha } from "./mocha";
+import { mokaPot } from "./moka-pot";
+import { v60 } from "./v60";
 import { vanillaLatte } from "./vanilla-latte";
 import { ristretto } from "./ristretto";
 import { turkKahvesi } from "./turk-kahvesi";
@@ -55,6 +59,11 @@ export const RECIPES: readonly Recipe[] = [
   coldBrew,
   frappe,
   espressoTonic,
+  // Demleme
+  v60,
+  chemex,
+  aeropress,
+  mokaPot,
 ];
 
 export function getRecipe(id: string): Recipe | undefined {

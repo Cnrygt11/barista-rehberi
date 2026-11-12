@@ -135,7 +135,22 @@ const GROUPS: Record<string, Record<string, string[]>> = {
     frappe: ["mikser"],
     "espresso-tonic": ["makine", "moka"],
   },
+  demleme: {
+    v60: ["v60"],
+    chemex: ["chemex"],
+    "french-press": ["press"],
+    aeropress: ["aeropress"],
+    "moka-pot": ["moka"],
+  },
 };
+
+test("demleme suyu: AeroPress 85°C (üretici), diğer demlemeler 92–96°C aralığında", () => {
+  const temps = (id: string) =>
+    getRecipe(id)!.methods.flatMap((m) => m.steps.flatMap((s) => s.text.tr.match(/\d+(–\d+)?°C/g) ?? []));
+  expect(temps("aeropress")).toEqual(["85°C"]);
+  for (const id of ["v60", "chemex", "french-press"])
+    for (const t of temps(id)) expect(t).toMatch(/^9[2-6]–9[2-6]°C$/);
+});
 
 test.each(["dalgona", "frappe"])("%s hazır kahve ister (öğütülmüş kahveyle olmaz)", (id) => {
   const ids = getRecipe(id)?.methods[0].ingredients.map((i) => i.itemId);
