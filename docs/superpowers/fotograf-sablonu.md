@@ -5,6 +5,27 @@
 - **Kullanım:** Aşağıdaki şablonda `{KAHVE}` ve `{SUNUM}` yerine tablodaki satır yazılır. Prompt İngilizcedir; görsel modelleri İngilizce fotoğraf diline daha iyi yanıt verir. Kare (1:1) oran seçilir, mümkünse en yüksek çözünürlük.
 - **Durum:** Onaylandı (2026-11-12). Deneme görsellerinde sabit kısım (masa, duvar, ışık, açı) iki görselde de tuttu. Türk Kahvesi sunumu birebir çıktı. Latte'de model fincan yerine cam kupa çizdi ve latte art koymadı; Latte satırı daha açık yazıldı.
 
+## Referanslı prompt (önerilen, 2026-11-12)
+
+Kullanıcı kararı: her fotoğrafın zemini aynı kalır, yalnızca kahve değişir. Bunun için onaylanmış Türk Kahvesi fotoğrafı (`assets/photos/turk-kahvesi.webp` ya da kullanıcının elindeki orijinal JPG) **referans görsel olarak eklenir**. Prompt'ta yalnızca `{KAHVE}` değişir. `{KAHVE}` yerine aşağıdaki tablonun **{KAHVE}** ve **{SUNUM}** sütunları virgülle birleştirilip yazılır.
+
+```
+Use the attached photo as the fixed background plate. Keep the oak table, the
+cream wall, the window light from the left, the shadows, the camera angle, the
+framing and the overall color and grain exactly the same.
+
+Replace only the Turkish coffee cup, its saucer and the glass of water with:
+{KAHVE}.
+
+Place the new drink alone at the same spot on the table, at the same scale,
+with a soft natural shadow falling to the right like in the original.
+Photorealistic, square 1:1.
+
+No people, no hands, no text, no logos, no watermark, no other props on the table.
+```
+
+Referans eklenemeyen bir araçta aşağıdaki şablon prompt kullanılır. Bu durumda zemin tutarlıdır ama birebir aynı değildir.
+
 ## Şablon prompt
 
 ```
