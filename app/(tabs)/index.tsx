@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -42,11 +42,25 @@ export default function KesfetScreen() {
       }),
     [inventory],
   );
-  const almostEntries = almost.map(({ recipe, itemId }) => {
-    const item = getItem(itemId);
-    return { recipe, missing: format(t.kesfet.missing, { name: item ? loc(item.name) : itemId }) };
-  });
-  const openRecipe = (id: string) => router.push(`/kahve/${id}`);
+  const almostEntries = useMemo(
+    () =>
+      almost.map(({ recipe, itemId }) => {
+        const item = getItem(itemId);
+        return { recipe, missing: format(t.kesfet.missing, { name: item ? loc(item.name) : itemId }) };
+      }),
+    [almost, t, loc],
+  );
+  // Sabit geri çağrılar: memo'lu kartlar envanter değişince yeniden çizilmez.
+  const openRecipe = useCallback((id: string) => router.push(`/kahve/${id}`), [router]);
+  const renderItem = useCallback(
+    ({ item }: { item: Recipe | null }) =>
+      item ? (
+        <RecipeCard recipe={item} onOpen={openRecipe} done={doneIds.has(item.id)} />
+      ) : (
+        <View style={styles.spacer} />
+      ),
+    [openRecipe, doneIds, styles.spacer],
+  );
 
   const toggle = (tag: TagId) =>
     setSelected((prev) => {
@@ -92,17 +106,7 @@ export default function KesfetScreen() {
           <Button label={t.kesfet.clearFilters} onPress={() => setSelected(new Set())} />
         </View>
       }
-      renderItem={({ item }) =>
-        item ? (
-          <RecipeCard
-            recipe={item}
-            onPress={() => openRecipe(item.id)}
-            done={doneIds.has(item.id)}
-          />
-        ) : (
-          <View style={styles.spacer} />
-        )
-      }
+      renderItem={renderItem}
     />
   );
 }

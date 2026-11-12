@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { memo } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 
 import type { Recipe } from "@/content/types";
@@ -9,12 +10,13 @@ import { spacing } from "@/ui/theme";
 
 interface Props {
   recipe: Recipe;
-  onPress: () => void;
+  /** Kart açılır; ekranın sabit geri çağrısı (memo'lu kart yalnızca kendi verisi değişince çizilir). */
+  onOpen(id: string): void;
   /** Kahve en az bir kez yapıldı: fotoğraf köşesinde ✓. */
   done: boolean;
 }
 
-export function RecipeCard({ recipe, onPress, done }: Props) {
+export const RecipeCard = memo(function RecipeCard({ recipe, onOpen, done }: Props) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -34,7 +36,7 @@ export function RecipeCard({ recipe, onPress, done }: Props) {
     .join(", ");
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => onOpen(recipe.id)}
       accessibilityRole="button"
       accessibilityLabel={label}
       android_ripple={{ color: c.track }}
@@ -65,7 +67,7 @@ export function RecipeCard({ recipe, onPress, done }: Props) {
       </View>
     </Pressable>
   );
-}
+});
 
 // Fotoğraf kartın içine 8 birim gömülür; kart köşesi 20, fotoğraf köşesi 14.
 const useStyles = makeStyles(({ c, type }) => ({
