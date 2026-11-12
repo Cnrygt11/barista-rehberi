@@ -33,7 +33,7 @@ export const doppio: Recipe = {
           text: { tr: "25–30 saniye içinde yaklaşık 36 g espresso al.", en: "Pull about 36 g of espresso in 25–30 seconds." },
           animation: { type: "extract", vessel: "machine", params: { amount: 36 } },
           timerSec: 30,
-          tip: { tr: "Çok hızlı akıyorsa daha ince, çok yavaş akıyorsa daha kalın öğüt dene.", en: "If it runs too fast, try a finer grind; if it runs too slow, try a coarser one." },
+          tip: { tr: "Çok hızlı akıyorsa daha ince, çok yavaş akıyorsa daha iri öğüt dene.", en: "If it runs too fast, try a finer grind; if it runs too slow, try a coarser one." },
         },
       ],
     },

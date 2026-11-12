@@ -71,6 +71,10 @@ export const americano: Recipe = {
           tip: { tr: "Kahve espressodan biraz iri öğütülmüş olmalı. Terazin yoksa: 1 düz yemek kaşığı yaklaşık 5 g.", en: "Use a grind slightly coarser than espresso. No scale? 1 level tablespoon is about 5 g." },
         },
         {
+          text: { tr: "Üst parçayı alt hazneye sıkıca vidala.", en: "Screw the top part firmly onto the bottom chamber." },
+          animation: { type: "press", vessel: "moka", params: { base: ["water"] } },
+        },
+        {
           text: { tr: "Kısık-orta ateşte, fokurdama sesi gelene kadar demle.", en: "Brew over low to medium heat until you hear it gurgle." },
           animation: { type: "steam", vessel: "moka", params: { base: ["brewedCoffee"] } },
           tip: { tr: "Fokurdama başlayınca hemen ocaktan al; uzarsa kahve yanık tat alır.", en: "Take it off the heat as soon as it gurgles; any longer and the coffee tastes burnt." },

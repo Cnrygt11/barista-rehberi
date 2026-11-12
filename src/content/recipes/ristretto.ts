@@ -3,7 +3,7 @@ import type { Recipe } from "../types";
 export const ristretto: Recipe = {
   id: "ristretto",
   name: { tr: "Ristretto", en: "Ristretto" },
-  description: { tr: "Espressoyla aynı dozdan daha az suyla çekilen kısa ve yoğun bir shot.", en: "A short, intense shot: the same dose as espresso, pulled with less water." },
+  description: { tr: "Doppio ile aynı dozdan daha az suyla çekilen kısa ve yoğun bir shot.", en: "A short, intense shot: the same dose as a doppio, pulled with less water." },
   photo: require("../../../assets/photos/_yer-tutucu.webp"),
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
