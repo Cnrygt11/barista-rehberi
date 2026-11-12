@@ -1,3 +1,7 @@
+// Bu dosya gerçek kataloğu denetler; jest.setup.ts'teki test kataloğu taklidi kapatılır.
+jest.unmock("../recipes");
+jest.unmock("../path");
+
 import { inventorySections, isBasic, ITEMS } from "../items";
 import { BARISTA_PATH } from "../path";
 import { getRecipe, RECIPES } from "../recipes";

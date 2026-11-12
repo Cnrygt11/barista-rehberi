@@ -1,3 +1,6 @@
+// Sahne değişmezleri gerçek katalogdaki her adımda denetlenir; test kataloğu taklidi kapatılır.
+jest.unmock("../../content/recipes");
+
 import { RECIPES } from "../../content/recipes";
 import { ANIMATION_TYPES, COUNTER_UNIT, VESSEL_IDS } from "../types";
 import type { AnimationSpec, SceneState } from "../types";

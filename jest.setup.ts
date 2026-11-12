@@ -14,6 +14,20 @@ jest.mock("./src/theme/systemScheme", () =>
   require("./src/test-utils/themeMocks").systemSchemeMock,
 );
 
+// Dondurulmuş 3 tariflik test kataloğu (src/test-utils/catalogFixture.ts).
+// Gerçek kataloğu denetleyen dosyalar başlarında jest.unmock ile bunu kapatır.
+jest.mock("./src/content/recipes", () => {
+  const { FIXTURE_RECIPES } = require("./src/test-utils/catalogFixture");
+  return {
+    RECIPES: FIXTURE_RECIPES,
+    getRecipe: (id: string) => FIXTURE_RECIPES.find((r: { id: string }) => r.id === id),
+  };
+});
+
+jest.mock("./src/content/path", () => ({
+  BARISTA_PATH: require("./src/test-utils/catalogFixture").FIXTURE_PATH,
+}));
+
 // Yazı tipi yüklemesi jest'te hemen tamamlanır.
 // useFonts jest.fn: yükleme hatası yolu için testte mockReturnValueOnce kullanılabilir.
 jest.mock("expo-font", () => ({
