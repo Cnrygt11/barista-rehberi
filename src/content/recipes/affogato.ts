@@ -3,7 +3,8 @@ import { doubleShot, mokaBrew } from "./steps";
 
 const SCOOP_STEP: Step = {
   text: { tr: "Fincana 1–2 top (yaklaşık 60–100 g) vanilyalı dondurma koy.", en: "Put 1–2 scoops (about 60–100 g) of vanilla ice cream in the cup." },
-  animation: { type: "pour", vessel: "cup", params: { liquid: "foam", amount: 100 } },
+  // Dondurma: soğuk (buhar yok), sayaçsız (ml değil, top).
+  animation: { type: "pour", vessel: "cup", params: { liquid: "foam", cold: true } },
   tip: { tr: "Gelato daha yoğun olduğu için sıcak kahveye daha iyi dayanır.", en: "Gelato is denser, so it holds up better under hot coffee." },
 };
 

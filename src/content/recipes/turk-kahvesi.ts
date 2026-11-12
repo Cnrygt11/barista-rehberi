@@ -22,7 +22,7 @@ export const turkKahvesi: Recipe = {
       steps: [
         {
           text: { tr: "Cezveye 1 Türk kahvesi fincanı (yaklaşık 65–70 ml) soğuk su koy.", en: "Pour 1 Turkish coffee cup of cold water (about 65–70 ml) into the cezve." },
-          animation: { type: "pour", vessel: "cezve", params: { liquid: "water", amount: 70 } },
+          animation: { type: "pour", vessel: "cezve", params: { liquid: "water", amount: 70, cold: true } },
           tip: { tr: "Suyu içeceğin fincanla ölç. Her kişi için 1 fincan su ve 1 tepeleme tatlı kaşığı kahve koy.", en: "Measure the water with the cup you'll drink from. For each person, use 1 cup of water and 1 heaped dessert spoon of coffee." },
         },
         {
@@ -51,7 +51,7 @@ export const turkKahvesi: Recipe = {
         },
         {
           text: { tr: "Kahveyi köpüğü bozmadan, fincanın kenarından yavaşça dök.", en: "Pour the coffee slowly down the side of the cup without breaking the foam." },
-          animation: { type: "pour", vessel: "demitasse", params: { liquid: "brewedCoffee", amount: 70 } },
+          animation: { type: "pour", vessel: "demitasse", params: { liquid: "brewedCoffee", amount: 70, base: ["foam"], under: true } },
           tip: { tr: "Telve dibe çöksün diye içmeden önce biraz beklet.", en: "Let it rest briefly before drinking so the grounds settle." },
         },
       ],

@@ -24,7 +24,7 @@ export const frappe: Recipe = {
       steps: [
         {
           text: { tr: "Uzun bir bardağa 2 çay kaşığı hazır kahve, isteğe göre şeker ve 1 yemek kaşığı soğuk su koy.", en: "Put 2 teaspoons of instant coffee, sugar to taste and 1 tablespoon of cold water in a tall glass." },
-          animation: { type: "pour", vessel: "glass", params: { liquid: "water", base: ["grounds"] } },
+          animation: { type: "pour", vessel: "glass", params: { liquid: "water", base: ["grounds"], cold: true } },
           tip: { tr: "Şeker: sade 0, orta 2, şekerli 4 çay kaşığı. Mikserin yoksa bunları bardak yerine kapaklı bir kavanoza koy.", en: "Sugar: plain 0, medium 2, sweet 4 teaspoons. No mixer? Put these in a lidded jar instead of the glass." },
         },
         {

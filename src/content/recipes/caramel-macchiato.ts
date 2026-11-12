@@ -59,7 +59,7 @@ export const caramelMacchiato: Recipe = {
         MILK_POUR_STEP,
         {
           text: { tr: "Espressoyu köpüğün ortasından yavaşça dök.", en: "Slowly pour the espresso through the center of the foam." },
-          animation: { type: "pour", vessel: "glass", params: { liquid: "espresso", amount: 36, base: ["syrup", "milk"] } },
+          animation: { type: "pour", vessel: "glass", params: { liquid: "espresso", amount: 36, base: ["syrup", "milk", "foam"], under: true } },
           tip: ESPRESSO_TIP,
         },
         CARAMEL_STEP,
@@ -92,7 +92,7 @@ export const caramelMacchiato: Recipe = {
         MILK_POUR_STEP,
         {
           text: { tr: "Yaklaşık 60 ml moka kahvesini köpüğün ortasından yavaşça dök.", en: "Slowly pour about 60 ml of moka coffee through the center of the foam." },
-          animation: { type: "pour", vessel: "glass", params: { liquid: "brewedCoffee", amount: 60, base: ["syrup", "milk"] } },
+          animation: { type: "pour", vessel: "glass", params: { liquid: "brewedCoffee", amount: 60, base: ["syrup", "milk", "foam"], under: true } },
           tip: { tr: "3 fincanlık moka pot 2 içeceğe yeter.", en: "A 3-cup moka pot makes enough for 2 drinks." },
         },
         { ...CARAMEL_STEP, animation: { type: "drizzle", vessel: "glass", params: { liquid: "syrup", base: ["syrup", "milk", "brewedCoffee", "foam"] } } },

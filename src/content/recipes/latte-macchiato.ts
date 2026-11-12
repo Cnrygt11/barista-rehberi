@@ -44,7 +44,7 @@ export const latteMacchiato: Recipe = {
         ...doubleShot({ tr: "Küçük bir fincana", en: "into a small cup" }),
         {
           text: { tr: "Espressoyu köpüğün ortasından çok yavaş dök.", en: "Pour the espresso very slowly through the center of the foam." },
-          animation: { type: "pour", vessel: "glass", params: { liquid: "espresso", amount: 36, base: ["milk", "foam"] } },
+          animation: { type: "pour", vessel: "glass", params: { liquid: "espresso", amount: 36, base: ["milk", "foam"], under: true } },
           tip: LAYER_TIP,
         },
       ],
@@ -76,7 +76,7 @@ export const latteMacchiato: Recipe = {
         },
         {
           text: { tr: "Yaklaşık 60 ml moka kahvesini köpüğün ortasından çok yavaş dök.", en: "Pour about 60 ml of moka coffee very slowly through the center of the foam." },
-          animation: { type: "pour", vessel: "glass", params: { liquid: "brewedCoffee", amount: 60, base: ["milk", "foam"] } },
+          animation: { type: "pour", vessel: "glass", params: { liquid: "brewedCoffee", amount: 60, base: ["milk", "foam"], under: true } },
           tip: LAYER_TIP,
         },
       ],

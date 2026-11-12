@@ -27,12 +27,12 @@ export const coldBrew: Recipe = {
       steps: [
         {
           text: { tr: "60 g iri öğütülmüş kahve tart.", en: "Weigh out 60 g of coarsely ground coffee." },
-          animation: { type: "grind", vessel: "grinder", params: { amount: 60 } },
+          animation: { type: "pour", vessel: "frenchPress", params: { liquid: "grounds", amount: 60 } },
           tip: { tr: `Kahve deniz tuzu iriliğinde olmalı. ${TABLESPOON_TIP.tr}`, en: `The grind should be as coarse as sea salt. ${TABLESPOON_TIP.en}` },
         },
         {
           text: { tr: "Kahveyi French press'e koy ve 500 ml soğuk su ekle.", en: "Put the coffee in the French press and add 500 ml of cold water." },
-          animation: { type: "pour", vessel: "frenchPress", params: { liquid: "water", amount: 500, base: ["grounds"] } },
+          animation: { type: "pour", vessel: "frenchPress", params: { liquid: "water", amount: 500, base: ["grounds"], cold: true } },
           tip: { tr: "Pres ya da kavanoz 500 ml'den büyük olmalı. French press'in yoksa kapaklı bir kavanoz kullan.", en: "The press or jar must hold more than 500 ml. No French press? Use a lidded jar." },
         },
         {
@@ -41,7 +41,7 @@ export const coldBrew: Recipe = {
         },
         {
           text: { tr: "Buzdolabında 12–16 saat demlenmeye bırak.", en: "Leave it to steep in the fridge for 12–16 hours." },
-          animation: { type: "bloom", vessel: "frenchPress" },
+          animation: { type: "timer", vessel: "frenchPress", params: { base: ["brewedCoffee"] } },
           tip: { tr: "Bu adımda sayaç yok; akşam hazırlayıp sabah süzebilirsin.", en: "There's no timer for this step; set it up in the evening and strain it in the morning." },
         },
         {

@@ -60,7 +60,8 @@ const WEIGH_TEXT: Record<ShotGrind, (g: number) => LocalizedText> = {
 export function weighShot(grams: 9 | 18, grind: ShotGrind = "fine"): Step {
   return {
     text: WEIGH_TEXT[grind](grams),
-    animation: { type: "grind", vessel: "grinder", params: { amount: grams } },
+    // Öğütülmüş kahve tartılır (değirmen yok): kaba dökülen toz, sayaç gram.
+    animation: { type: "pour", vessel: "cup", params: { liquid: "grounds", amount: grams } },
     tip: TABLESPOON_TIP,
   };
 }
@@ -99,7 +100,7 @@ export function mokaBrew(): Step[] {
   return [
     {
       text: { tr: "Alt hazneye valf hizasına kadar (yaklaşık 150 ml) oda sıcaklığında su koy.", en: "Fill the bottom chamber with room-temperature water up to the valve (about 150 ml)." },
-      animation: { type: "pour", vessel: "moka", params: { liquid: "water", amount: 150 } },
+      animation: { type: "pour", vessel: "moka", params: { liquid: "water", amount: 150, cold: true } },
       tip: { tr: "Sıcak suyla başlarsan kahve daha az acı olur; alt hazneyi bezle tut.", en: "Starting with hot water makes the coffee less bitter; hold the bottom chamber with a cloth." },
     },
     {
