@@ -49,6 +49,15 @@ test("sayaçsız beklemede halka ve sayaç çizilmez", async () => {
   expect(counterMock).not.toHaveBeenCalled();
 });
 
+test("buzun üstüne dökümde buz küpleri çizilir", async () => {
+  const effects = jest.requireActual<typeof import("../scene/effects")>("../scene/effects");
+  const cube = jest.spyOn(effects, "Cube");
+  const spec: AnimationSpec = { type: "pour", vessel: "glass", params: { liquid: "milk", amount: 150, base: ["ice"] } };
+  await draw(<SceneCanvas spec={spec} active />);
+  expect(cube).toHaveBeenCalled();
+  cube.mockRestore();
+});
+
 test("zamanlayıcılı adımda halka çizilir", async () => {
   const spec: AnimationSpec = { type: "timer", vessel: "frenchPress", params: { base: ["brewedCoffee"] } };
   await draw(<SceneCanvas spec={spec} active timerSec={240} externalProgress={0} />);

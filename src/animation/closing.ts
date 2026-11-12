@@ -14,8 +14,12 @@ const SERVING: readonly VesselId[] = ["cup", "glass", "demitasse"];
  */
 export function closingScene(method: Method): AnimationSpec {
   const steps = method.steps;
-  const endLayers = (i: number): LiquidId[] =>
-    sceneAt(steps[i].animation, 1, { timerSec: steps[i].timerSec }).layers.map((l) => l.liquid);
+  // Buz sahnede katman değil küp olarak çizilir (sceneAt): küp varsa tabana buz geri eklenir.
+  const endLayers = (i: number): LiquidId[] => {
+    const end = sceneAt(steps[i].animation, 1, { timerSec: steps[i].timerSec });
+    const liquids = end.layers.map((l) => l.liquid);
+    return end.cubes ? ["ice", ...liquids] : liquids;
+  };
 
   let vessel: VesselId = "cup";
   let layers: LiquidId[] = ["brewedCoffee"];

@@ -17,6 +17,9 @@ const REST = [
 ];
 const FALL = 0.3;
 
+/** İçecekte duran buz küpleri (buz katmanı sahnede küp olarak çizilir; `sceneAt`). */
+export const RESTING_CUBES: readonly { x: number; y: number; r: number }[] = REST.map((rest) => ({ ...rest, r: CUBE_R }));
+
 export const icePart: Part<IceSpec> = {
   durationMs: 2800,
   timeline(spec, progress) {

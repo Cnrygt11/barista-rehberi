@@ -77,6 +77,8 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
 
   // Yapı (sayaç var mı, hangi süsler) spec'ten bir kez çıkar; değerler karede türetilir.
   const hasCounter = useMemo(() => sceneAt(spec, 1, ctx).counter !== undefined, [spec, ctx]);
+  // Buz küpleri: buz adımı ve tabanında buz olan sahneler (buz sıvı bandı gibi çizilmez).
+  const hasCubes = useMemo(() => sceneAt(spec, 1, ctx).cubes !== undefined, [spec, ctx]);
   const unitKey = counterUnit(spec);
   const unit = unitKey === "s" ? t.units.seconds : unitKey ?? "";
   const drizzleLiquid = spec.type === "drizzle" ? spec.params.liquid : undefined;
@@ -117,7 +119,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
                 <Dot key={i} scene={scene} inner={inner} color={palette.vessel} {...d} />
               ))}
               {drizzleLiquid && <Drizzle scene={scene} inner={inner} color={palette[drizzleLiquid]} />}
-              {spec.type === "ice" &&
+              {hasCubes &&
                 Array.from({ length: MAX_CUBES }, (_, i) => (
                   <Cube key={i} scene={scene} index={i} inner={inner} color={palette.ice} />
                 ))}

@@ -29,13 +29,14 @@ test.each([
 });
 
 test.each([
-  ["iced-latte", "makine", ["ice", "milk", "espresso"]],
-  ["cold-brew", "soguk-demleme", ["ice", "brewedCoffee"]],
-  ["frappe", "mikser", ["ice", "foam", "water"]],
-])("%s/%s: buzlu içecek bardakta, buharsız ve durağan", (recipeId, methodId, layers) => {
+  ["iced-latte", "makine", ["milk", "espresso"]],
+  ["cold-brew", "soguk-demleme", ["brewedCoffee"]],
+  ["frappe", "mikser", ["foam", "water"]],
+])("%s/%s: buzlu içecek bardakta, buz küpleriyle, buharsız ve durağan", (recipeId, methodId, layers) => {
   const s = scene(recipeId, methodId);
   expect(s.spec.vessel).toBe("glass");
   expect(s.layers).toEqual(layers);
+  expect(sceneAt(s.spec, 1, {}).cubes).toHaveLength(4); // buz sıvı bandı değil, küp
   expect(s.steam).toBe(0);
   expect(sceneAt(s.spec, 0, {})).toEqual(sceneAt(s.spec, 1, {}));
 });

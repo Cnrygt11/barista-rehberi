@@ -45,6 +45,37 @@ describe("köpüğün altına döküm (under)", () => {
   });
 });
 
+// Buz sıvı bandı gibi değil, içeceğin içinde duran küpler olarak çizilir.
+describe("katmandaki buz küp olarak çizilir", () => {
+  const overIce: AnimationSpec = { type: "pour", vessel: "glass", params: { liquid: "milk", amount: 150, base: ["ice"] } };
+
+  test("buz katman değildir; sıvı dipten başlar, küpler bardağın içinde durur", () => {
+    for (const p of PROGRESS) {
+      const s = sceneAt(overIce, p);
+      expect(s.layers.map((l) => l.liquid)).not.toContain("ice");
+      if (s.layers.length > 0) expect(s.layers[0].from).toBe(0);
+      expect(s.cubes).toHaveLength(4);
+      for (const cube of s.cubes!) expect(cube.y).toBeLessThan(1);
+    }
+  });
+
+  test("akış yeni yüzeye iner", () => {
+    const s = sceneAt(overIce, 0.5);
+    expect(s.stream!.toY).toBeCloseTo(s.layers[s.layers.length - 1].to, 10);
+  });
+
+  test("buzlu durağan sahne: küpler ve sıvı katmanları, buz bandı yok", () => {
+    const still: AnimationSpec = { type: "timer", vessel: "glass", params: { base: ["ice", "milk", "espresso"], still: true } };
+    const s = sceneAt(still, 1, {});
+    expect(s.layers.map((l) => l.liquid)).toEqual(["milk", "espresso"]);
+    expect(s.cubes).toHaveLength(4);
+  });
+
+  test("buzsuz sahnede küp yok", () => {
+    expect(sceneAt({ type: "pour", vessel: "cup", params: { liquid: "milk", base: ["espresso"] } }, 1).cubes).toBeUndefined();
+  });
+});
+
 describe("sayaçsız bekleme (timer, timerSec yok)", () => {
   const wait: AnimationSpec = { type: "timer", vessel: "v60", params: { base: ["brewedCoffee"] } };
   test("halka ve sayaç yok, sahne durağan", () => {
