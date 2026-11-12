@@ -28,6 +28,14 @@ test("C1: espresso dökümü çekim adımıyla aynı birimde (g) sayar", () => {
   for (const { where, step } of espresso) expect([where, sceneAt(step.animation, 1).counter?.unit]).toEqual([where, "g"]);
 });
 
+// Bağımsız inceleme 3: çikolatalı kahve karışımının miktarı kaynak belgede yok; sayaç gösterilmez.
+test("Iced Mocha'da çikolatalı kahve dökümü sayaçsız", () => {
+  for (const methodId of ["makine", "moka"]) {
+    const pour = stepsOf("iced-mocha", methodId).find((s) => /^Çikolatalı (espressoyu|kahveyi)/.test(s.text.tr))!;
+    expect([methodId, sceneAt(pour.animation, 1).counter]).toEqual([methodId, undefined]);
+  }
+});
+
 test("C4: sayaçsız timer adımı açıkça durağan işaretlidir", () => {
   for (const { where, step } of ALL.filter(({ step }) => step.animation.type === "timer" && step.timerSec === undefined)) {
     expect([where, (step.animation.params as { still?: boolean }).still]).toEqual([where, true]);

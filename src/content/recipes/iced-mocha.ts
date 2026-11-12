@@ -42,7 +42,8 @@ export const icedMocha: Recipe = {
         ICED_MILK_STEP,
         {
           text: { tr: "Çikolatalı espressoyu sütün üstüne dök.", en: "Pour the chocolate espresso over the milk." },
-          animation: { type: "pour", vessel: "glass", params: { liquid: "espresso", amount: 60, base: ["ice", "milk"] } },
+          // Karışımın miktarı kaynakta yok (espresso + sos): sayaçsız.
+          animation: { type: "pour", vessel: "glass", params: { liquid: "espresso", base: ["ice", "milk"] } },
         },
       ],
     },
@@ -74,7 +75,7 @@ export const icedMocha: Recipe = {
         ICED_MILK_STEP,
         {
           text: { tr: "Çikolatalı kahveyi sütün üstüne dök.", en: "Pour the chocolate coffee over the milk." },
-          animation: { type: "pour", vessel: "glass", params: { liquid: "brewedCoffee", amount: 90, base: ["ice", "milk"] } },
+          animation: { type: "pour", vessel: "glass", params: { liquid: "brewedCoffee", base: ["ice", "milk"] } },
         },
       ],
     },
