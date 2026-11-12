@@ -139,6 +139,27 @@ test("okuma hatasından sonraki ilk işlem kayıtlı geçmişi silmez, birleşti
   expect(useUserStore.getState().completions).toHaveLength(2);
 });
 
+// F1: okuma hatasından sonraki dokunuş kayıttaki tam envanteri ve listeyi ezmez.
+test("okuma hatasından sonraki işaretleme kayıttaki envanter ve listeyi korur", () => {
+  setStoredValue(
+    "user-state",
+    serializeUserState({
+      inventory: { ids: ["sut", "buz", "krema"], updatedAt: 5 },
+      shoppingList: { items: [{ itemId: "seker", checked: false }], updatedAt: 6 },
+      completions: [],
+    }),
+  );
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  useUserStore.getState().toggleInventory("tonik");
+  useUserStore.getState().addMissing(["kakao"]);
+  expect(useUserStore.getState().inventory.ids).toEqual(["sut", "buz", "krema", "tonik"]);
+  flushUserStore();
+  expect(stored().inventory.ids).toEqual(["sut", "buz", "krema", "tonik"]);
+  expect(stored().shoppingList.items.map((i) => i.itemId)).toEqual(["seker", "kakao"]);
+});
+
 test("okuma hâlâ hata verirken yazılmaz, kayıt korunur", () => {
   useUserStore.getState().complete("latte", "makine");
   setKvReadThrows(true);

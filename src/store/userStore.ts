@@ -3,13 +3,12 @@ import kv from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 import { create } from "zustand";
 
-import { mergeUserStates } from "../domain/merge";
+import { rebaseUserState } from "../domain/merge";
 import { stampCompletion } from "../domain/progress";
 import * as shopping from "../domain/shopping";
 import {
   type Completion,
   EMPTY_USER_STATE,
-  parseStoredUserState,
   readStoredUserState,
   serializeUserState,
   type UserState,
@@ -136,8 +135,9 @@ useUserStore.subscribe((state, prev) => {
     return;
   }
   if (readFailed) {
-    // Kayıt yeniden okunmaya çalışılır. Okunursa bellekteki durumla birleştirilir; bu setState
-    // aboneliği tekrar çağırır ve birleşik durum yazılır. Okunamazsa yazılmaz, kayıt korunur.
+    // Kayıt yeniden okunmaya çalışılır. Okunursa, hata sırasında yapılan değişiklikler (açılıştaki
+    // boş durumdan bu yana) kayıttaki durumun üstüne uygulanır; bu setState aboneliği tekrar çağırır
+    // ve sonuç yazılır. Okunamazsa yazılmaz, kayıt korunur.
     let raw: string | null;
     try {
       raw = kv.getItemSync(KEY);
@@ -145,7 +145,13 @@ useUserStore.subscribe((state, prev) => {
       return;
     }
     readFailed = false;
-    useUserStore.setState(mergeUserStates(state, parseStoredUserState(raw)));
+    let stored = EMPTY_USER_STATE;
+    if (raw !== null) {
+      const parsed = readStoredUserState(raw);
+      if (parsed === null) backupUnrecognized(raw);
+      else stored = parsed;
+    }
+    useUserStore.setState(rebaseUserState(stored, EMPTY_USER_STATE, state));
     return;
   }
   // "Yaptım!" kaydı en değerli veri: hemen yazılır (bekleyen envanter ve liste de bu yazımda).
