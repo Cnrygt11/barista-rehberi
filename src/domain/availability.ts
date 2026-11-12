@@ -2,30 +2,48 @@ import { isBasic } from "../content/items";
 import type { Method, Recipe } from "../content/types";
 import type { Inventory } from "./userState";
 
-/** Öğe mutfakta var mı: temel öğeler hep var; çekirdek + değirmen öğütülmüş kahve yerine geçer. */
+/**
+ * İkameler: öğe yoksa `from` + `via` onun yerine geçer (çekirdek + değirmen = öğütülmüş kahve).
+ * `has` ve `neededFor` aynı tablodan okur.
+ */
+const SUBSTITUTES: Readonly<Record<string, { from: string; via: string }>> = {
+  "filtre-kahve": { from: "kahve-cekirdegi", via: "kahve-degirmeni" },
+};
+
+/** Öğe mutfakta var mı: temel öğeler hep var; ikamesi tamsa da var sayılır. */
 export function has(inv: Inventory, itemId: string): boolean {
   if (isBasic(itemId) || inv.ids.includes(itemId)) return true;
-  return (
-    itemId === "filtre-kahve" &&
-    inv.ids.includes("kahve-cekirdegi") &&
-    inv.ids.includes("kahve-degirmeni")
-  );
+  const sub = SUBSTITUTES[itemId];
+  return sub !== undefined && inv.ids.includes(sub.from) && inv.ids.includes(sub.via);
 }
 
 /**
- * Mutfakta olmayan bir öğe için alınması gereken öğe. Çekirdeği olup değirmeni olmayan
- * kullanıcıda öğütülmüş kahvenin asıl eksiği değirmendir; diğer öğeler kendisidir.
+ * Mutfakta olmayan bir öğe için alınması gereken öğe. İkamenin bir parçası varsa eksik olan
+ * diğer parçadır (çekirdeği olup değirmeni olmayanda değirmen); yoksa öğenin kendisi.
  */
 export function neededFor(inv: Inventory, itemId: string): string {
-  return itemId === "filtre-kahve" && inv.ids.includes("kahve-cekirdegi") ? "kahve-degirmeni" : itemId;
+  const sub = SUBSTITUTES[itemId];
+  return sub !== undefined && inv.ids.includes(sub.from) ? sub.via : itemId;
 }
 
-/** Zorunlu ekipman ve malzemelerden eksik olanlar (alınması gereken öğe); tarifteki sırayla, önce ekipman. */
-export function missingFor(method: Method, inv: Inventory): string[] {
-  const missing = [...method.equipment, ...method.ingredients]
+/**
+ * Eksik bir öğeyi karşılayan, alışveriş listesindeki öğe: alınması gereken öğe ya da öğenin
+ * kendisi (öğütülmüş kahve listedeyse değirmen gerekmez). Listede yoksa undefined.
+ */
+export function listedFor(inv: Inventory, itemId: string, listedIds: readonly string[]): string | undefined {
+  return [neededFor(inv, itemId), itemId].find((id) => listedIds.includes(id));
+}
+
+/** Zorunlu ekipman ve malzemelerden eksik olanlar; tarifteki sırayla, önce ekipman. */
+export function missingEntries(method: Method, inv: Inventory): string[] {
+  return [...method.equipment, ...method.ingredients]
     .filter((entry) => !entry.optional && !has(inv, entry.itemId))
-    .map((entry) => neededFor(inv, entry.itemId));
-  return [...new Set(missing)];
+    .map((entry) => entry.itemId);
+}
+
+/** Eksikler için alınması gereken öğeler (tekrarsız), tarifteki sırayla. */
+export function missingFor(method: Method, inv: Inventory): string[] {
+  return [...new Set(missingEntries(method, inv).map((id) => neededFor(inv, id)))];
 }
 
 /** En az eksiği olan yöntem; eşitlikte tarifteki ilk yöntem. */

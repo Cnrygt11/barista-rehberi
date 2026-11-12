@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { getItem } from "@/content/items";
 import type { Method } from "@/content/types";
-import { has, neededFor } from "@/domain/availability";
+import { has, listedFor, neededFor } from "@/domain/availability";
 import type { Inventory } from "@/domain/userState";
 import { useLang } from "@/i18n/LanguageProvider";
 import { format } from "@/strings/format";
@@ -42,7 +42,10 @@ export function RequirementList({ method, inventory, listedIds, onToggleListed }
     const need = neededFor(inventory, itemId);
     const needName = nameOf(need);
     const hint = !owned && need !== itemId ? format(t.detay.needs, { name: needName }) : undefined;
-    const listed = !owned && listedIds.includes(need);
+    // Listede gerekli öğe ya da öğenin kendisi varsa eksik karşılanmıştır; düğme onu çıkarır.
+    const listedId = owned ? undefined : listedFor(inventory, itemId, listedIds);
+    const listed = listedId !== undefined;
+    const buttonId = listedId ?? need;
     // Ekran okuyucu etiketi: ad, varsa miktar, isteğe bağlıysa belirtilir, mutfakta olup
     // olmadığı, asıl eksik başka öğeyse o ve listedeyse "listede". İsteğe bağlılık görünür
     // etiketle değil, soluk renkle belirtilir.
@@ -68,9 +71,9 @@ export function RequirementList({ method, inventory, listedIds, onToggleListed }
         </View>
         {!owned && (
           <Pressable
-            onPress={() => onToggleListed(need)}
+            onPress={() => onToggleListed(buttonId)}
             accessibilityRole="button"
-            accessibilityLabel={`${needName}, ${listed ? t.detay.removeFromList : t.detay.addToList}`}
+            accessibilityLabel={`${nameOf(buttonId)}, ${listed ? t.detay.removeFromList : t.detay.addToList}`}
             android_ripple={{ color: c.track, borderless: true, radius: 22 }}
             style={({ pressed }) => [styles.listButton, pressed && styles.pressed]}
           >

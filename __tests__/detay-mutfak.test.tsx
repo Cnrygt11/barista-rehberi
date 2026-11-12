@@ -139,6 +139,19 @@ describe("tek tek listeye ekleme", () => {
     expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
   });
 
+  // Listede öğütülmüş kahve zaten varsa eksik karşılanmış sayılır; düğme onu çıkarır.
+  test("çekirdek var, değirmen yok, öğütülmüş kahve listede: satır listede görünür", async () => {
+    own("moka-pot", "kahve-cekirdegi", "sut", "sut-kopurtucu");
+    useUserStore.getState().addMissing(["filtre-kahve"]);
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
+
+    expect(screen.getByLabelText("Öğütülmüş kahve, 15 g, eksik, Eksik: Kahve değirmeni, listede")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Öğütülmüş kahve, listeden çıkar" }));
+    expect(listedIds()).toEqual([]);
+  });
+
   test("çekirdek var, değirmen yok: toplu ekleme değirmeni ekler", async () => {
     own("moka-pot", "kahve-cekirdegi", "sut", "sut-kopurtucu");
     await renderRouter("./app", { initialUrl: "/kahve/latte" });

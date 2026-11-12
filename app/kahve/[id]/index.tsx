@@ -7,7 +7,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getRecipe } from "@/content/recipes";
-import { bestMethod, missingFor } from "@/domain/availability";
+import { bestMethod, listedFor, missingEntries, missingFor } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useUserStore } from "@/store/userStore";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
@@ -45,7 +45,10 @@ export default function DetayScreen() {
   const { profile } = recipe;
   const missing = missingFor(method, inventory);
   const listedIds = shoppingList.items.map((i) => i.itemId);
-  const allListed = missing.every((itemId) => listedIds.includes(itemId));
+  // Her eksik, listede ya kendisiyle ya da alınması gereken öğeyle karşılanmışsa liste tamam.
+  const allListed = missingEntries(method, inventory).every(
+    (itemId) => listedFor(inventory, itemId, listedIds) !== undefined,
+  );
   const toggleListed = (itemId: string) =>
     listedIds.includes(itemId) ? removeFromList(itemId) : addMissing([itemId]);
 
