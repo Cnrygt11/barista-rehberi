@@ -3,7 +3,7 @@
 - **Tarih:** 2026-11-12
 - **Bağlı spec:** `specs/2026-11-12-asama-6-icerik-design.md` §5, ana spec §10.3
 - **Kullanım:** Aşağıdaki şablonda `{KAHVE}` ve `{SUNUM}` yerine tablodaki satır yazılır. Prompt İngilizcedir; görsel modelleri İngilizce fotoğraf diline daha iyi yanıt verir. Kare (1:1) oran seçilir, mümkünse en yüksek çözünürlük.
-- **Durum:** Taslak. İlk denemelerden (Latte, Türk Kahvesi) sonra onaylanır.
+- **Durum:** Onaylandı (2026-11-12). Deneme görsellerinde sabit kısım (masa, duvar, ışık, açı) iki görselde de tuttu. Türk Kahvesi sunumu birebir çıktı. Latte'de model fincan yerine cam kupa çizdi ve latte art koymadı; Latte satırı daha açık yazıldı.
 
 ## Şablon prompt
 
@@ -44,7 +44,7 @@ Porsiyon ve katmanlar `tarif-kaynaklari.md`'deki seçilen değerlerle tutarlıd�
 | `lungo` | a lungo | in a slightly larger white porcelain espresso cup with saucer, nearly full, a thinner and lighter golden crema |
 | `americano` | an americano | in a white ceramic mug of about 250 ml, dark brown coffee filled close to the rim with a thin layer of light crema on top |
 | `turk-kahvesi` | a Turkish coffee | in a small traditional Turkish coffee cup with a patterned saucer, a thick, velvety, tan-colored foam covering the entire surface, a small glass of water beside it |
-| `latte` | a caffè latte | in a wide white ceramic cup of about 280 ml with saucer, filled to the rim, smooth thin microfoam with a simple heart-shaped latte art |
+| `latte` | a caffè latte | served in a wide, opaque white porcelain cup (not glass) of about 280 ml on a matching white saucer, filled to the rim, the surface showing smooth glossy microfoam with a clear heart-shaped latte art pattern |
 | `cappuccino` | a cappuccino | in a white ceramic cup of about 180 ml with saucer, a tall, thick, dome of airy white milk foam rising slightly above the rim, a light dusting of cocoa |
 | `flat-white` | a flat white | in a white ceramic cup of about 160 ml with saucer, a very thin glossy microfoam layer with a small tulip latte art, rich caramel-brown color |
 | `cortado` | a cortado | in a small clear glass tumbler of about 120 ml, two visible layers: dark espresso at the bottom and warm milk above, almost no foam |
