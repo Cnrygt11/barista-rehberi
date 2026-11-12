@@ -1,8 +1,10 @@
+import * as Crypto from "expo-crypto";
 import kv from "expo-sqlite/kv-store";
 import { create } from "zustand";
 
 import * as shopping from "../domain/shopping";
 import {
+  type Completion,
   EMPTY_USER_STATE,
   parseStoredUserState,
   serializeUserState,
@@ -18,10 +20,12 @@ export type UserStore = UserState & {
   toggleChecked(itemId: string): void;
   moveToInventory(itemId: string): void;
   clearChecked(): void;
+  /** "Yaptım!" kaydı ekler ve eklenen kaydı döner. */
+  complete(recipeId: string, methodId: string): Completion;
 };
 
 // Mantık src/domain/shopping.ts'de; depo yalnızca çağırır ve sonucu yazar.
-export const useUserStore = create<UserStore>()((set) => ({
+export const useUserStore = create<UserStore>()((set, get) => ({
   ...EMPTY_USER_STATE,
   toggleInventory: (itemId) =>
     set((s) => ({ inventory: shopping.toggleInventory(s.inventory, itemId, Date.now()) })),
@@ -35,6 +39,11 @@ export const useUserStore = create<UserStore>()((set) => ({
     set((s) => shopping.moveToInventory(s.inventory, s.shoppingList, itemId, Date.now())),
   clearChecked: () =>
     set((s) => ({ shoppingList: shopping.clearChecked(s.shoppingList, Date.now()) })),
+  complete: (recipeId, methodId) => {
+    const record: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
+    set({ completions: [...get().completions, record] });
+    return record;
+  },
 }));
 
 let hydrating = false;
@@ -63,7 +72,13 @@ hydrateUserStore();
 
 useUserStore.subscribe((state, prev) => {
   if (hydrating) return;
-  if (state.inventory === prev.inventory && state.shoppingList === prev.shoppingList) return;
+  if (
+    state.inventory === prev.inventory &&
+    state.shoppingList === prev.shoppingList &&
+    state.completions === prev.completions
+  ) {
+    return;
+  }
   try {
     kv.setItemSync(KEY, serializeUserState(state));
   } catch {

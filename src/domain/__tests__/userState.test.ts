@@ -9,6 +9,10 @@ const VALID: UserState = {
     ],
     updatedAt: 7,
   },
+  completions: [
+    { id: "a", recipeId: "french-press", methodId: "press", at: 10 },
+    { id: "b", recipeId: "latte", methodId: "makine", at: 20 },
+  ],
 };
 
 const raw = (value: unknown) => JSON.stringify(value);
@@ -18,7 +22,7 @@ describe("parseStoredUserState", () => {
     ["kayıt yok", null],
     ["bozuk JSON", "{"],
     ["dizi", "[]"],
-    ["başka sürüm", raw({ v: 2, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
+    ["başka sürüm", raw({ v: 3, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
     ["ids dizi değil", raw({ v: 1, inventory: { ids: "sut", updatedAt: 1 }, shoppingList: VALID.shoppingList })],
   ])("%s: boş durum", (_name, value) => {
     expect(parseStoredUserState(value)).toEqual(EMPTY_USER_STATE);
@@ -81,5 +85,67 @@ describe("parseStoredUserState", () => {
     );
     expect(state.inventory.updatedAt).toBe(0);
     expect(state.shoppingList.updatedAt).toBe(0);
+  });
+});
+
+describe("v2 tamamlanma kayıtları", () => {
+  const C = (id: string, recipeId: string, methodId: string, at: unknown) => ({ id, recipeId, methodId, at });
+
+  test("v1 kayıt: envanter ve liste korunur, completions boş", () => {
+    const state = parseStoredUserState(
+      raw({
+        v: 1,
+        inventory: { ids: ["sut"], updatedAt: 3 },
+        shoppingList: { items: [{ itemId: "buz", checked: false }], updatedAt: 4 },
+      }),
+    );
+    expect(state).toEqual({
+      inventory: { ids: ["sut"], updatedAt: 3 },
+      shoppingList: { items: [{ itemId: "buz", checked: false }], updatedAt: 4 },
+      completions: [],
+    });
+  });
+
+  test("v2 completions dizi değilse boş, envanter korunur", () => {
+    const state = parseStoredUserState(
+      raw({ v: 2, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: "x" }),
+    );
+    expect(state.inventory).toEqual(VALID.inventory);
+    expect(state.shoppingList).toEqual(VALID.shoppingList);
+    expect(state.completions).toEqual([]);
+  });
+
+  test("geçersiz tamamlanma satırları atılır", () => {
+    const state = parseStoredUserState(
+      raw({
+        v: 2,
+        inventory: VALID.inventory,
+        shoppingList: VALID.shoppingList,
+        completions: [
+          "x",
+          null,
+          C("", "latte", "makine", 1),
+          C("k1", "yok", "makine", 2),
+          C("k2", "latte", "yok", 3),
+          C("k3", "latte", "makine", "x"),
+          C("k4", "latte", "makine", 4),
+          C("k4", "espresso", "makine", 5),
+          C("k5", "espresso", "makine", 6),
+        ],
+      }),
+    );
+    expect(state.completions).toEqual([C("k4", "latte", "makine", 4), C("k5", "espresso", "makine", 6)]);
+  });
+
+  test("completions at'e göre kararlı sıralanır", () => {
+    const state = parseStoredUserState(
+      raw({
+        v: 2,
+        inventory: VALID.inventory,
+        shoppingList: VALID.shoppingList,
+        completions: [C("b", "latte", "makine", 5), C("c", "latte", "makine", 2), C("d", "latte", "makine", 2)],
+      }),
+    );
+    expect(state.completions.map((c) => c.id)).toEqual(["c", "d", "b"]);
   });
 });
