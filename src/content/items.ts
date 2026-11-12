@@ -50,8 +50,10 @@ export const ITEMS: readonly Item[] = [
   { ...eq("bardak", L("Bardak", "Glass"), L("Aksesuarlar", "Accessories")), basic: true },
 ];
 
+const BY_ID: ReadonlyMap<string, Item> = new Map(ITEMS.map((item) => [item.id, item]));
+
 export function getItem(id: string): Item | undefined {
-  return ITEMS.find((item) => item.id === id);
+  return BY_ID.get(id);
 }
 
 /**

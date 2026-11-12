@@ -2,7 +2,8 @@
 jest.unmock("../recipes");
 jest.unmock("../path");
 
-import { inventorySections, isBasic, ITEMS } from "../items";
+import { getItem, inventorySections, isBasic, ITEMS } from "../items";
+import type { Item, Recipe } from "../types";
 import { BARISTA_PATH } from "../path";
 import { getRecipe, RECIPES } from "../recipes";
 import { BADGES } from "../badges";
@@ -35,6 +36,20 @@ test("Barista Yolu spec §4'teki 18 kahve, bu sırayla", () =>
 test("getRecipe", () => {
   expect(getRecipe("latte")?.name).toEqual({ tr: "Latte", en: "Latte" });
   expect(getRecipe("yok")).toBeUndefined();
+});
+
+// B1: aramalar sözlükten (Map) yapılır; her çağrıda dizi taranmaz.
+test("getRecipe ve getItem her öğeyi kendi nesnesiyle, diziyi taramadan bulur", () => {
+  const findRecipe = jest.spyOn(RECIPES as Recipe[], "find");
+  const findItem = jest.spyOn(ITEMS as Item[], "find");
+  for (const r of RECIPES) expect(getRecipe(r.id)).toBe(r);
+  for (const i of ITEMS) expect(getItem(i.id)).toBe(i);
+  expect(getRecipe("constructor")).toBeUndefined();
+  expect(getItem("constructor")).toBeUndefined();
+  expect(findRecipe).not.toHaveBeenCalled();
+  expect(findItem).not.toHaveBeenCalled();
+  findRecipe.mockRestore();
+  findItem.mockRestore();
 });
 
 test("latte iki yöntemli", () =>

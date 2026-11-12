@@ -66,6 +66,8 @@ export const RECIPES: readonly Recipe[] = [
   mokaPot,
 ];
 
+const BY_ID: ReadonlyMap<string, Recipe> = new Map(RECIPES.map((recipe) => [recipe.id, recipe]));
+
 export function getRecipe(id: string): Recipe | undefined {
-  return RECIPES.find((recipe) => recipe.id === id);
+  return BY_ID.get(id);
 }
