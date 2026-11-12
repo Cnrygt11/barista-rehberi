@@ -100,6 +100,7 @@ type ShoppingList = { items: { itemId: string; checked: boolean }[]; updatedAt: 
 
 toggleInventory(inv, itemId, now): Inventory
 addMissing(list, itemIds, now): ShoppingList
+removeFromList(list, itemId, now): ShoppingList
 toggleChecked(list, itemId, now): ShoppingList
 clearChecked(list, now): ShoppingList
 moveToInventory(inv, list, itemId, now): { inventory: Inventory; shoppingList: ShoppingList }
@@ -112,7 +113,7 @@ moveToInventory(inv, list, itemId, now): { inventory: Inventory; shoppingList: S
 ## 5. Depo ve kalıcılık (`src/store/userStore.ts`)
 
 - **Bağımlılık:** `zustand`, `npx expo install zustand` ile kurulur. Saf JavaScript olduğu için Expo Go'da çalışır.
-- **Depo içeriği:** `inventory`, `shoppingList` ve beş işlem: `toggleInventory`, `addMissing`, `toggleChecked`, `moveToInventory`, `clearChecked`. Her işlem §4.2'deki saf fonksiyonu `Date.now()` ile çağırır ve sonucu depoya yazar. Deponun kendi mantığı yoktur.
+- **Depo içeriği:** `inventory`, `shoppingList` ve altı işlem: `toggleInventory`, `addMissing`, `removeFromList`, `toggleChecked`, `moveToInventory`, `clearChecked`. Her işlem §4.2'deki saf fonksiyonu `Date.now()` ile çağırır ve sonucu depoya yazar. Deponun kendi mantığı yoktur.
 - **Kayıt anahtarı ve biçimi:** Anahtar `"user-state"`, içerik `{ v: 1, inventory, shoppingList }` biçiminde bir JSON.
 - **Okuma:**
   - Depo oluşturulurken `kv.getItemSync` ile bir kez okunur. Böylece ilk karede doğru veri görünür.
@@ -214,6 +215,7 @@ Bugün ne içelim?
 - **Ekran okuyucu etiketi:** Mevcut etikete "mutfağında var" ya da "eksik" eklenir. Örnekler:
   - `Süt, 200 ml, mutfağında var`
   - `Şeker, isteğe göre, isteğe bağlı, eksik`
+- **Tek tek listeye ekleme (kullanıcı isteği, 2026-11-12):** Mutfakta olmayan her satırın (isteğe bağlılar dahil) sağında 44 dp'lik bir sepet düğmesi bulunur. Öğe listede değilse `basket-outline` (`textMuted`) görünür ve dokununca o öğe listeye eklenir (`addMissing([id])`). Listedeyse `basket` (`selected`) görünür ve dokununca listeden çıkar (`removeFromList`). Satırın ekran okuyucu etiketinin sonuna "listede" eklenir; düğmenin etiketi "<Ad>, listeye ekle" ya da "<Ad>, listeden çıkar" olur. Mutfakta olan öğede düğme yoktur.
 - **Alışveriş butonu:** "Yapmaya başla" butonunun üstünde, ikincil bir `Button`. Seçili yöntemin `missingFor` sonucuna göre davranır:
   - Eksik yoksa buton gösterilmez.
   - En az bir eksik listede değilse buton "Eksikleri listeye ekle" yazar ve `addMissing` çağırır.

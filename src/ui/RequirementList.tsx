@@ -61,9 +61,7 @@ export function RequirementList({ method, inventory, listedIds, onToggleListed }
             onPress={() => onToggleListed(itemId)}
             accessibilityRole="button"
             accessibilityLabel={`${name}, ${listed ? t.detay.removeFromList : t.detay.addToList}`}
-            accessibilityState={{ selected: listed }}
             android_ripple={{ color: c.track, borderless: true, radius: 22 }}
-            hitSlop={4}
             style={({ pressed }) => [styles.listButton, pressed && styles.pressed]}
           >
             <Ionicons
@@ -116,7 +114,6 @@ const useStyles = makeStyles(({ c, type }) => ({
   listButton: {
     width: 44,
     height: 44,
-    marginRight: -spacing.sm,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 22,

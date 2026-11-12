@@ -14,6 +14,9 @@
 5. **"Alışveriş listesini aç" butonu `router.dismissTo` kullanıyor.** Önceki `router.push` gezinme yığınına ikinci bir sekme yapısı ekliyordu: yeni bir Keşfet açılıyor, geri tuşu Detay'a dönüyor, buton tekrar kullanıldıkça yığın büyüyordu. Yeni davranışta Detay kapanır ve asıl sekmelerde Mutfağım'ın Alışveriş görünümü açılır. Bunun sonucu olarak Mutfağım'dan geri tuşu Detay'a dönmüyor.
 6. **İngilizcede yapılabilir kahve sayısı 1 iken metin tekil.** Bunun için `makeableOne` ve `makeableA11yOne` anahtarları eklendi.
 7. **Görev 7'ye ayrı değerlendirici gönderilmedi.** Aşama sonu incelemesinden bu göreve ağırlık vermesi istendi. 5 numaralı karardaki yığın hatası tam bu boşluktan sızdı. **Ders:** Gezinme davranışı olan görevlerde ya ayrı bir inceleme yapılmalı ya da gezinme yığınının durumunu doğrulayan bir test yazılmalı.
+8. **Detay'da tek tek listeye ekleme (kullanıcı isteği, telefonda doğrulamadan sonra).** Mutfakta olmayan her satırın sağında bir sepet düğmesi var: boş sepet ekler, dolu sepet (listede) çıkarır. Ekran okuyucu listedeki öğeyi "listede" diye okuyor. Bilinçli davranışlar:
+   - Mutfağım'da alındı diye işaretlenmiş ama envantere aktarılmamış bir öğe Detay'da da "listede" görünür. Sepete dokunmak öğeyi listeden siler.
+   - Hem mutfakta hem listede olan bir öğe (listeye eklendikten sonra Envanter'den işaretlenmiş) Detay'da düğme göstermez. Listeden yalnızca Mutfağım'dan temizlenebilir.
 
 ## Ortamla ilgili bulgular
 
@@ -38,4 +41,5 @@
   - Filtre seçildikten sonra "Bir eksikle" şeridinin görünmeye devam ettiği doğrulanmıyor.
   - İngilizce "Missing: Milk" metni doğrulanmıyor.
   - Detay'daki satır göstergesi testi yalnızca ekran okuyucu etiketine bakıyor, ✓ simgesine bakmıyor.
+- **Tek tek ekleme testleri:** Toplu butonun ara durumu (bazı eksikler eklenmişken) ve bir öğe çıkarılınca geri dönmesi, sepet simgesinin dolu/boş değişimi, İngilizce düğme etiketleri ve "hem mutfakta hem listede" durumu doğrulanmıyor. Sepet düğmesinin dokunma alanı telefonda denenmeli.
 - **İçerik (Aşama 6):** Espresso ve French Press çekirdek ile değirmeni zorunlu tutuyor. Elinde yalnızca öğütülmüş kahve olan kullanıcı bu iki tarifi "2 eksik" olarak görür.
