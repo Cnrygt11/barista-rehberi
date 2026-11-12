@@ -127,12 +127,25 @@ const GROUPS: Record<string, Record<string, string[]>> = {
     "espresso-con-panna": ["makine", "moka"],
     dalgona: ["mikser"],
   },
+  soguk: {
+    "iced-americano": ["makine", "moka"],
+    "iced-latte": ["makine", "moka"],
+    "iced-mocha": ["makine", "moka"],
+    "cold-brew": ["soguk-demleme"],
+    frappe: ["mikser"],
+    "espresso-tonic": ["makine", "moka"],
+  },
 };
 
-test("Dalgona hazır kahve ister (öğütülmüş kahveyle olmaz)", () => {
-  const ids = getRecipe("dalgona")?.methods[0].ingredients.map((i) => i.itemId);
+test.each(["dalgona", "frappe"])("%s hazır kahve ister (öğütülmüş kahveyle olmaz)", (id) => {
+  const ids = getRecipe(id)?.methods[0].ingredients.map((i) => i.itemId);
   expect(ids).toContain("hazir-kahve");
   expect(ids).not.toContain("filtre-kahve");
+});
+
+test("saatlik bekleme sayaca konmaz (sayaç dakika:saniye gösterir, Adım Modu ekranı açık tutar)", () => {
+  const long = allSteps().filter(({ step }) => (step.timerSec ?? 0) > 60 * 60).map(({ where }) => where);
+  expect(long).toEqual([]);
 });
 
 test("süt köpürtücü: makine yönteminde zorunlu, moka yönteminde isteğe bağlı (spec §2)", () => {
