@@ -62,7 +62,7 @@ export function formatClock(ms: number): string {
 
 /**
  * Hapta gösterilecek, görünen sayfa dışındaki zamanlayıcı.
- * Yeni biten (3 sn içinde) önce gelir; yoksa çalışanlardan bitişi en yakın olan.
+ * Yeni biten (3 sn içinde; birden çoksa en son biten) önce gelir; yoksa çalışanlardan bitişi en yakın olan.
  */
 export function earliestOtherTimer(
   timers: Record<number, TimerState>,
@@ -71,6 +71,7 @@ export function earliestOtherTimer(
   doneAt: Record<number, number>,
 ): { index: number; remainingMs: number; done: boolean } | null {
   let finished: { index: number; remainingMs: number; done: boolean } | null = null;
+  let finishedAt = -Infinity;
   let running: { index: number; remainingMs: number; done: boolean } | null = null;
   for (const key of Object.keys(timers)) {
     const index = Number(key);
@@ -78,8 +79,9 @@ export function earliestOtherTimer(
     const s = timers[index];
     if (s.status === "done") {
       const at = doneAt[index];
-      if (at !== undefined && now - at <= DONE_CHIP_MS && !finished) {
+      if (at !== undefined && now - at <= DONE_CHIP_MS && at > finishedAt) {
         finished = { index, remainingMs: 0, done: true };
+        finishedAt = at;
       }
     } else if (s.status === "running") {
       const rem = remainingMs(s, now);
