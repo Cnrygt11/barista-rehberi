@@ -3,6 +3,7 @@ import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import type { Completion } from "@/domain/userState";
 import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+import { played } from "@/test-utils/played";
 
 const c = (recipeId: string, methodId: string, at: number): Completion => ({
   id: `${recipeId}-${at}`,
@@ -31,7 +32,7 @@ test("boş durum: LV 1, çağrı Yol'a götürür", async () => {
 });
 
 test("kayıtlardan level, XP ve rozetler", async () => {
-  useUserStore.setState({ completions: [c("french-press", "press", 1), c("latte", "makine", 2)] });
+  useUserStore.setState({ completions: played([c("french-press", "press", 1), c("latte", "makine", 2)]) });
   await open();
   expect(screen.getByText("LV 2")).toBeTruthy();
   expect(screen.getByText("105 / 300 XP")).toBeTruthy();

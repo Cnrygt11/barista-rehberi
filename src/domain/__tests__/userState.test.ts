@@ -22,7 +22,7 @@ describe("parseStoredUserState", () => {
     ["kayıt yok", null],
     ["bozuk JSON", "{"],
     ["dizi", "[]"],
-    ["başka sürüm", raw({ v: 3, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
+    ["başka sürüm", raw({ v: 4, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
   ])("%s: boş durum", (_name, value) => {
     expect(parseStoredUserState(value)).toEqual(EMPTY_USER_STATE);
   });
@@ -188,5 +188,49 @@ describe("v2 tamamlanma kayıtları", () => {
       }),
     );
     expect(state.completions.map((c) => c.id)).toEqual(["c", "d", "b"]);
+  });
+});
+
+// A grubu: Yol bonusu ve kazanılan rozetler kayıt anında kayda dondurulur (v3).
+describe("v3 dondurulmuş kazanımlar", () => {
+  const STAMPED: UserState = {
+    ...VALID,
+    completions: [
+      { id: "a", recipeId: "french-press", methodId: "press", at: 10, bonus: true, badges: ["ilk-fincan", "demleme-kasifi"] },
+      { id: "b", recipeId: "latte", methodId: "makine", at: 20 },
+    ],
+  };
+
+  test("v3 olarak yazılır, bonus ve rozetlerle gidiş-dönüş kayıpsız", () => {
+    const text = serializeUserState(STAMPED);
+    expect(JSON.parse(text).v).toBe(3);
+    expect(parseStoredUserState(text)).toEqual(STAMPED);
+  });
+
+  // Eski biçimdeki kayıt (Aşama 4 v2, dondurulmuş alan yok) çökmeden ve kayıpsız okunur.
+  test("v2 kayıt okunur: envanter, liste ve kayıtlar korunur", () => {
+    const v2 = raw({ v: 2, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: VALID.completions });
+    expect(parseStoredUserState(v2)).toEqual(VALID);
+  });
+
+  test("bozuk bonus ya da rozet alanı satırı atmaz, yalnızca alan düşer", () => {
+    const row = { id: "k", recipeId: "latte", methodId: "makine", at: 1 };
+    const state = parseStoredUserState(
+      raw({
+        v: 3,
+        inventory: VALID.inventory,
+        shoppingList: VALID.shoppingList,
+        completions: [
+          { ...row, id: "k1", bonus: "evet", badges: "ilk-fincan" },
+          { ...row, id: "k2", bonus: false, badges: [] },
+          { ...row, id: "k3", badges: ["kasif", 3, "", "kasif", "gezgin"] },
+        ],
+      }),
+    );
+    expect(state.completions).toEqual([
+      { ...row, id: "k1" },
+      { ...row, id: "k2" },
+      { ...row, id: "k3", badges: ["kasif", "gezgin"] },
+    ]);
   });
 });

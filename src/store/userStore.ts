@@ -3,6 +3,7 @@ import kv from "expo-sqlite/kv-store";
 import { create } from "zustand";
 
 import { mergeUserStates } from "../domain/merge";
+import { stampCompletion } from "../domain/progress";
 import * as shopping from "../domain/shopping";
 import {
   type Completion,
@@ -41,8 +42,11 @@ export const useUserStore = create<UserStore>()((set, get) => ({
   clearChecked: () =>
     set((s) => ({ shoppingList: shopping.clearChecked(s.shoppingList, Date.now()) })),
   complete: (recipeId, methodId) => {
-    const record: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
-    set({ completions: [...get().completions, record] });
+    const before = get().completions;
+    // Yol bonusu ve yeni rozetler kayıt anında kayda dondurulur (katalog büyüse de kaybolmaz).
+    const draft: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
+    const record = stampCompletion(before, draft);
+    set({ completions: [...before, record] });
     return record;
   },
 }));

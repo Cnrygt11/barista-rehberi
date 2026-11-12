@@ -1,11 +1,13 @@
 import type { Completion } from "../userState";
 import { levelFor, replay } from "../progression";
+import { played } from "../../test-utils/played";
 
 const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
 
+// Kayıtlar uygulamadaki gibi damgalanır (played): Yol bonusu kayıt anında dondurulur.
 describe("replay", () => {
   test("ilk French Press sıradaki: 45, bonus", () => {
-    const r = replay([c("french-press", 1)]);
+    const r = replay(played([c("french-press", 1)]));
     expect(r.totalXp).toBe(45);
     expect(r.entries).toEqual([{ id: "french-press-1", xp: 45, bonus: true }]);
   });
@@ -26,14 +28,15 @@ describe("replay", () => {
   });
 
   test("bonus yalnızca sıradakine", () => {
-    const r = replay([c("french-press", 1), c("espresso", 2), c("latte", 3)]);
+    const r = replay(played([c("french-press", 1), c("espresso", 2), c("latte", 3)]));
     expect(r.entries.map((e) => e.xp)).toEqual([45, 90, 90]);
     expect(r.totalXp).toBe(225);
   });
 
   test("sırasız girdi aynı sonucu verir", () => {
-    const ordered = replay([c("french-press", 1), c("espresso", 2), c("latte", 3)]);
-    const reversed = replay([c("latte", 3), c("espresso", 2), c("french-press", 1)]);
+    const stamped = played([c("french-press", 1), c("espresso", 2), c("latte", 3)]);
+    const ordered = replay(stamped);
+    const reversed = replay([...stamped].reverse());
     expect(reversed).toEqual(ordered);
   });
 
@@ -44,7 +47,7 @@ describe("replay", () => {
   });
 
   test("katalogda olmayan tarif 0 XP, sıradakini etkilemez", () => {
-    const r = replay([c("yok", 1), c("french-press", 2)]);
+    const r = replay(played([c("yok", 1), c("french-press", 2)]));
     expect(r.entries.map((e) => e.xp)).toEqual([0, 45]);
   });
 

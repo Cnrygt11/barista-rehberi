@@ -5,6 +5,7 @@ import { celebrate } from "@/feedback/celebrate";
 import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 import { setReducedMotion } from "@/test-utils/motionMocks";
+import { played } from "@/test-utils/played";
 
 jest.mock("@/feedback/celebrate", () => ({ celebrate: jest.fn(() => Promise.resolve()) }));
 jest.mock("@/feedback/alert", () => ({ alertTimerDone: jest.fn(() => Promise.resolve()) }));
@@ -48,7 +49,7 @@ test("Yaptım kayıt ekler ve kazanımı gösterir", async () => {
 });
 
 test("level atlama ve yeni rozetler", async () => {
-  useUserStore.setState({ completions: [c("french-press", "press", 1)] });
+  useUserStore.setState({ completions: played([c("french-press", "press", 1)]) }); // Yol bonusu kayıtta
   await toLastStep();
   await done();
   expect(screen.getByText("+60 XP")).toBeTruthy();

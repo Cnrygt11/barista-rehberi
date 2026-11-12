@@ -25,7 +25,14 @@ test("açılışta kayıt okunur", () => {
 
 test("complete kaydı ekler, döner ve kaydeder", () => {
   const record = useUserStore.getState().complete("latte", "makine");
-  expect(record).toEqual({ id: expect.stringMatching(/^uuid-/), recipeId: "latte", methodId: "makine", at: expect.any(Number) });
+  // Yeni rozetler kayıt anında kayda dondurulur (latte Yol'da sıradaki değil: bonus yok).
+  expect(record).toEqual({
+    id: expect.stringMatching(/^uuid-/),
+    recipeId: "latte",
+    methodId: "makine",
+    at: expect.any(Number),
+    badges: ["ilk-fincan", "sutlu-severler"],
+  });
   expect(useUserStore.getState().completions).toEqual([record]);
   expect(stored().completions).toEqual([record]);
 });

@@ -5,6 +5,7 @@ import { gains } from "@/domain/gains";
 import type { Completion } from "@/domain/userState";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+import { played } from "@/test-utils/played";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 
 import { XpBar } from "../XpBar";
@@ -47,7 +48,7 @@ test("tam eşiğe level atlama: önce eski level dolu, sonra yeni level", async 
 });
 
 test("eşiği aşan level atlama da iki aşamalı", async () => {
-  const before = [c("french-press", 1)];
+  const before = played([c("french-press", 1)]); // Yol bonusu kayıtta (45 XP)
   const g = gains(before, [...before, c("latte", 2)]);
   await render(<XpGain gains={g} reduceMotion={false} />, { wrapper: Providers });
   expect(lastBar()).toEqual({ xp: 100, level: 1 });
@@ -58,7 +59,7 @@ test("eşiği aşan level atlama da iki aşamalı", async () => {
 });
 
 test("animasyonlar kapalıyken ilk çizimden itibaren yeni level", async () => {
-  const before = [c("french-press", 1)];
+  const before = played([c("french-press", 1)]); // Yol bonusu kayıtta (45 XP)
   const g = gains(before, [...before, c("latte", 2)]);
   await render(<XpGain gains={g} reduceMotion />, { wrapper: Providers });
   const levels = barMock.mock.calls.map(([props]) => props.level.level);

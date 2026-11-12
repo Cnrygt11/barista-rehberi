@@ -1,8 +1,6 @@
-import { BARISTA_PATH } from "../content/path";
 import { getRecipe } from "../content/recipes";
 import { TITLES } from "../content/titles";
 import type { LocalizedText } from "../i18n/lang";
-import { nextOnPath } from "./path";
 import { type Completion, compareCompletions } from "./userState";
 
 export type XpEntry = { id: string; xp: number; bonus: boolean };
@@ -17,10 +15,12 @@ const PATH_BONUS = 1.5;
 /** Kayıtları `at`, eşitse `id` sırasıyla dizer; girdi sırası sonucu etkilemez. */
 export const byTime = (completions: readonly Completion[]) => [...completions].sort(compareCompletions);
 
-/** Kayıtları zaman sırasıyla yeniden oynatarak XP hesaplar (ana spec §7.1). */
-export function replay(completions: readonly Completion[], path: readonly string[] = BARISTA_PATH): Replay {
+/**
+ * Kayıtları zaman sırasıyla yeniden oynatarak XP hesaplar (ana spec §7.1). Yol bonusu Yol'dan
+ * değil, kayıt anında dondurulan `bonus` alanından okunur; yalnızca tarifin ilk yapışında geçerlidir.
+ */
+export function replay(completions: readonly Completion[]): Replay {
   const counts: Record<string, number> = {};
-  const seen: Completion[] = [];
   const entries: XpEntry[] = [];
   let totalXp = 0;
   for (const completion of byTime(completions)) {
@@ -31,14 +31,13 @@ export function replay(completions: readonly Completion[], path: readonly string
     if (recipe) {
       if (count === 0) {
         xp = recipe.difficulty * FIRST_XP;
-        bonus = nextOnPath(seen, path) === recipe.id;
+        bonus = completion.bonus === true;
         if (bonus) xp *= PATH_BONUS;
       } else if (count <= MAX_REPEATS) {
         xp = recipe.difficulty * REPEAT_XP;
       }
     }
     counts[completion.recipeId] = count + 1;
-    seen.push(completion);
     entries.push({ id: completion.id, xp, bonus });
     totalXp += xp;
   }
