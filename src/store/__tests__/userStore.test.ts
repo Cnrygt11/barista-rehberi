@@ -1,7 +1,8 @@
 import kv from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 
-import { parseStoredUserState, serializeUserState } from "@/domain/userState";
+import { serializeUserState } from "@/domain/userState";
+import { parseStoredUserState } from "@/test-utils/storedState";
 import { getStoredValue, setKvReadThrows, setKvWriteThrows, setStoredValue } from "@/test-utils/i18nMocks";
 
 import { flushUserStore, hydrateUserStore, useUserStore, WRITE_DELAY_MS } from "../userStore";

@@ -1,4 +1,11 @@
-import { EMPTY_USER_STATE, parseStoredUserState, serializeUserState, type UserState } from "../userState";
+import { parseStoredUserState } from "../../test-utils/storedState";
+import { EMPTY_USER_STATE, readStoredUserState, serializeUserState, type UserState } from "../userState";
+
+test("tanınmayan kayıt null döner (depo ezmeden önce yedekler)", () => {
+  expect(readStoredUserState("{")).toBeNull();
+  expect(readStoredUserState(JSON.stringify({ v: 4 }))).toBeNull();
+  expect(readStoredUserState("[]")).toBeNull();
+});
 
 const VALID: UserState = {
   inventory: { ids: ["sut", "v60"], updatedAt: 5 },

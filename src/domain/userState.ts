@@ -26,7 +26,9 @@ export const EMPTY_USER_STATE: UserState = {
   completions: [],
 };
 
-// v3: tamamlanma kayıtlarında dondurulmuş `bonus` ve `badges`. v2 kayıtlar aynı kurallarla okunur.
+// v3: tamamlanma kayıtlarında dondurulmuş `bonus` ve `badges`. v2 kayıtlar çökmeden ve kayıpsız
+// okunur, ama dondurulmuş alanları yoktur: Yol bonusları ve kataloğa bağlı rozetleri geriye dönük
+// hesaplanmaz (Aşama 4 kayıtları test verisiydi; kullanıcı kararı).
 const VERSION = 3;
 
 export function serializeUserState(state: UserState): string {
@@ -104,17 +106,10 @@ function parseShoppingList(value: unknown): ShoppingList {
 }
 
 /**
- * kv-store'daki kaydı okur. Tanınmayan biçimde boş durum döner. Bölümler ayrı ayrı okunur:
+ * kv-store'daki kaydı okur. Tanınmayan biçimde (bozuk JSON, nesne değil, bilinmeyen sürüm) null
+ * döner: çağıran ezmeden önce ham metni saklar (depo yedekler). Bölümler ayrı ayrı okunur:
  * biri bozuksa yalnızca o bölüm boş olur, diğerleri (özellikle tamamlanma geçmişi) korunur.
  * v1 kayıtta tamamlanma yoktur. Geçersiz ya da tekrar eden satırlar atılır.
- */
-export function parseStoredUserState(raw: string | null): UserState {
-  return raw === null ? EMPTY_USER_STATE : readStoredUserState(raw) ?? EMPTY_USER_STATE;
-}
-
-/**
- * Kayıtlı metni okur. Tanınmayan biçimde (bozuk JSON, nesne değil, bilinmeyen sürüm) null döner:
- * çağıran ezmeden önce ham metni saklayabilir.
  */
 export function readStoredUserState(raw: string): UserState | null {
   let data: unknown;

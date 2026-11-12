@@ -1,4 +1,3 @@
-import { BARISTA_PATH } from "../content/path";
 import { getRecipe } from "../content/recipes";
 import { type BadgeStatus, earnedBadges, earnedOf } from "./badges";
 import { nextOnPath, pathProgress } from "./path";
@@ -45,20 +44,14 @@ export function progressOf(completions: readonly Completion[]): Progress {
  * Yeni kaydı, kayıt anındaki katalog ve Yol'la kazanımlarını dondurarak döner:
  * - `bonus`: tarifin ilk yapışı ve Yol'da sıradaki kahve,
  * - `badges`: bu kayıtla ilk kez kazanılan rozetler.
- * Alanlar yalnızca doluysa yazılır.
+ * Alanlar yalnızca doluysa yazılır. Önceki durum ortak hesaptan (ekranlar zaten hesapladı) gelir.
  */
-export function stampCompletion(
-  before: readonly Completion[],
-  draft: Completion,
-  path: readonly string[] = BARISTA_PATH,
-): Completion {
+export function stampCompletion(before: readonly Completion[], draft: Completion): Completion {
   if (getRecipe(draft.recipeId) === undefined) return draft;
-  const first = !before.some((c) => c.recipeId === draft.recipeId);
-  const bonus = first && nextOnPath(before, path) === draft.recipeId;
-  // Varsayılan Yol'da önceki durum ortak hesaptan (ekranlar zaten hesapladı) gelir.
-  const beforeBadges = path === BARISTA_PATH ? progressOf(before).badges : earnedBadges(before, path);
-  const had = new Set(earnedOf(beforeBadges).map((b) => b.id));
-  const fresh = earnedOf(earnedBadges([...before, draft], path))
+  const prior = progressOf(before);
+  const bonus = !prior.doneIds.has(draft.recipeId) && prior.next === draft.recipeId;
+  const had = new Set(earnedOf(prior.badges).map((b) => b.id));
+  const fresh = earnedOf(earnedBadges([...before, draft]))
     .map((b) => b.id)
     .filter((id) => !had.has(id));
   return {
