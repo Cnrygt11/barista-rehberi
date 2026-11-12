@@ -9,11 +9,10 @@ import { format } from "@/strings/format";
 import { makeStyles } from "@/theme/ThemeProvider";
 import { BadgeCard } from "@/ui/BadgeCard";
 import { spacing } from "@/ui/theme";
-import { XpBar } from "@/ui/XpBar";
+import { XP_BAR_MS, XpBar } from "@/ui/XpBar";
 
 const COUNT_MS = 800;
 const COUNT_STEPS = 30;
-const BAR_MS = 600; // XpBar'ın dolma süresi
 const REVEAL_MS = 900;
 const BADGE_GAP_MS = 150;
 
@@ -53,7 +52,7 @@ export function XpGain({ gains, reduceMotion }: Props) {
       return;
     }
     setBar({ xp: levelFor(fromXp).ceil, phase: "old" });
-    const id = setTimeout(() => setBar({ xp: toXp, phase: "new" }), BAR_MS);
+    const id = setTimeout(() => setBar({ xp: toXp, phase: "new" }), XP_BAR_MS);
     return () => clearTimeout(id);
   }, [fromXp, toXp, levelUp, reduceMotion]);
 

@@ -19,11 +19,24 @@ export function RecipeCard({ recipe, onPress, done }: Props) {
   const { c } = useTheme();
   const styles = useStyles();
   const { profile } = recipe;
+  // Ekran okuyucu etiketi açıkça kurulur: yapılmış kartta da ayrıntılar okunur, "yapıldı" sona eklenir.
+  const meter = (label: string, value: number) => `${label}: ${value}/3`;
+  const label = [
+    loc(recipe.name),
+    t.difficulty[recipe.difficulty],
+    `${recipe.servingMl} ml`,
+    meter(t.profile.strength, profile.strength),
+    meter(t.profile.sweetness, profile.sweetness),
+    meter(t.profile.milkiness, profile.milkiness),
+    done && t.kesfet.done,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={done ? `${loc(recipe.name)}, ${t.kesfet.done}` : undefined}
+      accessibilityLabel={label}
       android_ripple={{ color: c.track }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >

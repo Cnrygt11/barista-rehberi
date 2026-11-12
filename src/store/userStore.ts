@@ -2,6 +2,7 @@ import * as Crypto from "expo-crypto";
 import kv from "expo-sqlite/kv-store";
 import { create } from "zustand";
 
+import { mergeUserStates } from "../domain/merge";
 import * as shopping from "../domain/shopping";
 import {
   type Completion,
@@ -47,6 +48,8 @@ export const useUserStore = create<UserStore>()((set, get) => ({
 }));
 
 let hydrating = false;
+// Açılıştaki okuma hata verdiyse kayıtlı veri bilinmiyor: bellekteki durum onun üstüne yazılmaz.
+let readFailed = false;
 
 /**
  * kv-store'daki kaydı depoya yükler. Okunamazsa boş durum (spec §8.4).
@@ -54,10 +57,12 @@ let hydrating = false;
  */
 export function hydrateUserStore(): void {
   let raw: string | null = null;
+  readFailed = false;
   try {
     raw = kv.getItemSync(KEY);
   } catch {
     raw = null;
+    readFailed = true;
   }
   hydrating = true;
   try {
@@ -77,6 +82,19 @@ useUserStore.subscribe((state, prev) => {
     state.shoppingList === prev.shoppingList &&
     state.completions === prev.completions
   ) {
+    return;
+  }
+  if (readFailed) {
+    // Kayıt yeniden okunmaya çalışılır. Okunursa bellekteki durumla birleştirilir; bu setState
+    // aboneliği tekrar çağırır ve birleşik durum yazılır. Okunamazsa yazılmaz, kayıt korunur.
+    let raw: string | null;
+    try {
+      raw = kv.getItemSync(KEY);
+    } catch {
+      return;
+    }
+    readFailed = false;
+    useUserStore.setState(mergeUserStates(state, parseStoredUserState(raw)));
     return;
   }
   try {

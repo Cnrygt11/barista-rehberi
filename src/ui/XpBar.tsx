@@ -6,7 +6,8 @@ import { useReduceMotion } from "@/animation/reducedMotion";
 import type { LevelInfo } from "@/domain/progression";
 import { makeStyles } from "@/theme/ThemeProvider";
 
-const DURATION_MS = 600;
+/** Çubuğun dolma süresi; kapanış ekranı level atlamasını buna göre sıralar. */
+export const XP_BAR_MS = 600;
 
 interface Props {
   xp: number;
@@ -28,8 +29,8 @@ export function XpBar({ xp, level, accessible = true }: Props) {
     shownLevel.current = level.level;
     if (reduce) progress.value = fraction;
     else if (levelChanged) {
-      progress.value = withSequence(withTiming(0, { duration: 0 }), withTiming(fraction, { duration: DURATION_MS }));
-    } else progress.value = withTiming(fraction, { duration: DURATION_MS });
+      progress.value = withSequence(withTiming(0, { duration: 0 }), withTiming(fraction, { duration: XP_BAR_MS }));
+    } else progress.value = withTiming(fraction, { duration: XP_BAR_MS });
   }, [fraction, level.level, reduce, progress]);
 
   const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));

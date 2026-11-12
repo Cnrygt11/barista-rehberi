@@ -60,9 +60,28 @@ function parseCompletions(value: unknown): Completion[] {
   return rows.sort(compareCompletions);
 }
 
+function parseInventory(value: unknown): Inventory {
+  if (!isRecord(value) || !Array.isArray(value.ids)) return EMPTY_USER_STATE.inventory;
+  return { ids: [...new Set(value.ids.filter(isStorableId))], updatedAt: timestamp(value.updatedAt) };
+}
+
+function parseShoppingList(value: unknown): ShoppingList {
+  if (!isRecord(value) || !Array.isArray(value.items)) return EMPTY_USER_STATE.shoppingList;
+  const seen = new Set<string>();
+  const items: ShoppingItem[] = [];
+  for (const row of value.items) {
+    if (!isRecord(row) || !isStorableId(row.itemId) || typeof row.checked !== "boolean") continue;
+    if (seen.has(row.itemId)) continue;
+    seen.add(row.itemId);
+    items.push({ itemId: row.itemId, checked: row.checked });
+  }
+  return { items, updatedAt: timestamp(value.updatedAt) };
+}
+
 /**
- * kv-store'daki kaydı okur. v1 kayıtta tamamlanma yoktur, envanter ve liste korunur. Tanınmayan biçimde boş durum döner; geçersiz ya da
- * tekrar eden satırlar atılır, geri kalanı korunur.
+ * kv-store'daki kaydı okur. Tanınmayan biçimde boş durum döner. Bölümler ayrı ayrı okunur:
+ * biri bozuksa yalnızca o bölüm boş olur, diğerleri (özellikle tamamlanma geçmişi) korunur.
+ * v1 kayıtta tamamlanma yoktur. Geçersiz ya da tekrar eden satırlar atılır.
  */
 export function parseStoredUserState(raw: string | null): UserState {
   let data: unknown;
@@ -72,22 +91,9 @@ export function parseStoredUserState(raw: string | null): UserState {
     return EMPTY_USER_STATE;
   }
   if (!isRecord(data) || (data.v !== 1 && data.v !== VERSION)) return EMPTY_USER_STATE;
-  const { inventory, shoppingList } = data;
-  if (!isRecord(inventory) || !Array.isArray(inventory.ids)) return EMPTY_USER_STATE;
-  if (!isRecord(shoppingList) || !Array.isArray(shoppingList.items)) return EMPTY_USER_STATE;
-
-  const ids = [...new Set(inventory.ids.filter(isStorableId))];
-  const seen = new Set<string>();
-  const items: ShoppingItem[] = [];
-  for (const row of shoppingList.items) {
-    if (!isRecord(row) || !isStorableId(row.itemId) || typeof row.checked !== "boolean") continue;
-    if (seen.has(row.itemId)) continue;
-    seen.add(row.itemId);
-    items.push({ itemId: row.itemId, checked: row.checked });
-  }
   return {
-    inventory: { ids, updatedAt: timestamp(inventory.updatedAt) },
-    shoppingList: { items, updatedAt: timestamp(shoppingList.updatedAt) },
+    inventory: parseInventory(data.inventory),
+    shoppingList: parseShoppingList(data.shoppingList),
     completions: data.v === 1 ? [] : parseCompletions(data.completions),
   };
 }

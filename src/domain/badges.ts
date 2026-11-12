@@ -1,6 +1,7 @@
 import { BADGES, type Badge, type BadgeRule } from "../content/badges";
 import { BARISTA_PATH } from "../content/path";
 import { getRecipe, RECIPES } from "../content/recipes";
+import { knownPath } from "./path";
 import { byTime } from "./progression";
 import type { Completion } from "./userState";
 
@@ -46,7 +47,7 @@ function ruleAt(rule: BadgeRule, sorted: readonly Completion[], path: readonly s
     case "same":
       return sameDoneAt(sorted, rule.count);
     case "path": {
-      const ids = path.filter((id) => getRecipe(id) !== undefined);
+      const ids = knownPath(path);
       return countDoneAt(sorted, new Set(ids), Math.ceil(ids.length * rule.fraction));
     }
   }

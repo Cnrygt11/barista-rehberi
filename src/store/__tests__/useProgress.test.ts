@@ -25,6 +25,13 @@ test("kayıtlardan ilerleme hesaplanır", async () => {
   ]);
 });
 
+test("katalogda olmayan kayıt toplam kahve sayısına girmez", async () => {
+  useUserStore.setState({ completions: [c("yok", 1)] });
+  const { result } = await renderHook(() => useProgress());
+  expect(result.current.count).toBe(0);
+  expect(result.current.totalXp).toBe(0);
+});
+
 test("kayıtlar değişmedikçe aynı nesne", async () => {
   useUserStore.setState({ completions: [c("latte", 1)] });
   const { result, rerender } = await renderHook(() => useProgress());
