@@ -2,7 +2,8 @@ import { BARISTA_PATH } from "../content/path";
 import { getRecipe } from "../content/recipes";
 import type { Completion } from "./userState";
 
-const knownPath = (path: readonly string[]) => path.filter((id) => getRecipe(id) !== undefined);
+/** Yol'un katalogda bulunan kahveleri (ilerleme ve Yol rozetleri aynı listeyi kullanır). */
+export const knownPath = (path: readonly string[]) => path.filter((id) => getRecipe(id) !== undefined);
 
 /** Henüz yapılmamış ilk Yol kahvesi; hepsi yapıldıysa null. */
 export function nextOnPath(completions: readonly Completion[], path: readonly string[] = BARISTA_PATH): string | null {

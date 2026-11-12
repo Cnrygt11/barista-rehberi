@@ -56,6 +56,28 @@ test("yazma hatası yutulur, durum güncellenir", () => {
   expect(useUserStore.getState().inventory.ids).toEqual(["sut"]);
 });
 
+test("okuma hatasından sonraki ilk işlem kayıtlı geçmişi silmez, birleştirir", () => {
+  useUserStore.getState().complete("latte", "makine");
+  const old = useUserStore.getState().completions[0];
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  const fresh = useUserStore.getState().complete("espresso", "makine");
+  const ids = stored().completions.map((x) => x.id);
+  expect(ids).toHaveLength(2);
+  expect(ids).toEqual(expect.arrayContaining([old.id, fresh.id]));
+  expect(useUserStore.getState().completions).toHaveLength(2);
+});
+
+test("okuma hâlâ hata verirken yazılmaz, kayıt korunur", () => {
+  useUserStore.getState().complete("latte", "makine");
+  setKvReadThrows(true);
+  hydrateUserStore();
+  useUserStore.getState().complete("espresso", "makine");
+  setKvReadThrows(false);
+  expect(stored().completions.map((x) => x.recipeId)).toEqual(["latte"]);
+});
+
 test("okuma hatasında boş durum, kayıt ezilmez", () => {
   useUserStore.getState().toggleInventory("sut");
   setKvReadThrows(true);

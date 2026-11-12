@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import { getRecipe } from "@/content/recipes";
 import { type BadgeStatus, earnedBadges } from "@/domain/badges";
 import { nextOnPath, pathProgress } from "@/domain/path";
 import { levelFor, type LevelInfo, replay } from "@/domain/progression";
@@ -24,7 +25,8 @@ export function useProgress(): Progress {
     return {
       totalXp,
       level: levelFor(totalXp),
-      count: completions.length,
+      // Katalogda olmayan kayıtlar saklanır ama sayılmaz (XP ve rozetler de onları yok sayar).
+      count: completions.filter((c) => getRecipe(c.recipeId) !== undefined).length,
       badges: earnedBadges(completions),
       path: pathProgress(completions),
       next: nextOnPath(completions),

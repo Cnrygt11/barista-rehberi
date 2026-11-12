@@ -23,7 +23,6 @@ describe("parseStoredUserState", () => {
     ["bozuk JSON", "{"],
     ["dizi", "[]"],
     ["başka sürüm", raw({ v: 3, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
-    ["ids dizi değil", raw({ v: 1, inventory: { ids: "sut", updatedAt: 1 }, shoppingList: VALID.shoppingList })],
   ])("%s: boş durum", (_name, value) => {
     expect(parseStoredUserState(value)).toEqual(EMPTY_USER_STATE);
   });
@@ -104,6 +103,23 @@ describe("v2 tamamlanma kayıtları", () => {
       shoppingList: { items: [{ itemId: "buz", checked: false }], updatedAt: 4 },
       completions: [],
     });
+  });
+
+  // Bozuk bir bölüm diğerlerini götürmez: tamamlanma geçmişi silinmez (ana spec §5.2).
+  test("envanter bozuksa yalnızca envanter boş, liste ve kayıtlar korunur", () => {
+    const state = parseStoredUserState(
+      raw({ v: 2, inventory: { ids: "sut", updatedAt: 1 }, shoppingList: VALID.shoppingList, completions: VALID.completions }),
+    );
+    expect(state.inventory).toEqual({ ids: [], updatedAt: 0 });
+    expect(state.shoppingList).toEqual(VALID.shoppingList);
+    expect(state.completions).toEqual(VALID.completions);
+  });
+
+  test("liste yoksa yalnızca liste boş, envanter ve kayıtlar korunur", () => {
+    const state = parseStoredUserState(raw({ v: 2, inventory: VALID.inventory, completions: VALID.completions }));
+    expect(state.inventory).toEqual(VALID.inventory);
+    expect(state.shoppingList).toEqual({ items: [], updatedAt: 0 });
+    expect(state.completions).toEqual(VALID.completions);
   });
 
   test("v2 completions dizi değilse boş, envanter korunur", () => {

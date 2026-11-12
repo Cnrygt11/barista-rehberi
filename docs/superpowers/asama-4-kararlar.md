@@ -35,6 +35,30 @@
 9. **"Yakında" ekranı ve `ComingSoon` bileşeni kaldırıldı.** Bileşeni yalnızca Yol kullanıyordu.
 10. **Rozet doğrulaması ayrı bir fonksiyonda.** Spec §9 kontrolü `validateCatalog`'a eklemeyi söylüyordu, `validateBadges` adıyla ayrı yazıldı. `validateCatalog`'un imzası ve mevcut testleri değişmesin diye. İkisi de katalog testinde çağrılıyor, davranış aynı.
 
+## Birleştirmeden sonraki inceleme (code-review ve security-review)
+
+Aşama 4 sırasında `code-review` skill'inin asıl akışı ve `security-review` çalıştırılmamıştı. Security Guidance kancaları da Python ve `sed` ile yapılan düzenlemeleri görmüyordu. Birleştirmeden sonra `201494c..abc5285` aralığı bu iki araçla incelendi.
+
+- **security-review:** Bulgu yok. Uygulamaya giren tek dış girdi telefondaki JSON kayıt. Alan alan doğrulanarak okunuyor ve hassas bir işleme ulaşmıyor.
+- **code-review düzeltmeleri** (`asama-4-inceleme` dalı, test önce):
+  1. Kayıt bölüm bölüm okunuyor. Envanter ya da liste bozuksa yalnızca o bölüm boşalıyor; tamamlanma geçmişi artık birlikte silinmiyor.
+  2. **Okuma hatasından sonra yazma korumalı.** Açılışta okuma hata verdiyse ilk değişiklikte kayıt yeniden okunmaya çalışılıyor:
+     - Okunursa bellekteki durumla birleştirilip yazılıyor.
+     - Okunamazsa hiç yazılmıyor.
+
+     Böylece Aşama 3'teki karar 2'de kabul edilen "okuma hatasından sonraki ilk işlem boş durumu kaydeder" sınırı kalktı. Birleştirme için `src/domain/merge.ts` (`mergeUserStates`) yazıldı:
+     - kayıtlar `id`'ye göre birleşiyor,
+     - envanter ve listede `updatedAt` değeri büyük olan kazanıyor.
+
+     Aşama 5'teki senkron da bu fonksiyonu kullanacak.
+  3. Keşfet kartının ekran okuyucu etiketi iki durumda da ad, zorluk, ml ve tat profilini okuyor. Yapılmış kartta sona "yapıldı" ekleniyor.
+  4. "Toplam n kahve" katalogda olmayan kayıtları saymıyor.
+  5. Çubuk süresi tek yerde tanımlı (`XP_BAR_MS`). Yol filtresi tek yerde (`knownPath`).
+- **Bilinçli olarak bırakılanlar:**
+  - **"+XP" değeri:** Saat geri alınmışsa kapanış ekranındaki "+XP" yeni kaydın kendi XP'sini değil, toplamdaki değişimi gösteriyor. Level çubuğuyla tutarlı olan değer bu.
+  - **İlerleme hesabı:** Üç sekmede ayrı ayrı yapılıyor. Katalog küçük olduğu için maliyeti önemsiz.
+  - **Yol çubuğunun stili:** Yol'daki ilerleme çubuğu, XP çubuğunun stilini kopyalıyor.
+
 ## Ertelenen küçük işler
 
 - **Profil'de ekran okuyucu:**
@@ -43,7 +67,6 @@
   - "4 / 10" başlıktan ayrı ve bağlamsız okunuyor.
 
   Aşama 3'teki başlık rolü eksikleriyle aynı kalıp.
-- **Keşfet'te yapılmış kart:** Ekran okuyucu etiketi yalnızca "Latte, yapıldı". Yapılmamış kartta ise zorluk, ml ve tat profili de okunuyor. Aşama sonu incelemesi, etikete zorluk ve ml'nin eklenmesini önerdi. Bu yapılırsa yapılmamış kart da aynı biçime getirilmeli.
 - **Kapanış ekranının zamanlaması:**
   - İkinci titreşim (700 ms) level şeridinden (900 ms) biraz önce geliyor.
   - "+90 XP" ile "Yol bonusu" arasında ayraç yok.
