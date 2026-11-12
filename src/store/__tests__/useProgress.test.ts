@@ -1,0 +1,34 @@
+import { renderHook } from "@testing-library/react-native";
+
+import type { Completion } from "@/domain/userState";
+
+import { useProgress } from "../useProgress";
+import { useUserStore } from "../userStore";
+
+const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
+
+test("kayıtlardan ilerleme hesaplanır", async () => {
+  useUserStore.setState({ completions: [c("french-press", 1), c("latte", 2)] });
+  const { result } = await renderHook(() => useProgress());
+  const p = result.current;
+  expect(p.totalXp).toBe(105);
+  expect(p.level.level).toBe(2);
+  expect(p.count).toBe(2);
+  expect(p.path).toEqual({ done: 2, total: 3 });
+  expect(p.next).toBe("espresso");
+  expect(p.doneIds.has("latte")).toBe(true);
+  expect(p.badges.filter((s) => s.earnedAt !== null).map((s) => s.badge.id)).toEqual([
+    "ilk-fincan",
+    "demleme-kasifi",
+    "sutlu-severler",
+    "yolun-yarisi",
+  ]);
+});
+
+test("kayıtlar değişmedikçe aynı nesne", async () => {
+  useUserStore.setState({ completions: [c("latte", 1)] });
+  const { result, rerender } = await renderHook(() => useProgress());
+  const first = result.current;
+  await rerender({});
+  expect(result.current).toBe(first);
+});
