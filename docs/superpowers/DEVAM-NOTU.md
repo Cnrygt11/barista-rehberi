@@ -37,6 +37,14 @@
     - Fotoğraflar her grupla birlikte; kullanıcı kendi aracıyla üretir, Claude WebP'ye dönüştürür.
   - Ekran ve alan testleri Görev 1'de dondurulmuş 3 tariflik test kataloğuna bağlanır. Gerçek katalog yalnızca `catalog.test.ts` ve `availability-katalog.test.ts`'te denetlenir.
   - Aşama sonunda `code-review` ve `security-review` skill'leri Skill aracıyla çalıştırılır (kalıcı kural).
+- **Aşama 6 inceleme düzeltmeleri (2026-11-12):** `asama-6` dalında, `ae04d28..676d41f` (+ bağımsız inceleme düzeltmeleri). İki code-review taramasının A–F bulguları test önce düzeltildi; tam suite 67 suite / 800 test.
+  - **A grubu (seçilen çözüm):** Yol bonusu ve kazanılan rozetler "Yaptım!" anında kayda dondurulur (`Completion.bonus` / `badges`, `user-state` v3). Katalog ya da Yol büyüyünce XP ve rozet kaybolmaz. Kalıcı kurallar: `asama-4-kararlar.md` sonundaki bölüm.
+  - Diğerleri:
+    - **Performans:** Map araması, `progressOf` ortak önbellek, expo-image, memo kartlar/şeritler, zamanlayıcı tiki, `makeStyles` önbelleği, toplanan kv yazımları.
+    - **Animasyon–metin uyumu:** sayaç birimi g, soğuk dökümde buhar yok, durağan bekleme `timer` + `params.still`, köpük altına döküm `under`. Gerçek katalog testi: `src/animation/__tests__/katalog-sahne.test.ts`.
+    - **Mutfak:** çekirdek var, değirmen yok → eksik "Kahve değirmeni".
+    - **Kod:** `steps.ts` ortak adımları.
+  - Ayrıntı ve kararlar ledger'da (`.superpowers/sdd/2026-11-12-asama-6-icerik/progress.md`).
 - **Aşama 5 (Hesap) yayından hemen önce yapılacak.**
   - EAS ile development build gerekir (Google girişi ve Crashlytics Expo Go'da çalışmaz). AGENTS.md'deki "yalnızca Expo Go" kuralı o aşamada güncellenecek.
   - Giriş kütüphanesi Credential Manager destekli olacak.

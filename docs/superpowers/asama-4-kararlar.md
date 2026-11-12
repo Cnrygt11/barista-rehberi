@@ -72,3 +72,25 @@ Aşama 4 sırasında `code-review` skill'inin asıl akışı ve `security-review
   - "+90 XP" ile "Yol bonusu" arasında ayraç yok.
 - **Rozet ızgarası:** Kartların eşit boyda görünüp görünmediği ve uzun unvanların ("Kahve Meraklısı", "Coffee Enthusiast") satır kırması telefonda kontrol edilecek.
 - **İçerik (Aşama 6):** "Gezgin" rozeti (15 farklı kahve) ancak katalog büyüyünce kazanılabilir. "Koleksiyoncu" ve etiket rozetleri bugün 3 tarifle kolay kazanılıyor.
+
+## Aşama 6 inceleme turunda gelen kalıcı kurallar (2026-11-12, `ae04d28..676d41f`)
+
+Katalog ve Yol yayından sonra büyüyecek. Bu yüzden "kullanıcı XP kaybetmez" kuralı şöyle uygulanıyor:
+
+1. **Kazanımlar kayıt anında dondurulur (`user-state` v3).**
+   - "Yaptım!" kaydı (`Completion`) o anki katalog ve Yol'la hesaplanan iki isteğe bağlı alan taşır: `bonus: true` (Yol'da sıradaki kahvenin ilk yapışı) ve `badges: string[]` (bu kayıtla ilk kez kazanılan rozetler). Hesap `src/domain/progress.ts` → `stampCompletion`.
+   - `replay` Yol bonusunu Yol'dan değil kayıttan okur. Bonus damgalı kayda tarif başına bir kez verilir (ilk yapışın XP'sinin yarısı). Saat geri alınsa da kaybolmaz.
+   - Kazanılmış rozetler = bugünkü katalogla canlı hesap ∪ kayıtlarda dondurulmuş olanlar. Kazanılma zamanı en erken olandır.
+   - Katalog ya da Yol genişlediğinde hiçbir şey yapmak gerekmez; eski kayıtların kazanımları kendi içlerinde durur.
+   - v1/v2 kayıtlar çökmeden ve kayıpsız okunur, ama dondurulmuş alanları yoktur. Geriye dönük hesaplanmaz (Aşama 4 kayıtları test verisiydi; kullanıcı kararı).
+   - **Aşama 5:** kayıt değişmez bir nesnedir. `id` tekilliği ve `at` + `id` sırası aynen geçerli. Dondurulmuş alanlar kayıtla birlikte taşınır ve birleştirmede değiştirilmez.
+2. **İlerleme tek yerde hesaplanır.** `progressOf(completions)` aynı dizi için bir kez çalışır. Keşfet, Yol, Profil ve kapanış ekranı paylaşır. Depodaki diziler değiştirilmez (her değişiklik yeni dizi); bu önbelleğin şartıdır.
+3. **Kayıtta hiçbir şey sessizce silinmez.**
+   - Sözlükte olmayan öğe id'leri (sonradan kaldırılan ya da adı değişen malzeme) envanter ve listede korunur. Ekranlar ve sayaçlar onları göstermez, "İşaretlileri temizle" onları silmez. Aşama 3'teki "bilinmeyen id atılır" kuralı bununla değişti.
+   - Tanınmayan kayıt (bozuk JSON ya da bilinmeyen sürüm) ilk yazımda ezilmeden önce `user-state-yedek` anahtarına kopyalanır. O anahtar doluysa ve metin farklıysa kopya `user-state-yedek-<zaman>` anahtarına yazılır.
+   - Açılışta okuma hata verirse, sonradan okunan kayıtla bellekteki değişiklikler birleştirilir. Kayıttaki öğeler korunur, yeni eklenenler ve kayıtlar eklenir. "Yaptım!" damgalamadan önce kaydı okur.
+4. **Yazım zamanlaması.**
+   - "Yaptım!" kaydı hemen yazılır.
+   - Envanter ve liste değişiklikleri 500 ms içinde tek senkron yazıma toplanır.
+   - Arka plana geçişte bekleyen yazım hemen yapılır.
+   - Anahtar (`user-state`) ve şema dışında başka bir şey değişmedi.
