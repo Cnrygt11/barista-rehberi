@@ -2,17 +2,21 @@ import { Ionicons } from "@expo/vector-icons";
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import PagerView from "react-native-pager-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SceneCanvas } from "@/animation/SceneCanvas";
+import { useReduceMotion } from "@/animation/reducedMotion";
 import { SceneFontsProvider } from "@/animation/SceneFonts";
 import type { AnimationSpec } from "@/animation/types";
 import { getRecipe } from "@/content/recipes";
+import { gains, type Gains } from "@/domain/gains";
 import type { TimerState } from "@/domain/timer";
 import { useStepTimers } from "@/domain/useStepTimers";
+import { celebrate } from "@/feedback/celebrate";
 import { useLang } from "@/i18n/LanguageProvider";
+import { useUserStore } from "@/store/userStore";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
 import { NotFound } from "@/ui/NotFound";
@@ -20,6 +24,7 @@ import { StepPage } from "@/ui/StepPage";
 import { StepProgress } from "@/ui/StepProgress";
 import { TimerChip } from "@/ui/TimerChip";
 import { spacing } from "@/ui/theme";
+import { XpGain } from "@/ui/XpGain";
 
 /** Kapanış sahnesi: fincanda latte katmanları, hafif buhar. */
 const CLOSING_SCENE: AnimationSpec = {
@@ -46,7 +51,9 @@ export default function AdimScreen() {
   const steps = method?.steps ?? [];
 
   const [index, setIndex] = useState(0);
-  const [finished, setFinished] = useState(false);
+  const [result, setResult] = useState<Gains | null>(null);
+  const recorded = useRef(false);
+  const reduceMotion = useReduceMotion();
   const pager = useRef<PagerView>(null);
   const { clock, chip, update, stopAll } = useStepTimers(steps, index);
   // Sayfa başına sabit geri çağrı: memo'lu sayfalar yalnızca kendi zamanlayıcıları değişince çizilir.
@@ -66,12 +73,16 @@ export default function AdimScreen() {
     return <NotFound onBack={goBack} minHeight={48} />;
   }
 
-  if (finished) {
+  if (result) {
     return (
       <SceneFontsProvider>
-        <View
+        <ScrollView
           testID="adim-bitis"
-          style={[styles.closing, { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg }]}
+          style={styles.closingScroll}
+          contentContainerStyle={[
+            styles.closing,
+            { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg },
+          ]}
         >
           <View style={styles.closingScene}>
             <SceneCanvas spec={CLOSING_SCENE} active />
@@ -80,8 +91,9 @@ export default function AdimScreen() {
             <Text style={styles.closingTitle}>{t.bitis.title}</Text>
             <Text style={styles.closingName}>{loc(recipe.name)}</Text>
           </View>
+          <XpGain gains={result} reduceMotion={reduceMotion} />
           <Button label={t.bitis.back} onPress={goBack} minHeight={48} />
-        </View>
+        </ScrollView>
       </SceneFontsProvider>
     );
   }
@@ -91,6 +103,18 @@ export default function AdimScreen() {
     pager.current?.setPage(i);
   };
   const last = index === steps.length - 1;
+
+  // "Yaptım!": kayıt bir kez eklenir (çift dokunma ya da yeniden çizim ikinci kayıt üretmez).
+  const finish = () => {
+    if (recorded.current) return;
+    recorded.current = true;
+    const before = useUserStore.getState().completions;
+    useUserStore.getState().complete(recipe.id, method.id);
+    const g = gains(before, useUserStore.getState().completions);
+    stopAll();
+    setResult(g);
+    void celebrate(g);
+  };
 
   return (
     <SceneFontsProvider>
@@ -143,10 +167,7 @@ export default function AdimScreen() {
             {last ? (
               <Button
                 label={t.adim.done}
-                onPress={() => {
-                  stopAll();
-                  setFinished(true);
-                }}
+                onPress={finish}
                 minHeight={48}
                 fullWidth
               />
@@ -184,8 +205,9 @@ const useStyles = makeStyles(({ c, type }) => ({
   footer: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   footerMain: { flex: 1 },
   pressed: { opacity: 0.85 },
+  closingScroll: { flex: 1, backgroundColor: c.bg },
   closing: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.lg,
