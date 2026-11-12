@@ -1,6 +1,7 @@
 import { ANIMATION_TYPES, LIQUID_IDS, VESSEL_IDS } from "../animation/types";
 import type { LocalizedText } from "../i18n/lang";
-import type { Item, Recipe, Step } from "./types";
+import type { Badge } from "./badges";
+import { TAG_IDS, type Item, type Recipe, type Step } from "./types";
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -133,5 +134,22 @@ export function validateCatalog(input: {
     seen.add(id);
   }
 
+  return errors;
+}
+
+/** Rozet ve unvan metinleri iki dilde dolu, rozet id'leri benzersiz, etiketler tanımlı. */
+export function validateBadges(badges: readonly Badge[], titles: readonly { name: LocalizedText }[]): string[] {
+  const errors: string[] = [];
+  const ids = new Set<string>();
+  for (const badge of badges) {
+    if (ids.has(badge.id)) errors.push(`duplicate badge id "${badge.id}"`);
+    ids.add(badge.id);
+    checkText(errors, `badge ${badge.id}`, "name", badge.name);
+    checkText(errors, `badge ${badge.id}`, "description", badge.description);
+    if (badge.rule.kind === "tag" && !(TAG_IDS as readonly string[]).includes(badge.rule.tag)) {
+      errors.push(`badge ${badge.id}: unknown tag "${badge.rule.tag}"`);
+    }
+  }
+  titles.forEach((title, i) => checkText(errors, `title ${i}`, "name", title.name));
   return errors;
 }

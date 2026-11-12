@@ -107,3 +107,9 @@ jest.mock("expo-system-ui", () => ({
 
 // Ekranı açık tutma: çağrısı testte okunur.
 jest.mock("expo-keep-awake", () => ({ useKeepAwake: jest.fn() }));
+
+// Tamamlanma kimlikleri: sıralı sahte UUID'ler.
+jest.mock("expo-crypto", () => {
+  let n = 0;
+  return { randomUUID: jest.fn(() => `uuid-${++n}`) };
+});

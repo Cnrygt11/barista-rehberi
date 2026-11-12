@@ -11,11 +11,23 @@ test("açılışta kayıt okunur", () => {
     serializeUserState({
       inventory: { ids: ["sut"], updatedAt: 3 },
       shoppingList: { items: [{ itemId: "buz", checked: false }], updatedAt: 4 },
+      completions: [
+        { id: "a", recipeId: "french-press", methodId: "press", at: 1 },
+        { id: "b", recipeId: "latte", methodId: "makine", at: 2 },
+      ],
     }),
   );
   hydrateUserStore();
   expect(useUserStore.getState().inventory.ids).toEqual(["sut"]);
   expect(useUserStore.getState().shoppingList.items).toEqual([{ itemId: "buz", checked: false }]);
+  expect(useUserStore.getState().completions.map((c) => c.id)).toEqual(["a", "b"]);
+});
+
+test("complete kaydı ekler, döner ve kaydeder", () => {
+  const record = useUserStore.getState().complete("latte", "makine");
+  expect(record).toEqual({ id: expect.stringMatching(/^uuid-/), recipeId: "latte", methodId: "makine", at: expect.any(Number) });
+  expect(useUserStore.getState().completions).toEqual([record]);
+  expect(stored().completions).toEqual([record]);
 });
 
 test("her işlem kaydedilir", () => {

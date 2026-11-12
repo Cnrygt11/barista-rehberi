@@ -9,6 +9,7 @@ import type { Recipe, TagId } from "@/content/types";
 import { isMakeable, oneMissing } from "@/domain/availability";
 import { filterRecipes } from "@/domain/filter";
 import { useLang } from "@/i18n/LanguageProvider";
+import { useProgress } from "@/store/useProgress";
 import { useUserStore } from "@/store/userStore";
 import { format } from "@/strings/format";
 import { makeStyles } from "@/theme/ThemeProvider";
@@ -26,6 +27,7 @@ export default function KesfetScreen() {
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
   const inventory = useUserStore((s) => s.inventory);
+  const { doneIds } = useProgress();
 
   // Şeritler filtreden bağımsız, her zaman tüm katalogdan hesaplanır.
   const makeable = useMemo(
@@ -95,6 +97,7 @@ export default function KesfetScreen() {
           <RecipeCard
             recipe={item}
             onPress={() => openRecipe(item.id)}
+            done={doneIds.has(item.id)}
           />
         ) : (
           <View style={styles.spacer} />
