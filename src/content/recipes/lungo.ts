@@ -4,7 +4,7 @@ export const lungo: Recipe = {
   id: "lungo",
   name: { tr: "Lungo", en: "Lungo" },
   description: { tr: "Doppio ile aynı dozdan daha çok suyla çekilen uzun bir espresso.", en: "A long espresso: the same dose as a doppio, pulled with more water." },
-  photo: require("../../../assets/photos/_yer-tutucu.webp"),
+  photo: require("../../../assets/photos/lungo.webp"),
   tags: ["sert"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   difficulty: 2,

@@ -4,7 +4,7 @@ export const frenchPress: Recipe = {
   id: "french-press",
   name: { tr: "French Press", en: "French Press" },
   description: { tr: "Gövdesi dolgun, yumuşak içimli bir demleme kahvesi.", en: "A full-bodied, smooth-drinking brewed coffee." },
-  photo: require("../../../assets/photos/french-press.png"),
+  photo: require("../../../assets/photos/french-press.webp"),
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   difficulty: 1,

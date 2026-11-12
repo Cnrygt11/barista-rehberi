@@ -5,6 +5,14 @@
 - **Kullanım:** Aşağıdaki şablonda `{KAHVE}` ve `{SUNUM}` yerine tablodaki satır yazılır. Prompt İngilizcedir; görsel modelleri İngilizce fotoğraf diline daha iyi yanıt verir. Kare (1:1) oran seçilir, mümkünse en yüksek çözünürlük.
 - **Durum:** Onaylandı (2026-11-12). Deneme görsellerinde sabit kısım (masa, duvar, ışık, açı) iki görselde de tuttu. Türk Kahvesi sunumu birebir çıktı. Latte'de model fincan yerine cam kupa çizdi ve latte art koymadı; Latte satırı daha açık yazıldı.
 
+## Teslim edilen set (2026-11-12)
+
+- Kullanıcı 29 görseli tek seferde, kendi seçtiği **lacivert duvar ve gri taş masa** zeminiyle üretti. Set kendi içinde tutarlı. Bu zemin, aşağıdaki meşe ve krem şablonun yerini aldı.
+- Dosya adları kullanıcının adlarıdır. Dönüştürmede tarif kimliğine eşlenir: `single-espresso` → `espresso`, `risretto` → `ristretto`, `cappucino` → `cappuccino`, `turkish-coffe` → `turk-kahvesi`, `aero-press` → `aeropress`, `mocha-pot` → `moka-pot`.
+- Görsel aracı bazı karelerin sağ alt köşesine bir ✦ filigranı koydu. Kırpma, kenardaki nesneleri (AeroPress, French press fincanı) kestiği için kullanılmadı. Filigran, hemen solundaki taş dokusundan 64 px'lik bir parçayla kaplandı.
+- Dönüştürme scratchpad'deki bir `sharp` betiğiyle yapıldı. Projeye bağımlılık eklenmedi. Çıktı: 800×800 WebP, kalite 75, dosya başına 24–45 KB.
+- **Yeniden üretilecek:** `v60` (görselde pipetli bir buzlu kahve var, demleyici küçük kalmış).
+
 ## Referanslı prompt (önerilen, 2026-11-12)
 
 Kullanıcı kararı: her fotoğrafın zemini aynı kalır, yalnızca kahve değişir. Bunun için onaylanmış Türk Kahvesi fotoğrafı (`assets/photos/turk-kahvesi.webp` ya da kullanıcının elindeki orijinal JPG) **referans görsel olarak eklenir**. Prompt'ta yalnızca `{KAHVE}` değişir. `{KAHVE}` yerine aşağıdaki tablonun **{KAHVE}** ve **{SUNUM}** sütunları virgülle birleştirilip yazılır.
