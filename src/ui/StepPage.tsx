@@ -21,7 +21,10 @@ interface StepPageProps {
   /** Sahne yalnızca görünen sayfada ve komşularında çizilir; uzaktakinde aynı boyda yer tutucu durur. */
   renderScene: boolean;
   timer?: TimerState;
-  /** Yalnızca `timer` varken verilir: zamanlayıcısız sayfa tikte yeniden çizilmez. */
+  /**
+   * Yalnızca sayaç çalışırken verilir: zamanlayıcısız ya da sayacı durmuş sayfa tikte yeniden
+   * çizilmez. Durmuş sayacın kalan süresi saate bağlı değildir.
+   */
   now?: number;
   onTimer: (change: (s: TimerState, now: number) => TimerState) => void;
 }
@@ -35,8 +38,10 @@ export const StepPage = memo(function StepPage({ step, number, total, active, re
   const replayRef = useRef<(() => void) | null>(null);
 
   // timer sahnesinin halkası zamanlayıcıyı izler; başlamadıysa 0.
-  const followsTimer = step.animation.type === "timer" && timer !== undefined && now !== undefined;
-  const externalProgress = followsTimer ? 1 - remainingMs(timer, now) / timer.totalMs : undefined;
+  // `now` yoksa sayaç durmuştur; remainingMs saate bakmaz.
+  const clockNow = now ?? 0;
+  const followsTimer = step.animation.type === "timer" && timer !== undefined;
+  const externalProgress = followsTimer ? 1 - remainingMs(timer, clockNow) / timer.totalMs : undefined;
   // Statik ya da zamanlayıcıyı izleyen sahnede tekrar oynatılacak bir şey yok.
   const canReplay = !reduce && !followsTimer;
 
@@ -86,10 +91,10 @@ export const StepPage = memo(function StepPage({ step, number, total, active, re
         </View>
       )}
 
-      {timer && now !== undefined && (
+      {timer && (
         <TimerBlock
           state={timer}
-          now={now}
+          now={clockNow}
           onStart={() => onTimer(start)}
           onPause={() => onTimer(pause)}
           onResume={() => onTimer(resume)}

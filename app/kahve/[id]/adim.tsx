@@ -152,7 +152,8 @@ export default function AdimScreen() {
                 active={i === index}
                 renderScene={Math.abs(i - index) <= 1}
                 timer={clock.timers[i]}
-                now={clock.timers[i] ? clock.now : undefined}
+                // Saat yalnızca çalışan sayaca gider: boştaki, duraklatılmış ya da bitmiş sayaç tikte çizilmez.
+                now={clock.timers[i]?.status === "running" ? clock.now : undefined}
                 onTimer={onTimers[i]}
               />
             </View>
