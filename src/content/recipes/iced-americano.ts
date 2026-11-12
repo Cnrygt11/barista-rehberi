@@ -36,7 +36,7 @@ export const icedAmericano: Recipe = {
         {
           text: { tr: "Buzun üstüne 120–180 ml soğuk su dök.", en: "Pour 120–180 ml of cold water over the ice." },
           animation: { type: "pour", vessel: "glass", params: { liquid: "water", amount: 150, base: ["ice"] } },
-          tip: { tr: "Buz da eridikçe kahveyi sulandırır; daha sert seversen suyu azalt.", en: "The ice dilutes the coffee as it melts; use less water if you like it stronger." },
+          tip: { tr: "Buz da eridikçe kahveyi sulandırır; daha sert seversen 120 ml'ye yakın kal.", en: "The ice dilutes the coffee as it melts; stay near 120 ml if you like it stronger." },
         },
         {
           text: { tr: "Espressoyu suyun üstüne dök.", en: "Pour the espresso over the water." },
@@ -54,7 +54,7 @@ export const icedAmericano: Recipe = {
       ],
       ingredients: [
         { itemId: "filtre-kahve", amount: { tr: "15 g", en: "15 g" } },
-        { itemId: "su", amount: { tr: "yaklaşık 150 ml + 120 ml (soğuk)", en: "about 150 ml + 120 ml (cold)" } },
+        { itemId: "su", amount: { tr: "yaklaşık 150 ml (oda sıcaklığında) + 120 ml (soğuk)", en: "about 150 ml (room temperature) + 120 ml (cold)" } },
         { itemId: "buz", amount: { tr: "bir bardak dolusu", en: "a glassful" } },
       ],
       steps: [

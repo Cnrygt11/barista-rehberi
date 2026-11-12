@@ -33,7 +33,7 @@ export const coldBrew: Recipe = {
         {
           text: { tr: "Kahveyi French press'e koy ve 500 ml soğuk su ekle.", en: "Put the coffee in the French press and add 500 ml of cold water." },
           animation: { type: "pour", vessel: "frenchPress", params: { liquid: "water", amount: 500, base: ["grounds"] } },
-          tip: { tr: "French press'in yoksa kapaklı bir kavanoz kullan.", en: "No French press? Use a lidded jar." },
+          tip: { tr: "Pres ya da kavanoz 500 ml'den büyük olmalı. French press'in yoksa kapaklı bir kavanoz kullan.", en: "The press or jar must hold more than 500 ml. No French press? Use a lidded jar." },
         },
         {
           text: { tr: "Karıştır ve kapağı kapat; pistonu bastırma.", en: "Stir and put the lid on; don't press the plunger." },

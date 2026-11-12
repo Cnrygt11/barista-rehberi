@@ -7,7 +7,7 @@ const ICE_STEP: Step = {
 };
 
 const TONIC_STEP: Step = {
-  text: { tr: "Buzun üstüne 120 g tonik dök.", en: "Pour 120 g of tonic water over the ice." },
+  text: { tr: "Buzun üstüne 120 g (yaklaşık 120 ml) tonik dök.", en: "Pour 120 g (about 120 ml) of tonic water over the ice." },
   animation: { type: "pour", vessel: "glass", params: { liquid: "water", amount: 120, base: ["ice"] } },
 };
 
