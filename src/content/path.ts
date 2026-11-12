@@ -1,1 +1,21 @@
-export const BARISTA_PATH: readonly string[] = ["french-press", "espresso", "latte"];
+// Barista Yolu: ana spec §10.4'teki 18 kahve, kolaydan zora (Aşama 6).
+export const BARISTA_PATH: readonly string[] = [
+  "french-press",
+  "americano",
+  "espresso",
+  "latte",
+  "cappuccino",
+  "moka-pot",
+  "mocha",
+  "flat-white",
+  "cortado",
+  "iced-latte",
+  "v60",
+  "turk-kahvesi",
+  "cold-brew",
+  "aeropress",
+  "chemex",
+  "ristretto",
+  "caramel-macchiato",
+  "espresso-tonic",
+];

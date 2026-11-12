@@ -14,6 +14,24 @@ test("gerçek katalog geçerli", () =>
 
 test("gerçek rozetler ve unvanlar geçerli", () => expect(validateBadges(BADGES, TITLES)).toEqual([]));
 
+test("katalog spec §3'teki 29 tarif", () =>
+  expect(RECIPES.map((r) => r.id).sort()).toEqual(
+    [
+      "espresso", "ristretto", "doppio", "lungo", "americano", "turk-kahvesi",
+      "latte", "cappuccino", "flat-white", "cortado", "espresso-macchiato", "latte-macchiato",
+      "mocha", "caramel-macchiato", "vanilla-latte", "affogato", "espresso-con-panna", "dalgona",
+      "iced-americano", "iced-latte", "iced-mocha", "cold-brew", "frappe", "espresso-tonic",
+      "v60", "chemex", "french-press", "aeropress", "moka-pot",
+    ].sort(),
+  ));
+
+test("Barista Yolu spec §4'teki 18 kahve, bu sırayla", () =>
+  expect(BARISTA_PATH).toEqual([
+    "french-press", "americano", "espresso", "latte", "cappuccino", "moka-pot",
+    "mocha", "flat-white", "cortado", "iced-latte", "v60", "turk-kahvesi",
+    "cold-brew", "aeropress", "chemex", "ristretto", "caramel-macchiato", "espresso-tonic",
+  ]));
+
 test("getRecipe", () => {
   expect(getRecipe("latte")?.name).toEqual({ tr: "Latte", en: "Latte" });
   expect(getRecipe("yok")).toBeUndefined();

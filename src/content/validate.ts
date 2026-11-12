@@ -127,6 +127,10 @@ export function validateCatalog(input: {
     }
   }
 
+  for (const tag of TAG_IDS) {
+    if (!recipes.some((recipe) => recipe.tags.includes(tag))) errors.push(`tag ${tag}: no recipe`);
+  }
+
   const seen = new Set<string>();
   for (const id of path) {
     if (!recipeIds.has(id)) errors.push(`path: unknown recipe "${id}"`);
