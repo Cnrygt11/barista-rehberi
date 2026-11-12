@@ -10,10 +10,12 @@ import { spacing } from "@/ui/theme";
 interface Props {
   badge: Badge;
   earned: boolean;
+  /** false: kendi etiketi olan bir grubun içinde, ekran okuyucu ayrıca odaklanmaz. */
+  accessible?: boolean;
 }
 
 /** Madalyonda simge, ad ve nasıl kazanılacağı. Kazanılmamış rozet soluk. */
-export function BadgeCard({ badge, earned }: Props) {
+export function BadgeCard({ badge, earned, accessible = true }: Props) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -22,9 +24,13 @@ export function BadgeCard({ badge, earned }: Props) {
   return (
     <View
       style={[styles.card, !earned && styles.locked]}
-      accessible
+      accessible={accessible}
       accessibilityLabel={
-        earned ? format(t.ilerleme.badgeEarned, { name }) : format(t.ilerleme.badgeLocked, { name, description })
+        !accessible
+          ? undefined
+          : earned
+            ? format(t.ilerleme.badgeEarned, { name })
+            : format(t.ilerleme.badgeLocked, { name, description })
       }
     >
       <View style={[styles.medal, earned && styles.medalEarned]}>

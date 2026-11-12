@@ -85,9 +85,11 @@ export const tr = {
     bonus: "Yol bonusu",
     levelUp: "LEVEL {level} · {title}",
     newBadge: "Yeni rozet",
+    newBadgeMany: "Yeni rozetler",
     a11yXp: "{xp} XP kazandın.",
     a11yLevel: "Yeni level: {level}, {title}.",
     a11yBadges: "Yeni rozet: {names}.",
+    a11yBadgesMany: "Yeni rozetler: {names}.",
   },
   ilerleme: {
     level: "LV {level}",

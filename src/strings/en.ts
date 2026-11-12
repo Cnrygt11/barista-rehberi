@@ -87,9 +87,11 @@ export const en: Strings = {
     bonus: "Path bonus",
     levelUp: "LEVEL {level} · {title}",
     newBadge: "New badge",
+    newBadgeMany: "New badges",
     a11yXp: "You earned {xp} XP.",
     a11yLevel: "New level: {level}, {title}.",
     a11yBadges: "New badge: {names}.",
+    a11yBadgesMany: "New badges: {names}.",
   },
   ilerleme: {
     level: "LV {level}",

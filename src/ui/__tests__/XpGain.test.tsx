@@ -1,0 +1,68 @@
+import { act, render, screen } from "@testing-library/react-native";
+import type { ReactNode } from "react";
+
+import { gains } from "@/domain/gains";
+import type { Completion } from "@/domain/userState";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+import { ThemeProvider } from "@/theme/ThemeProvider";
+
+import { XpBar } from "../XpBar";
+import { XpGain } from "../XpGain";
+
+jest.mock("../XpBar", () => ({ XpBar: jest.fn(() => null) }));
+
+const Providers = ({ children }: { children: ReactNode }) => (
+  <LanguageProvider>
+    <ThemeProvider>{children}</ThemeProvider>
+  </LanguageProvider>
+);
+const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
+const barMock = XpBar as unknown as jest.Mock;
+/** XpBar'a son verilen değer ve level. */
+const lastBar = () => {
+  const props = barMock.mock.calls[barMock.mock.calls.length - 1][0];
+  return { xp: props.xp, level: props.level.level };
+};
+
+beforeEach(() => {
+  setDeviceLanguage("tr");
+  barMock.mockClear();
+  jest.useFakeTimers();
+});
+afterEach(() => jest.useRealTimers());
+
+test("tam eşiğe level atlama: önce eski level dolu, sonra yeni level", async () => {
+  // 2 latte = 80 XP; 3. latte +20 → tam 100 (level 2 eşiği)
+  const before = [c("latte", 1), c("latte", 2)];
+  const g = gains(before, [...before, c("latte", 3)]);
+  expect(g).toMatchObject({ fromXp: 80, toXp: 100 });
+  await render(<XpGain gains={g} reduceMotion={false} />, { wrapper: Providers });
+  expect(lastBar()).toEqual({ xp: 100, level: 1 });
+  await act(async () => {
+    jest.advanceTimersByTime(600);
+  });
+  expect(lastBar()).toEqual({ xp: 100, level: 2 });
+  expect(screen.getByText("LV 2")).toBeTruthy();
+});
+
+test("eşiği aşan level atlama da iki aşamalı", async () => {
+  const before = [c("french-press", 1)];
+  const g = gains(before, [...before, c("latte", 2)]);
+  await render(<XpGain gains={g} reduceMotion={false} />, { wrapper: Providers });
+  expect(lastBar()).toEqual({ xp: 100, level: 1 });
+  await act(async () => {
+    jest.advanceTimersByTime(600);
+  });
+  expect(lastBar()).toEqual({ xp: 105, level: 2 });
+});
+
+test("sayaç sıfırdan sayar", async () => {
+  const g = gains([], [c("latte", 1)]);
+  await render(<XpGain gains={g} reduceMotion={false} />, { wrapper: Providers });
+  expect(screen.getByText("+0 XP")).toBeTruthy();
+  await act(async () => {
+    jest.advanceTimersByTime(1000);
+  });
+  expect(screen.getByText("+60 XP")).toBeTruthy();
+});

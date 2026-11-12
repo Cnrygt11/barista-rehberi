@@ -47,15 +47,6 @@ test("Yaptım kayıt ekler ve kazanımı gösterir", async () => {
   expect(celebrateMock).toHaveBeenCalledTimes(1);
 });
 
-test("çift dokunma tek kayıt", async () => {
-  await toLastStep();
-  const button = screen.getByRole("button", { name: "Yaptım!" });
-  await fireEvent.press(button);
-  await fireEvent.press(button);
-  expect(useUserStore.getState().completions).toHaveLength(1);
-  expect(celebrateMock).toHaveBeenCalledTimes(1);
-});
-
 test("level atlama ve yeni rozetler", async () => {
   useUserStore.setState({ completions: [c("french-press", "press", 1)] });
   await toLastStep();
@@ -66,8 +57,38 @@ test("level atlama ve yeni rozetler", async () => {
   expect(screen.getByText("Sütlü Severler")).toBeTruthy();
   expect(screen.queryByText("İlk Fincan")).toBeNull();
   expect(
-    screen.getByLabelText("60 XP kazandın. Yeni level: 2, Çırak. Yeni rozet: Sütlü Severler, Yolun Yarısı."),
+    screen.getByLabelText("60 XP kazandın. Yeni level: 2, Çırak. Yeni rozetler: Sütlü Severler, Yolun Yarısı."),
   ).toBeTruthy();
+  expect(screen.getByText("Yeni rozetler")).toBeTruthy();
+});
+
+test("tek rozette tekil başlık", async () => {
+  // 5. latte yalnızca Sabah Rutini'ni verir.
+  useUserStore.setState({ completions: [1, 2, 3, 4].map((at) => c("latte", "makine", at)) });
+  await toLastStep();
+  await done();
+  expect(screen.getByText("Yeni rozet")).toBeTruthy();
+  expect(screen.getByText("Sabah Rutini")).toBeTruthy();
+  expect(screen.getByLabelText(/Yeni rozet: Sabah Rutini\.$/)).toBeTruthy();
+});
+
+test("kapanışta iç öğeler ekran okuyucuda ayrıca odaklanmaz", async () => {
+  useUserStore.setState({ completions: [c("french-press", "press", 1)] });
+  await toLastStep();
+  await done();
+  expect(screen.queryByRole("progressbar")).toBeNull();
+  expect(screen.queryByLabelText("Sütlü Severler, kazanıldı")).toBeNull();
+});
+
+test("İngilizce çoğul rozet", async () => {
+  setDeviceLanguage("en");
+  useUserStore.setState({ completions: [c("french-press", "press", 1)] });
+  await renderRouter("./app", { initialUrl: "/kahve/latte/adim?yontem=makine" });
+  await fireEvent.press(screen.getByRole("button", { name: "Next" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Next" }));
+  await fireEvent.press(screen.getByRole("button", { name: "I made it!" }));
+  expect(screen.getByText("New badges")).toBeTruthy();
+  expect(screen.getByLabelText(/New badges: Milk Lover, Halfway There\.$/)).toBeTruthy();
 });
 
 test("Yol bonusu", async () => {

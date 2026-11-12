@@ -11,10 +11,12 @@ const DURATION_MS = 600;
 interface Props {
   xp: number;
   level: LevelInfo;
+  /** false: kendi etiketi olan bir grubun içinde, ekran okuyucu ayrıca odaklanmaz. */
+  accessible?: boolean;
 }
 
 /** Level aralığında XP çubuğu. Değer değişince dolar; level değişince sıfırdan başlar. */
-export function XpBar({ xp, level }: Props) {
+export function XpBar({ xp, level, accessible = true }: Props) {
   const styles = useStyles();
   const reduce = useReduceMotion();
   const fraction = Math.min(1, Math.max(0, (xp - level.floor) / (level.ceil - level.floor)));
@@ -35,9 +37,9 @@ export function XpBar({ xp, level }: Props) {
   return (
     <View
       style={styles.track}
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityValue={{ min: level.floor, max: level.ceil, now: xp }}
+      accessible={accessible}
+      accessibilityRole={accessible ? "progressbar" : undefined}
+      accessibilityValue={accessible ? { min: level.floor, max: level.ceil, now: xp } : undefined}
     >
       <Animated.View style={[styles.fill, fill]} />
     </View>

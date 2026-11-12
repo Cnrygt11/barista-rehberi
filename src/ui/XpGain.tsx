@@ -29,7 +29,8 @@ export function XpGain({ gains, reduceMotion }: Props) {
   const { xp, bonus, fromXp, toXp, levelUp, newBadges } = gains;
 
   const [shownXp, setShownXp] = useState(reduceMotion ? xp : 0);
-  const [bar, setBar] = useState(() => (reduceMotion ? toXp : fromXp));
+  // Çubuk aşaması: "old" eski levelde, "new" yeni levelde (değer karşılaştırması tam eşikte yanılır).
+  const [bar, setBar] = useState(() => ({ xp: reduceMotion ? toXp : fromXp, phase: "old" as "old" | "new" }));
 
   // Sayaç: en fazla COUNT_STEPS güncellemeyle 0'dan xp'ye.
   useEffect(() => {
@@ -45,24 +46,25 @@ export function XpGain({ gains, reduceMotion }: Props) {
 
   // Çubuk: level atlandıysa önce eski levelin sonuna, ardından yeni levelde toXp'ye.
   useEffect(() => {
-    if (reduceMotion) return;
-    if (levelUp === null) {
-      setBar(toXp);
+    if (reduceMotion || levelUp === null) {
+      setBar({ xp: toXp, phase: "new" });
       return;
     }
-    setBar(levelFor(fromXp).ceil);
-    const id = setTimeout(() => setBar(toXp), BAR_MS);
+    setBar({ xp: levelFor(fromXp).ceil, phase: "old" });
+    const id = setTimeout(() => setBar({ xp: toXp, phase: "new" }), BAR_MS);
     return () => clearTimeout(id);
   }, [fromXp, toXp, levelUp, reduceMotion]);
 
-  // Eski levelin sonunda (tam eşikte) çubuk eski levelde dolu görünür.
-  const barLevel = bar === toXp ? levelFor(toXp) : levelFor(fromXp);
+  const barLevel = bar.phase === "old" ? levelFor(fromXp) : levelFor(toXp);
   const enter = (delay: number) => (reduceMotion ? undefined : FadeInDown.delay(delay));
 
   const announcement = [
     format(t.bitis.a11yXp, { xp }),
     levelUp && format(t.bitis.a11yLevel, { level: levelUp.level, title: loc(levelUp.title) }),
-    newBadges.length > 0 && format(t.bitis.a11yBadges, { names: newBadges.map((b) => loc(b.name)).join(", ") }),
+    newBadges.length > 0 &&
+      format(newBadges.length === 1 ? t.bitis.a11yBadges : t.bitis.a11yBadgesMany, {
+        names: newBadges.map((b) => loc(b.name)).join(", "),
+      }),
   ]
     .filter(Boolean)
     .join(" ");
@@ -74,7 +76,7 @@ export function XpGain({ gains, reduceMotion }: Props) {
         {bonus && <Text style={styles.bonus}>{t.bitis.bonus}</Text>}
       </View>
       <View style={styles.barBlock}>
-        <XpBar xp={bar} level={barLevel} />
+        <XpBar xp={bar.xp} level={barLevel} accessible={false} />
         <Text style={styles.level}>{format(t.ilerleme.level, { level: barLevel.level })}</Text>
       </View>
       {levelUp && (
@@ -86,10 +88,12 @@ export function XpGain({ gains, reduceMotion }: Props) {
       )}
       {newBadges.length > 0 && (
         <View style={styles.badges}>
-          <Text style={styles.badgesTitle}>{t.bitis.newBadge}</Text>
+          <Text style={styles.badgesTitle}>
+            {newBadges.length === 1 ? t.bitis.newBadge : t.bitis.newBadgeMany}
+          </Text>
           {newBadges.map((badge, i) => (
             <Animated.View key={badge.id} entering={enter(REVEAL_MS + BADGE_GAP_MS * (i + 1))}>
-              <BadgeCard badge={badge} earned />
+              <BadgeCard badge={badge} earned accessible={false} />
             </Animated.View>
           ))}
         </View>
