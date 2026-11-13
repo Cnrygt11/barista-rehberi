@@ -36,6 +36,32 @@ test("Iced Mocha'da çikolatalı kahve dökümü sayaçsız", () => {
   }
 });
 
+// Aşama sonu incelemesi: sayaç, metinde aynı sayının yanında yazan birimi gösterir
+// (V60 ve Chemex suyu gramla tartar: "30 g", "toplam 250 g").
+test("sayacın birimi metindeki birimle aynı", () => {
+  // Metin aynı sayıyı iki birimle verebilir ("120 g (yaklaşık 120 ml) tonik"): ikisi de kabul.
+  const unitsInText = (text: string, value: number) => [
+    ...text.matchAll(new RegExp(`(?:^|[^\\d])(?:\\d+–)?${value}\\s?(g|ml)(?![a-zçğıöşü])`, "g")),
+  ].map((m) => m[1]);
+  let checked = 0;
+  const mismatches: string[] = [];
+  for (const { where, step } of ALL) {
+    const counter = sceneAt(step.animation, 1, { timerSec: step.timerSec }).counter;
+    if (!counter || counter.unit === "s") continue;
+    const units = unitsInText(step.text.tr, counter.value);
+    if (units.length === 0) continue;
+    checked++;
+    if (!units.includes(counter.unit)) mismatches.push(`${where}: sayaç ${counter.value} ${counter.unit}, metin ${units}`);
+  }
+  expect(mismatches).toEqual([]);
+  expect(checked).toBeGreaterThan(20);
+});
+
+test("Frappé: su köpüğün altına iner, köpük üstte kalır", () => {
+  const steps = stepsOf("frappe", "mikser");
+  expect(endLayers(steps[steps.length - 1])).toEqual(["water", "foam"]);
+});
+
 test("C4: sayaçsız timer adımı açıkça durağan işaretlidir", () => {
   for (const { where, step } of ALL.filter(({ step }) => step.animation.type === "timer" && step.timerSec === undefined)) {
     expect([where, (step.animation.params as { still?: boolean }).still]).toEqual([where, true]);

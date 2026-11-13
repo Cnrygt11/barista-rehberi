@@ -31,7 +31,7 @@ test.each([
 test.each([
   ["iced-latte", "makine", ["milk", "espresso"]],
   ["cold-brew", "soguk-demleme", ["brewedCoffee"]],
-  ["frappe", "mikser", ["foam", "water"]],
+  ["frappe", "mikser", ["water", "foam"]], // köpük üstte
 ])("%s/%s: buzlu içecek bardakta, buz küpleriyle, buharsız ve durağan", (recipeId, methodId, layers) => {
   const s = scene(recipeId, methodId);
   expect(s.spec.vessel).toBe("glass");

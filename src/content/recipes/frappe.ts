@@ -39,7 +39,8 @@ export const frappe: Recipe = {
         },
         {
           text: { tr: "150–200 ml soğuk su ya da süt ekle.", en: "Add 150–200 ml of cold water or milk." },
-          animation: { type: "pour", vessel: "glass", params: { liquid: "water", amount: 200, base: ["ice", "foam"] } },
+          // Su köpüğün altına iner, köpük yukarı çıkar (ipucu).
+          animation: { type: "pour", vessel: "glass", params: { liquid: "water", amount: 200, base: ["ice", "foam"], under: true } },
           tip: { tr: "Köpük yukarı çıkar; pipetle iç.", en: "The foam rises to the top; drink it through a straw." },
         },
       ],

@@ -63,11 +63,13 @@ export function stack(
 
 /**
  * Sahnenin sayaç birimi: tipin birimi. Öğütülmüş kahve ve espresso tartılır (g): espresso
- * dökümü çekim adımıyla ("36 g espresso") aynı birimi gösterir.
+ * dökümü çekim adımıyla ("36 g espresso") aynı birimi gösterir. V60 ve Chemex'te su da terazide
+ * tartılır ("30 g suyla", "toplam 250 g").
  */
 export function counterUnit(spec: AnimationSpec): CounterUnit | undefined {
   "worklet";
   if (spec.type === "pour" && (spec.params.liquid === "grounds" || spec.params.liquid === "espresso")) return "g";
+  if ((spec.type === "pour" || spec.type === "bloom") && (spec.vessel === "v60" || spec.vessel === "chemex")) return "g";
   return COUNTER_UNIT[spec.type];
 }
 
