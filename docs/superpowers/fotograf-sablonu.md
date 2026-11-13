@@ -11,7 +11,7 @@
 - Dosya adları kullanıcının adlarıdır. Dönüştürmede tarif kimliğine eşlenir: `single-espresso` → `espresso`, `risretto` → `ristretto`, `cappucino` → `cappuccino`, `turkish-coffe` → `turk-kahvesi`, `aero-press` → `aeropress`, `mocha-pot` → `moka-pot`.
 - Görsel aracı bazı karelerin sağ alt köşesine bir ✦ filigranı koydu. Kırpma, kenardaki nesneleri (AeroPress, French press fincanı) kestiği için kullanılmadı. Filigran, hemen solundaki taş dokusundan 64 px'lik bir parçayla kaplandı.
 - Dönüştürme scratchpad'deki bir `sharp` betiğiyle yapıldı. Projeye bağımlılık eklenmedi. Çıktı: 800×800 WebP, kalite 75, dosya başına 24–45 KB.
-- **Yeniden üretilecek:** `v60` (görselde pipetli bir buzlu kahve var, demleyici küçük kalmış).
+- **V60 yeniden üretildi (2026-11-13):** ilk görselde pipetli bir buzlu kahve vardı. Yenisi, Chemex fotoğrafı referans zemin olarak eklenip "sıcak filtre kahve, demlik sürahinin üstünde" diye tarif edilerek üretildi (`v60-new.jpg`). Aynı filigran kapatma ve dönüştürmeyle `v60.webp` oldu. Yer tutucu `_yer-tutucu.webp` silindi; katalog testi her tarifin kendi `<id>.webp`'sini kullandığını ve dosyanın diskte olduğunu denetliyor.
 
 ## Referanslı prompt (önerilen, 2026-11-12)
 

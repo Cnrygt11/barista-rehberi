@@ -5,7 +5,7 @@ export const v60: Recipe = {
   id: "v60",
   name: { tr: "V60", en: "V60" },
   description: { tr: "Konik demlikte, kâğıt filtreden elle dökülerek yapılan temiz ve berrak bir filtre kahve.", en: "A clean, bright filter coffee hand-poured through a paper filter in a cone dripper." },
-  photo: require("../../../assets/photos/_yer-tutucu.webp"),
+  photo: require("../../../assets/photos/v60.webp"),
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   difficulty: 2,

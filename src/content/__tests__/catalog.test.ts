@@ -214,6 +214,21 @@ describe.each(Object.entries(GROUPS))("grup %s", (tag, recipes) => {
   });
 });
 
+// Görev 9: her tarifin kendi fotoğrafı (jest'te .webp taklit edildiği için kaynak ve diskten denetlenir).
+describe("fotoğraflar", () => {
+  const fs = jest.requireActual<{ readFileSync(p: string, enc: string): string; existsSync(p: string): boolean }>("fs");
+
+  test.each(RECIPES.map((r) => r.id))("%s: kendi fotoğrafını kullanır, dosya diskte var", (id) => {
+    const source = fs.readFileSync(`src/content/recipes/${id}.ts`, "utf8");
+    expect(source).toContain(`require("../../../assets/photos/${id}.webp")`);
+    expect(fs.existsSync(`assets/photos/${id}.webp`)).toBe(true);
+  });
+
+  test("yer tutucu kalmadı", () => {
+    expect(fs.existsSync("assets/photos/_yer-tutucu.webp")).toBe(false);
+  });
+});
+
 test("AeroPress yazımı iki dilde aynı", () =>
   expect(ITEMS.find((i) => i.id === "aeropress")?.name).toEqual({ tr: "AeroPress", en: "AeroPress" }));
 
