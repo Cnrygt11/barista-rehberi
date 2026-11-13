@@ -27,7 +27,10 @@
   - Kararlar ve ertelenenler: `docs/superpowers/asama-6-kararlar.md`.
   - Aşama sonu adımları: iki `code-review` turu, `security-review` (bulgu yok) ve bağımsız inceleme.
   - Tam suite 72 dosya / 873 test.
-- **Sıradaki: Aşama 5 (Hesap).** Aşama sırası 4 → 6 → 5 → 7. Ayrıntılar aşağıdaki Aşama 5 maddesinde.
+- **Sıradaki: Aşama 7 (Yayın), girişsiz.** Aşama sırası değişti (2026-11-13, kullanıcı kararı): 4 → 6 → **7 → 5**.
+  - İlk sürüm hesapsız yayınlanır. Google girişi (Aşama 5) Play onayından sonra bir güncellemeyle eklenir.
+  - Gerekçe: kullanıcıya erken ulaşmak ve mağaza formlarını sade tutmak. Hesap olmadığı için hesap silme sayfası gerekmez; Veri Güvenliği formunda kişisel veri toplanmaz. Birleştirme, misafir verisini ilk girişte buluta katacak şekilde tasarlandı.
+  - Crashlytics de Aşama 5'e kaydı; ilk sürümde çökme raporu yok.
 - **Aşama 6'nın başlangıç notları (tarihçe):**
   - Spec: `docs/superpowers/specs/2026-11-12-asama-6-icerik-design.md`
   - Plan: `docs/superpowers/plans/2026-11-12-asama-6-icerik.md`. Görev 0'dan (`asama-6` dalı) başlanır.

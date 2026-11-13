@@ -443,6 +443,8 @@ Gerekçeler:
 - Senkron için gereken veri modeli kararları (kayıt kimliği, `at` + `id` sırası, kayıtlar silinmez) Aşama 4'te verildi.
 - Hesap için gereken development build, yayın derlemesiyle aynı dönemde yapılınca yerel modül işleri tek seferde toplanır.
 
+**İkinci sıra değişikliği (2026-11-13, kullanıcı kararı):** Aşama 7 (Yayın), Aşama 5'ten (Hesap) önce yapılır. Uygulanan sıra 4 → 6 → 7 → 5. İlk sürüm hesapsız yayınlanır; Google girişi, senkron ve Crashlytics Play onayından sonra güncellemeyle gelir. İlk sürümde hesap silme sayfası gerekmez ve Veri Güvenliği formunda kişisel veri toplanmaz.
+
 Araştırma notu: Google girişi Expo Go'da çalışmaz, development build gerekir (Expo'nun Google kimlik doğrulama rehberi). Google, Android'deki eski giriş SDK'sının yerine Credential Manager'ı öneriyor. Aşama 5'te giriş kütüphanesi buna göre seçilecek.
 
 ---
