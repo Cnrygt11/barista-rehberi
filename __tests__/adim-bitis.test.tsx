@@ -1,6 +1,7 @@
 import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
 
 import * as closing from "@/animation/closing";
+import * as badges from "@/domain/badges";
 import type { Completion } from "@/domain/userState";
 import { celebrate } from "@/feedback/celebrate";
 import { useUserStore } from "@/store/userStore";
@@ -61,6 +62,18 @@ test("okuma hatasından sonraki Yaptım! gerçek geçmişe göre kazanç göster
   const { completions } = useUserStore.getState();
   expect(completions).toHaveLength(3);
   expect(completions.find((x) => x.at > 2)!.bonus).toBeUndefined();
+});
+
+// Aşama sonu incelemesi 7: "Yaptım!"da kazanım hesabı ortak önbellekten gelir; önceki durum
+// yeniden hesaplanmaz. Rozet kuralları: önceki durum (1), damga için yeni kayıtla (2),
+// sonraki durum (3). Önceki durum ikinci kez hesaplanmamalı.
+test("Yaptım!'da rozet hesabı önceki durum için tekrarlanmaz", async () => {
+  const spy = jest.spyOn(badges, "earnedBadges");
+  await toLastStep();
+  spy.mockClear();
+  await done();
+  expect(spy).toHaveBeenCalledTimes(3);
+  spy.mockRestore();
 });
 
 // Kapanış sahnesi sabit bir latte değil, yapılan kahvenin kendi yönteminden üretilir.
