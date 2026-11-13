@@ -27,7 +27,12 @@
   - Kararlar ve ertelenenler: `docs/superpowers/asama-6-kararlar.md`.
   - Aşama sonu adımları: iki `code-review` turu, `security-review` (bulgu yok) ve bağımsız inceleme.
   - Tam suite 72 dosya / 873 test.
-- **Sıradaki: Aşama 7 (Yayın), girişsiz.** Aşama sırası değişti (2026-11-13, kullanıcı kararı): 4 → 6 → **7 → 5**.
+- **Yayın öncesi üç iş (2026-11-13, kullanıcı kararı).** Aşama 7'den önce, ayrı ayrı ve bu sırayla yapılır; her biri ayrı dal, plan ve inceleme:
+  1. **Adım/XP:** zorluk tamamen kalkar, "N adımlı" gösterilir, XP = adım × 10 (tekrar × 3), adım sayısı kayda dondurulur. Spec onaylı: `docs/superpowers/specs/2026-11-13-adim-xp-design.md`.
+  2. **Favoriler:** Detay'da kalp düğmesi; Keşfet'in üstünde "Favorilerin" ve "En sık yaptıkların" (kullanıcının kendi kayıtlarından en çok yapılan 5 kahve, ×N sayısıyla; eşitlikte son yapılan önce) şeritleri; boş şerit görünmez. Favoriler `user-state`'te `{ ids, updatedAt }`. Henüz spec yok.
+  3. **Barista Yolu:** "Neden takip edeyim?" sorusunun cevabı **beceri kazanmak**. Yol bölümlere ayrılmış bir kurs; durak = **ders kartı + kahveyi yaparak uygulama**. Ders kartı yalnızca Yol'da görünür (tarifin Detay/Adım Modu'nda değil). Keşfet'ten yapılan kahve de durağı tamamlar. Tarif kilitlenmez; bölüm sonunda rozet; ×1,5 bonus kalır. Taslak bölümler (doğrulanmadı): Demlemenin temeli → Elle demleme → Espresso → Süt dokusu → Birleştirme. **Her beceri ve ders kartı iddiası önce kaynakla doğrulanıp `tarif-kaynaklari.md`'ye eklenir**; kartlar bölüm bölüm TR/EN yan yana artifact'le kullanıcıya onaylatılır. Henüz spec yok.
+  - Yeni tarifler yayından sonra güncellemelerle eklenir. Latte art kapsam dışı (kozmetik; uygulama kahve yapmayı öğretir).
+- **Sonra: Aşama 7 (Yayın), girişsiz.** Aşama sırası değişti (2026-11-13, kullanıcı kararı): 4 → 6 → **7 → 5**.
   - İlk sürüm hesapsız yayınlanır. Google girişi (Aşama 5) Play onayından sonra bir güncellemeyle eklenir.
   - Gerekçe: kullanıcıya erken ulaşmak ve mağaza formlarını sade tutmak. Hesap olmadığı için hesap silme sayfası gerekmez; Veri Güvenliği formunda kişisel veri toplanmaz. Birleştirme, misafir verisini ilk girişte buluta katacak şekilde tasarlandı.
   - Crashlytics de Aşama 5'e kaydı; ilk sürümde çökme raporu yok.
