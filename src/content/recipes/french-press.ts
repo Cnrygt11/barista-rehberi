@@ -1,10 +1,11 @@
 import type { Recipe } from "../types";
+import { BREW_WATER_TIP, TABLESPOON_TIP } from "./steps";
 
 export const frenchPress: Recipe = {
   id: "french-press",
   name: { tr: "French Press", en: "French Press" },
   description: { tr: "Gövdesi dolgun, yumuşak içimli bir demleme kahvesi.", en: "A full-bodied, smooth-drinking brewed coffee." },
-  photo: require("../../../assets/photos/french-press.png"),
+  photo: require("../../../assets/photos/french-press.webp"),
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   difficulty: 1,
@@ -16,21 +17,21 @@ export const frenchPress: Recipe = {
       equipment: [
         { itemId: "french-press" },
         { itemId: "su-isiticisi" },
-        { itemId: "kahve-degirmeni" },
         { itemId: "terazi", optional: true },
       ],
       ingredients: [
-        { itemId: "kahve-cekirdegi", amount: { tr: "30 g", en: "30 g" } },
+        { itemId: "filtre-kahve", amount: { tr: "30 g", en: "30 g" } },
         { itemId: "su", amount: { tr: "450 ml", en: "450 ml" } },
       ],
       steps: [
         {
-          text: { tr: "30 g kahve çekirdeğini iri öğüt.", en: "Grind 30 g of coffee beans coarse." },
-          animation: { type: "grind", vessel: "grinder", params: { amount: 30 } },
-          tip: { tr: "Terazin yoksa: 1 ölçü kaşığı yaklaşık 7 g.", en: "No scale? One coffee scoop is about 7 g." },
+          text: { tr: "30 g iri öğütülmüş kahve tart.", en: "Weigh out 30 g of coarsely ground coffee." },
+          animation: { type: "pour", vessel: "frenchPress", params: { liquid: "grounds", amount: 30 } },
+          tip: TABLESPOON_TIP,
         },
         {
-          text: { tr: "Kahveyi presse koy ve 93–96°C'deki suyu ekle.", en: "Put the coffee in the press and add water at 93–96°C." },
+          text: { tr: "Kahveyi presse koy ve 450 ml 93–96°C suyu ekle.", en: "Put the coffee in the press and add 450 ml of water at 93–96°C." },
+          tip: BREW_WATER_TIP,
           animation: { type: "pour", vessel: "frenchPress", params: { liquid: "water", amount: 450, base: ["grounds"] } },
         },
         {

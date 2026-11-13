@@ -5,7 +5,7 @@ import type { Part, SceneContext } from "./helpers";
 import { bloomPart } from "./bloom";
 import { extractPart } from "./extract";
 import { frothPart } from "./froth";
-import { icePart } from "./ice";
+import { icePart, RESTING_CUBES } from "./ice";
 import { pourPart } from "./pour";
 import { steamPart } from "./steam";
 import { stirPart } from "./stir";
@@ -45,11 +45,35 @@ function safeVessel(vessel: string): SceneState["vessel"] {
   return (VESSEL_IDS as readonly string[]).includes(vessel) ? (vessel as SceneState["vessel"]) : "cup";
 }
 
+/**
+ * Katmandaki buz sıvı bandı gibi çizilmez: bant çıkar, üstündeki katmanlar dibe iner, buz
+ * içecekte duran küpler olur (küp yoksa). Akış yeni yüzeye iner.
+ */
+function iceAsCubes(scene: SceneState): SceneState {
+  "worklet";
+  let hasIce = false;
+  for (let i = 0; i < scene.layers.length; i++) if (scene.layers[i].liquid === "ice") hasIce = true;
+  if (!hasIce) return scene;
+  const layers: SceneState["layers"] = [];
+  let cursor = 0;
+  for (let i = 0; i < scene.layers.length; i++) {
+    const layer = scene.layers[i];
+    if (layer.liquid === "ice") continue;
+    const to = cursor + (layer.to - layer.from);
+    layers.push({ liquid: layer.liquid, from: cursor, to });
+    cursor = to;
+  }
+  // Dinlenen küpler salt okunur: her karede yeni dizi kurulmaz.
+  const result: SceneState = { ...scene, layers, cubes: scene.cubes ?? (RESTING_CUBES as SceneState["cubes"]) };
+  if (scene.stream) result.stream = { ...scene.stream, toY: cursor };
+  return result;
+}
+
 /** Bir spec'in `progress` anındaki sahnesi. Bilinmeyen tip: boş kap. */
 export function sceneAt(spec: AnimationSpec, progress: number, ctx: SceneContext = {}): SceneState {
   "worklet";
   const vessel = safeVessel(spec.vessel);
   const part = getPart(spec.type);
   if (!part) return { vessel, layers: [] };
-  return { ...part.timeline({ ...spec, vessel } as AnimationSpec, clamp01(progress), ctx), vessel };
+  return iceAsCubes({ ...part.timeline({ ...spec, vessel } as AnimationSpec, clamp01(progress), ctx), vessel });
 }

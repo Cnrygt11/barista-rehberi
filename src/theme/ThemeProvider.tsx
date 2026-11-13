@@ -1,13 +1,8 @@
 import kv from "expo-sqlite/kv-store";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { ImageStyle, TextStyle, ViewStyle } from "react-native";
+
+import { createFreezableContext } from "@/ui/freezable";
 import { PALETTES, type Palette } from "./palette";
 import { useSystemScheme } from "./systemScheme";
 import {
@@ -20,7 +15,7 @@ import { TYPE, type Typography } from "./typography";
 
 const KEY = "theme";
 
-type ThemeContextValue = {
+export type ThemeContextValue = {
   mode: ThemeMode;
   setMode(m: ThemeMode): void;
   scheme: Scheme;
@@ -28,7 +23,8 @@ type ThemeContextValue = {
   type: Typography;
 };
 
-const ThemeContext = createContext<ThemeContextValue | null>(null);
+// Sekme sekme dondurulabilir (src/ui/freezable.ts, FreezeWhenBlurred).
+export const ThemeContexts = createFreezableContext<ThemeContextValue>();
 
 // kv-store senkron okunur: ilk karede doğru tema görünür.
 // Okuma hatası ya da geçersiz kayıt "system"e düşer.
@@ -60,11 +56,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [mode, setMode, scheme],
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return <ThemeContexts.Root.Provider value={value}>{children}</ThemeContexts.Root.Provider>;
 }
 
 export function useTheme(): ThemeContextValue {
-  const ctx = useContext(ThemeContext);
+  const ctx = ThemeContexts.use();
   if (!ctx) throw new Error("useTheme must be used inside <ThemeProvider>");
   return ctx;
 }
@@ -76,9 +72,16 @@ export function makeStyles<
 >(
   factory: (t: { c: Palette; type: Typography }) => T,
 ): () => T {
+  // Fabrika başına, palet nesnesine göre önbellek: aynı temada bütün bileşen örnekleri aynı stil
+  // nesnesini paylaşır, tema değişince yeni palet yeni stil üretir. `type` sabittir.
+  const cache = new WeakMap<Palette, T>();
   return function useStyles() {
     const { c, type } = useTheme();
-    // c yalnızca scheme değişince değişir; type sabittir.
-    return useMemo(() => factory({ c, type }), [c, type]);
+    let styles = cache.get(c);
+    if (!styles) {
+      styles = factory({ c, type });
+      cache.set(c, styles);
+    }
+    return styles;
   };
 }

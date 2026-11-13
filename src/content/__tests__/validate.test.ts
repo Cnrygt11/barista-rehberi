@@ -19,7 +19,8 @@ function validRecipe(): Recipe {
     name: L("Latte"),
     description: L("Sütlü kahve", "Coffee with milk"),
     photo: 1,
-    tags: ["sutlu"],
+    // Geçerli katalogda her etikette en az bir tarif olmalı.
+    tags: ["sert", "sutlu", "tatli", "soguk", "demleme"],
     profile: { strength: 1, sweetness: 1, milkiness: 3 },
     difficulty: 2,
     servingMl: 240,
@@ -50,6 +51,12 @@ function expectError(input: ReturnType<typeof ok>, part: string) {
 describe("validateCatalog", () => {
   test("geçerli katalog hata vermez", () => {
     expect(validateCatalog(ok())).toEqual([]);
+  });
+
+  test("tarifi olmayan etiket", () => {
+    const input = ok();
+    input.recipes[0].tags = ["sert", "sutlu", "tatli", "demleme"];
+    expect(validateCatalog(input)).toEqual(["tag soguk: no recipe"]);
   });
 
   test("tekrarlanan tarif id", () => {
@@ -282,8 +289,17 @@ describe("validateCatalog", () => {
       );
     });
 
+    // Sayaçlı adımda timerSec unutulursa yakalanır; sayaçsız durağan sahne açıkça işaretlenir (C4).
     test("timer adımı timerSec olmadan", () => {
-      expectOnly(withStep({ type: "timer", vessel: "frenchPress" }), "timer step needs timerSec");
+      expectOnly(withStep({ type: "timer", vessel: "frenchPress" }), "timer step needs timerSec or params.still");
+    });
+
+    test("durağan timer timerSec olmadan geçerli", () => {
+      expect(validateCatalog(withStep({ type: "timer", vessel: "frenchPress", params: { still: true } }))).toEqual([]);
+    });
+
+    test("durağan timer'a timerSec verilmez", () => {
+      expectOnly(withStep({ type: "timer", vessel: "frenchPress", params: { still: true } }, 60), "still timer has no timerSec");
     });
 
     test("timerSec 0", () => {

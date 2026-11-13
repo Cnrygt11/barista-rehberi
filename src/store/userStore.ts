@@ -1,18 +1,22 @@
 import * as Crypto from "expo-crypto";
 import kv from "expo-sqlite/kv-store";
+import { AppState } from "react-native";
 import { create } from "zustand";
 
-import { mergeUserStates } from "../domain/merge";
+import { unionUserStates } from "../domain/merge";
+import { stampCompletion } from "../domain/progress";
 import * as shopping from "../domain/shopping";
 import {
   type Completion,
   EMPTY_USER_STATE,
-  parseStoredUserState,
+  readStoredUserState,
   serializeUserState,
   type UserState,
 } from "../domain/userState";
 
 const KEY = "user-state";
+/** Tanınmayan kaydın ham kopyası (Aşama 5'te ya da yeni sürümde kurtarılabilir). */
+const BACKUP_KEY = "user-state-yedek";
 
 export type UserStore = UserState & {
   toggleInventory(itemId: string): void;
@@ -41,8 +45,14 @@ export const useUserStore = create<UserStore>()((set, get) => ({
   clearChecked: () =>
     set((s) => ({ shoppingList: shopping.clearChecked(s.shoppingList, Date.now()) })),
   complete: (recipeId, methodId) => {
-    const record: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
-    set({ completions: [...get().completions, record] });
+    // Açılışta kayıt okunamadıysa önce okunur: yeni kayıt gerçek geçmişe göre damgalanmalı.
+    recoverAfterReadFailure();
+    const before = get().completions;
+    // Yol bonusu ve yeni rozetler kayıt anında kayda dondurulur (katalog büyüse de kaybolmaz).
+    // Kayıt hâlâ okunamıyorsa geçmiş bilinmiyor: kazanım damgalanmaz (sonra yanlış bonus kalıcılaşmasın).
+    const draft: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
+    const record = readFailed ? draft : stampCompletion(before, draft);
+    set({ completions: [...before, record] });
     return record;
   },
 }));
@@ -51,11 +61,38 @@ let hydrating = false;
 // Açılıştaki okuma hata verdiyse kayıtlı veri bilinmiyor: bellekteki durum onun üstüne yazılmaz.
 let readFailed = false;
 
+/** Envanter ve liste değişiklikleri bu süre içinde toplanıp tek yazımla kaydedilir. */
+export const WRITE_DELAY_MS = 500;
+let pending: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Deponun o anki son durumunu kv-store'a yazar. Yazımlar senkron: zaman uyumsuz bir yazım
+ * sonradan bitip yeni durumun üstüne eski durumu yazamaz.
+ */
+function write(): void {
+  if (pending !== null) {
+    clearTimeout(pending);
+    pending = null;
+  }
+  try {
+    kv.setItemSync(KEY, serializeUserState(useUserStore.getState()));
+  } catch {
+    // Yazma hatası yutulur; uygulama bellekteki durumla devam eder.
+  }
+}
+
+/** Bekleyen yazımı hemen yapar (arka plana geçiş, kapanış). */
+export function flushUserStore(): void {
+  if (pending !== null) write();
+}
+
 /**
  * kv-store'daki kaydı depoya yükler. Okunamazsa boş durum (spec §8.4).
+ * Önce bekleyen yazım yapılır: kaydedilmemiş değişiklik düşmez.
  * Yükleme geri yazılmaz: okuma hatası kayıtlı veriyi boş durumla ezmesin.
  */
 export function hydrateUserStore(): void {
+  flushUserStore();
   let raw: string | null = null;
   readFailed = false;
   try {
@@ -64,12 +101,65 @@ export function hydrateUserStore(): void {
     raw = null;
     readFailed = true;
   }
+  let state = EMPTY_USER_STATE;
+  if (raw !== null) {
+    const parsed = readOrBackup(raw);
+    // Tanınmayan kayıt yedeklenemediyse okuma hatası gibi davranılır: ana kayıt ezilmez.
+    if (parsed === null) readFailed = true;
+    else state = parsed;
+  }
   hydrating = true;
   try {
-    useUserStore.setState(parseStoredUserState(raw));
+    useUserStore.setState(state);
   } finally {
     hydrating = false;
   }
+}
+
+/**
+ * Kaydı okur. Tanınmayan kayıt (bozuk ya da daha yeni sürüm) ezilmeden önce yedeklenir ve boş
+ * durum döner. Yedek yazılamazsa null: çağıran ana kaydın üstüne yazmamalı.
+ */
+function readOrBackup(raw: string): UserState | null {
+  const parsed = readStoredUserState(raw);
+  if (parsed !== null) return parsed;
+  return backupUnrecognized(raw) ? EMPTY_USER_STATE : null;
+}
+
+/**
+ * Ham metni yedekler; başarılıysa true. İlk yedek `user-state-yedek`'e yazılır; o doluysa ve
+ * metin farklıysa zaman damgalı ayrı bir anahtara (hiçbir yedeğin üstüne yazılmaz).
+ */
+function backupUnrecognized(raw: string): boolean {
+  try {
+    // Aynı metin herhangi bir yedekte zaten varsa yeniden yazılmaz (her açılışta kopya birikmesin).
+    const keys = kv.getAllKeysSync().filter((k) => k === BACKUP_KEY || k.startsWith(`${BACKUP_KEY}-`));
+    if (keys.some((k) => kv.getItemSync(k) === raw)) return true;
+    kv.setItemSync(keys.includes(BACKUP_KEY) ? `${BACKUP_KEY}-${Date.now()}` : BACKUP_KEY, raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Açılışta okuma hata verdiyse kaydı yeniden okumayı dener. Okunursa hata sırasında yapılan
+ * değişiklikler (açılıştaki boş durumdan bu yana) kayıttaki durumla birleştirilir; bu setState
+ * aboneliği çağırır ve sonuç yazılır. Okunamazsa hiçbir şey yazılmaz, kayıt korunur.
+ */
+function recoverAfterReadFailure(): void {
+  if (!readFailed) return;
+  let raw: string | null;
+  try {
+    raw = kv.getItemSync(KEY);
+  } catch {
+    return;
+  }
+  const stored = raw === null ? EMPTY_USER_STATE : readOrBackup(raw);
+  // Tanınmayan kayıt yedeklenemedi: hâlâ okunamaz sayılır, bir sonraki değişiklikte yeniden denenir.
+  if (stored === null) return;
+  readFailed = false;
+  useUserStore.setState(unionUserStates(stored, useUserStore.getState()));
 }
 
 // kv-store senkron okunur: ilk karede doğru veri görünür.
@@ -85,21 +175,19 @@ useUserStore.subscribe((state, prev) => {
     return;
   }
   if (readFailed) {
-    // Kayıt yeniden okunmaya çalışılır. Okunursa bellekteki durumla birleştirilir; bu setState
-    // aboneliği tekrar çağırır ve birleşik durum yazılır. Okunamazsa yazılmaz, kayıt korunur.
-    let raw: string | null;
-    try {
-      raw = kv.getItemSync(KEY);
-    } catch {
-      return;
-    }
-    readFailed = false;
-    useUserStore.setState(mergeUserStates(state, parseStoredUserState(raw)));
+    recoverAfterReadFailure();
     return;
   }
-  try {
-    kv.setItemSync(KEY, serializeUserState(state));
-  } catch {
-    // Yazma hatası yutulur; uygulama bellekteki durumla devam eder.
+  // "Yaptım!" kaydı en değerli veri: hemen yazılır (bekleyen envanter ve liste de bu yazımda).
+  if (state.completions !== prev.completions) {
+    write();
+    return;
   }
+  // Envanter ve liste: art arda işaretlemeler tek yazıma toplanır, yazılan son durumdur.
+  if (pending === null) pending = setTimeout(write, WRITE_DELAY_MS);
+});
+
+// Arka plana geçişte (ve oradan kapanışta) bekleyen yazım kaybolmasın.
+AppState.addEventListener("change", (status) => {
+  if (status !== "active") flushUserStore();
 });

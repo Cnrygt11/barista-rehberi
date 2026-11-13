@@ -23,7 +23,8 @@
     - Kapanış ekranı `src/ui/XpGain.tsx`.
   - **Kural:** Katalogda olmayan tarifin kaydı silinmez, hesaplar onu yok sayar.
 - **Aşama sırası değişti (2026-11-12, kullanıcı kararı):** 4 → **6 (İçerik)** → 5 (Hesap) → 7 (Yayın). Gerekçe ana spec §14'te.
-- **Sıradaki: Aşama 6 (İçerik). Tasarım ve plan hazır; uygulama yeni sohbette başlar.**
+- **Aşama 6 (İçerik): tamamlandı (2026-11-13), `asama-6` dalında.** Kararlar ve ertelenenler: `docs/superpowers/asama-6-kararlar.md`. Aşama sonu adımları yapıldı: iki `code-review` turu, `security-review` (bulgu yok) ve bağımsız inceleme. Tam suite 72 dosya / 873 test. Main'e birleştirme kullanıcı onayıyla yapılır.
+- **Aşama 6'nın başlangıç notları (tarihçe):**
   - Spec: `docs/superpowers/specs/2026-11-12-asama-6-icerik-design.md`
   - Plan: `docs/superpowers/plans/2026-11-12-asama-6-icerik.md`. Görev 0'dan (`asama-6` dalı) başlanır.
   - **Bağlayıcı tarif referansı: `docs/superpowers/tarif-kaynaklari.md`.** Her sayısal değer buradan gelir; belgede olmayan değer önce araştırılıp eklenir. Kullanıcı yanlış bilgi istemiyor.
@@ -37,6 +38,21 @@
     - Fotoğraflar her grupla birlikte; kullanıcı kendi aracıyla üretir, Claude WebP'ye dönüştürür.
   - Ekran ve alan testleri Görev 1'de dondurulmuş 3 tariflik test kataloğuna bağlanır. Gerçek katalog yalnızca `catalog.test.ts` ve `availability-katalog.test.ts`'te denetlenir.
   - Aşama sonunda `code-review` ve `security-review` skill'leri Skill aracıyla çalıştırılır (kalıcı kural).
+- **Aşama 6 inceleme düzeltmeleri (2026-11-12):** `asama-6` dalında, `ae04d28..` (bu notun commit'ine kadar). İki code-review taramasının A–F bulguları ve bağımsız incelemenin üç küçük bulgusu test önce düzeltildi; tam suite 67 suite / 808 test.
+  - **A grubu (seçilen çözüm):** Yol bonusu ve kazanılan rozetler "Yaptım!" anında kayda dondurulur (`Completion.bonus` / `badges`, `user-state` v3). Katalog ya da Yol büyüyünce XP ve rozet kaybolmaz. Kalıcı kurallar: `asama-4-kararlar.md` sonundaki bölüm.
+  - Diğerleri:
+    - **Performans:** Map araması, `progressOf` ortak önbellek, expo-image, memo kartlar/şeritler, zamanlayıcı tiki, `makeStyles` önbelleği, toplanan kv yazımları.
+    - **Animasyon–metin uyumu:** sayaç birimi g, soğuk dökümde buhar yok, durağan bekleme `timer` + `params.still`, köpük altına döküm `under`. Gerçek katalog testi: `src/animation/__tests__/katalog-sahne.test.ts`.
+    - **Mutfak:** çekirdek var, değirmen yok → eksik "Kahve değirmeni".
+    - **Kod:** `steps.ts` ortak adımları.
+  - Ayrıntı ve kararlar ledger'da (`.superpowers/sdd/2026-11-12-asama-6-icerik/progress.md`).
+  - **Telefonda bulunup düzeltilen (2026-11-13, `8bbfc79..4bb406c`, kullanıcı telefonda doğruladı).** Tam suite 70 suite / 831 test.
+    - **Kapanış sahnesi:** yapılan kahveyi gösterir (`src/animation/closing.ts`).
+    - **Buz:** sahnede sıvı bandı değil, küp olarak çizilir (`sceneAt` → `iceAsCubes`).
+    - **Dil ve tema geçişi:**
+      - Yalnızca görünen sekme çizilir. Sekme ekranları `screenLayout`'ta `FreezeWhenBlurred` ile sarılı; dil ve tema bağlamları `createFreezableContext` (`src/ui/freezable.ts`).
+      - Kural: yeni bir uygulama geneli bağlam eklenirse aynı yöntemle eklenir. React 19'da iç içe aynı bağlam değişimi durdurmaz.
+      - `Segmented` seçimi iyimser olarak hemen gösterir, değişikliği transition içinde bildirir.
 - **Aşama 5 (Hesap) yayından hemen önce yapılacak.**
   - EAS ile development build gerekir (Google girişi ve Crashlytics Expo Go'da çalışmaz). AGENTS.md'deki "yalnızca Expo Go" kuralı o aşamada güncellenecek.
   - Giriş kütüphanesi Credential Manager destekli olacak.

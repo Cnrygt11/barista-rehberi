@@ -1,4 +1,6 @@
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { memo } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import type { Recipe } from "@/content/types";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -11,8 +13,11 @@ interface Props {
   onOpen(id: string): void;
 }
 
-/** Başlıkta iri rakamla tarif sayısı, altında yatay kayan mini kartlar. */
-export function RecipeStrip({ title, entries, onOpen }: Props) {
+/**
+ * Başlıkta iri rakamla tarif sayısı, altında yatay kayan mini kartlar.
+ * memo: Keşfet'te etiket filtresi değişince veri değişmeyen şerit yeniden çizilmez.
+ */
+export const RecipeStrip = memo(function RecipeStrip({ title, entries, onOpen }: Props) {
   const { loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -40,7 +45,13 @@ export function RecipeStrip({ title, entries, onOpen }: Props) {
               android_ripple={{ color: c.track }}
               style={({ pressed }) => [styles.card, pressed && styles.pressed]}
             >
-              <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
+              <Image
+                source={recipe.photo}
+                style={styles.photo}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                recyclingKey={recipe.id}
+              />
               <Text style={styles.name} numberOfLines={2}>
                 {name}
               </Text>
@@ -51,7 +62,7 @@ export function RecipeStrip({ title, entries, onOpen }: Props) {
       </ScrollView>
     </View>
   );
-}
+});
 
 const useStyles = makeStyles(({ c, type }) => ({
   wrap: { gap: spacing.sm },

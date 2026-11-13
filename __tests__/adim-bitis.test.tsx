@@ -1,10 +1,15 @@
 import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
 
+import * as closing from "@/animation/closing";
+import * as badges from "@/domain/badges";
 import type { Completion } from "@/domain/userState";
 import { celebrate } from "@/feedback/celebrate";
 import { useUserStore } from "@/store/userStore";
-import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+import { serializeUserState } from "@/domain/userState";
+import { hydrateUserStore } from "@/store/userStore";
+import { setDeviceLanguage, setKvReadThrows, setStoredValue } from "@/test-utils/i18nMocks";
 import { setReducedMotion } from "@/test-utils/motionMocks";
+import { played } from "@/test-utils/played";
 
 jest.mock("@/feedback/celebrate", () => ({ celebrate: jest.fn(() => Promise.resolve()) }));
 jest.mock("@/feedback/alert", () => ({ alertTimerDone: jest.fn(() => Promise.resolve()) }));
@@ -35,6 +40,53 @@ async function toLastStep() {
 
 const done = () => fireEvent.press(screen.getByRole("button", { name: "Yaptım!" }));
 
+// İnceleme R2/R3: açılışta kayıt okunamadıysa "Yaptım!" önce kaydı okur; yeni kayıt gerçek
+// geçmişe göre damgalanır ve kapanış yalnızca bu kaydın kazancını gösterir.
+test("okuma hatasından sonraki Yaptım! gerçek geçmişe göre kazanç gösterir", async () => {
+  setStoredValue(
+    "user-state",
+    serializeUserState({
+      inventory: { ids: [], updatedAt: 0 },
+      shoppingList: { items: [], updatedAt: 0 },
+      completions: [c("latte", "makine", 1), c("french-press", "press", 2)], // eski biçim: bonus yok
+    }),
+  );
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  await toLastStep();
+  await done();
+  // Latte tekrarı: 20 XP; yeni rozet yok, geçmiş "yeni kazanılmış" sayılmaz.
+  expect(screen.getByText("+20 XP")).toBeTruthy();
+  expect(screen.queryByText("İlk Fincan")).toBeNull();
+  const { completions } = useUserStore.getState();
+  expect(completions).toHaveLength(3);
+  expect(completions.find((x) => x.at > 2)!.bonus).toBeUndefined();
+});
+
+// Aşama sonu incelemesi 7: "Yaptım!"da kazanım hesabı ortak önbellekten gelir; önceki durum
+// yeniden hesaplanmaz. Rozet kuralları: önceki durum (1), damga için yeni kayıtla (2),
+// sonraki durum (3). Önceki durum ikinci kez hesaplanmamalı.
+test("Yaptım!'da rozet hesabı önceki durum için tekrarlanmaz", async () => {
+  const spy = jest.spyOn(badges, "earnedBadges");
+  await toLastStep();
+  spy.mockClear();
+  await done();
+  expect(spy).toHaveBeenCalledTimes(3);
+  spy.mockRestore();
+});
+
+// Kapanış sahnesi sabit bir latte değil, yapılan kahvenin kendi yönteminden üretilir.
+test("kapanış sahnesi yapılan kahvenin yönteminden gelir", async () => {
+  const spy = jest.spyOn(closing, "closingScene");
+  await renderRouter("./app", { initialUrl: "/kahve/french-press/adim" });
+  for (let i = 0; i < 4; i++) await next();
+  await done();
+  expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id: "press" }));
+  expect(spy.mock.results[0].value).toMatchObject({ type: "steam", vessel: "cup", params: { base: ["brewedCoffee"] } });
+  spy.mockRestore();
+});
+
 test("Yaptım kayıt ekler ve kazanımı gösterir", async () => {
   await toLastStep();
   await done();
@@ -48,7 +100,7 @@ test("Yaptım kayıt ekler ve kazanımı gösterir", async () => {
 });
 
 test("level atlama ve yeni rozetler", async () => {
-  useUserStore.setState({ completions: [c("french-press", "press", 1)] });
+  useUserStore.setState({ completions: played([c("french-press", "press", 1)]) }); // Yol bonusu kayıtta
   await toLastStep();
   await done();
   expect(screen.getByText("+60 XP")).toBeTruthy();

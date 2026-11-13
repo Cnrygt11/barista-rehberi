@@ -1,4 +1,11 @@
-import { EMPTY_USER_STATE, parseStoredUserState, serializeUserState, type UserState } from "../userState";
+import { parseStoredUserState } from "../../test-utils/storedState";
+import { EMPTY_USER_STATE, readStoredUserState, serializeUserState, type UserState } from "../userState";
+
+test("tanınmayan kayıt null döner (depo ezmeden önce yedekler)", () => {
+  expect(readStoredUserState("{")).toBeNull();
+  expect(readStoredUserState(JSON.stringify({ v: 4 }))).toBeNull();
+  expect(readStoredUserState("[]")).toBeNull();
+});
 
 const VALID: UserState = {
   inventory: { ids: ["sut", "v60"], updatedAt: 5 },
@@ -22,7 +29,7 @@ describe("parseStoredUserState", () => {
     ["kayıt yok", null],
     ["bozuk JSON", "{"],
     ["dizi", "[]"],
-    ["başka sürüm", raw({ v: 3, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
+    ["başka sürüm", raw({ v: 4, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
   ])("%s: boş durum", (_name, value) => {
     expect(parseStoredUserState(value)).toEqual(EMPTY_USER_STATE);
   });
@@ -31,7 +38,9 @@ describe("parseStoredUserState", () => {
     expect(parseStoredUserState(serializeUserState(VALID))).toEqual(VALID);
   });
 
-  test("sözlükte olmayan ve temel id'ler atılır", () => {
+  // F4: sözlükte olmayan (ör. sonradan kaldırılan ya da adı değişen) öğe kaydı silinmez;
+  // ekranlar onu göstermez. Temel öğeler (su, fincan) envantere hiç girmez.
+  test("sözlükte olmayan id'ler korunur, temel id'ler atılır", () => {
     const state = parseStoredUserState(
       raw({
         v: 1,
@@ -46,8 +55,11 @@ describe("parseStoredUserState", () => {
         },
       }),
     );
-    expect(state.inventory.ids).toEqual(["sut"]);
-    expect(state.shoppingList.items).toEqual([{ itemId: "buz", checked: true }]);
+    expect(state.inventory.ids).toEqual(["sut", "yok"]);
+    expect(state.shoppingList.items).toEqual([
+      { itemId: "yok", checked: false },
+      { itemId: "buz", checked: true },
+    ]);
   });
 
   test("tekrarlar teke iner, hatalı satır atılır", () => {
@@ -188,5 +200,49 @@ describe("v2 tamamlanma kayıtları", () => {
       }),
     );
     expect(state.completions.map((c) => c.id)).toEqual(["c", "d", "b"]);
+  });
+});
+
+// A grubu: Yol bonusu ve kazanılan rozetler kayıt anında kayda dondurulur (v3).
+describe("v3 dondurulmuş kazanımlar", () => {
+  const STAMPED: UserState = {
+    ...VALID,
+    completions: [
+      { id: "a", recipeId: "french-press", methodId: "press", at: 10, bonus: true, badges: ["ilk-fincan", "demleme-kasifi"] },
+      { id: "b", recipeId: "latte", methodId: "makine", at: 20 },
+    ],
+  };
+
+  test("v3 olarak yazılır, bonus ve rozetlerle gidiş-dönüş kayıpsız", () => {
+    const text = serializeUserState(STAMPED);
+    expect(JSON.parse(text).v).toBe(3);
+    expect(parseStoredUserState(text)).toEqual(STAMPED);
+  });
+
+  // Eski biçimdeki kayıt (Aşama 4 v2, dondurulmuş alan yok) çökmeden ve kayıpsız okunur.
+  test("v2 kayıt okunur: envanter, liste ve kayıtlar korunur", () => {
+    const v2 = raw({ v: 2, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: VALID.completions });
+    expect(parseStoredUserState(v2)).toEqual(VALID);
+  });
+
+  test("bozuk bonus ya da rozet alanı satırı atmaz, yalnızca alan düşer", () => {
+    const row = { id: "k", recipeId: "latte", methodId: "makine", at: 1 };
+    const state = parseStoredUserState(
+      raw({
+        v: 3,
+        inventory: VALID.inventory,
+        shoppingList: VALID.shoppingList,
+        completions: [
+          { ...row, id: "k1", bonus: "evet", badges: "ilk-fincan" },
+          { ...row, id: "k2", bonus: false, badges: [] },
+          { ...row, id: "k3", badges: ["kasif", 3, "", "kasif", "gezgin"] },
+        ],
+      }),
+    );
+    expect(state.completions).toEqual([
+      { ...row, id: "k1" },
+      { ...row, id: "k2" },
+      { ...row, id: "k3", badges: ["kasif", "gezgin"] },
+    ]);
   });
 });

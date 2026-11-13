@@ -111,6 +111,27 @@ describe("makeStyles", () => {
     });
   });
 
+  // B6: stil fabrikası tema başına bir kez çalışır; bileşen örnekleri aynı nesneyi paylaşır.
+  test("aynı temada fabrika bir kez çalışır, örnekler aynı nesneyi paylaşır", async () => {
+    const factory = jest.fn(({ c }: { c: typeof PALETTES.light }) => StyleSheet.create({ box: { backgroundColor: c.bg } }));
+    const useShared = makeStyles(factory);
+    const { result } = await renderHook(
+      () => ({ a: useShared(), b: useShared(), theme: useTheme() }),
+      { wrapper },
+    );
+    expect(result.current.a).toBe(result.current.b);
+    expect(factory).toHaveBeenCalledTimes(1);
+
+    await act(async () => result.current.theme.setMode("dark"));
+    expect(result.current.a.box).toMatchObject({ backgroundColor: PALETTES.dark.bg });
+    expect(result.current.a).toBe(result.current.b);
+    expect(factory).toHaveBeenCalledTimes(2);
+
+    await act(async () => result.current.theme.setMode("light"));
+    expect(result.current.a.box).toMatchObject({ backgroundColor: PALETTES.light.bg });
+    expect(factory).toHaveBeenCalledTimes(2); // açık tema önbellekte
+  });
+
   test("scheme değişmedikçe aynı nesneyi döner", async () => {
     const { result, rerender } = await renderHook(() => useStyles(), { wrapper });
     const first = result.current;

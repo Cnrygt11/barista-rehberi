@@ -1,3 +1,6 @@
+// Sahne değişmezleri gerçek katalogdaki her adımda denetlenir; test kataloğu taklidi kapatılır.
+jest.unmock("../../content/recipes");
+
 import { RECIPES } from "../../content/recipes";
 import { ANIMATION_TYPES, COUNTER_UNIT, VESSEL_IDS } from "../types";
 import type { AnimationSpec, SceneState } from "../types";
@@ -181,10 +184,11 @@ describe("froth", () => {
 
 describe("bloom", () => {
   const spec = SPECS.bloom;
-  test("toz kabarır, üstünde su; sayaç ml; akış 0.85'ten sonra yok", () => {
+  // V60 ve Chemex'te su terazide tartılır: sayaç g (tarif metni "30 g suyla").
+  test("toz kabarır, üstünde su; V60'ta sayaç g; akış 0.85'ten sonra yok", () => {
     const end = sceneAt(spec, 1);
     expect(end.layers.map((l) => l.liquid)).toEqual(["grounds", "water"]);
-    expect(end.counter).toEqual({ value: 60, unit: "ml" });
+    expect(end.counter).toEqual({ value: 60, unit: "g" });
     expect(end.stream).toBeUndefined();
     expect(sceneAt(spec, 0.5).stream?.liquid).toBe("water");
     expect(sceneAt(spec, 1).bubbles).toBeGreaterThan(0);

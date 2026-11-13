@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react-native";
 
 import type { Completion } from "@/domain/userState";
+import { played } from "@/test-utils/played";
 
 import { useProgress } from "../useProgress";
 import { useUserStore } from "../userStore";
@@ -8,7 +9,7 @@ import { useUserStore } from "../userStore";
 const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
 
 test("kayıtlardan ilerleme hesaplanır", async () => {
-  useUserStore.setState({ completions: [c("french-press", 1), c("latte", 2)] });
+  useUserStore.setState({ completions: played([c("french-press", 1), c("latte", 2)]) });
   const { result } = await renderHook(() => useProgress());
   const p = result.current;
   expect(p.totalXp).toBe(105);

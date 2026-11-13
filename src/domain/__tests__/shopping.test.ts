@@ -60,6 +60,17 @@ describe("clearChecked", () => {
       clearChecked(list({ itemId: "sut", checked: true }, { itemId: "buz", checked: false }), NOW),
     ).toEqual({ items: [{ itemId: "buz", checked: false }], updatedAt: NOW }));
 
+  // İnceleme R4: sözlükte olmayan (gizli) öğe kayıtta kalır; görünmeyen öğe temizlenmez.
+  test("sözlükte olmayan işaretli öğeyi silmez", () =>
+    expect(
+      clearChecked(list({ itemId: "sut", checked: true }, { itemId: "eski-surup", checked: true }), NOW),
+    ).toEqual({ items: [{ itemId: "eski-surup", checked: true }], updatedAt: NOW }));
+
+  test("yalnızca gizli işaretli öğe varsa değişmez", () => {
+    const only = list({ itemId: "eski-surup", checked: true });
+    expect(clearChecked(only, NOW)).toBe(only);
+  });
+
   test("işaretli yoksa aynı nesne", () => {
     const l = list({ itemId: "buz", checked: false });
     expect(clearChecked(l, NOW)).toBe(l);

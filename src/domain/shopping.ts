@@ -1,4 +1,5 @@
-import type { Inventory, ShoppingList } from "./userState";
+import { isKnownItem } from "../content/items";
+import type { Inventory, ShoppingItem, ShoppingList } from "./userState";
 
 // Girdiler değiştirilmez. İçerik değişmediğinde girdi nesnesi aynen döner ve
 // updatedAt güncellenmez (Aşama 5'teki "son yazan kazanır" birleştirmesi buna dayanır).
@@ -34,9 +35,11 @@ export function toggleChecked(list: ShoppingList, itemId: string, now: number): 
   };
 }
 
+/** İşaretli ve görünen öğeleri çıkarır. Sözlükte olmayan (ekranda gizli) öğe kayıtta kalır. */
 export function clearChecked(list: ShoppingList, now: number): ShoppingList {
-  if (!list.items.some((item) => item.checked)) return list;
-  return { items: list.items.filter((item) => !item.checked), updatedAt: now };
+  const cleared = (item: ShoppingItem) => item.checked && isKnownItem(item.itemId);
+  if (!list.items.some(cleared)) return list;
+  return { items: list.items.filter((item) => !cleared(item)), updatedAt: now };
 }
 
 export function moveToInventory(

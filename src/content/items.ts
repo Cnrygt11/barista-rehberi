@@ -25,7 +25,8 @@ export const ITEMS: readonly Item[] = [
   ing("krema", L("Krema", "Cream"), L("Süt ürünleri", "Dairy")),
   ing("dondurma", L("Vanilyalı dondurma", "Vanilla ice cream"), L("Süt ürünleri", "Dairy")),
   ing("seker", L("Şeker", "Sugar"), L("Tatlandırıcılar", "Sweeteners")),
-  ing("karamel-surubu", L("Karamel şurubu", "Caramel syrup"), L("Tatlandırıcılar", "Sweeteners")),
+  // Kimlik kullanıcı envanterine bağlı olduğu için değişmez; tariflerdeki kullanımı karamel sos (Aşama 6).
+  ing("karamel-surubu", L("Karamel sos", "Caramel sauce"), L("Tatlandırıcılar", "Sweeteners")),
   ing("vanilya-surubu", L("Vanilya şurubu", "Vanilla syrup"), L("Tatlandırıcılar", "Sweeteners")),
   ing("cikolata-sosu", L("Çikolata sosu", "Chocolate sauce"), L("Tatlandırıcılar", "Sweeteners")),
   { ...ing("su", L("Su", "Water"), L("Diğer", "Other")), basic: true },
@@ -38,7 +39,7 @@ export const ITEMS: readonly Item[] = [
   eq("v60", L("V60", "V60"), L("Demleme ekipmanı", "Brewing gear")),
   eq("chemex", L("Chemex", "Chemex"), L("Demleme ekipmanı", "Brewing gear")),
   eq("french-press", L("French press", "French press"), L("Demleme ekipmanı", "Brewing gear")),
-  eq("aeropress", L("Aeropress", "AeroPress"), L("Demleme ekipmanı", "Brewing gear")),
+  eq("aeropress", L("AeroPress", "AeroPress"), L("Demleme ekipmanı", "Brewing gear")),
   eq("sut-kopurtucu", L("Süt köpürtücü", "Milk frother"), L("Aksesuarlar", "Accessories")),
   eq("kahve-degirmeni", L("Kahve değirmeni", "Coffee grinder"), L("Aksesuarlar", "Accessories")),
   eq("terazi", L("Terazi", "Scale"), L("Aksesuarlar", "Accessories")),
@@ -49,8 +50,10 @@ export const ITEMS: readonly Item[] = [
   { ...eq("bardak", L("Bardak", "Glass"), L("Aksesuarlar", "Accessories")), basic: true },
 ];
 
+const BY_ID: ReadonlyMap<string, Item> = new Map(ITEMS.map((item) => [item.id, item]));
+
 export function getItem(id: string): Item | undefined {
-  return ITEMS.find((item) => item.id === id);
+  return BY_ID.get(id);
 }
 
 /**
@@ -70,6 +73,11 @@ export function inventorySections(): { key: string; category: LocalizedText; ite
     }
   }
   return [...sections.values()];
+}
+
+/** Sözlükte olan öğe (kayıtta sözlük dışı id kalabilir; ekranlar onu göstermez). */
+export function isKnownItem(id: string): boolean {
+  return BY_ID.has(id);
 }
 
 export function isBasic(id: string): boolean {

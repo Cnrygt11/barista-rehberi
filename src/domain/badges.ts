@@ -7,6 +7,10 @@ import type { Completion } from "./userState";
 
 export type BadgeStatus = { badge: Badge; earnedAt: number | null };
 
+/** Kazanılmış rozetler, rozet sırasıyla. */
+export const earnedOf = (statuses: readonly BadgeStatus[]): Badge[] =>
+  statuses.filter((s) => s.earnedAt !== null).map((s) => s.badge);
+
 /** Kümedeki her kahvenin yapıldığı an; boş kümede null (boş küme "hepsi yapıldı" sayılmaz). */
 function allDoneAt(sorted: readonly Completion[], ids: readonly string[]): number | null {
   return countDoneAt(sorted, new Set(ids), ids.length);
@@ -53,12 +57,31 @@ function ruleAt(rule: BadgeRule, sorted: readonly Completion[], path: readonly s
   }
 }
 
-/** Her rozet için kazanılma zamanı (koşulu ilk sağlayan kaydın `at`'i) ya da null. */
+/** Kayıtlara dondurulmuş rozetlerin en erken kazanılma zamanı (rozet id → at). */
+function frozenAt(sorted: readonly Completion[]): Map<string, number> {
+  const at = new Map<string, number>();
+  for (const c of sorted) for (const id of c.badges ?? []) if (!at.has(id)) at.set(id, c.at);
+  return at;
+}
+
+const earliest = (a: number | null, b: number | undefined) =>
+  b === undefined ? a : a === null ? b : Math.min(a, b);
+
+/**
+ * Her rozet için kazanılma zamanı ya da null. Zaman, koşulu bugünkü katalogla ilk sağlayan
+ * kaydın ya da rozeti dondurulmuş olarak taşıyan ilk kaydın `at`'idir (hangisi erkense).
+ * Dondurulmuş rozet katalog büyüse de kazanılmış kalır; kaydın tarifi katalogda olmasa da sayılır.
+ */
 export function earnedBadges(
   completions: readonly Completion[],
   path: readonly string[] = BARISTA_PATH,
   badges: readonly Badge[] = BADGES,
 ): BadgeStatus[] {
-  const sorted = byTime(completions).filter((c) => getRecipe(c.recipeId) !== undefined);
-  return badges.map((badge) => ({ badge, earnedAt: ruleAt(badge.rule, sorted, path) }));
+  const all = byTime(completions);
+  const frozen = frozenAt(all);
+  const sorted = all.filter((c) => getRecipe(c.recipeId) !== undefined);
+  return badges.map((badge) => ({
+    badge,
+    earnedAt: earliest(ruleAt(badge.rule, sorted, path), frozen.get(badge.id)),
+  }));
 }

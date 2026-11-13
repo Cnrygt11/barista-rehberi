@@ -1,14 +1,8 @@
 import { getLocales } from "expo-localization";
 import kv from "expo-sqlite/kv-store";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { STRINGS, type Strings } from "@/strings";
+import { createFreezableContext } from "@/ui/freezable";
 import {
   loc as pickText,
   parseStoredLang,
@@ -26,7 +20,10 @@ type LangContextValue = {
   loc(text: LocalizedText): string;
 };
 
-const LangContext = createContext<LangContextValue | null>(null);
+export type { LangContextValue };
+
+// Sekme sekme dondurulabilir (src/ui/freezable.ts, FreezeWhenBlurred).
+export const LangContexts = createFreezableContext<LangContextValue>();
 
 // kv-store senkron okunur: ilk karede doğru dil görünür.
 // Okuma hataları uygulamayı çökertmez: kv hatasında cihaz diline, getLocales
@@ -67,11 +64,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     [lang, setLang],
   );
 
-  return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
+  return <LangContexts.Root.Provider value={value}>{children}</LangContexts.Root.Provider>;
 }
 
 export function useLang(): LangContextValue {
-  const ctx = useContext(LangContext);
+  const ctx = LangContexts.use();
   if (!ctx) throw new Error("useLang must be used inside <LanguageProvider>");
   return ctx;
 }

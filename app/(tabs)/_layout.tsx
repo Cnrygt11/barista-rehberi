@@ -6,6 +6,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import type { Strings } from "@/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 import { FONTS } from "@/theme/typography";
+import { FreezeWhenBlurred } from "@/ui/FreezeWhenBlurred";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -27,6 +28,8 @@ export default function TabsLayout() {
   const { c, type } = useTheme();
   return (
     <Tabs
+      // Dil ve tema değişince yalnızca görünen sekme çizilir; diğerleri açılınca güncellenir.
+      screenLayout={({ children }) => <FreezeWhenBlurred>{children}</FreezeWhenBlurred>}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: c.text,

@@ -57,8 +57,11 @@ export function useScenePlayback(
   opts: { active: boolean; externalProgress?: number },
 ): ScenePlayback {
   const { active, externalProgress } = opts;
-  const reduce = useReduceMotion();
   const external = externalProgress !== undefined;
+  // Durağan sahne (sayaçsız timer: süzülme, bekleme, buzlu kapanış) hiç değişmez: animasyonlar
+  // azaltılmış gibi son karede durur, kare saati çalışmaz.
+  const still = !external && spec.type === "timer" && spec.params?.still === true;
+  const reduce = useReduceMotion() || still;
   const progress = useSharedValue(external ? externalProgress : reduce ? 1 : 0);
   const idleT = useSharedValue(0);
   const durationMs = getPart(spec.type)?.durationMs ?? 0;

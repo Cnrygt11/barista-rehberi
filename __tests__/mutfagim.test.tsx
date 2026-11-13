@@ -64,6 +64,29 @@ test("alışveriş sekmesinde işaretsiz öğe sayısı", async () => {
   expect(screen.getByRole("radio", { name: "Alışveriş 2" })).toBeTruthy();
 });
 
+// F4: sözlükte olmayan öğe kayıtta saklanır ama gösterilmez ve sayılmaz.
+describe("sözlükte olmayan öğe", () => {
+  test("listede gösterilmez, sayılmaz", async () => {
+    useUserStore.getState().addMissing(["kaldirilmis-oge", "sut"]);
+    await openShopping();
+    expect(screen.getByRole("radio", { name: "Alışveriş 1" })).toBeTruthy();
+    expect(screen.queryByText("kaldirilmis-oge")).toBeNull();
+    expect(checkbox("Süt")).toBeTruthy();
+  });
+
+  test("listede yalnızca o varsa boş liste görünür", async () => {
+    useUserStore.getState().addMissing(["kaldirilmis-oge"]);
+    await openShopping();
+    expect(screen.getByText("Listen boş")).toBeTruthy();
+  });
+
+  test("envanterde yalnızca o varsa Keşfet tanıtımı görünür", async () => {
+    useUserStore.getState().toggleInventory("kaldirilmis-oge");
+    await renderRouter("./app");
+    expect(screen.getByText("Mutfağında ne var?")).toBeTruthy();
+  });
+});
+
 test("alışveriş: Ekle envantere taşır", async () => {
   useUserStore.getState().addMissing(["sut"]);
   jest.spyOn(Alert, "alert").mockImplementation(() => {});

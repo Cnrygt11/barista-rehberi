@@ -1,8 +1,6 @@
-import { BARISTA_PATH } from "../content/path";
 import { getRecipe } from "../content/recipes";
 import { TITLES } from "../content/titles";
 import type { LocalizedText } from "../i18n/lang";
-import { nextOnPath } from "./path";
 import { type Completion, compareCompletions } from "./userState";
 
 export type XpEntry = { id: string; xp: number; bonus: boolean };
@@ -17,10 +15,15 @@ const PATH_BONUS = 1.5;
 /** Kayıtları `at`, eşitse `id` sırasıyla dizer; girdi sırası sonucu etkilemez. */
 export const byTime = (completions: readonly Completion[]) => [...completions].sort(compareCompletions);
 
-/** Kayıtları zaman sırasıyla yeniden oynatarak XP hesaplar (ana spec §7.1). */
-export function replay(completions: readonly Completion[], path: readonly string[] = BARISTA_PATH): Replay {
+/**
+ * Kayıtları zaman sırasıyla yeniden oynatarak XP hesaplar (ana spec §7.1). Yol bonusu Yol'dan
+ * değil, kayıt anında dondurulan `bonus` alanından okunur: damgalı kayda, tarif başına bir kez
+ * verilir (ilk yapışın XP'sinin yarısı). Normal kullanımda damgalı kayıt tarifin ilk yapışıdır
+ * (×1,5); saat geri alınıp önüne yeni bir kayıt girse de bonus kaybolmaz.
+ */
+export function replay(completions: readonly Completion[]): Replay {
   const counts: Record<string, number> = {};
-  const seen: Completion[] = [];
+  const bonusGiven = new Set<string>();
   const entries: XpEntry[] = [];
   let totalXp = 0;
   for (const completion of byTime(completions)) {
@@ -29,16 +32,15 @@ export function replay(completions: readonly Completion[], path: readonly string
     let xp = 0;
     let bonus = false;
     if (recipe) {
-      if (count === 0) {
-        xp = recipe.difficulty * FIRST_XP;
-        bonus = nextOnPath(seen, path) === recipe.id;
-        if (bonus) xp *= PATH_BONUS;
-      } else if (count <= MAX_REPEATS) {
-        xp = recipe.difficulty * REPEAT_XP;
+      if (count === 0) xp = recipe.difficulty * FIRST_XP;
+      else if (count <= MAX_REPEATS) xp = recipe.difficulty * REPEAT_XP;
+      if (completion.bonus === true && !bonusGiven.has(recipe.id)) {
+        bonus = true;
+        bonusGiven.add(recipe.id);
+        xp += recipe.difficulty * FIRST_XP * (PATH_BONUS - 1);
       }
     }
     counts[completion.recipeId] = count + 1;
-    seen.push(completion);
     entries.push({ id: completion.id, xp, bonus });
     totalXp += xp;
   }

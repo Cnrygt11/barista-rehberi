@@ -1,5 +1,5 @@
 import { COUNTER_UNIT } from "../types";
-import type { AnimationSpec, LiquidId, SceneState } from "../types";
+import type { AnimationSpec, CounterUnit, LiquidId, SceneState } from "../types";
 
 /** Adımın zamanlayıcı süresi gibi, sahne dışından gelen bağlam. */
 export interface SceneContext {
@@ -61,10 +61,22 @@ export function stack(
   return layers;
 }
 
-/** Tipin birimi varsa ve `amount` verilmişse yuvarlanmış sayaç, yoksa undefined. */
+/**
+ * Sahnenin sayaç birimi: tipin birimi. Öğütülmüş kahve ve espresso tartılır (g): espresso
+ * dökümü çekim adımıyla ("36 g espresso") aynı birimi gösterir. V60 ve Chemex'te su da terazide
+ * tartılır ("30 g suyla", "toplam 250 g").
+ */
+export function counterUnit(spec: AnimationSpec): CounterUnit | undefined {
+  "worklet";
+  if (spec.type === "pour" && (spec.params.liquid === "grounds" || spec.params.liquid === "espresso")) return "g";
+  if ((spec.type === "pour" || spec.type === "bloom") && (spec.vessel === "v60" || spec.vessel === "chemex")) return "g";
+  return COUNTER_UNIT[spec.type];
+}
+
+/** Sahnenin birimi varsa ve `amount` verilmişse yuvarlanmış sayaç, yoksa undefined. */
 export function counterAt(spec: AnimationSpec, progress: number): SceneState["counter"] {
   "worklet";
-  const unit = COUNTER_UNIT[spec.type];
+  const unit = counterUnit(spec);
   const params = spec.params as { amount?: number } | undefined;
   const amount = params?.amount;
   if (unit === undefined || amount === undefined) return undefined;

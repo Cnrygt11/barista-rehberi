@@ -49,13 +49,14 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 | Cortado | Çift espresso + eşit miktarda (~40–60 ml) ılık süt, çok az köpük, ~120 ml bardak | ~1:1, ~120 ml | Cortado (Wikipedia), regionscoffeesupply.com, ticafew.ma |
 | Espresso Macchiato | Espresso + 1–2 tatlı kaşığı süt köpüğü ("lekelenmiş"), espresso fincanı | En küçük içecek. Kaynakların oranları ters yönde çelişiyor; ortak nokta "bir kaşık köpük". | homegrounds.co, majestycoffee.com |
 | Latte Macchiato | Uzun cam bardakta önce ~200 ml köpürtülmüş süt (~65 °C). Biraz bekletilip espresso köpüğün ortasından yavaşça dökülür; katmanlar oluşur. | Süt 200–240 ml, espresso tek ya da çift. Süt espressodan sıcak olmalı ama çok değil. | arlafoods.co.uk, nespresso.com, completehomebarista.com |
+| Moka ile sütlü ve tatlı içecekler | Çift shot espressonun yerine **~60 ml Moka kahvesi** (3 fincanlık potun yaklaşık yarısı). Süt, köpük ve şurup miktarları makine tarifindekiyle aynı kalır. | Tek bir yetkili dönüşüm yok. Moka "fincanı" ~50 ml. Moka kahvesi espresso yerine "2 oz (≈60 ml) shot" olarak kullanılıyor. Latte için ~1 ölçü Moka kahvesine 3 ölçü köpürtülmüş süt öneriliyor. Eklendi: 2026-11-12, Aşama 6 Görev 5. | copykat.com (2 oz moka shot), baristalife.co (moka pot size guide), completehomebarista.com (moka pot ratio) |
 
 ## 4. Tatlı
 
 | Kahve | Seçilen değer | Kaynak aralığı ve not | Kaynak |
 |---|---|---|---|
 | Mocha | Çift espresso + 20 g bitter çikolata (ya da 2 yemek kaşığı ≈ 30 ml çikolata sosu) + 180–200 ml süt. Çikolata önce sıcak espressoda eritilir. | 15–20 g çikolata. Bitter çikolata zor erir, sos daha kolay. | bakerstable.net, everyday-delicious.com, homesandgardens.com, breville.com |
-| Caramel Macchiato | Fincana 15–20 ml vanilya şurubu, üstüne ~180 ml köpürtülmüş süt. Espresso köpüğün içinden dökülür, üstüne karamel sos çizgileri. | Çift shot, ~3/4 su bardağı süt, 1–3 çay kaşığı vanilya, 1–2 yemek kaşığı karamel | aspicyperspective.com, delonghi.com, feastandwest.com |
+| Caramel Macchiato | Fincana 15–20 ml vanilya şurubu, üstüne ~180 ml köpürtülmüş süt. Espresso köpüğün içinden dökülür, üstüne karamel sos çizgileri. (Uygulamada katmanlar görünsün diye fincan yerine cam bardak kullanılır; Aşama 6 Görev 6.) | Çift shot, ~3/4 su bardağı süt, 1–3 çay kaşığı vanilya, 1–2 yemek kaşığı karamel | aspicyperspective.com, delonghi.com, feastandwest.com |
 | Vanilla Latte | Fincana 15–20 ml vanilya şurubu + çift espresso + ~180 ml süt. Şurup en alta konur. | 15–30 ml şurup. Monin'in genel önerisi 15–20 ml. | monin.ca, Ocado (Monin), karkkainen.com (Monin) |
 | Affogato | 1–2 top (~60–100 g) vanilyalı dondurma ya da gelato, üstüne sıcak çift espresso. Hemen servis edilir. | Gelato daha yoğun olduğu için daha iyi dayanır. Hazır kahve önerilmez. | manusmenu.com, loveandlemons.com, onceuponachef.com |
 | Espresso Con Panna | Çift espresso + 1–2 yemek kaşığı çırpılmış krema, espresso fincanı | Kaynakların çoğu 1–2 yemek kaşığı diyor. Bir kaynak "espresso kadar" diyor (aykırı). | espressocoffeeguide.com, acouplecooks.com, tastingtable.com |
@@ -67,19 +68,23 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 |---|---|---|---|
 | Iced Americano | Buz dolu ~350 ml bardağa 120–180 ml soğuk su, üstüne çift espresso | 1:2–1:3 espresso:su; buz da ayrıca sulandırır | completehomebarista.com, hildaskitchenblog.com |
 | Iced Latte | 350–400 ml bardağın yarısı ile 2/3'ü kadar buz, 150 ml soğuk süt, üstüne çift espresso | Çift shot + 150 ml süt (Smeg, The Coffee Locator) | smeg.com, thecoffeelocator.com |
-| Iced Mocha | Çift espresso içinde 20–30 ml çikolata sosu eritilir. Buz ve 150 ml soğuk süt üstüne dökülür. | Iced Latte ile Mocha'nın birleşimi. Doğrudan tek bir kaynağı yok, iki doğrulanmış tariften türetildi. | (Iced Latte ve Mocha satırlarının kaynakları) |
+| Iced Mocha | Çift espresso içinde 20–30 ml çikolata sosu eritilir. Çikolatalı espresso, buz ve 150 ml soğuk sütün üstüne dökülür (Iced Latte sırası). | Iced Latte ile Mocha'nın birleşimi. Doğrudan tek bir kaynağı yok, iki doğrulanmış tariften türetildi. | (Iced Latte ve Mocha satırlarının kaynakları) |
 | Cold Brew | 60 g iri öğütülmüş kahve + 500 ml soğuk su (~1:8, doğrudan içilir), buzdolabında 12–16 saat. Süzülür, buzla servis edilir. | İçmeye hazır 1:8 (125 g/L); konsantre 1:4–1:8, sonra 1:1 sulandırılır; 12–24 saat (çoğu kişi için ~16 sa). İri, deniz tuzu gibi öğütme. | samplecoffee.com.au, uecoffeeroasters.com, brewculator.com, coffeestudies.com |
 | Frappé | **Yunan frappé:** 2 çay kaşığı hazır kahve + şeker (sade 0, orta 2 çay kaşığı, şekerli 4 çay kaşığı) + 1 yemek kaşığı soğuk su, mikserle ya da kapaklı kavanozda 20–30 sn köpürtülür. Buz dolu bardağa alınır, ~150–200 ml soğuk su ya da süt eklenir. | Orijinal Yunan frappé'si 2 çay kaşığı hazır kahve, isteğe göre şeker ve 1 yemek kaşığı su ile yapılır. 20–30 sn çalkalanır ya da çırpılır, buz ve soğuk su ya da süt eklenir. Şeker dereceleri: sketos (şekersiz), metrios (kahve kadar şeker), glykos (iki kat). Blenderla buzlu içecek ise Frappuccino tarzı ayrı bir içecek. | sugarandsoul.co, leitesculinaria.com, thetakeout.com, mygreekdish.com |
-| Espresso Tonic | Bardak buzla doldurulur, 120 g tonik eklenir. Üstüne 35–40 g espresso yavaşça dökülür (katmanlı). Espresso soğutulursa tonik gazını daha iyi korur. | Tonik:espresso 2:1–3:1 | jameshoffmann.co.uk (Espresso Tonic Recipes), methodicalcoffee.com |
+| Soğuk sade içecekler, Moka ile | Iced Americano ve Espresso Tonic'te de çift shot yerine ~60 ml Moka kahvesi (§3 Moka satırı). Iced Americano: 60 ml kahve + 120 ml soğuk su (1:2, sıcak Americano Moka satırıyla aynı). Espresso Tonic: 120 g tonik + 60 ml kahve (2:1, kaynak aralığının alt sınırı). Eklendi: 2026-11-12, Aşama 6 Görev 7. | Değerler §3 Moka satırı, §6 Americano Moka satırı ve bu tablodaki aralıklardan türetildi. | (bağlı satırların kaynakları) |
+| Espresso Tonic | Bardak buzla doldurulur, 120 g (≈120 ml; tonik suyla hemen hemen aynı yoğunlukta) tonik eklenir. Üstüne 35–40 g espresso yavaşça dökülür (katmanlı). Espresso soğutulursa tonik gazını daha iyi korur. | Tonik:espresso 2:1–3:1 | jameshoffmann.co.uk (Espresso Tonic Recipes), methodicalcoffee.com |
 
 ## 6. Demleme
 
 | Kahve | Seçilen değer | Kaynak aralığı ve not | Kaynak |
 |---|---|---|---|
 | V60 | 15 g orta-ince kahve + 250 g su, 92–96 °C. Ön demleme (bloom) 30 g suyla 30–45 sn, ardından yavaş dökümler; toplam ~3:00–3:30. Kâğıt filtre önceden sıcak suyla ıslatılır. | Hoffmann 30 g/500 g, 95 °C, ~3:30. Tetsu Kasuya (Hario elçisi) 20 g/300 ml, 92 °C, iri, 4:6 yöntemi, 3:30. Hoffmann'ın oranı ~1:16,7. | hario-europe.com (Kasuya), unpacking.coffee, miapiccola.com |
-| Chemex | 30 g orta-iri kahve + 500 g su, 94–96 °C. Ön demleme ~60–80 g, toplam 4–5 dk. Filtre ıslatılır, **kalın (üç katlı) tarafı ağız kısmına** gelir. | 1:16–1:17. Chemex'in kendi oranı daha zayıf (~1:21+). Filtre yönü üreticiden doğrulandı. | chemexcoffeemaker.com (filtre yönü), honestcoffeeguide.com (Hoffmann), cup-timer.com, driproast.com |
+| Chemex | 30 g orta-iri kahve + 500 g su, 94–96 °C. Ön demleme ~60–80 g, **30–45 sn** (Aşama 6 Görev 8'de eklendi; kaynaklar 30, 35 ve 45 sn veriyor, 45 sn Hoffmann'ın V60 yöntemiyle aynı; honestcoffeeguide.com, pilotcoffeeroasters.com), toplam 4–5 dk. Filtre ıslatılır, **kalın (üç katlı) tarafı ağız kısmına** gelir. | 1:16–1:17. Chemex'in kendi oranı daha zayıf (~1:21+). Filtre yönü üreticiden doğrulandı. | chemexcoffeemaker.com (filtre yönü), honestcoffeeguide.com (Hoffmann), cup-timer.com, driproast.com |
 | French Press (mevcut) | 30 g iri kahve + 450 ml su (1:15), 93–96 °C, 4 dk, piston yavaşça | 1:15–1:16,7. Hoffmann yöntemi: 4 dk, kabuk kırılır, köpük alınır, 5–8 dk daha beklenir, piston yalnızca yüzeye indirilir. Mevcut tarif aralıkta. | imbibemagazine.com, honestcoffeeguide.com, pulled.coffee |
 | AeroPress | **Üreticinin talimatı:** 1 tepeleme ölçek ya da 16–18 g orta öğütme kahve, 85 °C su, hazne üzerindeki "4" çizgisine kadar. ~3 sn hafifçe karıştırılır, 60 sn beklenir (orta-ince öğütmede 30 sn). Tıslama sesi gelene dek yavaş ve sabit bastırılır. | Bazı kaynaklar 80 °C ve 10 sn karıştırma diyor. Seçilen değer üreticinin sayfasından. | aeropress.com/pages/how-to-use |
+| AeroPress porsiyonu | Tarif metni üreticinin talimatını kullanır ("4" çizgisine kadar = tek fincan). Porsiyon bilgisi (servingMl) yaklaşık **200 ml**. | Üretici "4" çizgisinin ml karşılığını vermiyor. Haznenin tamamı ~296 ml (10 oz). Yaygın tariflerde su ~200 ml. Eklendi: 2026-11-12, Aşama 6 Görev 8. | aeropress.com/instructions, help.aeropress.com (chamber capacity), honestcoffeeguide.com (basic AeroPress recipe) |
+| Moka pot dozu (3 fincanlık) | **15 g** kahve (hazne düz dolu), su valf hizasına kadar (~150 ml), ~120–130 ml kahve verir. Moka yöntemli tüm tarifler 3 fincanlık moka pot varsayar. | 15–17 g, 130–150 ml su. Bialetti'nin 3 fincanlık için verdiği kapasite 130 ml. Mevcut Latte Moka tarifi (15 g / 150 ml) aralıkta. Eklendi: 2026-11-12, Aşama 6 Görev 4. | honestcoffeeguide.com (moka pot size guide), piccantino.com (Bialetti 3 cup spec), frenchpressandco.com |
+| Americano, Moka ile | ~60 ml Moka kahvesi + 120 ml sıcak su (1:2). Önce su, sonra kahve (§0.4 ile aynı sıra). 3 fincanlık moka pot 2 fincana yeter. | Moka kahvesi espressodan sulu olduğu için kaynaklar 1:3 yerine 1:2 öneriyor (2 oz kahve + 4 oz su). Eklendi: 2026-11-12, Aşama 6 Görev 4. | copykat.com (Starbucks Americano), cafely.com (Americano brew guide) |
 | Moka Pot | Alt hazneye su, emniyet valfinin hizasına kadar (geçmeden). Su oda sıcaklığında (§0.3). Kahve espressodan biraz iri öğütülür, hazne düz doldurulur, **bastırılmaz**. Kısık-orta ateş. Fokurdama başlayınca ocaktan alınır. | Bialetti: oda sıcaklığında su, kısık ateş, valfe kadar su. Kahve bastırılmaz (Bialetti makalesi ve kılavuzlar). Kaynak sıcaklığı konusunda ayrışıyor. | bialetti.com (How the Moka works), Bialetti kılavuzları (manuals.plus), chronic.ch |
 
 ## 7. Mevcut tariflerle karşılaştırma
@@ -186,6 +191,15 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 - https://imbibemagazine.com/?p=91280
 - https://www.pulled.coffee/blog/french-press-coffee-ratio
 - https://chronic.ch/en/blogs/learn/make-coffee-italian-moka-pot
+- https://honestcoffeeguide.com/moka-pot-size-guide/
+- https://www.piccantino.com/bialetti/moka-express-1?sai=12480
+- https://frenchpressandco.com/ro-ro/blogs/coffee-blog/master-your-bialetti-moka-express-3-cup-for-the-perfect-brew
+- https://copykat.com/starbucks-americano/
+- https://cafely.com/blogs/coffee-brew-guide/americano
+- https://baristalife.co/blogs/blog/moka-pot-size-guide
+- https://aeropress.com/instructions
+- https://honestcoffeeguide.com/brew-recipes/basic-aeropress-recipe/
+- https://completehomebarista.com/faqs/brewing-methods/moka-pot/moka-pot-coffee-to-water-ratio/
 
 **Tek shot espresso**
 - https://kaffeemacher.de/en/blogs/kaffeewissen/double-espresso

@@ -29,6 +29,23 @@ beforeEach(() => {
 });
 
 describe("SceneFontsProvider", () => {
+  // F6: sağlayıcı altındaki sahneler kullanılmayacak yedek sistem fontunu kurmaz.
+  test("sağlayıcı içinde sahneler yedek font aramaz (matchFont yalnızca sağlayıcıda)", async () => {
+    const skia = jest.requireMock<Record<string, unknown>>("@shopify/react-native-skia");
+    const match = jest.spyOn(skia, "matchFont" as never) as unknown as jest.SpyInstance;
+    await render(
+      <Wrap>
+        <SceneFontsProvider>
+          <SceneCanvas spec={POUR} active />
+          <SceneCanvas spec={TIMER} active />
+          <SceneCanvas spec={POUR} active={false} />
+        </SceneFontsProvider>
+      </Wrap>,
+    );
+    expect(match).toHaveBeenCalledTimes(3); // sağlayıcının üç fontu
+    match.mockRestore();
+  });
+
   test("sağlayıcı içinde üç sahne yalnızca 3 useFont çağrısı yapar", async () => {
     await render(
       <Wrap>

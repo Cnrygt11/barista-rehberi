@@ -1,3 +1,4 @@
+import { startTransition, useOptimistic } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
@@ -10,18 +11,30 @@ interface Props<T extends string> {
   onChange(v: T): void;
 }
 
-/** Hap biçimli tek seçimli anahtar (radiogroup). */
+/**
+ * Hap biçimli tek seçimli anahtar (radiogroup). Değişiklik transition içinde bildirilir: dil ve
+ * tema gibi bütün açık ekranları yeniden çizen geçişler arka planda, dilimlenerek yapılır;
+ * dokunulan seçenek iyimser olarak hemen seçili görünür.
+ */
 export function Segmented<T extends string>({ label, options, value, onChange }: Props<T>) {
   const { c } = useTheme();
   const styles = useStyles();
+  const [shown, setShown] = useOptimistic(value);
+  const select = (next: T) => {
+    if (next === shown) return;
+    startTransition(() => {
+      setShown(next);
+      onChange(next);
+    });
+  };
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.track}>
       {options.map((option) => {
-        const checked = option.value === value;
+        const checked = option.value === shown;
         return (
           <Pressable
             key={option.value}
-            onPress={() => onChange(option.value)}
+            onPress={() => select(option.value)}
             accessibilityRole="radio"
             accessibilityLabel={option.text}
             accessibilityState={{ checked }}

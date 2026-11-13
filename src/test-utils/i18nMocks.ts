@@ -86,6 +86,10 @@ export const kvStoreMock = {
     if (state.kvWriteThrows) throw new Error("kv write failed");
     state.stored.set(key, value);
   },
+  getAllKeysSync: (): string[] => {
+    if (state.kvReadThrows) throw new Error("kv read failed");
+    return [...state.stored.keys()];
+  },
 };
 
 export const localizationMock = {

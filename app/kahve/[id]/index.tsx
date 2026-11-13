@@ -2,13 +2,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getRecipe } from "@/content/recipes";
-import { bestMethod, missingFor } from "@/domain/availability";
+import { bestMethod, listedFor, missingEntries, missingFor } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useUserStore } from "@/store/userStore";
+import { useVisibleShoppingItems } from "@/store/visible";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
 import { MethodSelector } from "@/ui/MethodSelector";
@@ -27,7 +29,7 @@ export default function DetayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const recipe = getRecipe(String(id));
   const inventory = useUserStore((s) => s.inventory);
-  const shoppingList = useUserStore((s) => s.shoppingList);
+  const shoppingItems = useVisibleShoppingItems();
   const addMissing = useUserStore((s) => s.addMissing);
   const removeFromList = useUserStore((s) => s.removeFromList);
   // Hook'lar, bilinmeyen id için yapılan erken return'den önce çağrılır.
@@ -43,8 +45,11 @@ export default function DetayScreen() {
   const method = recipe.methods.find((m) => m.id === methodId) ?? recipe.methods[0];
   const { profile } = recipe;
   const missing = missingFor(method, inventory);
-  const listedIds = shoppingList.items.map((i) => i.itemId);
-  const allListed = missing.every((itemId) => listedIds.includes(itemId));
+  const listedIds = shoppingItems.map((i) => i.itemId);
+  // Her eksik, listede ya kendisiyle ya da alınması gereken öğeyle karşılanmışsa liste tamam.
+  const allListed = missingEntries(method, inventory).every(
+    (itemId) => listedFor(inventory, itemId, listedIds) !== undefined,
+  );
   const toggleListed = (itemId: string) =>
     listedIds.includes(itemId) ? removeFromList(itemId) : addMissing([itemId]);
 
@@ -52,7 +57,7 @@ export default function DetayScreen() {
     <ScrollView testID="detay-kaydirma" style={styles.screen} contentContainerStyle={styles.content}>
       {/* Fotoğraf durum çubuğunun altına uzanır; ikonlar yalnızca bu ekran odaktayken açık renk. */}
       {focused && <StatusBar style="light" />}
-      <Image source={recipe.photo} style={styles.photo} resizeMode="cover" />
+      <Image source={recipe.photo} style={styles.photo} contentFit="cover" cachePolicy="memory-disk" />
       <Pressable
         onPress={goBack}
         accessibilityRole="button"

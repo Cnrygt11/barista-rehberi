@@ -1,9 +1,68 @@
-import { parseStoredUserState, serializeUserState } from "@/domain/userState";
+import kv from "expo-sqlite/kv-store";
+import { AppState } from "react-native";
+
+import { serializeUserState } from "@/domain/userState";
+import { parseStoredUserState } from "@/test-utils/storedState";
 import { getStoredValue, setKvReadThrows, setKvWriteThrows, setStoredValue } from "@/test-utils/i18nMocks";
 
-import { hydrateUserStore, useUserStore } from "../userStore";
+import { flushUserStore, hydrateUserStore, useUserStore, WRITE_DELAY_MS } from "../userStore";
 
 const stored = () => parseStoredUserState(getStoredValue("user-state"));
+
+// B7: envanter ve liste değişiklikleri toplanıp tek yazımla, "Yaptım!" kaydı hemen yazılır;
+// arka plana geçişte bekleyen yazım yapılır.
+describe("yazım zamanlaması", () => {
+  const appStateListener = () =>
+    (AppState.addEventListener as jest.Mock).mock.calls.find(([type]) => type === "change")![1] as (s: string) => void;
+  let writes: jest.SpyInstance;
+  beforeEach(() => {
+    jest.useFakeTimers();
+    writes = jest.spyOn(kv, "setItemSync");
+  });
+  afterEach(() => {
+    writes.mockRestore();
+    jest.useRealTimers();
+  });
+
+  test("hızlı ardışık değişiklikler tek yazıma iner, son durum yazılır", () => {
+    useUserStore.getState().toggleInventory("sut");
+    useUserStore.getState().toggleInventory("buz");
+    useUserStore.getState().addMissing(["krema"]);
+    expect(writes).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(WRITE_DELAY_MS);
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(stored().inventory.ids).toEqual(["sut", "buz"]);
+    expect(stored().shoppingList.items).toEqual([{ itemId: "krema", checked: false }]);
+  });
+
+  test("arka plana geçişte bekleyen yazım hemen yapılır", () => {
+    useUserStore.getState().toggleInventory("sut");
+    appStateListener()("background");
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(stored().inventory.ids).toEqual(["sut"]);
+    jest.advanceTimersByTime(WRITE_DELAY_MS);
+    expect(writes).toHaveBeenCalledTimes(1); // ikinci yazım yok
+  });
+
+  test("ön plana dönüş yazım yapmaz", () => {
+    appStateListener()("active");
+    expect(writes).not.toHaveBeenCalled();
+  });
+
+  test("'Yaptım!' kaydı beklemeden yazılır", () => {
+    useUserStore.getState().toggleInventory("sut");
+    useUserStore.getState().complete("latte", "makine");
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(stored().completions.map((c) => c.recipeId)).toEqual(["latte"]);
+    expect(stored().inventory.ids).toEqual(["sut"]); // bekleyen envanter de aynı yazımda
+  });
+
+  test("yeniden yükleme bekleyen değişikliği düşürmez", () => {
+    useUserStore.getState().toggleInventory("sut");
+    hydrateUserStore();
+    expect(useUserStore.getState().inventory.ids).toEqual(["sut"]);
+  });
+});
 
 test("açılışta kayıt okunur", () => {
   setStoredValue(
@@ -25,7 +84,14 @@ test("açılışta kayıt okunur", () => {
 
 test("complete kaydı ekler, döner ve kaydeder", () => {
   const record = useUserStore.getState().complete("latte", "makine");
-  expect(record).toEqual({ id: expect.stringMatching(/^uuid-/), recipeId: "latte", methodId: "makine", at: expect.any(Number) });
+  // Yeni rozetler kayıt anında kayda dondurulur (latte Yol'da sıradaki değil: bonus yok).
+  expect(record).toEqual({
+    id: expect.stringMatching(/^uuid-/),
+    recipeId: "latte",
+    methodId: "makine",
+    at: expect.any(Number),
+    badges: ["ilk-fincan", "sutlu-severler"],
+  });
   expect(useUserStore.getState().completions).toEqual([record]);
   expect(stored().completions).toEqual([record]);
 });
@@ -33,26 +99,31 @@ test("complete kaydı ekler, döner ve kaydeder", () => {
 test("her işlem kaydedilir", () => {
   const store = useUserStore.getState();
   store.toggleInventory("sut");
+  flushUserStore();
   expect(stored().inventory.ids).toEqual(["sut"]);
 
   useUserStore.getState().addMissing(["buz", "krema"]);
   useUserStore.getState().toggleChecked("buz");
+  flushUserStore();
   expect(stored().shoppingList.items).toEqual([
     { itemId: "buz", checked: true },
     { itemId: "krema", checked: false },
   ]);
 
   useUserStore.getState().moveToInventory("buz");
+  flushUserStore();
   expect(stored().inventory.ids).toEqual(["sut", "buz"]);
 
   useUserStore.getState().toggleChecked("krema");
   useUserStore.getState().clearChecked();
+  flushUserStore();
   expect(stored().shoppingList.items).toEqual([]);
 });
 
 test("yazma hatası yutulur, durum güncellenir", () => {
   setKvWriteThrows(true);
   expect(() => useUserStore.getState().toggleInventory("sut")).not.toThrow();
+  expect(() => flushUserStore()).not.toThrow();
   expect(useUserStore.getState().inventory.ids).toEqual(["sut"]);
 });
 
@@ -67,6 +138,73 @@ test("okuma hatasından sonraki ilk işlem kayıtlı geçmişi silmez, birleşti
   expect(ids).toHaveLength(2);
   expect(ids).toEqual(expect.arrayContaining([old.id, fresh.id]));
   expect(useUserStore.getState().completions).toHaveLength(2);
+});
+
+// F1: okuma hatasından sonraki dokunuş kayıttaki tam envanteri ve listeyi ezmez.
+test("okuma hatasından sonraki işaretleme kayıttaki envanter ve listeyi korur", () => {
+  setStoredValue(
+    "user-state",
+    serializeUserState({
+      inventory: { ids: ["sut", "buz", "krema"], updatedAt: 5 },
+      shoppingList: { items: [{ itemId: "seker", checked: false }], updatedAt: 6 },
+      completions: [],
+    }),
+  );
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  useUserStore.getState().toggleInventory("tonik");
+  useUserStore.getState().addMissing(["kakao"]);
+  expect(useUserStore.getState().inventory.ids).toEqual(["sut", "buz", "krema", "tonik"]);
+  flushUserStore();
+  expect(stored().inventory.ids).toEqual(["sut", "buz", "krema", "tonik"]);
+  expect(stored().shoppingList.items.map((i) => i.itemId)).toEqual(["seker", "kakao"]);
+});
+
+// İnceleme R2: okuma hatasından sonraki "Yaptım!" kaydı gerçek geçmişe göre damgalanır.
+test("okuma hatasından sonraki kayıt, okunan geçmişe göre damgalanır", () => {
+  setStoredValue(
+    "user-state",
+    serializeUserState({
+      inventory: { ids: [], updatedAt: 0 },
+      shoppingList: { items: [], updatedAt: 0 },
+      completions: [{ id: "eski", recipeId: "french-press", methodId: "press", at: 1 }],
+    }),
+  );
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  // Boş geçmişe göre French Press Yol'da sıradaki olurdu; gerçekte tekrar.
+  const record = useUserStore.getState().complete("french-press", "press");
+  expect(record.bonus).toBeUndefined();
+  expect(useUserStore.getState().completions.map((x) => x.id)).toEqual(["eski", record.id]);
+});
+
+// Bağımsız inceleme 1: kurtarma da başarısızsa geçmiş bilinmiyor; kazanım damgalanmaz.
+test("okuma hâlâ hata verirken Yaptım! kaydı damgasız eklenir", () => {
+  setKvReadThrows(true);
+  hydrateUserStore();
+  const record = useUserStore.getState().complete("french-press", "press");
+  expect(record.bonus).toBeUndefined();
+  expect(record.badges).toBeUndefined();
+  setKvReadThrows(false);
+});
+
+// Bağımsız inceleme 2: yedek yazılamazsa tanınmayan kayıt ezilmez; yedek alınınca yazılır.
+test("tanınmayan kaydın yedeği yazılamazsa ana kayıt ezilmez", () => {
+  setStoredValue("user-state", "{");
+  setKvWriteThrows(true);
+  hydrateUserStore();
+  setKvWriteThrows(false);
+  setKvReadThrows(true); // kurtarma henüz okuyamıyor
+  useUserStore.getState().toggleInventory("sut");
+  flushUserStore();
+  expect(getStoredValue("user-state")).toBe("{");
+  setKvReadThrows(false);
+  useUserStore.getState().toggleInventory("buz"); // kurtarma: önce yedek, sonra yazım
+  flushUserStore();
+  expect(getStoredValue("user-state-yedek")).toBe("{");
+  expect(stored().inventory.ids).toEqual(["sut", "buz"]);
 });
 
 test("okuma hâlâ hata verirken yazılmaz, kayıt korunur", () => {
@@ -87,8 +225,66 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
   expect(stored().inventory.ids).toEqual(["sut"]);
 });
 
+// F2: tanınmayan kayıt (bozuk JSON ya da bilinmeyen sürüm) ilk yazımda ezilmeden önce yedeğe alınır.
+describe("tanınmayan kayıt", () => {
+  test.each([
+    ["bozuk JSON", '{"v":3,"completions":[{"id"'],
+    ["bilinmeyen sürüm", JSON.stringify({ v: 4, completions: [{ id: "a" }] })],
+  ])("%s: yedeğe alınır, uygulama boş durumla devam eder", (_name, raw) => {
+    setStoredValue("user-state", raw);
+    hydrateUserStore();
+    expect(getStoredValue("user-state-yedek")).toBe(raw);
+    expect(useUserStore.getState().completions).toEqual([]);
+    useUserStore.getState().toggleInventory("sut");
+    flushUserStore();
+    expect(stored().inventory.ids).toEqual(["sut"]);
+    expect(getStoredValue("user-state-yedek")).toBe(raw);
+  });
+
+  test("var olan yedeğin üstüne yazılmaz; farklı ikinci kayıt ayrı anahtara yedeklenir", () => {
+    setStoredValue("user-state-yedek", "ilk");
+    setStoredValue("user-state", "{");
+    jest.spyOn(Date, "now").mockReturnValue(1234);
+    hydrateUserStore();
+    jest.restoreAllMocks();
+    expect(getStoredValue("user-state-yedek")).toBe("ilk");
+    expect(getStoredValue("user-state-yedek-1234")).toBe("{");
+  });
+
+  // Aşama sonu incelemesi: yalnızca gezinen kullanıcıda ana kayıt değişmez; her açılışta yeni kopya olmamalı.
+  test("farklı bir yedek varken aynı tanınmayan kayıt her açılışta yeniden yedeklenmez", () => {
+    setStoredValue("user-state-yedek", "A");
+    setStoredValue("user-state", "{");
+    const now = jest.spyOn(Date, "now");
+    now.mockReturnValue(1);
+    hydrateUserStore();
+    now.mockReturnValue(2);
+    hydrateUserStore();
+    now.mockRestore();
+    expect(getStoredValue("user-state-yedek-1")).toBe("{");
+    expect(getStoredValue("user-state-yedek-2")).toBeNull();
+  });
+
+  test("aynı tanınmayan kayıt ikinci kez yedeklenmez", () => {
+    setStoredValue("user-state-yedek", "{");
+    setStoredValue("user-state", "{");
+    const writes = jest.spyOn(jest.requireMock<{ default: { setItemSync: () => void } }>("expo-sqlite/kv-store").default, "setItemSync");
+    hydrateUserStore();
+    expect(writes).not.toHaveBeenCalled();
+    writes.mockRestore();
+  });
+
+  test("geçerli ya da hiç olmayan kayıt yedeklenmez", () => {
+    hydrateUserStore();
+    setStoredValue("user-state", serializeUserState({ ...useUserStore.getState(), completions: [] }));
+    hydrateUserStore();
+    expect(getStoredValue("user-state-yedek")).toBeNull();
+  });
+});
+
 test("listeden çıkarma kaydedilir", () => {
   useUserStore.getState().addMissing(["buz", "krema"]);
   useUserStore.getState().removeFromList("buz");
+  flushUserStore();
   expect(stored().shoppingList.items).toEqual([{ itemId: "krema", checked: false }]);
 });

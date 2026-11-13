@@ -3,8 +3,21 @@ import { getItem } from "../content/items";
 export type Inventory = { ids: string[]; updatedAt: number };
 export type ShoppingItem = { itemId: string; checked: boolean };
 export type ShoppingList = { items: ShoppingItem[]; updatedAt: number };
-/** Bir tarifin "Yaptım!" kaydı. Yalnızca eklenir, silinmez. */
-export type Completion = { id: string; recipeId: string; methodId: string; at: number };
+/**
+ * Bir tarifin "Yaptım!" kaydı. Yalnızca eklenir, silinmez, değişmez.
+ * `bonus` ve `badges` kayıt anında o günkü katalog ve Yol'la hesaplanıp dondurulur: katalog ya da
+ * Yol sonradan değişse de kazanılan Yol bonusu ve rozetler kaybolmaz (asama-4-kararlar).
+ */
+export type Completion = {
+  id: string;
+  recipeId: string;
+  methodId: string;
+  at: number;
+  /** Kayıt anında Yol'da sıradaki kahvenin ilk yapışıydı. */
+  bonus?: true;
+  /** Bu kayıtla ilk kez kazanılan rozetlerin id'leri. */
+  badges?: string[];
+};
 export type UserState = { inventory: Inventory; shoppingList: ShoppingList; completions: Completion[] };
 
 export const EMPTY_USER_STATE: UserState = {
@@ -13,7 +26,10 @@ export const EMPTY_USER_STATE: UserState = {
   completions: [],
 };
 
-const VERSION = 2;
+// v3: tamamlanma kayıtlarında dondurulmuş `bonus` ve `badges`. v2 kayıtlar çökmeden ve kayıpsız
+// okunur, ama dondurulmuş alanları yoktur: Yol bonusları ve kataloğa bağlı rozetleri geriye dönük
+// hesaplanmaz (Aşama 4 kayıtları test verisiydi; kullanıcı kararı).
+const VERSION = 3;
 
 export function serializeUserState(state: UserState): string {
   return JSON.stringify({
@@ -24,11 +40,12 @@ export function serializeUserState(state: UserState): string {
   });
 }
 
-/** Sözlükte olan ve temel olmayan öğe id'si. */
+/**
+ * Saklanabilir öğe id'si: boş olmayan metin ve temel öğe değil. Sözlükte olmayan id (sonradan
+ * kaldırılan ya da adı değişen öğe) kayıtta korunur; ekranlar onu göstermez (tamamlanma kaydıyla aynı kural).
+ */
 function isStorableId(id: unknown): id is string {
-  if (typeof id !== "string") return false;
-  const item = getItem(id);
-  return item !== undefined && item.basic !== true;
+  return typeof id === "string" && id !== "" && getItem(id)?.basic !== true;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -55,9 +72,19 @@ function parseCompletions(value: unknown): Completion[] {
     if (typeof recipeId !== "string" || typeof methodId !== "string") continue;
     if (typeof at !== "number" || !Number.isFinite(at)) continue;
     seen.add(id);
-    rows.push({ id, recipeId, methodId, at });
+    const completion: Completion = { id, recipeId, methodId, at };
+    // Dondurulmuş alanlar bozuksa yalnızca alan düşer, kayıt korunur.
+    if (row.bonus === true) completion.bonus = true;
+    const badges = parseBadgeIds(row.badges);
+    if (badges.length > 0) completion.badges = badges;
+    rows.push(completion);
   }
   return rows.sort(compareCompletions);
+}
+
+function parseBadgeIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((id): id is string => typeof id === "string" && id !== ""))];
 }
 
 function parseInventory(value: unknown): Inventory {
@@ -79,18 +106,19 @@ function parseShoppingList(value: unknown): ShoppingList {
 }
 
 /**
- * kv-store'daki kaydı okur. Tanınmayan biçimde boş durum döner. Bölümler ayrı ayrı okunur:
+ * kv-store'daki kaydı okur. Tanınmayan biçimde (bozuk JSON, nesne değil, bilinmeyen sürüm) null
+ * döner: çağıran ezmeden önce ham metni saklar (depo yedekler). Bölümler ayrı ayrı okunur:
  * biri bozuksa yalnızca o bölüm boş olur, diğerleri (özellikle tamamlanma geçmişi) korunur.
  * v1 kayıtta tamamlanma yoktur. Geçersiz ya da tekrar eden satırlar atılır.
  */
-export function parseStoredUserState(raw: string | null): UserState {
+export function readStoredUserState(raw: string): UserState | null {
   let data: unknown;
   try {
-    data = raw === null ? null : JSON.parse(raw);
+    data = JSON.parse(raw);
   } catch {
-    return EMPTY_USER_STATE;
+    return null;
   }
-  if (!isRecord(data) || (data.v !== 1 && data.v !== VERSION)) return EMPTY_USER_STATE;
+  if (!isRecord(data) || (data.v !== 1 && data.v !== 2 && data.v !== VERSION)) return null;
   return {
     inventory: parseInventory(data.inventory),
     shoppingList: parseShoppingList(data.shoppingList),

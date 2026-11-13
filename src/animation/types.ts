@@ -46,7 +46,19 @@ export const LIQUID_IDS = [
 export type LiquidId = (typeof LIQUID_IDS)[number];
 
 export type AnimationSpec =
-  | { type: "pour"; vessel: VesselId; params: { liquid: LiquidId; amount?: number; base?: LiquidId[] } }
+  | {
+      type: "pour";
+      vessel: VesselId;
+      params: {
+        liquid: LiquidId;
+        amount?: number;
+        base?: LiquidId[];
+        /** Soğuk ya da oda sıcaklığında: buhar yok (tabanda buz varsa kendiliğinden soğuk sayılır). */
+        cold?: true;
+        /** Sıvı son taban katmanının altına iner (köpüğün altına dökülen kahve). */
+        under?: true;
+      };
+    }
   | { type: "extract"; vessel: VesselId; params?: { amount?: number } }
   | { type: "froth"; vessel: VesselId; params?: { amount?: number } }
   | { type: "grind"; vessel: VesselId; params?: { amount?: number } }
@@ -56,7 +68,12 @@ export type AnimationSpec =
   | { type: "stir"; vessel: VesselId; params?: { base?: LiquidId[] } }
   | { type: "drizzle"; vessel: VesselId; params: { liquid: "syrup" | "chocolate"; base?: LiquidId[] } }
   | { type: "press"; vessel: VesselId; params?: { base?: LiquidId[] } }
-  | { type: "timer"; vessel: VesselId; params?: { base?: LiquidId[] } };
+  | {
+      type: "timer";
+      vessel: VesselId;
+      /** `still`: sayaçsız, durağan sahne (süzülme, saatlik bekleme, boş kap); adımda timerSec olmaz. */
+      params?: { base?: LiquidId[]; still?: true };
+    };
 
 export type CounterUnit = "ml" | "g" | "s";
 

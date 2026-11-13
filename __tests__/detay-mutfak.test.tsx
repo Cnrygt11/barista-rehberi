@@ -124,6 +124,42 @@ describe("tek tek listeye ekleme", () => {
     expect(screen.getByLabelText("Espresso makinesi, eksik, listede")).toBeTruthy();
   });
 
+  // D1: çekirdeği olup değirmeni olmayan kullanıcıda öğütülmüş kahvenin asıl eksiği değirmen.
+  test("çekirdek var, değirmen yok: öğütülmüş kahve satırı değirmeni listeler", async () => {
+    own("moka-pot", "kahve-cekirdegi", "sut", "sut-kopurtucu");
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
+
+    expect(screen.getByText("Eksik: Kahve değirmeni")).toBeTruthy();
+    expect(screen.getByLabelText("Öğütülmüş kahve, 15 g, eksik, Eksik: Kahve değirmeni")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Kahve değirmeni, listeye ekle" }));
+    expect(listedIds()).toEqual(["kahve-degirmeni"]);
+    expect(screen.getByRole("button", { name: "Kahve değirmeni, listeden çıkar" })).toBeTruthy();
+    // Tek eksik listede: toplu buton listeyi açar.
+    expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
+  });
+
+  // Listede öğütülmüş kahve zaten varsa eksik karşılanmış sayılır; düğme onu çıkarır.
+  test("çekirdek var, değirmen yok, öğütülmüş kahve listede: satır listede görünür", async () => {
+    own("moka-pot", "kahve-cekirdegi", "sut", "sut-kopurtucu");
+    useUserStore.getState().addMissing(["filtre-kahve"]);
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
+
+    expect(screen.getByLabelText("Öğütülmüş kahve, 15 g, eksik, Eksik: Kahve değirmeni, listede")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Öğütülmüş kahve, listeden çıkar" }));
+    expect(listedIds()).toEqual([]);
+  });
+
+  test("çekirdek var, değirmen yok: toplu ekleme değirmeni ekler", async () => {
+    own("moka-pot", "kahve-cekirdegi", "sut", "sut-kopurtucu");
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
+    expect(listedIds()).toEqual(["kahve-degirmeni"]);
+  });
+
   test("zorunlu eksikler tek tek eklenince toplu buton listeyi açar", async () => {
     await renderRouter("./app", { initialUrl: "/kahve/latte" });
     for (const name of ["Espresso makinesi", "Süt köpürtücü", "Kahve çekirdeği", "Süt"]) {

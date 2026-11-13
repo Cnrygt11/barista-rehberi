@@ -6,10 +6,10 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import PagerView from "react-native-pager-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { closingScene } from "@/animation/closing";
 import { SceneCanvas } from "@/animation/SceneCanvas";
 import { useReduceMotion } from "@/animation/reducedMotion";
 import { SceneFontsProvider } from "@/animation/SceneFonts";
-import type { AnimationSpec } from "@/animation/types";
 import { getRecipe } from "@/content/recipes";
 import { gains, type Gains } from "@/domain/gains";
 import type { TimerState } from "@/domain/timer";
@@ -25,13 +25,6 @@ import { StepProgress } from "@/ui/StepProgress";
 import { TimerChip } from "@/ui/TimerChip";
 import { spacing } from "@/ui/theme";
 import { XpGain } from "@/ui/XpGain";
-
-/** Kapanış sahnesi: fincanda latte katmanları, hafif buhar. */
-const CLOSING_SCENE: AnimationSpec = {
-  type: "steam",
-  vessel: "cup",
-  params: { base: ["espresso", "milk", "foam"] },
-};
 
 export default function AdimScreen() {
   const { t, loc } = useLang();
@@ -74,6 +67,8 @@ export default function AdimScreen() {
   }
 
   if (result) {
+    // Yapılan kahve, servis kabında (sabit bir latte değil).
+    const closingSpec = closingScene(method);
     return (
       <SceneFontsProvider>
         <ScrollView
@@ -85,7 +80,7 @@ export default function AdimScreen() {
           ]}
         >
           <View style={styles.closingScene}>
-            <SceneCanvas spec={CLOSING_SCENE} active />
+            <SceneCanvas spec={closingSpec} active />
           </View>
           <View style={styles.closingText}>
             <Text style={styles.closingTitle}>{t.bitis.title}</Text>
@@ -108,9 +103,14 @@ export default function AdimScreen() {
   const finish = () => {
     if (recorded.current) return;
     recorded.current = true;
-    const before = useUserStore.getState().completions;
-    useUserStore.getState().complete(recipe.id, method.id);
-    const g = gains(before, useUserStore.getState().completions);
+    const stored = useUserStore.getState().completions;
+    const record = useUserStore.getState().complete(recipe.id, method.id);
+    // "Önce", yeni kayıt dışındaki her şeydir: complete okuma hatasından kurtulup kayıtlı geçmişi
+    // de eklemiş olabilir; o geçmiş bu kahvenin kazancı sayılmaz. Kurtarma olmadıysa deponun önceki
+    // dizisi kullanılır: ilerlemesi ortak önbellekte (progressOf), yeniden hesaplanmaz.
+    const after = useUserStore.getState().completions;
+    const unchanged = after.length === stored.length + 1 && after[after.length - 1] === record;
+    const g = gains(unchanged ? stored : after.filter((c) => c.id !== record.id), after);
     stopAll();
     setResult(g);
     void celebrate(g);
@@ -152,7 +152,8 @@ export default function AdimScreen() {
                 active={i === index}
                 renderScene={Math.abs(i - index) <= 1}
                 timer={clock.timers[i]}
-                now={clock.timers[i] ? clock.now : undefined}
+                // Saat yalnızca çalışan sayaca gider: boştaki, duraklatılmış ya da bitmiş sayaç tikte çizilmez.
+                now={clock.timers[i]?.status === "running" ? clock.now : undefined}
                 onTimer={onTimers[i]}
               />
             </View>

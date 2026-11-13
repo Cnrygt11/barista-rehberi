@@ -73,6 +73,15 @@ describe("earliestOtherTimer", () => {
     expect(earliestOtherTimer(timers, 1, 0, {})).toEqual({ index: 2, remainingMs: 50_000, done: false });
   });
 
+  test("3 sn içinde birden fazla biten varsa hap en son biteni gösterir", () => {
+    const done: TimerState = { status: "done", totalMs: 1000 };
+    expect(earliestOtherTimer({ 1: done, 4: done }, 6, 10_000, { 1: 8_000, 4: 9_500 })).toEqual({
+      index: 4,
+      remainingMs: 0,
+      done: true,
+    });
+  });
+
   test("yalnızca görünenin zamanlayıcısı varsa null", () => {
     expect(earliestOtherTimer({ 2: running(5) }, 2, 0, {})).toBeNull();
     expect(earliestOtherTimer({}, 0, 0, {})).toBeNull();
