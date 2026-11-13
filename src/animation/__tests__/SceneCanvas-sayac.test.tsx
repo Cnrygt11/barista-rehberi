@@ -58,6 +58,13 @@ test("buzun üstüne dökümde buz küpleri çizilir", async () => {
   cube.mockRestore();
 });
 
+// Aşama sonu incelemesi: durağan sahnede (sayaçsız timer) kare saati çalışmaz.
+test("durağan bekleme sahnesi statik çizilir (kare saati yok)", async () => {
+  const spec: AnimationSpec = { type: "timer", vessel: "v60", params: { base: ["brewedCoffee"], still: true } };
+  const view = await draw(<SceneCanvas spec={spec} active />);
+  expect(view.getByTestId("scene-static")).toBeTruthy();
+});
+
 test("zamanlayıcılı adımda halka çizilir", async () => {
   const spec: AnimationSpec = { type: "timer", vessel: "frenchPress", params: { base: ["brewedCoffee"] } };
   await draw(<SceneCanvas spec={spec} active timerSec={240} externalProgress={0} />);

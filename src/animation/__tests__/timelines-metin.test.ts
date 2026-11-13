@@ -71,6 +71,10 @@ describe("katmandaki buz küp olarak çizilir", () => {
     expect(s.cubes).toHaveLength(4);
   });
 
+  test("dinlenen küpler her karede yeniden oluşturulmaz", () => {
+    expect(sceneAt(overIce, 0.3).cubes).toBe(sceneAt(overIce, 0.7).cubes);
+  });
+
   test("buzsuz sahnede küp yok", () => {
     expect(sceneAt({ type: "pour", vessel: "cup", params: { liquid: "milk", base: ["espresso"] } }, 1).cubes).toBeUndefined();
   });

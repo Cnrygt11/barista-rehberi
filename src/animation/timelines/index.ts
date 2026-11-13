@@ -63,7 +63,8 @@ function iceAsCubes(scene: SceneState): SceneState {
     layers.push({ liquid: layer.liquid, from: cursor, to });
     cursor = to;
   }
-  const result: SceneState = { ...scene, layers, cubes: scene.cubes ?? RESTING_CUBES.map((c) => ({ ...c })) };
+  // Dinlenen küpler salt okunur: her karede yeni dizi kurulmaz.
+  const result: SceneState = { ...scene, layers, cubes: scene.cubes ?? (RESTING_CUBES as SceneState["cubes"]) };
   if (scene.stream) result.stream = { ...scene.stream, toY: cursor };
   return result;
 }
