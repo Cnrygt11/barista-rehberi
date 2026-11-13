@@ -18,6 +18,7 @@ test.each([
   ["turk-kahvesi", "cezve", "demitasse", ["brewedCoffee", "foam"]],
   ["caramel-macchiato", "makine", "glass", ["syrup", "milk", "espresso", "foam"]],
   ["espresso", "makine", "demitasse", ["espresso", "crema"]],
+  ["espresso-con-panna", "moka", "demitasse", ["brewedCoffee", "foam"]],
   ["americano", "makine", "cup", ["water", "espresso", "crema"]],
   ["french-press", "press", "cup", ["brewedCoffee"]],
   ["v60", "v60", "cup", ["brewedCoffee"]],

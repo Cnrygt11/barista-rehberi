@@ -30,7 +30,8 @@ export const espressoMacchiato: Recipe = {
         ...doubleShot(INTO_CUP),
         {
           text: { tr: "Biraz sütü 60–65°C'ye ısıtıp köpürt.", en: "Heat a little milk to 60–65°C and froth it." },
-          animation: { type: "froth", vessel: "pitcher", params: { amount: 50 } },
+          // "Biraz süt" (kaynak: 1–2 tatlı kaşığı köpük): miktar sayaçla gösterilmez.
+          animation: { type: "froth", vessel: "pitcher" },
           tip: THERMOMETER_TIP,
         },
         {
@@ -57,7 +58,8 @@ export const espressoMacchiato: Recipe = {
         ...mokaBrew(),
         {
           text: { tr: "Biraz sütü 60–65°C'ye ısıtıp köpürt.", en: "Heat a little milk to 60–65°C and froth it." },
-          animation: { type: "froth", vessel: "pitcher", params: { amount: 50 } },
+          // "Biraz süt" (kaynak: 1–2 tatlı kaşığı köpük): miktar sayaçla gösterilmez.
+          animation: { type: "froth", vessel: "pitcher" },
           tip: JAR_FROTH_TIP,
         },
         mokaPour(INTO_CUP, "demitasse"),

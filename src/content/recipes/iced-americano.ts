@@ -35,7 +35,8 @@ export const icedAmericano: Recipe = {
         ICE_STEP,
         {
           text: { tr: "Buzun üstüne 120–180 ml soğuk su dök.", en: "Pour 120–180 ml of cold water over the ice." },
-          animation: { type: "pour", vessel: "glass", params: { liquid: "water", amount: 150, base: ["ice"] } },
+          // Sayaç aralığın üst sınırına kadar sayar (Americano'daki "120–150 ml" → 150 gibi).
+          animation: { type: "pour", vessel: "glass", params: { liquid: "water", amount: 180, base: ["ice"] } },
           tip: { tr: "Buz da eridikçe kahveyi sulandırır; daha sert seversen 120 ml'ye yakın kal.", en: "The ice dilutes the coffee as it melts; stay near 120 ml if you like it stronger." },
         },
         {

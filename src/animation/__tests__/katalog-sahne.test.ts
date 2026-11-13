@@ -57,6 +57,26 @@ test("sayacın birimi metindeki birimle aynı", () => {
   expect(checked).toBeGreaterThan(20);
 });
 
+// Bağımsız aşama sonu incelemesi: sayaçtaki sayı kaynaksız olmaz. Adımın metninde ya da
+// ipucunda, önceki bir adımın metninde ya da yöntemin malzeme miktarlarında geçer.
+test("sayacın değeri metinde ya da yöntemin önceki adımlarında geçer", () => {
+  const missing: string[] = [];
+  for (const r of RECIPES) {
+    for (const m of r.methods) {
+      const ingredients = m.ingredients.map((i) => i.amount.tr).join(" ");
+      m.steps.forEach((step, i) => {
+        const counter = sceneAt(step.animation, 1, { timerSec: step.timerSec }).counter;
+        if (!counter || counter.unit === "s") return;
+        const known = [ingredients, step.tip?.tr ?? "", ...m.steps.slice(0, i + 1).map((s) => s.text.tr)].join(" ");
+        if (!new RegExp(`(?:^|[^\\d])${counter.value}(?!\\d)`).test(known)) {
+          missing.push(`${r.id}/${m.id} #${i + 1}: ${counter.value} ${counter.unit}`);
+        }
+      });
+    }
+  }
+  expect(missing).toEqual([]);
+});
+
 test("Frappé: su köpüğün altına iner, köpük üstte kalır", () => {
   const steps = stepsOf("frappe", "mikser");
   expect(endLayers(steps[steps.length - 1])).toEqual(["water", "foam"]);
