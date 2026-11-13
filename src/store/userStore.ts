@@ -132,8 +132,10 @@ function readOrBackup(raw: string): UserState | null {
  */
 function backupUnrecognized(raw: string): boolean {
   try {
-    const existing = kv.getItemSync(BACKUP_KEY);
-    if (existing !== raw) kv.setItemSync(existing === null ? BACKUP_KEY : `${BACKUP_KEY}-${Date.now()}`, raw);
+    // Aynı metin herhangi bir yedekte zaten varsa yeniden yazılmaz (her açılışta kopya birikmesin).
+    const keys = kv.getAllKeysSync().filter((k) => k === BACKUP_KEY || k.startsWith(`${BACKUP_KEY}-`));
+    if (keys.some((k) => kv.getItemSync(k) === raw)) return true;
+    kv.setItemSync(keys.includes(BACKUP_KEY) ? `${BACKUP_KEY}-${Date.now()}` : BACKUP_KEY, raw);
     return true;
   } catch {
     return false;

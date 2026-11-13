@@ -251,6 +251,20 @@ describe("tanınmayan kayıt", () => {
     expect(getStoredValue("user-state-yedek-1234")).toBe("{");
   });
 
+  // Aşama sonu incelemesi: yalnızca gezinen kullanıcıda ana kayıt değişmez; her açılışta yeni kopya olmamalı.
+  test("farklı bir yedek varken aynı tanınmayan kayıt her açılışta yeniden yedeklenmez", () => {
+    setStoredValue("user-state-yedek", "A");
+    setStoredValue("user-state", "{");
+    const now = jest.spyOn(Date, "now");
+    now.mockReturnValue(1);
+    hydrateUserStore();
+    now.mockReturnValue(2);
+    hydrateUserStore();
+    now.mockRestore();
+    expect(getStoredValue("user-state-yedek-1")).toBe("{");
+    expect(getStoredValue("user-state-yedek-2")).toBeNull();
+  });
+
   test("aynı tanınmayan kayıt ikinci kez yedeklenmez", () => {
     setStoredValue("user-state-yedek", "{");
     setStoredValue("user-state", "{");
