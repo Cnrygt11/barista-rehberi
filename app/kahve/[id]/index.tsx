@@ -10,6 +10,7 @@ import { getRecipe } from "@/content/recipes";
 import { bestMethod, listedFor, missingEntries, missingFor } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useUserStore } from "@/store/userStore";
+import { useVisibleShoppingItems } from "@/store/visible";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
 import { MethodSelector } from "@/ui/MethodSelector";
@@ -28,7 +29,7 @@ export default function DetayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const recipe = getRecipe(String(id));
   const inventory = useUserStore((s) => s.inventory);
-  const shoppingList = useUserStore((s) => s.shoppingList);
+  const shoppingItems = useVisibleShoppingItems();
   const addMissing = useUserStore((s) => s.addMissing);
   const removeFromList = useUserStore((s) => s.removeFromList);
   // Hook'lar, bilinmeyen id için yapılan erken return'den önce çağrılır.
@@ -44,7 +45,7 @@ export default function DetayScreen() {
   const method = recipe.methods.find((m) => m.id === methodId) ?? recipe.methods[0];
   const { profile } = recipe;
   const missing = missingFor(method, inventory);
-  const listedIds = shoppingList.items.map((i) => i.itemId);
+  const listedIds = shoppingItems.map((i) => i.itemId);
   // Her eksik, listede ya kendisiyle ya da alınması gereken öğeyle karşılanmışsa liste tamam.
   const allListed = missingEntries(method, inventory).every(
     (itemId) => listedFor(inventory, itemId, listedIds) !== undefined,

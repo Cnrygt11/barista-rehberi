@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { getItem, isKnownItem } from "@/content/items";
+import { getItem } from "@/content/items";
 import { RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
 import { isMakeable, oneMissing } from "@/domain/availability";
@@ -11,6 +11,7 @@ import { filterRecipes } from "@/domain/filter";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useProgress } from "@/store/useProgress";
 import { useUserStore } from "@/store/userStore";
+import { useVisibleInventoryIds } from "@/store/visible";
 import { format } from "@/strings/format";
 import { makeStyles } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
@@ -27,6 +28,7 @@ export default function KesfetScreen() {
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
   const inventory = useUserStore((s) => s.inventory);
+  const visibleInventory = useVisibleInventoryIds();
   const { doneIds } = useProgress();
 
   // Şeritler filtreden bağımsız, her zaman tüm katalogdan hesaplanır.
@@ -85,7 +87,7 @@ export default function KesfetScreen() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.title}>{t.kesfet.title}</Text>
-          {!inventory.ids.some(isKnownItem) ? (
+          {visibleInventory.length === 0 ? (
             <KitchenIntro onPress={() => router.push("/mutfagim")} />
           ) : (
             <>

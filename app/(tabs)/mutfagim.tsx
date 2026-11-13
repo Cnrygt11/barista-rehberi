@@ -3,11 +3,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { getItem, inventorySections, isKnownItem } from "@/content/items";
+import { getItem, inventorySections } from "@/content/items";
 import { RECIPES } from "@/content/recipes";
 import { isMakeable } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useUserStore } from "@/store/userStore";
+import { useVisibleShoppingItems } from "@/store/visible";
 import { format } from "@/strings/format";
 import { makeStyles } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
@@ -35,9 +36,7 @@ export default function MutfagimScreen() {
     navigation.setParams({ gorunum: undefined });
   }, [gorunum, navigation]);
 
-  const unchecked = useUserStore(
-    (s) => s.shoppingList.items.filter((i) => !i.checked && isKnownItem(i.itemId)).length,
-  );
+  const unchecked = useVisibleShoppingItems().filter((i) => !i.checked).length;
 
   return (
     <ScrollView
@@ -109,9 +108,7 @@ function InventoryView() {
 function ShoppingView() {
   const { t, loc } = useLang();
   const styles = useStyles();
-  const allItems = useUserStore((s) => s.shoppingList.items);
-  // Sözlükte olmayan öğe kayıtta kalır ama gösterilmez.
-  const items = useMemo(() => allItems.filter((i) => isKnownItem(i.itemId)), [allItems]);
+  const items = useVisibleShoppingItems();
   const toggleChecked = useUserStore((s) => s.toggleChecked);
   const moveToInventory = useUserStore((s) => s.moveToInventory);
   const clearChecked = useUserStore((s) => s.clearChecked);
