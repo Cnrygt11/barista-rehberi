@@ -45,6 +45,13 @@
     - **Mutfak:** çekirdek var, değirmen yok → eksik "Kahve değirmeni".
     - **Kod:** `steps.ts` ortak adımları.
   - Ayrıntı ve kararlar ledger'da (`.superpowers/sdd/2026-11-12-asama-6-icerik/progress.md`).
+  - **Telefonda bulunup düzeltilen (2026-11-13, `8bbfc79..4bb406c`, kullanıcı telefonda doğruladı).** Tam suite 70 suite / 831 test.
+    - **Kapanış sahnesi:** yapılan kahveyi gösterir (`src/animation/closing.ts`).
+    - **Buz:** sahnede sıvı bandı değil, küp olarak çizilir (`sceneAt` → `iceAsCubes`).
+    - **Dil ve tema geçişi:**
+      - Yalnızca görünen sekme çizilir. Sekme ekranları `screenLayout`'ta `FreezeWhenBlurred` ile sarılı; dil ve tema bağlamları `createFreezableContext` (`src/ui/freezable.ts`).
+      - Kural: yeni bir uygulama geneli bağlam eklenirse aynı yöntemle eklenir. React 19'da iç içe aynı bağlam değişimi durdurmaz.
+      - `Segmented` seçimi iyimser olarak hemen gösterir, değişikliği transition içinde bildirir.
 - **Aşama 5 (Hesap) yayından hemen önce yapılacak.**
   - EAS ile development build gerekir (Google girişi ve Crashlytics Expo Go'da çalışmaz). AGENTS.md'deki "yalnızca Expo Go" kuralı o aşamada güncellenecek.
   - Giriş kütüphanesi Credential Manager destekli olacak.
