@@ -23,7 +23,11 @@
     - Kapanış ekranı `src/ui/XpGain.tsx`.
   - **Kural:** Katalogda olmayan tarifin kaydı silinmez, hesaplar onu yok sayar.
 - **Aşama sırası değişti (2026-11-12, kullanıcı kararı):** 4 → **6 (İçerik)** → 5 (Hesap) → 7 (Yayın). Gerekçe ana spec §14'te.
-- **Aşama 6 (İçerik): tamamlandı (2026-11-13), `asama-6` dalında.** Kararlar ve ertelenenler: `docs/superpowers/asama-6-kararlar.md`. Aşama sonu adımları yapıldı: iki `code-review` turu, `security-review` (bulgu yok) ve bağımsız inceleme. Tam suite 72 dosya / 873 test. Main'e birleştirme kullanıcı onayıyla yapılır.
+- **Aşama 6 (İçerik): tamamlandı (2026-11-13).** Main'e birleşti (birleştirme `a34f5c3`) ve GitHub'a gönderildi.
+  - Kararlar ve ertelenenler: `docs/superpowers/asama-6-kararlar.md`.
+  - Aşama sonu adımları: iki `code-review` turu, `security-review` (bulgu yok) ve bağımsız inceleme.
+  - Tam suite 72 dosya / 873 test.
+- **Sıradaki: Aşama 5 (Hesap).** Aşama sırası 4 → 6 → 5 → 7. Ayrıntılar aşağıdaki Aşama 5 maddesinde.
 - **Aşama 6'nın başlangıç notları (tarihçe):**
   - Spec: `docs/superpowers/specs/2026-11-12-asama-6-icerik-design.md`
   - Plan: `docs/superpowers/plans/2026-11-12-asama-6-icerik.md`. Görev 0'dan (`asama-6` dalı) başlanır.
