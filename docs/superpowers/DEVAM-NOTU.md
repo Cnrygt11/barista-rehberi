@@ -23,7 +23,8 @@
     - Kapanış ekranı `src/ui/XpGain.tsx`.
   - **Kural:** Katalogda olmayan tarifin kaydı silinmez, hesaplar onu yok sayar.
 - **Aşama sırası değişti (2026-11-12, kullanıcı kararı):** 4 → **6 (İçerik)** → 5 (Hesap) → 7 (Yayın). Gerekçe ana spec §14'te.
-- **Sıradaki: Aşama 6 (İçerik). Tasarım ve plan hazır; uygulama yeni sohbette başlar.**
+- **Aşama 6 (İçerik): tamamlandı (2026-11-13), `asama-6` dalında.** Kararlar ve ertelenenler: `docs/superpowers/asama-6-kararlar.md`. Aşama sonu adımları yapıldı: iki `code-review` turu, `security-review` (bulgu yok) ve bağımsız inceleme. Tam suite 72 dosya / 873 test. Main'e birleştirme kullanıcı onayıyla yapılır.
+- **Aşama 6'nın başlangıç notları (tarihçe):**
   - Spec: `docs/superpowers/specs/2026-11-12-asama-6-icerik-design.md`
   - Plan: `docs/superpowers/plans/2026-11-12-asama-6-icerik.md`. Görev 0'dan (`asama-6` dalı) başlanır.
   - **Bağlayıcı tarif referansı: `docs/superpowers/tarif-kaynaklari.md`.** Her sayısal değer buradan gelir; belgede olmayan değer önce araştırılıp eklenir. Kullanıcı yanlış bilgi istemiyor.
