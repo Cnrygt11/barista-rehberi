@@ -56,8 +56,8 @@ test("okuma hatasından sonraki Yaptım! gerçek geçmişe göre kazanç göster
   setKvReadThrows(false);
   await toLastStep();
   await done();
-  // Latte tekrarı: 20 XP; yeni rozet yok, geçmiş "yeni kazanılmış" sayılmaz.
-  expect(screen.getByText("+20 XP")).toBeTruthy();
+  // Latte tekrarı (3 adım × 3): 9 XP; yeni rozet yok, geçmiş "yeni kazanılmış" sayılmaz.
+  expect(screen.getByText("+9 XP")).toBeTruthy();
   expect(screen.queryByText("İlk Fincan")).toBeNull();
   const { completions } = useUserStore.getState();
   expect(completions).toHaveLength(3);
@@ -93,7 +93,7 @@ test("Yaptım kayıt ekler ve kazanımı gösterir", async () => {
   const { completions } = useUserStore.getState();
   expect(completions).toHaveLength(1);
   expect(completions[0]).toMatchObject({ recipeId: "latte", methodId: "makine" });
-  expect(screen.getByText("+60 XP")).toBeTruthy();
+  expect(screen.getByText("+30 XP")).toBeTruthy();
   expect(screen.getByText("İlk Fincan")).toBeTruthy();
   expect(screen.queryByText("Yol bonusu")).toBeNull();
   expect(celebrateMock).toHaveBeenCalledTimes(1);
@@ -103,13 +103,13 @@ test("level atlama ve yeni rozetler", async () => {
   useUserStore.setState({ completions: played([c("french-press", "press", 1)]) }); // Yol bonusu kayıtta
   await toLastStep();
   await done();
-  expect(screen.getByText("+60 XP")).toBeTruthy();
+  expect(screen.getByText("+30 XP")).toBeTruthy();
   expect(screen.getByText("LEVEL 2 · Çırak")).toBeTruthy();
   expect(screen.getByText("Yolun Yarısı")).toBeTruthy();
   expect(screen.getByText("Sütlü Severler")).toBeTruthy();
   expect(screen.queryByText("İlk Fincan")).toBeNull();
   expect(
-    screen.getByLabelText("60 XP kazandın. Yeni level: 2, Çırak. Yeni rozetler: Sütlü Severler, Yolun Yarısı."),
+    screen.getByLabelText("30 XP kazandın. Yeni level: 2, Çırak. Yeni rozetler: Sütlü Severler, Yolun Yarısı."),
   ).toBeTruthy();
   expect(screen.getByText("Yeni rozetler")).toBeTruthy();
 });
@@ -147,7 +147,7 @@ test("Yol bonusu", async () => {
   useUserStore.setState({ completions: [c("french-press", "press", 1), c("espresso", "makine", 2)] });
   await toLastStep();
   await done();
-  expect(screen.getByText("+90 XP")).toBeTruthy();
+  expect(screen.getByText("+45 XP")).toBeTruthy();
   expect(screen.getByText("Yol bonusu")).toBeTruthy();
 });
 
@@ -159,7 +159,7 @@ test("animasyonlu sayaç sonunda toplam XP", async () => {
   await act(async () => {
     jest.advanceTimersByTime(1000);
   });
-  expect(screen.getByText("+60 XP")).toBeTruthy();
+  expect(screen.getByText("+30 XP")).toBeTruthy();
 });
 
 test("Kapat ile çıkınca kayıt yok", async () => {

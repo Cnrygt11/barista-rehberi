@@ -1,14 +1,16 @@
 import { getRecipe } from "../content/recipes";
 import { TITLES } from "../content/titles";
 import type { LocalizedText } from "../i18n/lang";
+import { methodSteps } from "./steps";
 import { type Completion, compareCompletions } from "./userState";
 
 export type XpEntry = { id: string; xp: number; bonus: boolean };
 export type Replay = { totalXp: number; entries: XpEntry[]; counts: Record<string, number> };
 export type LevelInfo = { level: number; floor: number; ceil: number; title: LocalizedText };
 
-const FIRST_XP = 30;
-const REPEAT_XP = 10;
+// Adım başına XP: kazanç, yapılan yöntemin adım sayısıyla orantılı.
+const FIRST_XP = 10;
+const REPEAT_XP = 3;
 const MAX_REPEATS = 5;
 const PATH_BONUS = 1.5;
 
@@ -16,7 +18,9 @@ const PATH_BONUS = 1.5;
 export const byTime = (completions: readonly Completion[]) => [...completions].sort(compareCompletions);
 
 /**
- * Kayıtları zaman sırasıyla yeniden oynatarak XP hesaplar (ana spec §7.1). Yol bonusu Yol'dan
+ * Kayıtları zaman sırasıyla yeniden oynatarak XP hesaplar (ana spec §7.1): ilk yapış adım × 10,
+ * tekrar adım × 3. Adım sayısı kayda dondurulmuş `steps`'ten okunur; alan yoksa (eski kayıt)
+ * katalogdaki yöntemden hesaplanır. Yol bonusu Yol'dan
  * değil, kayıt anında dondurulan `bonus` alanından okunur: damgalı kayda, tarif başına bir kez
  * verilir (ilk yapışın XP'sinin yarısı). Normal kullanımda damgalı kayıt tarifin ilk yapışıdır
  * (×1,5); saat geri alınıp önüne yeni bir kayıt girse de bonus kaybolmaz.
@@ -32,12 +36,13 @@ export function replay(completions: readonly Completion[]): Replay {
     let xp = 0;
     let bonus = false;
     if (recipe) {
-      if (count === 0) xp = recipe.difficulty * FIRST_XP;
-      else if (count <= MAX_REPEATS) xp = recipe.difficulty * REPEAT_XP;
+      const steps = completion.steps ?? methodSteps(recipe, completion.methodId);
+      if (count === 0) xp = steps * FIRST_XP;
+      else if (count <= MAX_REPEATS) xp = steps * REPEAT_XP;
       if (completion.bonus === true && !bonusGiven.has(recipe.id)) {
         bonus = true;
         bonusGiven.add(recipe.id);
-        xp += recipe.difficulty * FIRST_XP * (PATH_BONUS - 1);
+        xp += steps * FIRST_XP * (PATH_BONUS - 1);
       }
     }
     counts[completion.recipeId] = count + 1;

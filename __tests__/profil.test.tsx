@@ -45,7 +45,8 @@ test("kayıtlardan level, XP ve rozetler", async () => {
 
 test("tam 100 XP: level 2 başında", async () => {
   useUserStore.setState({
-    completions: [c("latte", "makine", 1), c("latte", "makine", 2), c("latte", "makine", 3)],
+    // Dondurulmuş 10 adımlık ilk yapış: 10 × 10 = tam 100 XP.
+    completions: [{ ...c("latte", "makine", 1), steps: 10 }],
   });
   await open();
   expect(screen.getByText("LV 2")).toBeTruthy();

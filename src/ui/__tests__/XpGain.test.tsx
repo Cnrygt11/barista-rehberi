@@ -34,10 +34,10 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test("tam eşiğe level atlama: önce eski level dolu, sonra yeni level", async () => {
-  // 2 latte = 80 XP; 3. latte +20 → tam 100 (level 2 eşiği)
-  const before = [c("latte", 1), c("latte", 2)];
-  const g = gains(before, [...before, c("latte", 3)]);
-  expect(g).toMatchObject({ fromXp: 80, toXp: 100 });
+  // Dondurulmuş adım sayılarıyla: ilk latte 7 adım = 70 XP; tekrar 10 adım × 3 = 30 → tam 100 (level 2 eşiği)
+  const before = [{ ...c("latte", 1), steps: 7 }];
+  const g = gains(before, [...before, { ...c("latte", 2), steps: 10 }]);
+  expect(g).toMatchObject({ fromXp: 70, toXp: 100 });
   await render(<XpGain gains={g} reduceMotion={false} />, { wrapper: Providers });
   expect(lastBar()).toEqual({ xp: 100, level: 1 });
   await act(async () => {
@@ -48,7 +48,7 @@ test("tam eşiğe level atlama: önce eski level dolu, sonra yeni level", async 
 });
 
 test("eşiği aşan level atlama da iki aşamalı", async () => {
-  const before = played([c("french-press", 1)]); // Yol bonusu kayıtta (45 XP)
+  const before = played([c("french-press", 1)]); // Yol bonusu kayıtta (75 XP)
   const g = gains(before, [...before, c("latte", 2)]);
   await render(<XpGain gains={g} reduceMotion={false} />, { wrapper: Providers });
   expect(lastBar()).toEqual({ xp: 100, level: 1 });
@@ -59,7 +59,7 @@ test("eşiği aşan level atlama da iki aşamalı", async () => {
 });
 
 test("animasyonlar kapalıyken ilk çizimden itibaren yeni level", async () => {
-  const before = played([c("french-press", 1)]); // Yol bonusu kayıtta (45 XP)
+  const before = played([c("french-press", 1)]); // Yol bonusu kayıtta (75 XP)
   const g = gains(before, [...before, c("latte", 2)]);
   await render(<XpGain gains={g} reduceMotion />, { wrapper: Providers });
   const levels = barMock.mock.calls.map(([props]) => props.level.level);
@@ -74,5 +74,5 @@ test("sayaç sıfırdan sayar", async () => {
   await act(async () => {
     jest.advanceTimersByTime(1000);
   });
-  expect(screen.getByText("+60 XP")).toBeTruthy();
+  expect(screen.getByText("+30 XP")).toBeTruthy();
 });

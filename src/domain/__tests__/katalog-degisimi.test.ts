@@ -59,7 +59,7 @@ function playOldPath(): { stored: string; xp: number; earned: string[] } {
 
 test("A1: Yol'a yeni kahve girince önceden kazanılan Yol bonusu korunur", () => {
   const before = playOldPath();
-  expect(before.xp).toBe(45 + 90 + 90); // üçü de sırasıyla Yol'daki sıradaki kahveydi
+  expect(before.xp).toBe(75 + 45 + 45); // üçü de sırasıyla Yol'daki sıradaki kahveydi
 
   const after = openApp("yeni", before.stored);
   expect(after.totalXp()).toBe(before.xp);

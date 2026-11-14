@@ -3,6 +3,7 @@ import { gains } from "../gains";
 import { nextOnPath } from "../path";
 import * as progression from "../progression";
 import { replay } from "../progression";
+import { methodSteps } from "../steps";
 import { progressOf, stampCompletion } from "../progress";
 import type { Completion } from "../userState";
 import { getRecipe } from "../../content/recipes";
@@ -40,25 +41,25 @@ describe("stampCompletion (kayıt anında dondurulan kazanımlar)", () => {
 
 describe("replay damgayı okur", () => {
   test("bonus Yol'dan değil kayıttan gelir", () => {
-    expect(replay([{ ...c("latte", 1), bonus: true }]).entries).toEqual([{ id: "latte-1", xp: 90, bonus: true }]);
-    expect(replay([c("french-press", 1)]).entries).toEqual([{ id: "french-press-1", xp: 30, bonus: false }]);
+    expect(replay([{ ...c("latte", 1), bonus: true }]).entries).toEqual([{ id: "latte-1", xp: 45, bonus: true }]);
+    expect(replay([c("french-press", 1)]).entries).toEqual([{ id: "french-press-1", xp: 50, bonus: false }]);
   });
 
   // F3: saat geri alınıp aynı kahve yeniden yapılınca yeni kayıt zamanca öne geçer; bonus
   // damgalı kayıtla kalır, toplam XP düşmez.
   test("bonus damgalı kayıtla gider: önüne daha erken bir kayıt girse de kaybolmaz", () => {
     const first = played([c("french-press", 2000)]);
-    expect(replay(first).totalXp).toBe(45);
+    expect(replay(first).totalXp).toBe(75);
     const after = playOne(first, c("french-press", 1000));
     const r = replay(after);
-    expect(r.totalXp).toBe(30 + 10 + 15);
-    expect(r.entries.find((e) => e.id === "french-press-2000")).toEqual({ id: "french-press-2000", xp: 25, bonus: true });
-    expect(gains(first, after).xp).toBe(10);
+    expect(r.totalXp).toBe(50 + 15 + 25);
+    expect(r.entries.find((e) => e.id === "french-press-2000")).toEqual({ id: "french-press-2000", xp: 40, bonus: true });
+    expect(gains(first, after).xp).toBe(15);
   });
 
   test("bonus yalnızca tarifin ilk yapışında geçerli (iki cihazdan gelen çift damga)", () => {
     const r = replay([{ ...c("latte", 1), bonus: true }, { ...c("latte", 2), bonus: true }]);
-    expect(r.entries.map((e) => e.xp)).toEqual([90, 20]);
+    expect(r.entries.map((e) => e.xp)).toEqual([45, 9]);
   });
 });
 
@@ -116,11 +117,11 @@ describe("eşdeğerlik: eski replay ile damgalı replay", () => {
       let bonus = false;
       if (recipe) {
         if (count === 0) {
-          xp = recipe.difficulty * 30;
+          xp = methodSteps(recipe, completion.methodId) * 10;
           bonus = nextOnPath(seen, path) === recipe.id;
           if (bonus) xp *= 1.5;
         } else if (count <= 5) {
-          xp = recipe.difficulty * 10;
+          xp = methodSteps(recipe, completion.methodId) * 3;
         }
       }
       counts[completion.recipeId] = count + 1;
