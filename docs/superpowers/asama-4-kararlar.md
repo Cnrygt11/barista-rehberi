@@ -51,7 +51,7 @@ Aşama 4 sırasında `code-review` skill'inin asıl akışı ve `security-review
      - envanter ve listede `updatedAt` değeri büyük olan kazanıyor.
 
      Aşama 5'teki senkron da bu fonksiyonu kullanacak.
-  3. Keşfet kartının ekran okuyucu etiketi iki durumda da ad, zorluk, ml ve tat profilini okuyor. Yapılmış kartta sona "yapıldı" ekleniyor.
+  3. Keşfet kartının ekran okuyucu etiketi iki durumda da ad, adım sayısı (zorluk 2026-11-13'te kaldırıldı), ml ve tat profilini okuyor. Yapılmış kartta sona "yapıldı" ekleniyor.
   4. "Toplam n kahve" katalogda olmayan kayıtları saymıyor.
   5. Çubuk süresi tek yerde tanımlı (`XP_BAR_MS`). Yol filtresi tek yerde (`knownPath`).
 - **Bilinçli olarak bırakılanlar:**

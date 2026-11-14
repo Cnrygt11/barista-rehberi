@@ -37,7 +37,7 @@ export const en: Strings = {
     ingredients: "Ingredients",
     optional: "optional",
     servingUnit: "ml serving",
-    steps: "steps",
+    steps: { one: "step", other: "steps" },
     notFound: "Coffee not found",
     back: "Go back",
     start: "Start making",

@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useMemo } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BARISTA_PATH } from "@/content/path";
 import { getRecipe } from "@/content/recipes";
 import type { Recipe } from "@/content/types";
-import { bestMethod } from "@/domain/availability";
+import { defaultSteps } from "@/domain/steps";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useProgress } from "@/store/useProgress";
 import { useUserStore } from "@/store/userStore";
@@ -22,7 +23,15 @@ export default function YolScreen() {
   const insets = useSafeAreaInsets();
   const { path, next, doneIds } = useProgress();
   const inventory = useUserStore((s) => s.inventory);
-  const route = BARISTA_PATH.flatMap((id) => getRecipe(id) ?? []);
+  // Rota ve adım sayıları yalnızca envanter değişince yeniden hesaplanır.
+  const route = useMemo(
+    () =>
+      BARISTA_PATH.flatMap((id) => getRecipe(id) ?? []).map((recipe) => ({
+        recipe,
+        steps: defaultSteps(recipe, inventory),
+      })),
+    [inventory],
+  );
   const fraction = path.total === 0 ? 0 : path.done / path.total;
 
   return (
@@ -47,12 +56,12 @@ export default function YolScreen() {
         </View>
       </View>
       <View>
-        {route.map((recipe, i) => (
+        {route.map(({ recipe, steps }, i) => (
           <Stop
             key={recipe.id}
             recipe={recipe}
             number={i + 1}
-            steps={bestMethod(recipe, inventory).steps.length}
+            steps={steps}
             first={i === 0}
             last={i === route.length - 1}
             done={doneIds.has(recipe.id)}

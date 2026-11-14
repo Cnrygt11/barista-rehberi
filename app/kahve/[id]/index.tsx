@@ -17,6 +17,7 @@ import { MethodSelector } from "@/ui/MethodSelector";
 import { NotFound } from "@/ui/NotFound";
 import { ProfileMeter } from "@/ui/ProfileMeter";
 import { RequirementList } from "@/ui/RequirementList";
+import { stepsUnit } from "@/ui/stepsText";
 import { spacing } from "@/ui/theme";
 
 export default function DetayScreen() {
@@ -83,7 +84,7 @@ export default function DetayScreen() {
           </View>
           <View>
             <Text style={styles.number}>{method.steps.length}</Text>
-            <Text style={styles.statLabel}>{t.detay.steps}</Text>
+            <Text style={styles.statLabel}>{stepsUnit(t, method.steps.length)}</Text>
           </View>
         </View>
         <View style={styles.profile}>

@@ -35,7 +35,7 @@ export const tr = {
     ingredients: "Malzemeler",
     optional: "isteğe bağlı",
     servingUnit: "ml porsiyon",
-    steps: "adım",
+    steps: { one: "adım", other: "adım" },
     notFound: "Kahve bulunamadı",
     back: "Geri dön",
     start: "Yapmaya başla",
