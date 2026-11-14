@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useMemo } from "react";
+import { memo, useCallback, useMemo } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,6 +14,7 @@ import { useUserStore } from "@/store/userStore";
 import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { stepsText } from "@/ui/stepsText";
+import { useOpenOnce } from "@/ui/useOpenOnce";
 import { spacing } from "@/ui/theme";
 
 export default function YolScreen() {
@@ -23,6 +24,8 @@ export default function YolScreen() {
   const insets = useSafeAreaInsets();
   const { path, next, doneIds } = useProgress();
   const inventory = useUserStore((s) => s.inventory);
+  // Sabit ve çift dokunmaya dayanıklı: memo'lu duraklar yalnızca kendi verisi değişince çizilir.
+  const openRecipe = useOpenOnce(useCallback((id: string) => router.push(`/kahve/${id}`), [router]));
   // Rota ve adım sayıları yalnızca envanter değişince yeniden hesaplanır.
   const route = useMemo(
     () =>
@@ -66,7 +69,7 @@ export default function YolScreen() {
             last={i === route.length - 1}
             done={doneIds.has(recipe.id)}
             isNext={recipe.id === next}
-            onPress={() => router.push(`/kahve/${recipe.id}`)}
+            onOpen={openRecipe}
           />
         ))}
       </View>
@@ -83,11 +86,11 @@ interface StopProps {
   last: boolean;
   done: boolean;
   isNext: boolean;
-  onPress(): void;
+  onOpen(id: string): void;
 }
 
 /** Rota durağı: solda çizgi üzerinde nokta, sağda kahve. Sıradaki durak iri kart. */
-function Stop({ recipe, number, steps, first, last, done, isNext, onPress }: StopProps) {
+const Stop = memo(function Stop({ recipe, number, steps, first, last, done, isNext, onOpen }: StopProps) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -106,7 +109,7 @@ function Stop({ recipe, number, steps, first, last, done, isNext, onPress }: Sto
   return (
     <Pressable
       testID={`yol-durak-${recipe.id}`}
-      onPress={onPress}
+      onPress={() => onOpen(recipe.id)}
       accessibilityRole="button"
       accessibilityLabel={label}
       android_ripple={{ color: c.track }}
@@ -130,7 +133,7 @@ function Stop({ recipe, number, steps, first, last, done, isNext, onPress }: Sto
       </View>
     </Pressable>
   );
-}
+});
 
 const DOT = 18;
 

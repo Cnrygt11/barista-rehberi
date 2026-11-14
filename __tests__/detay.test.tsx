@@ -55,6 +55,13 @@ test("porsiyon ve seçili yöntemin adım sayısı iri rakamla", async () => {
   expect(screen.queryByText("3")).toBeNull();
 });
 
+// Temizlik turu: ekran okuyucu sayıyı birimiyle birlikte tek öğe olarak okur.
+test("porsiyon ve adım sayısı birimiyle tek etiket", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(screen.getByLabelText("250 ml porsiyon")).toBeTruthy();
+  expect(screen.getByLabelText("3 adım")).toBeTruthy();
+});
+
 test("tek yöntemde seçici yok", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/espresso" });
   expect(screen.getByText("Espresso")).toBeTruthy();

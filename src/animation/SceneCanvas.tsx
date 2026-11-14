@@ -17,8 +17,6 @@ import { Cube, DOTS, Dot, Drizzle, Source, Stream, WISPS, Wisp } from "./scene/e
 import { Crank, Plunger, Spoon, Tamp } from "./scene/tools";
 import { svgPath } from "./scene/shared";
 
-export { labelLayout } from "./scene/layers";
-
 interface Props {
   spec: AnimationSpec;
   timerSec?: number;

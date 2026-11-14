@@ -78,11 +78,12 @@ export default function DetayScreen() {
           <Text style={styles.description}>{loc(recipe.description)}</Text>
         </View>
         <View style={styles.stats}>
-          <View>
+          {/* Ekran okuyucu sayıyı birimiyle tek öğe olarak okur. */}
+          <View accessible accessibilityLabel={`${recipe.servingMl} ${t.detay.servingUnit}`}>
             <Text style={styles.number}>{recipe.servingMl}</Text>
             <Text style={styles.statLabel}>{t.detay.servingUnit}</Text>
           </View>
-          <View>
+          <View accessible accessibilityLabel={`${method.steps.length} ${stepsUnit(t, method.steps.length)}`}>
             <Text style={styles.number}>{method.steps.length}</Text>
             <Text style={styles.statLabel}>{stepsUnit(t, method.steps.length)}</Text>
           </View>

@@ -5,7 +5,7 @@ import { methodSteps } from "./steps";
 import { type Completion, compareCompletions } from "./userState";
 
 export type XpEntry = { id: string; xp: number; bonus: boolean };
-export type Replay = { totalXp: number; entries: XpEntry[]; counts: Record<string, number> };
+export type Replay = { totalXp: number; entries: XpEntry[] };
 export type LevelInfo = { level: number; floor: number; ceil: number; title: LocalizedText };
 
 // Adım başına XP: kazanç, yapılan yöntemin adım sayısıyla orantılı.
@@ -49,7 +49,7 @@ export function replay(completions: readonly Completion[]): Replay {
     entries.push({ id: completion.id, xp, bonus });
     totalXp += xp;
   }
-  return { totalXp, entries, counts };
+  return { totalXp, entries };
 }
 
 /** Level n'in eşiği: 50 × n × (n − 1). */

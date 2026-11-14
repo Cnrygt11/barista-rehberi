@@ -20,6 +20,7 @@ import { KitchenIntro } from "@/ui/KitchenIntro";
 import { RecipeCard } from "@/ui/RecipeCard";
 import { RecipeStrip } from "@/ui/RecipeStrip";
 import { TagFilterBar } from "@/ui/TagFilterBar";
+import { useOpenOnce } from "@/ui/useOpenOnce";
 import { spacing } from "@/ui/theme";
 
 export default function KesfetScreen() {
@@ -59,7 +60,8 @@ export default function KesfetScreen() {
     [inventory],
   );
   // Sabit geri çağrılar: memo'lu kartlar yalnızca kendi verisi (ör. adım sayısı) değişince yeniden çizilir.
-  const openRecipe = useCallback((id: string) => router.push(`/kahve/${id}`), [router]);
+  // Hızlı çift dokunma Detay'ı iki kez açmaz.
+  const openRecipe = useOpenOnce(useCallback((id: string) => router.push(`/kahve/${id}`), [router]));
   const renderItem = useCallback(
     ({ item }: { item: Recipe | null }) =>
       item ? (

@@ -1,4 +1,5 @@
 import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { AppState } from "react-native";
 
 import * as closing from "@/animation/closing";
 import * as badges from "@/domain/badges";
@@ -84,6 +85,19 @@ test("kapanış sahnesi yapılan kahvenin yönteminden gelir", async () => {
   await done();
   expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id: "press" }));
   expect(spy.mock.results[0].value).toMatchObject({ type: "steam", vessel: "cup", params: { base: ["brewedCoffee"] } });
+  spy.mockRestore();
+});
+
+// Temizlik turu: kapanış sahnesi bir kez kurulur; ekran yeniden çizilince (ör. ön plana dönüş)
+// yeni spec üretilmez, memo'lu SceneCanvas yeniden hesaplanmaz.
+test("kapanış sahnesi yeniden çizimde tekrar kurulmaz", async () => {
+  const spy = jest.spyOn(closing, "closingScene");
+  await toLastStep();
+  await done();
+  expect(spy).toHaveBeenCalledTimes(1);
+  const calls = (AppState.addEventListener as jest.Mock).mock.calls.filter(([type]) => type === "change");
+  await act(async () => calls.forEach(([, handler]) => handler("active")));
+  expect(spy).toHaveBeenCalledTimes(1);
   spy.mockRestore();
 });
 
