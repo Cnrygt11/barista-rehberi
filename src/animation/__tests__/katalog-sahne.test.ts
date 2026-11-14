@@ -3,7 +3,7 @@ jest.unmock("../../content/recipes");
 
 import { getRecipe, RECIPES } from "../../content/recipes";
 import type { Step } from "../../content/types";
-import { getPart, sceneAt } from "../timelines";
+import { getPart, idleLoops, sceneAt } from "../timelines";
 import type { AnimationSpec } from "../types";
 
 const PROGRESS = [0, 0.25, 0.5, 0.75, 1];
@@ -173,4 +173,18 @@ describe("C7: katmanlar adımdan adıma tutarlı", () => {
     const steps = stepsOf("latte-macchiato", methodId);
     expect(endLayers(steps[steps.length - 1])).toEqual(["milk", coffee, "foam"]);
   });
+});
+
+// Temizlik turu: kare saati yalnızca boştaki sahne gerçekten değişiyorsa çalışır. Döngüsüz adımın
+// son karesi zamanla değişmez ve buhar kıvrımı göstermez (kıvrımlar da kare saatiyle döner).
+test("döngüsüz adım boşta değişmez ve buharsızdır", () => {
+  const still = ALL.filter(({ step }) => !idleLoops(step.animation));
+  expect(still.length).toBeGreaterThan(10);
+  for (const { where, step } of still) {
+    const part = getPart(step.animation.type)!;
+    const a = { ...sceneAt(step.animation, 1, { timerSec: step.timerSec }), ...part.idle(step.animation, 0) };
+    const b = { ...sceneAt(step.animation, 1, { timerSec: step.timerSec }), ...part.idle(step.animation, 3.7) };
+    expect([where, b]).toEqual([where, a]);
+    expect([where, a.steam ?? 0]).toEqual([where, 0]);
+  }
 });

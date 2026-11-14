@@ -43,8 +43,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
   const v = vesselOf(spec.vessel);
   const { inner } = v;
   const ctx = useMemo(() => ({ timerSec }), [timerSec]);
-  const { progress, idleT, replay, isStatic } = useScenePlayback(spec, { active, externalProgress });
-  const looping = !isStatic && externalProgress === undefined;
+  const { progress, idleT, replay, isStatic, looping } = useScenePlayback(spec, { active, externalProgress });
 
   useEffect(() => {
     if (!onReplayRef) return;

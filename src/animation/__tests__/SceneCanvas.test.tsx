@@ -185,6 +185,22 @@ describe("useScenePlayback", () => {
     expect(result.current.progress.value).toBe(0.4);
   });
 
+  // Temizlik turu: boşta hiçbir şey değişmeyen sahnede kare saati açılmaz.
+  test.each([
+    ["buz", { type: "ice", vessel: "glass", params: { base: ["milk"] } } as AnimationSpec, false],
+    ["soğuk döküm", { type: "pour", vessel: "glass", params: { liquid: "milk", amount: 150, cold: true } } as AnimationSpec, false],
+    ["sıcak döküm", POUR, true],
+    ["köpürtme", { type: "froth", vessel: "pitcher", params: {} } as AnimationSpec, true],
+  ])("%s: döngü %s", async (_name, spec, loops) => {
+    const { result } = await renderHook(() => useScenePlayback(spec, { active: true }));
+    expect(result.current.looping).toBe(loops);
+  });
+
+  test("aktif olmayan sayfa döngüye girmez", async () => {
+    const { result } = await renderHook(() => useScenePlayback(POUR, { active: false }));
+    expect(result.current.looping).toBe(false);
+  });
+
   test("dış ilerleme aktif olmasa da izlenir", async () => {
     setReducedMotion(true);
     const { result } = await renderHook(() => useScenePlayback(TIMER, { active: false, externalProgress: 0.25 }));
