@@ -6,10 +6,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BARISTA_PATH } from "@/content/path";
 import { getRecipe } from "@/content/recipes";
 import type { Recipe } from "@/content/types";
+import { bestMethod } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useProgress } from "@/store/useProgress";
+import { useUserStore } from "@/store/userStore";
 import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { stepsText } from "@/ui/stepsText";
 import { spacing } from "@/ui/theme";
 
 export default function YolScreen() {
@@ -18,6 +21,7 @@ export default function YolScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { path, next, doneIds } = useProgress();
+  const inventory = useUserStore((s) => s.inventory);
   const route = BARISTA_PATH.flatMap((id) => getRecipe(id) ?? []);
   const fraction = path.total === 0 ? 0 : path.done / path.total;
 
@@ -48,6 +52,7 @@ export default function YolScreen() {
             key={recipe.id}
             recipe={recipe}
             number={i + 1}
+            steps={bestMethod(recipe, inventory).steps.length}
             first={i === 0}
             last={i === route.length - 1}
             done={doneIds.has(recipe.id)}
@@ -63,6 +68,8 @@ export default function YolScreen() {
 interface StopProps {
   recipe: Recipe;
   number: number;
+  /** Kartla aynı: Detay'ın açılışta seçeceği yöntemin adım sayısı. */
+  steps: number;
   first: boolean;
   last: boolean;
   done: boolean;
@@ -71,15 +78,15 @@ interface StopProps {
 }
 
 /** Rota durağı: solda çizgi üzerinde nokta, sağda kahve. Sıradaki durak iri kart. */
-function Stop({ recipe, number, first, last, done, isNext, onPress }: StopProps) {
+function Stop({ recipe, number, steps, first, last, done, isNext, onPress }: StopProps) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
   const name = loc(recipe.name);
-  const difficulty = t.difficulty[recipe.difficulty];
+  const stepsLabel = stepsText(t, steps);
   const label = [
     `${number}. ${name}`,
-    difficulty,
+    stepsLabel,
     done && t.yol.stepDone,
     isNext && t.yol.nextA11y,
     isNext && t.yol.bonus,
@@ -109,7 +116,7 @@ function Stop({ recipe, number, first, last, done, isNext, onPress }: StopProps)
           <Text style={styles.number}>{number}</Text>
           <Text style={isNext ? styles.nextName : styles.name}>{name}</Text>
         </View>
-        <Text style={styles.meta}>{difficulty}</Text>
+        <Text style={styles.meta}>{stepsLabel}</Text>
         {isNext && <Text style={styles.bonus}>{t.yol.bonus}</Text>}
       </View>
     </Pressable>

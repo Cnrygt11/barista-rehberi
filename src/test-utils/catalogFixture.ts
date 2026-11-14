@@ -12,7 +12,6 @@ const espresso: Recipe = {
   photo: 1,
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
-  difficulty: 2,
   servingMl: 36,
   methods: [
     {
@@ -53,7 +52,6 @@ const frenchPress: Recipe = {
   photo: 1,
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  difficulty: 1,
   servingMl: 450,
   methods: [
     {
@@ -105,7 +103,6 @@ const latte: Recipe = {
   photo: 1,
   tags: ["sutlu"],
   profile: { strength: 1, sweetness: 1, milkiness: 3 },
-  difficulty: 2,
   servingMl: 250,
   methods: [
     {

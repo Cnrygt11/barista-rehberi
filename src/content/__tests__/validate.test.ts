@@ -22,7 +22,6 @@ function validRecipe(): Recipe {
     // Geçerli katalogda her etikette en az bir tarif olmalı.
     tags: ["sert", "sutlu", "tatli", "soguk", "demleme"],
     profile: { strength: 1, sweetness: 1, milkiness: 3 },
-    difficulty: 2,
     servingMl: 240,
     methods: [
       {
@@ -152,12 +151,6 @@ describe("validateCatalog", () => {
     const input = ok();
     input.recipes[0].profile.strength = 4 as never;
     expectError(input, "recipe latte: strength out of range");
-  });
-
-  test("aralık dışı zorluk", () => {
-    const input = ok();
-    input.recipes[0].difficulty = 0 as never;
-    expectError(input, "recipe latte: difficulty out of range");
   });
 
   test("fotoğrafsız tarif", () => {

@@ -32,7 +32,6 @@ const recipe: Recipe = {
   photo: 0,
   tags: ["sert"],
   profile: { strength: 0, sweetness: 0, milkiness: 0 },
-  difficulty: 1,
   servingMl: 100,
   methods: [makine, moka],
 };

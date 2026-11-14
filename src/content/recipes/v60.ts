@@ -8,7 +8,6 @@ export const v60: Recipe = {
   photo: require("../../../assets/photos/v60.webp"),
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  difficulty: 2,
   servingMl: 250,
   methods: [
     {

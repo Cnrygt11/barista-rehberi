@@ -82,8 +82,8 @@ export default function DetayScreen() {
             <Text style={styles.statLabel}>{t.detay.servingUnit}</Text>
           </View>
           <View>
-            <Text style={styles.number}>{t.difficulty[recipe.difficulty]}</Text>
-            <Text style={styles.statLabel}>{t.detay.difficulty}</Text>
+            <Text style={styles.number}>{method.steps.length}</Text>
+            <Text style={styles.statLabel}>{t.detay.steps}</Text>
           </View>
         </View>
         <View style={styles.profile}>

@@ -9,7 +9,6 @@ function makeRecipe(id: string, tags: TagId[]): Recipe {
     photo: 0,
     tags,
     profile: { strength: 0, sweetness: 0, milkiness: 0 },
-    difficulty: 1,
     servingMl: 100,
     methods: [],
   };

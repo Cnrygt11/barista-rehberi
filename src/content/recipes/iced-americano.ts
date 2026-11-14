@@ -13,7 +13,6 @@ export const icedAmericano: Recipe = {
   photo: require("../../../assets/photos/iced-americano.webp"),
   tags: ["soguk"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  difficulty: 2,
   servingMl: 300,
   methods: [
     {

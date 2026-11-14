@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getItem } from "@/content/items";
 import { RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
-import { isMakeable, oneMissing } from "@/domain/availability";
+import { bestMethod, isMakeable, oneMissing } from "@/domain/availability";
 import { filterRecipes } from "@/domain/filter";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useProgress } from "@/store/useProgress";
@@ -57,11 +57,16 @@ export default function KesfetScreen() {
   const renderItem = useCallback(
     ({ item }: { item: Recipe | null }) =>
       item ? (
-        <RecipeCard recipe={item} onOpen={openRecipe} done={doneIds.has(item.id)} />
+        <RecipeCard
+          recipe={item}
+          onOpen={openRecipe}
+          done={doneIds.has(item.id)}
+          steps={bestMethod(item, inventory).steps.length}
+        />
       ) : (
         <View style={styles.spacer} />
       ),
-    [openRecipe, doneIds, styles.spacer],
+    [openRecipe, doneIds, inventory, styles.spacer],
   );
 
   const toggle = (tag: TagId) =>

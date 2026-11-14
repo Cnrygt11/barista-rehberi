@@ -8,7 +8,6 @@ export const espresso: Recipe = {
   photo: require("../../../assets/photos/espresso.webp"),
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
-  difficulty: 2,
   servingMl: 18,
   methods: [
     {

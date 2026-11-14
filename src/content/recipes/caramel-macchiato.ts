@@ -29,7 +29,6 @@ export const caramelMacchiato: Recipe = {
   photo: require("../../../assets/photos/caramel-macchiato.webp"),
   tags: ["tatli", "sutlu"],
   profile: { strength: 1, sweetness: 3, milkiness: 3 },
-  difficulty: 2,
   servingMl: 250,
   methods: [
     {

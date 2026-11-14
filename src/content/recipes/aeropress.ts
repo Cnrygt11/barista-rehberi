@@ -7,7 +7,6 @@ export const aeropress: Recipe = {
   photo: require("../../../assets/photos/aeropress.webp"),
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  difficulty: 1,
   servingMl: 200,
   methods: [
     {

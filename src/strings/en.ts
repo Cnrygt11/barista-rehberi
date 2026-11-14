@@ -19,7 +19,7 @@ export const en: Strings = {
     sweetness: "Sweetness",
     milkiness: "Milkiness",
   },
-  difficulty: { 1: "Easy", 2: "Medium", 3: "Hard" },
+  steps: { one: "{n} step", other: "{n} steps" },
   kesfet: {
     title: "What shall we drink today?",
     empty: "No coffees match these filters",
@@ -37,7 +37,7 @@ export const en: Strings = {
     ingredients: "Ingredients",
     optional: "optional",
     servingUnit: "ml serving",
-    difficulty: "difficulty",
+    steps: "steps",
     notFound: "Coffee not found",
     back: "Go back",
     start: "Start making",

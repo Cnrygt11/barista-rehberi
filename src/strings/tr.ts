@@ -17,7 +17,7 @@ export const tr = {
     sweetness: "Tatlılık",
     milkiness: "Sütlülük",
   },
-  difficulty: { 1: "Kolay", 2: "Orta", 3: "Zor" },
+  steps: { one: "{n} adımlı", other: "{n} adımlı" },
   kesfet: {
     title: "Bugün ne içelim?",
     empty: "Bu filtrelere uyan kahve yok",
@@ -35,7 +35,7 @@ export const tr = {
     ingredients: "Malzemeler",
     optional: "isteğe bağlı",
     servingUnit: "ml porsiyon",
-    difficulty: "zorluk",
+    steps: "adım",
     notFound: "Kahve bulunamadı",
     back: "Geri dön",
     start: "Yapmaya başla",

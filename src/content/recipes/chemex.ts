@@ -8,7 +8,6 @@ export const chemex: Recipe = {
   photo: require("../../../assets/photos/chemex.webp"),
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  difficulty: 2,
   servingMl: 500,
   methods: [
     {

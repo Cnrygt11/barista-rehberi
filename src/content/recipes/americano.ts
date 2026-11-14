@@ -8,7 +8,6 @@ export const americano: Recipe = {
   photo: require("../../../assets/photos/americano.webp"),
   tags: ["sert"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  difficulty: 2,
   servingMl: 180,
   methods: [
     {

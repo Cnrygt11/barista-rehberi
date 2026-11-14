@@ -8,7 +8,6 @@ export const latte: Recipe = {
   photo: require("../../../assets/photos/latte.webp"),
   tags: ["sutlu"],
   profile: { strength: 1, sweetness: 1, milkiness: 3 },
-  difficulty: 2,
   servingMl: 250,
   methods: [
     {

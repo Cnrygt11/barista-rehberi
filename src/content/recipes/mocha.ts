@@ -21,7 +21,6 @@ export const mocha: Recipe = {
   photo: require("../../../assets/photos/mocha.webp"),
   tags: ["tatli", "sutlu"],
   profile: { strength: 1, sweetness: 2, milkiness: 3 },
-  difficulty: 2,
   servingMl: 270,
   methods: [
     {

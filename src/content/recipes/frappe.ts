@@ -7,7 +7,6 @@ export const frappe: Recipe = {
   photo: require("../../../assets/photos/frappe.webp"),
   tags: ["soguk"],
   profile: { strength: 2, sweetness: 1, milkiness: 0 },
-  difficulty: 1,
   servingMl: 250,
   methods: [
     {

@@ -42,12 +42,17 @@ test("zorunlu malzemenin ekran okuyucu etiketi ad ve miktar", async () => {
   expect(screen.getByLabelText("Süt, 200 ml, eksik")).toBeTruthy();
 });
 
-test("porsiyon ve zorluk iri rakamla", async () => {
+test("porsiyon ve seçili yöntemin adım sayısı iri rakamla", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
   expect(screen.getByText("250")).toBeTruthy();
   expect(screen.getByText("ml porsiyon")).toBeTruthy();
-  expect(screen.getByText("Orta")).toBeTruthy();
-  expect(screen.getByText("zorluk")).toBeTruthy();
+  expect(screen.getByText("3")).toBeTruthy();
+  expect(screen.getByText("adım")).toBeTruthy();
+  expect(screen.queryByText("zorluk")).toBeNull();
+
+  await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
+  expect(screen.getByText("5")).toBeTruthy();
+  expect(screen.queryByText("3")).toBeNull();
 });
 
 test("tek yöntemde seçici yok", async () => {

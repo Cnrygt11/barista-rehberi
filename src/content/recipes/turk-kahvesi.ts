@@ -7,7 +7,6 @@ export const turkKahvesi: Recipe = {
   photo: require("../../../assets/photos/turk-kahvesi.webp"),
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
-  difficulty: 2,
   servingMl: 70,
   methods: [
     {

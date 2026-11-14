@@ -13,7 +13,6 @@ export const latteMacchiato: Recipe = {
   photo: require("../../../assets/photos/latte-macchiato.webp"),
   tags: ["sutlu"],
   profile: { strength: 1, sweetness: 1, milkiness: 3 },
-  difficulty: 3,
   servingMl: 240,
   methods: [
     {

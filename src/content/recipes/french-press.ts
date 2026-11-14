@@ -8,7 +8,6 @@ export const frenchPress: Recipe = {
   photo: require("../../../assets/photos/french-press.webp"),
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  difficulty: 1,
   servingMl: 450,
   methods: [
     {

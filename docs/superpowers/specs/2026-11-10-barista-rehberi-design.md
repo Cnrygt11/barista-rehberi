@@ -125,7 +125,7 @@ Alt menüde 4 sekme bulunur.
 - **"Şu an yapabileceklerin"** yatay şeridi (envanter boşsa gizlenir, yerine "Mutfağını tanıt" çağrısı çıkar)
 - Şeritler etiket filtresinden etkilenmez ve filtre çiplerinin üstünde durur (`2026-11-11-asama-3-mutfagim-design.md` §6.3)
 - **"Bir eksikle yapabileceklerin"** şeridi, eksik öğe adıyla birlikte
-- Kahve kartları: fotoğraf, isim, sertlik/tatlılık/sütlülük göstergesi (0–3 nokta), zorluk, yapıldıysa ✓
+- Kahve kartları: fotoğraf, isim, sertlik/tatlılık/sütlülük göstergesi (0–3 nokta), adım sayısı ("5 adımlı"; Detay'ın açılışta seçeceği yöntemin), yapıldıysa ✓ (zorluk 2026-11-13'te kaldırıldı: `specs/2026-11-13-adim-xp-design.md`)
 
 ### 4.2 Barista Yolu
 - Kolaydan zora sıralı kahve listesi (rota), ilerleme çubuğu
@@ -143,7 +143,7 @@ Alt menüde 4 sekme bulunur.
 - Gizlilik politikası, **Hesabımı sil**
 
 ### 4.5 Kahve Detayı
-- Üstte büyük fotoğraf, isim, kısa açıklama, tat profili, zorluk, porsiyon
+- Üstte büyük fotoğraf, isim, kısa açıklama, tat profili, seçili yöntemin adım sayısı, porsiyon
 - **Yöntem seçici** (birden fazla yöntem varsa): örn. "Espresso makinesiyle / Moka pot ile". Varsayılan olarak envantere en uygun yöntem seçilir.
 - Ekipman ve malzeme listesi: envanterde olanlar ✓. İsteğe bağlılar görünür bir etiket almaz; satır soluk renkte gösterilir ve ekran okuyucu etiketine "isteğe bağlı" eklenir
 - **"Eksikleri listeye ekle"** butonu (eksik yoksa gizlenir)
@@ -175,7 +175,6 @@ interface Recipe {
   photo: ImageSourcePropType; // require("assets/photos/latte.webp")
   tags: TagId[];              // en az 1
   profile: { strength: 0|1|2|3; sweetness: 0|1|2|3; milkiness: 0|1|2|3 };
-  difficulty: 1 | 2 | 3;
   servingMl: number;
   methods: Method[];          // en az 1
 }
@@ -282,8 +281,9 @@ Uygulamada `AnimationSpec`, `type` alanına göre ayrışan tipli bir birleşimd
 ## 7. Uygulama Mantığı
 
 ### 7.1 XP ve level (`domain/progression.ts`)
-- Bir tarifin **ilk** tamamlanması: `difficulty × 30` XP
-- Sonraki tamamlanmalar: her biri `difficulty × 10` XP. Tarif başına en fazla 5 tekrar XP getirir.
+- XP, yapılan yöntemin **adım sayısından** gelir (Adım Modu sayfa sayısı; "Yaptım!" anında kayda `steps` olarak dondurulur, `user-state` v4).
+- Bir tarifin **ilk** tamamlanması: `adım × 10` XP
+- Sonraki tamamlanmalar: her biri `adım × 3` XP. Tarif başına en fazla 5 tekrar XP getirir.
 - **Barista Yolu bonusu:** Kullanıcının o anda rotada sıradaki kahvesini ilk kez yapması +%50 XP getirir (yalnızca ilk tamamlamada). "Sıradaki", tamamlanma anındaki rotaya göre belirlenir.
 - Tüm hesap, `completions` zaman sırasına göre yeniden oynatılarak yapılır. Bu yüzden deterministiktir.
 - Level eşikleri (toplam XP): 0 · 100 · 300 · 600 · 1000 · 1500 · 2100 · …, artış her seviyede 100 büyür.
