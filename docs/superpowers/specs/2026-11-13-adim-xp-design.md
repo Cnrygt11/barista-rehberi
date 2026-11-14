@@ -9,9 +9,9 @@ Kullanıcı "Kolay / Orta / Zor" zorluk seviyesini istemiyor. Bir kahvenin ne ka
 ## Hedefler
 
 - `Recipe.difficulty` veriden, doğrulamadan, metinlerden ve ekranlardan tamamen kalkar.
-- Kartta (Keşfet, şeritler) "N adımlı" yazar. Yöntemler farklı sayıda adımdaysa aralık: "5–7 adımlı".
+- Kartta (Keşfet, şeritler) "N adımlı" yazar: tek sayı, aralık yok (kullanıcı kararı, 2026-11-14). Kartta yöntem seçilmediği için sayı, Detay'ın açılışta seçtiği ilk yöntemden gelir.
 - Detay ekranında "zorluk" istatistiğinin yerine seçili yöntemin adım sayısı ("5 / adım").
-- Yol duraklarındaki zorluk satırının yerine "N adımlı" (Yol işinde yerini beceri adı alacak).
+- Yol duraklarındaki zorluk satırının yerine "N adımlı" (ilk yöntem) (Yol işinde yerini beceri adı alacak).
 - XP adım sayısından hesaplanır; adım sayısı "Yaptım!" anında kayda dondurulur.
 
 ## Hedef dışı
