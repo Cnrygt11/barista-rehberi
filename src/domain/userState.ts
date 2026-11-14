@@ -17,6 +17,8 @@ export type Completion = {
   bonus?: true;
   /** Bu kayıtla ilk kez kazanılan rozetlerin id'leri. */
   badges?: string[];
+  /** Kayıt anındaki yöntemin adım sayısı: tarif sonradan düzeltilse de kazanılan XP değişmez. */
+  steps?: number;
 };
 export type UserState = { inventory: Inventory; shoppingList: ShoppingList; completions: Completion[] };
 
@@ -29,7 +31,9 @@ export const EMPTY_USER_STATE: UserState = {
 // v3: tamamlanma kayıtlarında dondurulmuş `bonus` ve `badges`. v2 kayıtlar çökmeden ve kayıpsız
 // okunur, ama dondurulmuş alanları yoktur: Yol bonusları ve kataloğa bağlı rozetleri geriye dönük
 // hesaplanmaz (Aşama 4 kayıtları test verisiydi; kullanıcı kararı).
-const VERSION = 3;
+// v4: tamamlanma kayıtlarında dondurulmuş `steps` (XP adım sayısından). v3 kayıtlar kayıpsız
+// okunur; `steps` alanı olmayan kaydın XP'si katalogdaki yöntemden hesaplanır.
+const VERSION = 4;
 
 export function serializeUserState(state: UserState): string {
   return JSON.stringify({
@@ -77,6 +81,7 @@ function parseCompletions(value: unknown): Completion[] {
     if (row.bonus === true) completion.bonus = true;
     const badges = parseBadgeIds(row.badges);
     if (badges.length > 0) completion.badges = badges;
+    if (typeof row.steps === "number" && Number.isInteger(row.steps) && row.steps > 0) completion.steps = row.steps;
     rows.push(completion);
   }
   return rows.sort(compareCompletions);
@@ -118,7 +123,7 @@ export function readStoredUserState(raw: string): UserState | null {
   } catch {
     return null;
   }
-  if (!isRecord(data) || (data.v !== 1 && data.v !== 2 && data.v !== VERSION)) return null;
+  if (!isRecord(data) || (data.v !== 1 && data.v !== 2 && data.v !== 3 && data.v !== VERSION)) return null;
   return {
     inventory: parseInventory(data.inventory),
     shoppingList: parseShoppingList(data.shoppingList),

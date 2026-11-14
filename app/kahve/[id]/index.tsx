@@ -17,6 +17,7 @@ import { MethodSelector } from "@/ui/MethodSelector";
 import { NotFound } from "@/ui/NotFound";
 import { ProfileMeter } from "@/ui/ProfileMeter";
 import { RequirementList } from "@/ui/RequirementList";
+import { stepsUnit } from "@/ui/stepsText";
 import { spacing } from "@/ui/theme";
 
 export default function DetayScreen() {
@@ -82,8 +83,8 @@ export default function DetayScreen() {
             <Text style={styles.statLabel}>{t.detay.servingUnit}</Text>
           </View>
           <View>
-            <Text style={styles.number}>{t.difficulty[recipe.difficulty]}</Text>
-            <Text style={styles.statLabel}>{t.detay.difficulty}</Text>
+            <Text style={styles.number}>{method.steps.length}</Text>
+            <Text style={styles.statLabel}>{stepsUnit(t, method.steps.length)}</Text>
           </View>
         </View>
         <View style={styles.profile}>

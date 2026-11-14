@@ -8,7 +8,6 @@ export const flatWhite: Recipe = {
   photo: require("../../../assets/photos/flat-white.webp"),
   tags: ["sutlu"],
   profile: { strength: 2, sweetness: 1, milkiness: 2 },
-  difficulty: 3,
   servingMl: 160,
   methods: [
     {

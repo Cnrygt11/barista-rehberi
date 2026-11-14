@@ -3,9 +3,11 @@ import kv from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 import { create } from "zustand";
 
+import { getRecipe } from "../content/recipes";
 import { unionUserStates } from "../domain/merge";
 import { stampCompletion } from "../domain/progress";
 import * as shopping from "../domain/shopping";
+import { methodSteps } from "../domain/steps";
 import {
   type Completion,
   EMPTY_USER_STATE,
@@ -51,6 +53,9 @@ export const useUserStore = create<UserStore>()((set, get) => ({
     // Yol bonusu ve yeni rozetler kayıt anında kayda dondurulur (katalog büyüse de kaybolmaz).
     // Kayıt hâlâ okunamıyorsa geçmiş bilinmiyor: kazanım damgalanmaz (sonra yanlış bonus kalıcılaşmasın).
     const draft: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
+    // Adım sayısı geçmişe bağlı değil: okuma hatasında da yazılır (XP'yi bu dondurulmuş sayı belirler).
+    const recipe = getRecipe(recipeId);
+    if (recipe) draft.steps = methodSteps(recipe, methodId);
     const record = readFailed ? draft : stampCompletion(before, draft);
     set({ completions: [...before, record] });
     return record;

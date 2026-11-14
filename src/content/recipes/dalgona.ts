@@ -7,7 +7,6 @@ export const dalgona: Recipe = {
   photo: require("../../../assets/photos/dalgona.webp"),
   tags: ["tatli", "soguk", "sutlu"],
   profile: { strength: 2, sweetness: 3, milkiness: 3 },
-  difficulty: 1,
   servingMl: 300,
   methods: [
     {

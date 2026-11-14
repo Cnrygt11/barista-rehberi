@@ -13,7 +13,6 @@ export const espressoConPanna: Recipe = {
   photo: require("../../../assets/photos/espresso-con-panna.webp"),
   tags: ["tatli"],
   profile: { strength: 3, sweetness: 1, milkiness: 1 },
-  difficulty: 1,
   servingMl: 60,
   methods: [
     {

@@ -8,7 +8,6 @@ export const lungo: Recipe = {
   photo: require("../../../assets/photos/lungo.webp"),
   tags: ["sert"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  difficulty: 2,
   servingMl: 54,
   methods: [
     {

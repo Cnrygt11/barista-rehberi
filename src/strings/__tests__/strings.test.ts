@@ -27,7 +27,7 @@ test("hiçbir dilde boş metin yok", () => {
 
 test("İngilizce metinler", () => {
   expect(STRINGS.en.tabs.kesfet).toBe("Discover");
-  expect(STRINGS.en.difficulty[3]).toBe("Hard");
+  expect(STRINGS.en.steps.other).toBe("{n} steps");
   expect(STRINGS.en.ayarlar.language).toBe("Language");
 });
 

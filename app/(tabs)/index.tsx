@@ -7,6 +7,7 @@ import { getItem } from "@/content/items";
 import { RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
 import { isMakeable, oneMissing } from "@/domain/availability";
+import { defaultSteps } from "@/domain/steps";
 import { filterRecipes } from "@/domain/filter";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useProgress } from "@/store/useProgress";
@@ -52,16 +53,26 @@ export default function KesfetScreen() {
       }),
     [almost, t, loc],
   );
-  // Sabit geri çağrılar: memo'lu kartlar envanter değişince yeniden çizilmez.
+  // Adım sayıları envanter başına bir kez hesaplanır (Detay'ın açılış yöntemi mutfağa bağlı).
+  const stepsById = useMemo(
+    () => new Map(RECIPES.map((recipe) => [recipe.id, defaultSteps(recipe, inventory)])),
+    [inventory],
+  );
+  // Sabit geri çağrılar: memo'lu kartlar yalnızca kendi verisi (ör. adım sayısı) değişince yeniden çizilir.
   const openRecipe = useCallback((id: string) => router.push(`/kahve/${id}`), [router]);
   const renderItem = useCallback(
     ({ item }: { item: Recipe | null }) =>
       item ? (
-        <RecipeCard recipe={item} onOpen={openRecipe} done={doneIds.has(item.id)} />
+        <RecipeCard
+          recipe={item}
+          onOpen={openRecipe}
+          done={doneIds.has(item.id)}
+          steps={stepsById.get(item.id) ?? 0}
+        />
       ) : (
         <View style={styles.spacer} />
       ),
-    [openRecipe, doneIds, styles.spacer],
+    [openRecipe, doneIds, stepsById, styles.spacer],
   );
 
   const toggle = (tag: TagId) =>

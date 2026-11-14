@@ -6,31 +6,31 @@ const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at
 
 // Kayıtlar uygulamadaki gibi damgalanır (played): Yol bonusu kayıt anında dondurulur.
 describe("replay", () => {
-  test("ilk French Press sıradaki: 45, bonus", () => {
+  test("ilk French Press (5 adım) sıradaki: 50 + 25 bonus", () => {
     const r = replay(played([c("french-press", 1)]));
-    expect(r.totalXp).toBe(45);
-    expect(r.entries).toEqual([{ id: "french-press-1", xp: 45, bonus: true }]);
+    expect(r.totalXp).toBe(75);
+    expect(r.entries).toEqual([{ id: "french-press-1", xp: 75, bonus: true }]);
   });
 
-  test("ilk latte sıradaki değil: 60, bonus yok", () => {
-    expect(replay([c("latte", 1)]).entries).toEqual([{ id: "latte-1", xp: 60, bonus: false }]);
+  test("ilk latte (bilinmeyen yöntem → ilk yöntem, 3 adım) sıradaki değil: 30", () => {
+    expect(replay([c("latte", 1)]).entries).toEqual([{ id: "latte-1", xp: 30, bonus: false }]);
   });
 
-  test("tekrar: latte 2. kez 20", () => {
-    expect(replay([c("latte", 1), c("latte", 2)]).entries[1]).toEqual({ id: "latte-2", xp: 20, bonus: false });
+  test("tekrar: latte 2. kez 9", () => {
+    expect(replay([c("latte", 1), c("latte", 2)]).entries[1]).toEqual({ id: "latte-2", xp: 9, bonus: false });
   });
 
   test("7. latte 0 XP", () => {
     const seven = [1, 2, 3, 4, 5, 6, 7].map((at) => c("latte", at));
     const r = replay(seven);
     expect(r.entries[6].xp).toBe(0);
-    expect(r.totalXp).toBe(160);
+    expect(r.totalXp).toBe(75);
   });
 
   test("bonus yalnızca sıradakine", () => {
     const r = replay(played([c("french-press", 1), c("espresso", 2), c("latte", 3)]));
-    expect(r.entries.map((e) => e.xp)).toEqual([45, 90, 90]);
-    expect(r.totalXp).toBe(225);
+    expect(r.entries.map((e) => e.xp)).toEqual([75, 45, 45]);
+    expect(r.totalXp).toBe(165);
   });
 
   test("sırasız girdi aynı sonucu verir", () => {
@@ -48,7 +48,16 @@ describe("replay", () => {
 
   test("katalogda olmayan tarif 0 XP, sıradakini etkilemez", () => {
     const r = replay(played([c("yok", 1), c("french-press", 2)]));
-    expect(r.entries.map((e) => e.xp)).toEqual([0, 45]);
+    expect(r.entries.map((e) => e.xp)).toEqual([0, 75]);
+  });
+
+  test("latte moka ile (5 adım): ilk 50, tekrar 15", () => {
+    const r = replay([{ ...c("latte", 1), methodId: "moka" }, { ...c("latte", 2), methodId: "moka" }]);
+    expect(r.entries.map((e) => e.xp)).toEqual([50, 15]);
+  });
+
+  test("kayda dondurulmuş adım sayısı katalogdan önce gelir", () => {
+    expect(replay([{ ...c("latte", 1), steps: 8 }]).entries[0].xp).toBe(80);
   });
 
   test("counts tarif başına sayar", () => {

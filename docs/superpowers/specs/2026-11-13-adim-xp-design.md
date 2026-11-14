@@ -9,9 +9,9 @@ Kullanıcı "Kolay / Orta / Zor" zorluk seviyesini istemiyor. Bir kahvenin ne ka
 ## Hedefler
 
 - `Recipe.difficulty` veriden, doğrulamadan, metinlerden ve ekranlardan tamamen kalkar.
-- Kartta (Keşfet, şeritler) "N adımlı" yazar. Yöntemler farklı sayıda adımdaysa aralık: "5–7 adımlı".
+- Kartta (Keşfet, şeritler) "N adımlı" yazar: tek sayı, aralık yok (kullanıcı kararı, 2026-11-14). Kartta yöntem seçilmediği için sayı, Detay'ın açılışta seçtiği yöntemden (`bestMethod`: mutfağa en uygun yöntem) gelir; kart ve Detay hep aynı sayıyı gösterir.
 - Detay ekranında "zorluk" istatistiğinin yerine seçili yöntemin adım sayısı ("5 / adım").
-- Yol duraklarındaki zorluk satırının yerine "N adımlı" (Yol işinde yerini beceri adı alacak).
+- Yol duraklarındaki zorluk satırının yerine "N adımlı" (kartla aynı yöntem) (Yol işinde yerini beceri adı alacak).
 - XP adım sayısından hesaplanır; adım sayısı "Yaptım!" anında kayda dondurulur.
 
 ## Hedef dışı
@@ -27,7 +27,7 @@ Kullanıcı "Kolay / Orta / Zor" zorluk seviyesini istemiyor. Bir kahvenin ne ka
 - **Sonuç (kabul edildi):** Aynı tarifin Moka yöntemi, makine yönteminden daha çok XP verir; çünkü daha çok adım, daha çok emek.
 - **Dondurma:** `Completion.steps` (sayı) "Yaptım!" anında yazılır, `replay` onu okur. Tarif sonradan düzeltilse de eski XP değişmez (Yol bonusu ve rozetlerle aynı ilke, `asama-4-kararlar.md`). `user-state` sürümü artar.
 - **Eski kayıtlar** (`steps` alanı yok — yalnızca test verisi): o anki katalogdaki yöntemin adım sayısıyla hesaplanır; yöntem yoksa tarifin ilk yöntemi; tarif yoksa XP 0 (bugünkü kural).
-- Metinler `tr` + `en`; tekil/çoğul İngilizce ("1 step" / "5 steps") ve aralık biçimi string'lerde.
+- Metinler `tr` + `en`; tekil/çoğul İngilizce ("1 step" / "5 steps") string'lerde.
 
 ## Yaklaşımlar
 

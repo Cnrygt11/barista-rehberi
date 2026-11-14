@@ -16,7 +16,6 @@ export const vanillaLatte: Recipe = {
   photo: require("../../../assets/photos/vanilla-latte.webp"),
   tags: ["tatli", "sutlu"],
   profile: { strength: 1, sweetness: 2, milkiness: 3 },
-  difficulty: 2,
   servingMl: 250,
   methods: [
     {

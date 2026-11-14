@@ -28,7 +28,6 @@ export interface Recipe {
   photo: number;
   tags: TagId[];
   profile: { strength: Level; sweetness: Level; milkiness: Level };
-  difficulty: 1 | 2 | 3;
   servingMl: number;
   methods: Method[];
 }

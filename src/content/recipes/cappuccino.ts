@@ -13,7 +13,6 @@ export const cappuccino: Recipe = {
   photo: require("../../../assets/photos/cappuccino.webp"),
   tags: ["sutlu"],
   profile: { strength: 2, sweetness: 1, milkiness: 2 },
-  difficulty: 2,
   servingMl: 180,
   methods: [
     {

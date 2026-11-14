@@ -8,7 +8,6 @@ export const mokaPot: Recipe = {
   photo: require("../../../assets/photos/moka-pot.webp"),
   tags: ["demleme"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
-  difficulty: 1,
   servingMl: 120,
   methods: [
     {

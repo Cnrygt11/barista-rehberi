@@ -20,7 +20,6 @@ export const affogato: Recipe = {
   photo: require("../../../assets/photos/affogato.webp"),
   tags: ["tatli"],
   profile: { strength: 2, sweetness: 3, milkiness: 1 },
-  difficulty: 1,
   servingMl: 120,
   methods: [
     {

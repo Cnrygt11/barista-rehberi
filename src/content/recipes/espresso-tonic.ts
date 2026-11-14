@@ -23,7 +23,6 @@ export const espressoTonic: Recipe = {
   photo: require("../../../assets/photos/espresso-tonic.webp"),
   tags: ["soguk"],
   profile: { strength: 2, sweetness: 1, milkiness: 0 },
-  difficulty: 2,
   servingMl: 200,
   methods: [
     {

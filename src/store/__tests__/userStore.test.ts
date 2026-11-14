@@ -90,6 +90,7 @@ test("complete kaydı ekler, döner ve kaydeder", () => {
     recipeId: "latte",
     methodId: "makine",
     at: expect.any(Number),
+    steps: 3,
     badges: ["ilk-fincan", "sutlu-severler"],
   });
   expect(useUserStore.getState().completions).toEqual([record]);
@@ -181,12 +182,22 @@ test("okuma hatasından sonraki kayıt, okunan geçmişe göre damgalanır", () 
 });
 
 // Bağımsız inceleme 1: kurtarma da başarısızsa geçmiş bilinmiyor; kazanım damgalanmaz.
+test("complete yöntemin adım sayısını kayda yazar", () => {
+  expect(useUserStore.getState().complete("latte", "moka").steps).toBe(5);
+});
+
+test("katalogda olmayan tarifin kaydında steps yok", () => {
+  expect(useUserStore.getState().complete("yok", "x").steps).toBeUndefined();
+});
+
 test("okuma hâlâ hata verirken Yaptım! kaydı damgasız eklenir", () => {
   setKvReadThrows(true);
   hydrateUserStore();
   const record = useUserStore.getState().complete("french-press", "press");
   expect(record.bonus).toBeUndefined();
   expect(record.badges).toBeUndefined();
+  // Adım sayısı geçmişe bağlı değil: okuma hatasında da yazılır.
+  expect(record.steps).toBe(5);
   setKvReadThrows(false);
 });
 
@@ -229,7 +240,7 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
 describe("tanınmayan kayıt", () => {
   test.each([
     ["bozuk JSON", '{"v":3,"completions":[{"id"'],
-    ["bilinmeyen sürüm", JSON.stringify({ v: 4, completions: [{ id: "a" }] })],
+    ["bilinmeyen sürüm", JSON.stringify({ v: 5, completions: [{ id: "a" }] })],
   ])("%s: yedeğe alınır, uygulama boş durumla devam eder", (_name, raw) => {
     setStoredValue("user-state", raw);
     hydrateUserStore();

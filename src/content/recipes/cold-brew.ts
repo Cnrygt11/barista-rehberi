@@ -8,7 +8,6 @@ export const coldBrew: Recipe = {
   photo: require("../../../assets/photos/cold-brew.webp"),
   tags: ["soguk"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  difficulty: 1,
   servingMl: 250,
   methods: [
     {

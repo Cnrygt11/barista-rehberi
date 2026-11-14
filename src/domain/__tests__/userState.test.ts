@@ -3,7 +3,7 @@ import { EMPTY_USER_STATE, readStoredUserState, serializeUserState, type UserSta
 
 test("tanınmayan kayıt null döner (depo ezmeden önce yedekler)", () => {
   expect(readStoredUserState("{")).toBeNull();
-  expect(readStoredUserState(JSON.stringify({ v: 4 }))).toBeNull();
+  expect(readStoredUserState(JSON.stringify({ v: 5 }))).toBeNull();
   expect(readStoredUserState("[]")).toBeNull();
 });
 
@@ -29,7 +29,7 @@ describe("parseStoredUserState", () => {
     ["kayıt yok", null],
     ["bozuk JSON", "{"],
     ["dizi", "[]"],
-    ["başka sürüm", raw({ v: 4, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
+    ["başka sürüm", raw({ v: 5, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
   ])("%s: boş durum", (_name, value) => {
     expect(parseStoredUserState(value)).toEqual(EMPTY_USER_STATE);
   });
@@ -213,9 +213,8 @@ describe("v3 dondurulmuş kazanımlar", () => {
     ],
   };
 
-  test("v3 olarak yazılır, bonus ve rozetlerle gidiş-dönüş kayıpsız", () => {
+  test("bonus ve rozetlerle gidiş-dönüş kayıpsız", () => {
     const text = serializeUserState(STAMPED);
-    expect(JSON.parse(text).v).toBe(3);
     expect(parseStoredUserState(text)).toEqual(STAMPED);
   });
 
@@ -244,5 +243,27 @@ describe("v3 dondurulmuş kazanımlar", () => {
       { ...row, id: "k2" },
       { ...row, id: "k3", badges: ["kasif", "gezgin"] },
     ]);
+  });
+});
+
+// Adım/XP: "Yaptım!" anındaki adım sayısı kayda dondurulur (v4).
+describe("v4 dondurulmuş adım sayısı", () => {
+  const row = { id: "s", recipeId: "latte", methodId: "moka", at: 1 };
+
+  test("v4 olarak yazılır, steps gidiş-dönüş kayıpsız", () => {
+    const state: UserState = { ...VALID, completions: [{ ...row, steps: 5 }] };
+    const text = serializeUserState(state);
+    expect(JSON.parse(text).v).toBe(4);
+    expect(parseStoredUserState(text)).toEqual(state);
+  });
+
+  test("v3 kayıt okunur, steps alanı yok", () => {
+    const v3 = raw({ v: 3, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: [row] });
+    expect(parseStoredUserState(v3).completions).toEqual([row]);
+  });
+
+  test.each([0, -2, 2.5, "5", null])("bozuk steps (%p) düşer, kayıt kalır", (steps) => {
+    const v4 = raw({ v: 4, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: [{ ...row, steps }] });
+    expect(parseStoredUserState(v4).completions).toEqual([row]);
   });
 });

@@ -13,7 +13,6 @@ export const icedMocha: Recipe = {
   photo: require("../../../assets/photos/iced-mocha.webp"),
   tags: ["soguk", "tatli", "sutlu"],
   profile: { strength: 1, sweetness: 2, milkiness: 3 },
-  difficulty: 2,
   servingMl: 330,
   methods: [
     {

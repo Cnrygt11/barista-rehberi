@@ -7,6 +7,7 @@ import type { Recipe } from "@/content/types";
 import { useLang } from "@/i18n/LanguageProvider";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { ProfileMeter } from "@/ui/ProfileMeter";
+import { stepsText } from "@/ui/stepsText";
 import { spacing } from "@/ui/theme";
 
 interface Props {
@@ -15,18 +16,21 @@ interface Props {
   onOpen(id: string): void;
   /** Kahve en az bir kez yapıldı: fotoğraf köşesinde ✓. */
   done: boolean;
+  /** Detay'ın açılışta seçeceği yöntemin adım sayısı (ekran hesaplar; kart memo'lu kalır). */
+  steps: number;
 }
 
-export const RecipeCard = memo(function RecipeCard({ recipe, onOpen, done }: Props) {
+export const RecipeCard = memo(function RecipeCard({ recipe, onOpen, done, steps }: Props) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
   const { profile } = recipe;
+  const stepsLabel = stepsText(t, steps);
   // Ekran okuyucu etiketi açıkça kurulur: yapılmış kartta da ayrıntılar okunur, "yapıldı" sona eklenir.
   const meter = (label: string, value: number) => `${label}: ${value}/3`;
   const label = [
     loc(recipe.name),
-    t.difficulty[recipe.difficulty],
+    stepsLabel,
     `${recipe.servingMl} ml`,
     meter(t.profile.strength, profile.strength),
     meter(t.profile.sweetness, profile.sweetness),
@@ -61,7 +65,7 @@ export const RecipeCard = memo(function RecipeCard({ recipe, onOpen, done }: Pro
       <View style={styles.body}>
         <View>
           <Text style={styles.name}>{loc(recipe.name)}</Text>
-          <Text style={styles.difficulty}>{t.difficulty[recipe.difficulty]}</Text>
+          <Text style={styles.steps}>{stepsLabel}</Text>
         </View>
         <View style={styles.serving}>
           <Text style={styles.number}>{recipe.servingMl}</Text>
@@ -106,7 +110,7 @@ const useStyles = makeStyles(({ c, type }) => ({
     gap: spacing.sm,
   },
   name: { ...type.cardTitle, color: c.text },
-  difficulty: { ...type.caption, color: c.textMuted },
+  steps: { ...type.caption, color: c.textMuted },
   serving: { flexDirection: "row", alignItems: "baseline", gap: spacing.xs },
   number: { ...type.number, color: c.number },
   unit: { ...type.unit, color: c.number },

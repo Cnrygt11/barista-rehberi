@@ -10,7 +10,6 @@ export const cortado: Recipe = {
   photo: require("../../../assets/photos/cortado.webp"),
   tags: ["sutlu"],
   profile: { strength: 2, sweetness: 1, milkiness: 2 },
-  difficulty: 2,
   servingMl: 120,
   methods: [
     {

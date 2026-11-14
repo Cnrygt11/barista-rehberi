@@ -90,7 +90,6 @@ export function validateCatalog(input: {
     for (const key of ["strength", "sweetness", "milkiness"] as const) {
       if (![0, 1, 2, 3].includes(recipe.profile[key])) errors.push(`${r}: ${key} out of range`);
     }
-    if (![1, 2, 3].includes(recipe.difficulty)) errors.push(`${r}: difficulty out of range`);
 
     const methodIds = new Set<string>();
     for (const method of recipe.methods) {

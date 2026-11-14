@@ -10,7 +10,6 @@ export const espressoMacchiato: Recipe = {
   photo: require("../../../assets/photos/espresso-macchiato.webp"),
   tags: ["sutlu"],
   profile: { strength: 3, sweetness: 0, milkiness: 1 },
-  difficulty: 2,
   servingMl: 45,
   methods: [
     {
