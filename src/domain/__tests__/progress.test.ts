@@ -129,7 +129,7 @@ describe("eşdeğerlik: eski replay ile damgalı replay", () => {
       entries.push({ id: completion.id, xp, bonus });
       totalXp += xp;
     }
-    return { totalXp, entries };
+    return { totalXp, entries, counts };
   }
 
   // Tekrarlanabilir sözde rastgele (LCG).
@@ -138,7 +138,7 @@ describe("eşdeğerlik: eski replay ile damgalı replay", () => {
     return () => (s = (s * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
   }
 
-  test("200 rastgele dizide aynı XP ve kayıt başına XP", () => {
+  test("200 rastgele dizide aynı XP, kayıt başına XP ve sayımlar", () => {
     const ids = ["french-press", "espresso", "latte", "yok"];
     for (let seed = 1; seed <= 200; seed++) {
       const next = random(seed);

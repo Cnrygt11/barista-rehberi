@@ -182,9 +182,9 @@ test("döngüsüz adım boşta değişmez ve buharsızdır", () => {
   expect(still.length).toBeGreaterThan(10);
   for (const { where, step } of still) {
     const part = getPart(step.animation.type)!;
-    const a = { ...sceneAt(step.animation, 1, { timerSec: step.timerSec }), ...part.idle(step.animation, 0) };
-    const b = { ...sceneAt(step.animation, 1, { timerSec: step.timerSec }), ...part.idle(step.animation, 3.7) };
-    expect([where, b]).toEqual([where, a]);
+    const at = (t: number) => ({ ...sceneAt(step.animation, 1, { timerSec: step.timerSec }), ...part.idle(step.animation, t) });
+    const a = at(0);
+    for (const t of [0.5, 1.6, 5.1]) expect([where, t, at(t)]).toEqual([where, t, a]);
     expect([where, a.steam ?? 0]).toEqual([where, 0]);
   }
 });

@@ -11,6 +11,7 @@ import { bestMethod, listedFor, missingEntries, missingFor } from "@/domain/avai
 import { useLang } from "@/i18n/LanguageProvider";
 import { useUserStore } from "@/store/userStore";
 import { useVisibleShoppingItems } from "@/store/visible";
+import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
 import { MethodSelector } from "@/ui/MethodSelector";
@@ -79,11 +80,17 @@ export default function DetayScreen() {
         </View>
         <View style={styles.stats}>
           {/* Ekran okuyucu sayıyı birimiyle tek öğe olarak okur. */}
-          <View accessible accessibilityLabel={`${recipe.servingMl} ${t.detay.servingUnit}`}>
+          <View accessible accessibilityLabel={format(t.detay.servingA11y, { n: recipe.servingMl })}>
             <Text style={styles.number}>{recipe.servingMl}</Text>
             <Text style={styles.statLabel}>{t.detay.servingUnit}</Text>
           </View>
-          <View accessible accessibilityLabel={`${method.steps.length} ${stepsUnit(t, method.steps.length)}`}>
+          <View
+            accessible
+            accessibilityLabel={format(
+              method.steps.length === 1 ? t.detay.stepsA11y.one : t.detay.stepsA11y.other,
+              { n: method.steps.length },
+            )}
+          >
             <Text style={styles.number}>{method.steps.length}</Text>
             <Text style={styles.statLabel}>{stepsUnit(t, method.steps.length)}</Text>
           </View>

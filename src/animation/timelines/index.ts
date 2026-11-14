@@ -78,8 +78,8 @@ export function sceneAt(spec: AnimationSpec, progress: number, ctx: SceneContext
   return iceAsCubes({ ...part.timeline({ ...spec, vessel } as AnimationSpec, clamp01(progress), ctx), vessel });
 }
 
-/** `idle`'ın iki farklı anda karşılaştırıldığı süre (sn); sinüs döngülerinin ortak sıfırına denk gelmez. */
-const IDLE_PROBE_T = 3.7;
+/** `idle`'ın 0. saniyeyle karşılaştırıldığı anlar (sn): birkaç an, tek bir tesadüfi eşitlik döngüyü durdurmasın. */
+const IDLE_PROBES = [0.9, 2.3, 3.7];
 
 /**
  * Oynatma bittikten sonra sahne değişiyor mu: `idle` zamanla değişiyorsa ya da son karede buhar
@@ -89,8 +89,10 @@ export function idleLoops(spec: AnimationSpec): boolean {
   const part = getPart(spec.type);
   if (!part) return false;
   const a: Record<string, unknown> = part.idle(spec, 0);
-  const b: Record<string, unknown> = part.idle(spec, IDLE_PROBE_T);
-  if (Object.keys({ ...a, ...b }).some((key) => a[key] !== b[key])) return true;
+  for (const t of IDLE_PROBES) {
+    const b: Record<string, unknown> = part.idle(spec, t);
+    if (Object.keys({ ...a, ...b }).some((key) => a[key] !== b[key])) return true;
+  }
   const steam = typeof a.steam === "number" ? a.steam : (sceneAt(spec, 1).steam ?? 0);
   return steam > 0;
 }

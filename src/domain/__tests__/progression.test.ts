@@ -59,6 +59,10 @@ describe("replay", () => {
   test("kayda dondurulmuş adım sayısı katalogdan önce gelir", () => {
     expect(replay([{ ...c("latte", 1), steps: 8 }]).entries[0].xp).toBe(80);
   });
+
+  test("counts tarif başına sayar", () => {
+    expect(replay([c("latte", 1), c("latte", 2)]).counts).toEqual({ latte: 2 });
+  });
 });
 
 describe("levelFor", () => {

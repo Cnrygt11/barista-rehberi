@@ -69,8 +69,8 @@ export function useScenePlayback(
   const durationMs = getPart(spec.type)?.durationMs ?? 0;
   // Boşta hiçbir şey değişmeyen sahnede (buz, soğuk döküm, piston...) kare saati açılmaz:
   // sahne her karede yeniden hesaplanıp çizilmez.
-  const moves = useMemo(() => idleLoops(spec), [spec]);
-  const looping = active && !reduce && !external && moves;
+  const moves = useMemo(() => !reduce && !external && idleLoops(spec), [spec, reduce, external]);
+  const looping = active && moves;
 
   const clock = useFrameCallback((frame) => {
     "worklet";
