@@ -31,7 +31,7 @@ export const cappuccino: Recipe = {
       steps: [
         ...doubleShot(INTO_CUP),
         {
-          text: { tr: "Yaklaşık 120 ml sütü 60–65°C'ye ısıt ve kalın, kuru bir köpük oluştur.", en: "Heat about 120 ml of milk to 60–65°C and create a thick, dry foam." },
+          text: { tr: "Yaklaşık 120 ml sütü 60–65°C'ye ısıt ve kalın ama pürüzsüz bir köpük oluştur.", en: "Heat about 120 ml of milk to 60–65°C and create a thick but smooth foam." },
           animation: { type: "froth", vessel: "pitcher", params: { amount: 120 } },
           tip: THERMOMETER_TIP,
         },

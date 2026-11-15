@@ -35,7 +35,7 @@ export const aeropress: Recipe = {
         {
           text: { tr: "85°C suyu haznedeki 4 çizgisine kadar dök.", en: "Pour water at 85°C up to the 4 mark on the chamber." },
           animation: { type: "pour", vessel: "aeropress", params: { liquid: "water", base: ["grounds"] } },
-          tip: { tr: "Termometren yoksa kaynayan suyu biraz dinlendir; AeroPress diğer demlemelerden daha serin su ister.", en: "No thermometer? Let boiling water rest a little; AeroPress wants cooler water than other brewers." },
+          tip: { tr: "Termometren yoksa kaynayan suyu biraz dinlendir; AeroPress diğer demlemelerden daha serin su ister. Koyu kavrum kahvede 80°C dene.", en: "No thermometer? Let boiling water rest a little; AeroPress wants cooler water than other brewers. For dark roasts, try 80°C." },
         },
         {
           text: { tr: "Yaklaşık 3 saniye hafifçe karıştır.", en: "Stir gently for about 3 seconds." },

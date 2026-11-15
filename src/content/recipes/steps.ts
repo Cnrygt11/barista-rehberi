@@ -70,13 +70,13 @@ export function weighShot(grams: 9 | 18, grind: ShotGrind = "fine"): Step {
 export function tampShot(basket: "single" | "double"): Step {
   if (basket === "single") {
     return {
-      text: { tr: "Kahveyi tek shot sepetine koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the coffee in the single-shot basket, level the surface and tamp it down firmly." },
+      text: { tr: "Kahveyi tek shot sepetine koy, yüzeyi düzleştirip dümdüz bastır (tamp).", en: "Put the coffee in the single-shot basket, level the surface and tamp it down evenly." },
       animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
       tip: { tr: "Tek dozu çift sepette çekersen shot sulu ve acı olur.", en: "A single dose in a double basket gives a watery, bitter shot." },
     };
   }
   return {
-    text: { tr: "Kahveyi çift shot sepetine koy, yüzeyi düzleştirip sıkıca bastır (tamp).", en: "Put the coffee in the double-shot basket, level the surface and tamp it down firmly." },
+    text: { tr: "Kahveyi çift shot sepetine koy, yüzeyi düzleştirip dümdüz bastır (tamp).", en: "Put the coffee in the double-shot basket, level the surface and tamp it down evenly." },
     animation: { type: "press", vessel: "machine", params: { base: ["grounds"] } },
   };
 }
@@ -115,7 +115,7 @@ export function mokaBrew(): Step[] {
     {
       text: { tr: "Kısık-orta ateşte, fokurdama sesi gelene kadar demle.", en: "Brew over low to medium heat until you hear it gurgle." },
       animation: { type: "steam", vessel: "moka", params: { base: ["brewedCoffee"] } },
-      tip: { tr: "Fokurdama başlayınca hemen ocaktan al.", en: "Take it off the heat as soon as it starts to gurgle." },
+      tip: { tr: "Fokurdama başlayınca hemen ocaktan al; alt hazneyi soğuk suyun altına tutarsan demleme durur.", en: "Take it off the heat as soon as it starts to gurgle; hold the bottom chamber under cold water to stop the brew." },
     },
   ];
 }
