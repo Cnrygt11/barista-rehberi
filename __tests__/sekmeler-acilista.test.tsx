@@ -1,6 +1,4 @@
-// Telefonda (2026-11-15): tembel yüklenen bir sekme, Detay kapanırken aynı anda oluşturulunca Android'de
-// görünür katmana bağlanmıyordu (Mutfağım hiç açılmamışken "Alışveriş listesini aç" → boş ekran) ve
-// her sekmenin ilk açılışı gecikiyordu. Sekmeler açılışta oluşturulur.
+// Telefonda (2026-11-15): her sekmenin ilk açılışı gecikiyordu (tembel oluşturma). Sekmeler açılışta oluşturulur.
 import { renderRouter } from "expo-router/testing-library";
 
 import { CheckDot } from "@/ui/CheckDot";

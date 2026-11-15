@@ -52,7 +52,6 @@ export const en: Strings = {
     have: "in your kitchen",
     missing: "missing",
     addMissing: "Add missing to list",
-    openList: "Open shopping list",
     listed: "on your list",
     addToList: "add to list",
     removeFromList: "remove from list",
