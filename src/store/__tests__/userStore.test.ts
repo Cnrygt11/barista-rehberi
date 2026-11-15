@@ -113,7 +113,7 @@ test("her işlem kaydedilir", () => {
     { itemId: "krema", checked: false },
   ]);
 
-  useUserStore.getState().moveToInventory("buz");
+  useUserStore.getState().moveCheckedToInventory();
   flushUserStore();
   expect(stored().inventory.ids).toEqual(["sut", "buz"]);
 
@@ -316,6 +316,15 @@ describe("tanınmayan kayıt", () => {
 test("atlanan sıradaki durak bonusu bir sonrakine kaydırır", () => {
   useUserStore.getState().setSkipped("french-press", true);
   expect(useUserStore.getState().complete("espresso", "makine").bonus).toBe(true);
+});
+
+test("seçilenleri mutfağa gönderme kaydedilir", () => {
+  useUserStore.getState().addMissing(["sut", "buz"]);
+  useUserStore.getState().toggleChecked("sut");
+  useUserStore.getState().moveCheckedToInventory();
+  flushUserStore();
+  expect(stored().inventory.ids).toContain("sut");
+  expect(stored().shoppingList.items.map((i) => i.itemId)).toEqual(["buz"]);
 });
 
 test("durak atlama ve geri alma kaydedilir", () => {

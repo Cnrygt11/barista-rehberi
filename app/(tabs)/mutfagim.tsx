@@ -128,7 +128,7 @@ function ShoppingView() {
   const styles = useStyles();
   const items = useVisibleShoppingItems();
   const toggleChecked = useUserStore((s) => s.toggleChecked);
-  const moveToInventory = useUserStore((s) => s.moveToInventory);
+  const moveCheckedToInventory = useUserStore((s) => s.moveCheckedToInventory);
   const clearChecked = useUserStore((s) => s.clearChecked);
 
   if (items.length === 0) {
@@ -140,20 +140,18 @@ function ShoppingView() {
     );
   }
 
-  const press = (itemId: string, checked: boolean, name: string) => {
-    toggleChecked(itemId);
-    if (checked) return;
-    // "Hayır" ya da geri tuşu: öğe listede işaretli kalır.
+  const checkedCount = items.filter((i) => i.checked).length;
+  // Yanlışlıkla basmaya karşı iki toplu işlem de önce onay ister; "Vazgeç" ya da geri tuşu hiçbir şeyi değiştirmez.
+  const confirm = (title: { one: string; other: string }, yes: string, run: () => void, destructive: boolean) =>
     Alert.alert(
-      format(t.mutfagim.askTitle, { name }),
+      format(checkedCount === 1 ? title.one : title.other, { n: checkedCount }),
       undefined,
       [
-        { text: t.mutfagim.askNo, style: "cancel" },
-        { text: t.mutfagim.askYes, onPress: () => moveToInventory(itemId) },
+        { text: t.mutfagim.confirmCancel, style: "cancel" },
+        { text: yes, style: destructive ? "destructive" : "default", onPress: run },
       ],
       { cancelable: true },
     );
-  };
 
   return (
     <>
@@ -166,14 +164,26 @@ function ShoppingView() {
               key={itemId}
               label={name}
               checked={checked}
-              onPress={() => press(itemId, checked, name)}
+              onPress={() => toggleChecked(itemId)}
               divided={i > 0}
             />
           );
         })}
       </View>
-      {items.some((i) => i.checked) && (
-        <Button label={t.mutfagim.clearChecked} variant="secondary" onPress={clearChecked} />
+      {checkedCount > 0 && (
+        <View style={styles.actions}>
+          <Button
+            label={t.mutfagim.sendChecked}
+            onPress={() => confirm(t.mutfagim.confirmSend, t.mutfagim.confirmSendYes, moveCheckedToInventory, false)}
+            fullWidth
+          />
+          <Button
+            label={t.mutfagim.removeChecked}
+            variant="secondary"
+            onPress={() => confirm(t.mutfagim.confirmRemove, t.mutfagim.confirmRemoveYes, clearChecked, true)}
+            fullWidth
+          />
+        </View>
       )}
     </>
   );
@@ -189,6 +199,7 @@ const useStyles = makeStyles(({ c, type }) => ({
   group: { gap: spacing.sm },
   heading: { ...type.cardTitle, color: c.text },
   surface: { borderRadius: 16, paddingHorizontal: spacing.md, backgroundColor: c.surface },
+  actions: { gap: spacing.sm },
   empty: { gap: spacing.sm },
   emptyTitle: { ...type.displaySmall, color: c.text },
   emptyBody: { ...type.body, color: c.textMuted },

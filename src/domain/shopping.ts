@@ -38,15 +38,20 @@ export function clearChecked(list: ShoppingList, now: number): ShoppingList {
   return { items: list.items.filter((item) => !cleared(item)), updatedAt: now };
 }
 
-export function moveToInventory(
+/**
+ * İşaretli (sözlükte bilinen) öğeleri envantere ekler ve listeden çıkarır; işaretsizler listede kalır.
+ * İşaretli öğe yoksa iki nesne de aynen döner.
+ */
+export function moveCheckedToInventory(
   inv: Inventory,
   list: ShoppingList,
-  itemId: string,
   now: number,
 ): { inventory: Inventory; shoppingList: ShoppingList } {
-  const inventory = inv.ids.includes(itemId) ? inv : { ids: [...inv.ids, itemId], updatedAt: now };
-  const shoppingList = list.items.some((item) => item.itemId === itemId)
-    ? { items: list.items.filter((item) => item.itemId !== itemId), updatedAt: now }
-    : list;
-  return { inventory, shoppingList };
+  const moved = list.items.filter((item) => item.checked && isKnownItem(item.itemId)).map((item) => item.itemId);
+  if (moved.length === 0) return { inventory: inv, shoppingList: list };
+  const added = moved.filter((id) => !inv.ids.includes(id));
+  return {
+    inventory: added.length === 0 ? inv : { ids: [...inv.ids, ...added], updatedAt: now },
+    shoppingList: { items: list.items.filter((item) => !moved.includes(item.itemId)), updatedAt: now },
+  };
 }

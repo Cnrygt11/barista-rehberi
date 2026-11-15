@@ -1,7 +1,7 @@
 import {
   addMissing,
   clearChecked,
-  moveToInventory,
+  moveCheckedToInventory,
   removeFromList,
   toggleChecked,
   toggleInventory,
@@ -77,26 +77,35 @@ describe("clearChecked", () => {
   });
 });
 
-describe("moveToInventory", () => {
-  test("envantere ekler, listeden çıkarır", () =>
-    expect(moveToInventory(inv(), list({ itemId: "sut", checked: true }), "sut", NOW)).toEqual({
-      inventory: { ids: ["sut"], updatedAt: NOW },
-      shoppingList: { items: [], updatedAt: NOW },
+// Kullanıcı isteği (2026-11-15): seçilenler tek düğmeyle mutfağa gönderilir.
+describe("moveCheckedToInventory", () => {
+  test("işaretli öğeler envantere eklenir ve listeden çıkar; işaretsizler kalır", () =>
+    expect(
+      moveCheckedToInventory(
+        inv("buz"),
+        list({ itemId: "sut", checked: true }, { itemId: "krema", checked: false }, { itemId: "seker", checked: true }),
+        NOW,
+      ),
+    ).toEqual({
+      inventory: { ids: ["buz", "sut", "seker"], updatedAt: NOW },
+      shoppingList: { items: [{ itemId: "krema", checked: false }], updatedAt: NOW },
     }));
 
-  test("öğe listede yoksa yine envantere ekler, liste aynı nesne", () => {
-    const l = list({ itemId: "buz", checked: false });
-    const result = moveToInventory(inv(), l, "sut", NOW);
-    expect(result.inventory).toEqual({ ids: ["sut"], updatedAt: NOW });
+  test("envanterde olan öğe tekrar eklenmez", () =>
+    expect(moveCheckedToInventory(inv("sut"), list({ itemId: "sut", checked: true }), NOW).inventory.ids).toEqual(["sut"]));
+
+  test("işaretli yoksa iki nesne de aynı", () => {
+    const i = inv();
+    const l = list({ itemId: "sut", checked: false });
+    const result = moveCheckedToInventory(i, l, NOW);
+    expect(result.inventory).toBe(i);
     expect(result.shoppingList).toBe(l);
   });
 
-  test("öğe zaten envanterdeyse envanter aynı nesne", () => {
-    const i = inv("sut");
-    const result = moveToInventory(i, list({ itemId: "sut", checked: true }), "sut", NOW);
-    expect(result.inventory).toBe(i);
-    expect(result.shoppingList).toEqual({ items: [], updatedAt: NOW });
-  });
+  test("sözlükte olmayan işaretli öğe dokunulmadan kalır (görünmez öğe kuralı)", () =>
+    expect(moveCheckedToInventory(inv(), list({ itemId: "eski-surup", checked: true }), NOW).shoppingList.items).toEqual([
+      { itemId: "eski-surup", checked: true },
+    ]));
 });
 
 describe("removeFromList", () => {
