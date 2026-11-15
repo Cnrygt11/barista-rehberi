@@ -9,7 +9,7 @@ import { getRecipe } from "@/content/recipes";
 import type { Recipe } from "@/content/types";
 import { defaultSteps } from "@/domain/steps";
 import { useLang } from "@/i18n/LanguageProvider";
-import { useProgress } from "@/store/useProgress";
+import { usePath } from "@/store/useProgress";
 import { useUserStore } from "@/store/userStore";
 import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
@@ -22,7 +22,10 @@ export default function YolScreen() {
   const styles = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { path, next, doneIds } = useProgress();
+  // Geçici köprü (Görev 5'te ekran baştan yazılır).
+  const { passed, total, next, stops } = usePath();
+  const path = { done: passed, total };
+  const doneIds = new Set(stops.filter((x) => x.status === "done").map((x) => x.recipeId));
   const inventory = useUserStore((s) => s.inventory);
   // Sabit ve çift dokunmaya dayanıklı: memo'lu duraklar yalnızca kendi verisi değişince çizilir.
   const openRecipe = useOpenOnce(useCallback((id: string) => router.push(`/kahve/${id}`), [router]));

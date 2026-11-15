@@ -84,3 +84,8 @@ describe("chapter", () => {
   test("test kataloğunda olmayan bölüm kazanılmaz", () =>
     expect(at([c("espresso", 1), c("latte", 2), c("french-press", 3)], "bolum-sut")).toBeNull());
 });
+
+test("atlanan duraktan rozet gelmez: hiçbir kahve yapılmadan Yol ve bölüm rozeti yok", () => {
+  const earned = earnedBadges([]).filter((s) => s.earnedAt !== null);
+  expect(earned).toEqual([]);
+});

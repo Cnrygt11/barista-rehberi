@@ -313,6 +313,11 @@ describe("tanınmayan kayıt", () => {
   });
 });
 
+test("atlanan sıradaki durak bonusu bir sonrakine kaydırır", () => {
+  useUserStore.getState().setSkipped("french-press", true);
+  expect(useUserStore.getState().complete("espresso", "makine").bonus).toBe(true);
+});
+
 test("durak atlama ve geri alma kaydedilir", () => {
   useUserStore.getState().setSkipped("latte", true);
   expect(useUserStore.getState().skipped.ids).toEqual(["latte"]);

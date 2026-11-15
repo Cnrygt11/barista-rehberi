@@ -65,7 +65,7 @@ export const useUserStore = create<UserStore>()((set, get) => ({
     // Adım sayısı geçmişe bağlı değil: okuma hatasında da yazılır (XP'yi bu dondurulmuş sayı belirler).
     const recipe = getRecipe(recipeId);
     if (recipe) draft.steps = methodSteps(recipe, methodId);
-    const record = readFailed ? draft : stampCompletion(before, draft);
+    const record = readFailed ? draft : stampCompletion(before, draft, get().skipped.ids);
     set({ completions: [...before, record] });
     return record;
   },

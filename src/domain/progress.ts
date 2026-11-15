@@ -1,7 +1,7 @@
 import { getRecipe } from "../content/recipes";
 import { type BadgeStatus, earnedBadges, earnedOf } from "./badges";
 import { mostMade } from "./favorites";
-import { nextOnPath, pathProgress } from "./path";
+import { pathOf } from "./path";
 import { levelFor, type LevelInfo, replay, type XpEntry } from "./progression";
 import type { Completion } from "./userState";
 
@@ -12,8 +12,6 @@ export type Progress = {
   level: LevelInfo;
   count: number;
   badges: BadgeStatus[];
-  path: { done: number; total: number };
-  next: string | null;
   doneIds: ReadonlySet<string>;
   /** En sık yapılan 5 kahve (Keşfet şeridi). */
   mostMade: { recipeId: string; count: number }[];
@@ -35,8 +33,6 @@ export function progressOf(completions: readonly Completion[]): Progress {
     // Katalogda olmayan kayıtlar saklanır ama sayılmaz (XP ve rozetler de onları yok sayar).
     count: completions.filter((c) => getRecipe(c.recipeId) !== undefined).length,
     badges: earnedBadges(completions),
-    path: pathProgress(completions),
-    next: nextOnPath(completions),
     doneIds: new Set(completions.map((c) => c.recipeId)),
     mostMade: mostMade(completions),
   };
@@ -46,14 +42,18 @@ export function progressOf(completions: readonly Completion[]): Progress {
 
 /**
  * Yeni kaydı, kayıt anındaki katalog ve Yol'la kazanımlarını dondurarak döner:
- * - `bonus`: tarifin ilk yapışı ve Yol'da sıradaki kahve,
+ * - `bonus`: tarifin ilk yapışı ve Yol'da sıradaki kahve (atlanan duraklar sıradaki olamaz),
  * - `badges`: bu kayıtla ilk kez kazanılan rozetler.
  * Alanlar yalnızca doluysa yazılır. Önceki durum ortak hesaptan (ekranlar zaten hesapladı) gelir.
  */
-export function stampCompletion(before: readonly Completion[], draft: Completion): Completion {
+export function stampCompletion(
+  before: readonly Completion[],
+  draft: Completion,
+  skipped: readonly string[] = [],
+): Completion {
   if (getRecipe(draft.recipeId) === undefined) return draft;
   const prior = progressOf(before);
-  const bonus = !prior.doneIds.has(draft.recipeId) && prior.next === draft.recipeId;
+  const bonus = !prior.doneIds.has(draft.recipeId) && pathOf(before, skipped).next === draft.recipeId;
   const had = new Set(earnedOf(prior.badges).map((b) => b.id));
   const fresh = earnedOf(earnedBadges([...before, draft]))
     .map((b) => b.id)
