@@ -31,7 +31,7 @@
 | Kahve | Seçilen değer | Kaynak aralığı ve not | Kaynak |
 |---|---|---|---|
 | Espresso | **Tek shot:** 9 g → ~18 g (1:2), 25–30 sn, tek shot sepeti, espresso fincanı | Tek shot 7–10 g → 14–20 g (~20–30 ml). Tek dozu çift sepette ya da çift verimle çekmek sulu ve acı shot verir. | kaffeemacher.de, clivecoffee.com, coffeeabout.com, papelespresso.com |
-| Ristretto | 18 g → ~27 g (1:1,5), 20–25 sn, daha ince öğütme | 1:1–1:1,5, 20–25 sn | thecoffeeratio.com, espressooutlet.com |
+| Ristretto | 18 g → ~27 g (1:1,5), 20–25 sn, daha ince öğütme | 1:1–1:1,5 (espressooutlet.com, completehomebarista.com); süre 20–25 sn (thecoffeeratio.com), completehomebarista.com 15–20 sn der. Düzeltme 2026-11-15: süre espressooutlet'te yok, kaynağı thecoffeeratio. | thecoffeeratio.com, espressooutlet.com |
 | Doppio | 18 g → 36 g (1:2), 25–30 sn | Çift shot espresso | thecoffeeratio.com |
 | Lungo | 18 g → ~54 g (1:3), 30–40 sn, biraz daha iri öğütme | 1:2,5 / 1:3 / 1:4. Kaynakların en çok ayrıştığı içecek. | Lungo (Wikipedia), thecoffeeratio.com, espressooutlet.com |
 | Americano | Çift espresso (~36 g) + 120–150 ml sıcak su (~1:3–1:4). Önce su, sonra espresso (kremayı korur). | 1:2–1:4. Sıra tartışmalı. Önce su konursa Avustralya'da "long black" denir. İkisi de kabul görür. | coffeebros.com, coffeegeek.com, beanbox.com, coffeeness.de |
@@ -69,10 +69,10 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 | Iced Americano | Buz dolu ~350 ml bardağa 120–180 ml soğuk su, üstüne çift espresso | 1:2–1:3 espresso:su; buz da ayrıca sulandırır | completehomebarista.com, hildaskitchenblog.com |
 | Iced Latte | 350–400 ml bardağın yarısı ile 2/3'ü kadar buz, 150 ml soğuk süt, üstüne çift espresso | Çift shot + 150 ml süt (Smeg, The Coffee Locator) | smeg.com, thecoffeelocator.com |
 | Iced Mocha | Çift espresso içinde 20–30 ml çikolata sosu eritilir. Çikolatalı espresso, buz ve 150 ml soğuk sütün üstüne dökülür (Iced Latte sırası). | Iced Latte ile Mocha'nın birleşimi. Doğrudan tek bir kaynağı yok, iki doğrulanmış tariften türetildi. | (Iced Latte ve Mocha satırlarının kaynakları) |
-| Cold Brew | 60 g iri öğütülmüş kahve + 500 ml soğuk su (~1:8, doğrudan içilir), buzdolabında 12–16 saat. Süzülür, buzla servis edilir. | İçmeye hazır 1:8 (125 g/L); konsantre 1:4–1:8, sonra 1:1 sulandırılır; 12–24 saat (çoğu kişi için ~16 sa). İri, deniz tuzu gibi öğütme. | samplecoffee.com.au, uecoffeeroasters.com, brewculator.com, coffeestudies.com |
+| Cold Brew | 60 g iri öğütülmüş kahve + 500 ml soğuk su (~1:8, doğrudan içilir), buzdolabında 12–16 saat. Süzülür, buzla servis edilir. | İçmeye hazır 1:8 (125 g/L; samplecoffee, brewculator); konsantre 1:4–1:8, sonra 1:1 sulandırılır; 12–24 saat (çoğu kişi için ~16 sa). İri, deniz tuzu gibi öğütme. Kaynaklar ayrışıyor (2026-11-15): uecoffeeroasters 1:8'i konsantre, içmeye hazır oranı 1:12–1:16 sayar; seçilen değer kaynaklı olduğu için kalır. SCA/UC Davis: buzdolabında 10–12 saatte demleme tamamlanır. | samplecoffee.com.au, uecoffeeroasters.com, brewculator.com, coffeestudies.com |
 | Frappé | **Yunan frappé:** 2 çay kaşığı hazır kahve + şeker (sade 0, orta 2 çay kaşığı, şekerli 4 çay kaşığı) + 1 yemek kaşığı soğuk su, mikserle ya da kapaklı kavanozda 20–30 sn köpürtülür. Buz dolu bardağa alınır, ~150–200 ml soğuk su ya da süt eklenir. | Orijinal Yunan frappé'si 2 çay kaşığı hazır kahve, isteğe göre şeker ve 1 yemek kaşığı su ile yapılır. 20–30 sn çalkalanır ya da çırpılır, buz ve soğuk su ya da süt eklenir. Şeker dereceleri: sketos (şekersiz), metrios (kahve kadar şeker), glykos (iki kat). Blenderla buzlu içecek ise Frappuccino tarzı ayrı bir içecek. | sugarandsoul.co, leitesculinaria.com, thetakeout.com, mygreekdish.com |
 | Soğuk sade içecekler, Moka ile | Iced Americano ve Espresso Tonic'te de çift shot yerine ~60 ml Moka kahvesi (§3 Moka satırı). Iced Americano: 60 ml kahve + 120 ml soğuk su (1:2, sıcak Americano Moka satırıyla aynı). Espresso Tonic: 120 g tonik + 60 ml kahve (2:1, kaynak aralığının alt sınırı). Eklendi: 2026-11-12, Aşama 6 Görev 7. | Değerler §3 Moka satırı, §6 Americano Moka satırı ve bu tablodaki aralıklardan türetildi. | (bağlı satırların kaynakları) |
-| Espresso Tonic | Bardak buzla doldurulur, 120 g (≈120 ml; tonik suyla hemen hemen aynı yoğunlukta) tonik eklenir. Üstüne 35–40 g espresso yavaşça dökülür (katmanlı). Espresso soğutulursa tonik gazını daha iyi korur. | Tonik:espresso 2:1–3:1 | jameshoffmann.co.uk (Espresso Tonic Recipes), methodicalcoffee.com |
+| Espresso Tonic | Bardak buzla doldurulur, 120 g (≈120 ml; tonik suyla hemen hemen aynı yoğunlukta) tonik eklenir. Üstüne 35–40 g espresso yavaşça dökülür (katmanlı). Espresso soğutulursa tonik gazını daha iyi korur. | Tonik:espresso 2:1–3,4:1 (Hoffmann 120:35–40). Düzeltme 2026-11-15: "espresso soğutulursa" Hoffmann ve Methodical'da yok, kaynağı zestfulkitchen.com; Methodical espressoyu sıcak kullanır (kaynaklar ayrışıyor). | jameshoffmann.co.uk (Espresso Tonic Recipes), methodicalcoffee.com, zestfulkitchen.com |
 
 ## 6. Demleme
 
@@ -229,3 +229,44 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 2. **Espresso ve Doppio:** Bugünkü Espresso tarifi zaten çift shot, yani Doppio ile aynı içecek. Espresso tek shot olsun mu?
 3. **Moka pot suyu:** Oda sıcaklığında su (Bialetti) mı, ısıtıcıdan sıcak su (kahve rehberlerinde acılığı azaltmak için sık önerilir) mi?
 4. **Americano sırası:** Önce su, sonra espresso (kremayı korur) mu, önce espresso mu?
+
+## 12. Barista Yolu ders kartları (2026-11-15)
+
+- **Bağlayıcılık:** Yol'daki her ders kartı iddiası bu bölümdeki kaynaklara dayanır. Kartta kaynak bağlantısı görünmez (kullanıcı kararı). Kartlardaki sayılar §1–§6'daki seçilen değerlerle aynıdır.
+- **Araştırma:** Beş bölüm, her biri ayrı araştırmacı. Claude beş kilit iddiayı kaynağından ayrıca doğruladı:
+  - Bialetti: valf hizası, oda sıcaklığında su, espressodan iri öğütme, kısık ateş, ~1,5 bar.
+  - SCA/UC Davis: sıcak daldırma 20–30 dk'da, buzdolabında 10+ saatte dengeye ulaşır; cold brew daha az acı.
+  - Perfect Daily Grind: SCA süt 55–65 °C, en çok 70 °C; tatlılık en iyi ~60 °C'de algılanır.
+  - AeroPress: 85 °C, 3 sn karıştırma, 60 sn bekleme, hafif ve sabit basınç.
+  - Chemex: filtre tortu ve yağı tutar, orta-iri öğütme, filtrenin üç katlı yanı ağza gelir.
+- **Bölüm amacı:** SCA Brewing (oran, öğütme, sıcaklık, süre, karıştırma, filtre) ve Barista Skills (öğütücü → espresso → süt; "drink construction" orta seviyede) sıraları. Kaynaklar: lighthouse-coffee.com.my (SCA Brewing), open-exam-prep.com/practice/sca-brewing, urnex.com (Lingle/SCAA altı öge), royalny.com, business.ringtons.co.uk, justacoffee.ca (SCA Barista Skills). Bölüm içi sıralar pedagojik çıkarımdır, kaynaklı değildir.
+
+| Durak | Beceri | Dayanan iddialar | Kaynaklar |
+|---|---|---|---|
+| French press | Oran, öğütme, süre | Daldırma en affedici yöntem; 1:15 aralıkta (1:15–1:17); ince öğütme telden geçer, çamurlu ve acı yapar, filtreyi tıkar; bastırdıktan sonra telvede bekleyen kahve demlenmeye devam eder, hemen aktarılır | 1zpresso.coffee (immersion), completehomebarista.com (FP bitter), honestcoffeeguide.com (FP grind), Bodum kılavuzu (yalnız alıntı) |
+| Cold brew | Isı yerine zaman | Sıcak daldırma 20–30 dk, buzdolabı 10+ saatte dengeye ulaşır; daha az acı (tadım paneli); iri, deniz tuzu gibi öğütme; 12 saatten kısa sulu ve zayıf | sca.coffee (25/22, UC Davis), uecoffeeroasters.com |
+| Türk kahvesi | Kısık ateş ve köpük | Pudra inceliği, soğuk su, bir kez karıştırma; en kısık ateş, karıştırmadan; köpük kabarınca kaynamadan alma; kaynatmak köpüğü bozar ve acılaştırır; ateşi açmak köpüğü söndürür | kahve.com, arzum.com.tr, perfectdailygrind.com (2015, yalnız incelik) |
+| Moka pot | Isı kontrolü | Valfe kadar oda sıcaklığında su; espressodan iri, bastırmadan; ~1,5 bar; kısık ateş; fokurdamada alma; acılığın çoğu fazla ısıdan | bialetti.com (How the Moka works), completehomebarista.com (moka bitter), honestcoffeeguide.com (moka tips) |
+| V60 | Ön demleme ve dairesel döküm | CO₂ eşit ıslanmayı engeller; ön demleme ~2× su, 30–45 sn; ortadan dışa dairesel döküm; tek büyük delik, döküş hızı tadı değiştirir; suyu kâğıda dökmeme (bypass) | Hario V60 kılavuzu, hario-europe.com, completehomebarista.com (bloom), coffeechronicler.com (zero-bypass) |
+| Chemex | Kalın filtre, iri öğütme | Filtre üreticiye göre %20–30 kalın; yağ ve tortuyu tutar, berrak ve hafif gövde; orta-iri öğütme; ince öğütme akışı durdurur; üç katlı yan ağza, ağız hava yolu; 4–5 dk | chemexcoffeemaker.com (bonded filters, filter support, how to brew), baratza.com (Chemex guide) |
+| AeroPress | Demle, sonra bastır | Ayıklamanın çoğu demlenirken olur; kâğıt filtre tortuyu tutar, French press gibi dolgun; 85 °C (koyu kavrumda 80 °C); 3 sn karıştırma, 60 sn bekleme; hafif ve sabit bastırma, tıslama; sert bastırmak tıkaç yapar | aeropress.com (science, how to use), help.aeropress.com (80/85 °C, hard to press) |
+| Espresso | Shot'ı ayarlamak | Ortalama 1:2, en çok 25–30 sn; hızlı → ekşi, yavaş → acı; düzlük bastırma gücünden önemli; tek değişkeni değiştirme; 20 sn altı → daha ince öğütme | sca.coffee (25 Magazine 3), thecoffeeratio.com, kaffeemacher.ch (Mahlgrad), sevenmiles.com.au (tamping), espressooutlet.com |
+| Ristretto | Oranı kısaltmak | Aynı dozdan az verim → yoğun, gövdeli, genelde tatlı ve az acı, notalar daha az belirgin; 1:1,5; biraz daha ince öğütme; Doppio (18 g → 36 g) ile karşılaştırma | home.lamarzoccousa.com (ratios), completehomebarista.com (espresso vs lungo vs ristretto), thecoffeeratio.com |
+| Americano | Espressoyu suyla uzatmak | Önce su kremayı korur; tersi yaygın, tat tercihi; karıştırmadan içme | coffeegeek.com (Americano), sageappliances.com (long black vs americano) |
+| Latte | Sütü ısıtmak, mikroköpük | SCA 55–65 °C, en çok 70 °C; tatlılık ~60 °C'de en iyi algılanır; havayı süt soğukken verme (~37 °C'den sonra kabarcık karışmaz); uç yüzeyde, sonra girdap; vurup döndürme; termometre yoksa sürahi tutulamayacak kadar ısınınca durma | perfectdailygrind.com (milk temp), completehomebarista.com (microfoam), coffeehero.com.au (milk texturing) |
+| Cappuccino | Köpük miktarını artırmak | Köpük ~1/3; hava verme latte'de 2–3 sn, cappuccino'da 4–5 sn (+%40–50 hacim); kavanozda 30 sn hafif, 60 sn yoğun köpük | completehomebarista.com (microfoam, froth without wand), §3 Cappuccino satırı |
+| Flat white | İnce, parlak mikroköpük | Latte köpüğü ~1 cm, flat white ~0,5 cm; ~150–180 ml; kahve daha belirgin; fazla hava küçük latte yapar | perfectdailygrind.com (flat white), completehomebarista.com (cortado vs flat white) |
+| Cortado | Sütü ılıtmak, dengeyi kurmak | ~1:1 ılık süt, köpük katmanı yok, ~120 ml; espressonun sertliğini yumuşatır | completehomebarista.com (cortado vs flat white), Cortado (Wikipedia) |
+| Mocha | Çikolatayı espressoda eritmek | Sıcak espresso çikolatanın üstüne alınır, topak kalmayana dek karıştırılır, sonra süt; kalıp çikolata ince doğranır; fazla çikolata içeceği sıcak çikolataya çevirir | completehomebarista.com (mocha), breville.com (mocha latte) |
+| Caramel macchiato | Katman kurmak | Yoğun/soğuk sıvı alta, hafif/sıcak üste; damla damla döküm karışır, ince ve kesintisiz akış katman yapar; sıra şurup → süt/köpük → espresso → karamel; aşırı ısınan süt katmanı bulanıklaştırır | sciencedaily.com (Xue & Stone 2017), delonghi.com (caramel macchiato), completehomebarista.com (latte macchiato layers) |
+| Iced latte | Buzun üstüne kurmak | Sıra buz → soğuk süt → espresso; sıcak espresso ilk değdiği buzu eritir, sulu ve sert yapar; büyük küp yavaş erir | thecoffeelocator.com, completehomebarista.com (iced latte) |
+| Espresso tonic | Gazlı tabana kahve | Buz → tonik → espresso en son, yavaş (kaşık sırtı); hızlı döküm köpürtüp taşırır; tonik soğuk ve taze açılmış; soğumuş espresso daha az köpürtür | perfectdailygrind.com (espresso tonic), jameshoffmann.co.uk, methodicalcoffee.com, zestfulkitchen.com |
+
+**Doğrulanamayan ve karta konmayanlar:** soğuk suyun köpüğü artırdığı; moka için 4–5 dk demleme süresi; CO₂'nin ekşilik verdiği; döküş hızının tadı hangi yönde değiştirdiği; laktozun ısıyla tatlandığı; tonik köpürme mekanizması; şurup ve süt yoğunluk değerleri; cold brew'un daha az asitli olduğu (kaynaklar çelişiyor; kart yalnız "daha az acı" der); Barista Hustle dersleri (ücretli).
+
+**Tariflere önerilen küçük ipuçları (kullanıcı onayı bekliyor):**
+- `tampShot`'a "düz bastır".
+- Moka'da ocaktan alınca alt hazneyi soğuk suya tutma.
+- AeroPress'te koyu kavrum için 80 °C.
+- Cortado sıcaklığı 54–60 °C.
+- Cappuccino'da "kalın, kuru köpük" yerine "kalın ama pürüzsüz köpük".
