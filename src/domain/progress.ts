@@ -1,5 +1,6 @@
 import { getRecipe } from "../content/recipes";
 import { type BadgeStatus, earnedBadges, earnedOf } from "./badges";
+import { mostMade } from "./favorites";
 import { nextOnPath, pathProgress } from "./path";
 import { levelFor, type LevelInfo, replay, type XpEntry } from "./progression";
 import type { Completion } from "./userState";
@@ -14,6 +15,8 @@ export type Progress = {
   path: { done: number; total: number };
   next: string | null;
   doneIds: ReadonlySet<string>;
+  /** En sık yapılan 5 kahve (Keşfet şeridi). */
+  mostMade: { recipeId: string; count: number }[];
 };
 
 // Depodaki kayıt dizisi değişmez (her değişiklik yeni dizi): aynı dizi için hesap bir kez yapılır,
@@ -35,6 +38,7 @@ export function progressOf(completions: readonly Completion[]): Progress {
     path: pathProgress(completions),
     next: nextOnPath(completions),
     doneIds: new Set(completions.map((c) => c.recipeId)),
+    mostMade: mostMade(completions),
   };
   cache.set(completions, progress);
   return progress;

@@ -68,6 +68,7 @@ test("açılışta kayıt okunur", () => {
   setStoredValue(
     "user-state",
     serializeUserState({
+      favorites: { ids: [], updatedAt: 0 },
       inventory: { ids: ["sut"], updatedAt: 3 },
       shoppingList: { items: [{ itemId: "buz", checked: false }], updatedAt: 4 },
       completions: [
@@ -146,6 +147,7 @@ test("okuma hatasından sonraki işaretleme kayıttaki envanter ve listeyi korur
   setStoredValue(
     "user-state",
     serializeUserState({
+      favorites: { ids: [], updatedAt: 0 },
       inventory: { ids: ["sut", "buz", "krema"], updatedAt: 5 },
       shoppingList: { items: [{ itemId: "seker", checked: false }], updatedAt: 6 },
       completions: [],
@@ -167,6 +169,7 @@ test("okuma hatasından sonraki kayıt, okunan geçmişe göre damgalanır", () 
   setStoredValue(
     "user-state",
     serializeUserState({
+      favorites: { ids: [], updatedAt: 0 },
       inventory: { ids: [], updatedAt: 0 },
       shoppingList: { items: [], updatedAt: 0 },
       completions: [{ id: "eski", recipeId: "french-press", methodId: "press", at: 1 }],
@@ -240,7 +243,7 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
 describe("tanınmayan kayıt", () => {
   test.each([
     ["bozuk JSON", '{"v":3,"completions":[{"id"'],
-    ["bilinmeyen sürüm", JSON.stringify({ v: 5, completions: [{ id: "a" }] })],
+    ["bilinmeyen sürüm", JSON.stringify({ v: 6, completions: [{ id: "a" }] })],
   ])("%s: yedeğe alınır, uygulama boş durumla devam eder", (_name, raw) => {
     setStoredValue("user-state", raw);
     hydrateUserStore();
@@ -291,6 +294,16 @@ describe("tanınmayan kayıt", () => {
     hydrateUserStore();
     expect(getStoredValue("user-state-yedek")).toBeNull();
   });
+});
+
+test("favori ekleme ve çıkarma kaydedilir", () => {
+  useUserStore.getState().toggleFavorite("latte");
+  expect(useUserStore.getState().favorites.ids).toEqual(["latte"]);
+  flushUserStore();
+  expect(stored().favorites.ids).toEqual(["latte"]);
+  useUserStore.getState().toggleFavorite("latte");
+  flushUserStore();
+  expect(stored().favorites.ids).toEqual([]);
 });
 
 test("listeden çıkarma kaydedilir", () => {

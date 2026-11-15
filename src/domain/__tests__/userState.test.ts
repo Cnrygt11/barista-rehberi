@@ -3,7 +3,7 @@ import { EMPTY_USER_STATE, readStoredUserState, serializeUserState, type UserSta
 
 test("tanınmayan kayıt null döner (depo ezmeden önce yedekler)", () => {
   expect(readStoredUserState("{")).toBeNull();
-  expect(readStoredUserState(JSON.stringify({ v: 5 }))).toBeNull();
+  expect(readStoredUserState(JSON.stringify({ v: 6 }))).toBeNull();
   expect(readStoredUserState("[]")).toBeNull();
 });
 
@@ -20,6 +20,7 @@ const VALID: UserState = {
     { id: "a", recipeId: "french-press", methodId: "press", at: 10 },
     { id: "b", recipeId: "latte", methodId: "makine", at: 20 },
   ],
+  favorites: { ids: ["latte", "espresso"], updatedAt: 9 },
 };
 
 const raw = (value: unknown) => JSON.stringify(value);
@@ -29,7 +30,7 @@ describe("parseStoredUserState", () => {
     ["kayıt yok", null],
     ["bozuk JSON", "{"],
     ["dizi", "[]"],
-    ["başka sürüm", raw({ v: 5, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
+    ["başka sürüm", raw({ v: 6, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
   ])("%s: boş durum", (_name, value) => {
     expect(parseStoredUserState(value)).toEqual(EMPTY_USER_STATE);
   });
@@ -113,6 +114,7 @@ describe("v2 tamamlanma kayıtları", () => {
     expect(state).toEqual({
       inventory: { ids: ["sut"], updatedAt: 3 },
       shoppingList: { items: [{ itemId: "buz", checked: false }], updatedAt: 4 },
+      favorites: { ids: [], updatedAt: 0 },
       completions: [],
     });
   });
@@ -221,7 +223,7 @@ describe("v3 dondurulmuş kazanımlar", () => {
   // Eski biçimdeki kayıt (Aşama 4 v2, dondurulmuş alan yok) çökmeden ve kayıpsız okunur.
   test("v2 kayıt okunur: envanter, liste ve kayıtlar korunur", () => {
     const v2 = raw({ v: 2, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: VALID.completions });
-    expect(parseStoredUserState(v2)).toEqual(VALID);
+    expect(parseStoredUserState(v2)).toEqual({ ...VALID, favorites: { ids: [], updatedAt: 0 } });
   });
 
   test("bozuk bonus ya da rozet alanı satırı atmaz, yalnızca alan düşer", () => {
@@ -250,10 +252,9 @@ describe("v3 dondurulmuş kazanımlar", () => {
 describe("v4 dondurulmuş adım sayısı", () => {
   const row = { id: "s", recipeId: "latte", methodId: "moka", at: 1 };
 
-  test("v4 olarak yazılır, steps gidiş-dönüş kayıpsız", () => {
+  test("steps gidiş-dönüş kayıpsız", () => {
     const state: UserState = { ...VALID, completions: [{ ...row, steps: 5 }] };
     const text = serializeUserState(state);
-    expect(JSON.parse(text).v).toBe(4);
     expect(parseStoredUserState(text)).toEqual(state);
   });
 
@@ -265,5 +266,30 @@ describe("v4 dondurulmuş adım sayısı", () => {
   test.each([0, -2, 2.5, "5", null])("bozuk steps (%p) düşer, kayıt kalır", (steps) => {
     const v4 = raw({ v: 4, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: [{ ...row, steps }] });
     expect(parseStoredUserState(v4).completions).toEqual([row]);
+  });
+});
+
+// Favoriler (v5).
+describe("v5 favoriler", () => {
+  test("v5 olarak yazılır, favorilerle gidiş-dönüş kayıpsız", () => {
+    const text = serializeUserState(VALID);
+    expect(JSON.parse(text).v).toBe(5);
+    expect(parseStoredUserState(text)).toEqual(VALID);
+  });
+
+  test("v4 kayıt boş favorilerle okunur, diğer bölümler korunur", () => {
+    const v4 = raw({ v: 4, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: VALID.completions });
+    expect(parseStoredUserState(v4)).toEqual({ ...VALID, favorites: { ids: [], updatedAt: 0 } });
+  });
+
+  test.each([
+    ["dizi değil", { ids: "latte", updatedAt: 3 }, { ids: [], updatedAt: 0 }],
+    ["geçersiz ve tekrar eden id", { ids: [1, "", "latte", "latte", "yok"], updatedAt: 3 }, { ids: ["latte", "yok"], updatedAt: 3 }],
+    ["nesne değil", "latte", { ids: [], updatedAt: 0 }],
+  ])("bozuk favoriler (%s) yalnızca o bölümü düzeltir", (_name, favorites, expected) => {
+    const v5 = raw({ v: 5, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: VALID.completions, favorites });
+    const state = parseStoredUserState(v5);
+    expect(state.favorites).toEqual(expected);
+    expect(state.inventory).toEqual(VALID.inventory);
   });
 });
