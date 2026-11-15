@@ -37,7 +37,9 @@ Rozet adları ve ikonları Claude'un önerisidir (Ionicons), plan aşamasında s
 ### 4.1 Durak durumları
 Her durak bir anda şu durumlardan birindedir:
 - **tamamlandı:** tarif en az bir kez yapılmış (Keşfet'ten de olur; bugünkü `doneIds` kuralı).
-- **atlandı:** tamamlanmamış ve durak bir öğe gerektiriyor (`requires`), kullanıcının mutfağında o öğe yok. Durum mutfakla canlı değişir: makine eklenince durak yeniden açık olur.
+- **atlandı:** tamamlanmamış, durak bir öğe gerektiriyor ve kullanıcı **mutfağını tanıtmış** ama o öğe mutfakta yok. Durum mutfakla canlı değişir: makine eklenince durak yeniden açık olur.
+  - Gereken öğe durak üzerinde açıkça yazılır: `requires: ["espresso-makinesi"]`, yalnızca Espresso ve Ristretto duraklarında (JSON'daki `machine: true`). Tarif yöntemlerinden türetilmez; French press'i olmayan biri için French press atlanmaz (Claude'un kararı; kullanıcı yalnızca makineden söz etti).
+  - "Mutfağını tanıtmış" = envanter en az bir kez değişmiş (`inventory.updatedAt > 0`; yeni alan yok). Mutfağına hiç dokunmamış yeni kullanıcıda makine durakları atlanmaz, normal açık duraklardır (Claude'un kararı: kullanıcı "makinem yok" dememiş; Espresso bonusu kaybolmasın).
 - **sıradaki:** tamamlanmamış, atlanmamış ilk durak (Yol sırasıyla). Tek bir sıradaki vardır; hepsi tamam/atlandıysa yoktur.
 - **açık:** diğerleri. Hiçbir durak kilitli değildir; kullanıcı her durağın ders kartını açıp tarifi yapabilir.
 
@@ -48,6 +50,11 @@ Tamamlanmış durak, gerektirdiği öğe artık mutfakta olmasa da tamamlanmış
 - Her bölümün bir rozeti vardır. Rozetler bugünkü kuralla **kayıt anında dondurulur** (`Completion.badges`, `asama-4-kararlar.md`): rozet, onu kazandıran "Yaptım!" kaydına yazılır ve sonra mutfak değişse de kaybolmaz.
 - Mutfak değişikliğiyle (kayıt olmadan) bir bölüm tamamlanmış hâle gelirse (örn. son eksik durak makine durağıydı ve makine mutfaktan çıkarıldı), rozet **bir sonraki "Yaptım!" kaydında** dondurulur; o ana kadar Yol ekranında bölüm "tamamlandı" görünür ama rozet Profil'de kazanılmış görünmez. (Claude'un kararı: rozetin bir kayda bağlı olması Aşama 5 birleştirmesini sade tutar.)
 - Mevcut Yol rozetleri ("Yolun Yarısı" %50, "Barista Yolu Tamam" %100) kalır; sayım tamamlandı + atlandı durakları kullanır, aynı dondurma kuralıyla.
+- **Rozetin canlı ve dondurulmuş hesabı (Claude'un kararı):**
+  - *Canlı kural* (bugünkü `earnedBadges` gibi yalnızca kayıtlardan): bölüm rozeti, bölümün **bütün** durakları gerçekten yapıldığında; Yol rozetleri yapılan durak sayısıyla. Mutfağa bakmaz.
+  - *Damga* (`stampCompletion`, "Yaptım!" anında): kurallar o anki mutfakla, atlanan duraklar sayılarak değerlendirilir; yeni kazanılan rozet kayda yazılır.
+  - Kazanılmış rozet = canlı kural ya da damga. Böylece Profil, kapanış ekranı ve Yol aynı sonucu gösterir; makine sonradan eklense de damga rozeti korur.
+- **İlerleme sayıları (Claude'un kararı):** genel "7 / 18" ve bölüm "2 / 4" sayıları **tamamlandı + atlandı** durakları sayar; toplam 18 sabit. "Barista Yolu tamam" mesajı her durak tamamlandı ya da atlandı olunca çıkar. Bölüm başlığının "tamamlandı" işareti canlı durumdan (mutfakla) gelir; başlıktaki rozet simgesi rozet kazanılmışsa (yukarıdaki tanım) dolu olur — bu yüzden mutfak değişikliğiyle biten bölümde bir sonraki "Yaptım!"a kadar "tamamlandı" yazar ama simge boş kalır.
 
 ### 4.3 XP bonusu
 "Yaptım!" anında kaydedilen tarif o anki **sıradaki** durak ise ve ilk yapışıysa ×1,5 (bugünkü kural, `Completion.bonus` dondurulur). Sıradaki durak artık mutfağa da bağlıdır (atlanan duraklar sıradaki olamaz).
