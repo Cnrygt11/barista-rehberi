@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { StyleSheet } from "react-native";
+import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 
 beforeEach(() => setDeviceLanguage("tr"));
@@ -106,4 +107,18 @@ test("Yapmaya başla seçili yöntemle Adım Modu'nu açar", async () => {
   expect(screen).toHavePathname("/kahve/latte/adim");
   expect(screen).toHaveSearchParams({ id: "latte", yontem: "moka" });
   expect(screen.getByText("Alt hazneye valf hizasına kadar sıcak su koy.")).toBeTruthy();
+});
+
+test("kalp düğmesi favorilere ekler ve çıkarır", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  // Etiket yapılacak işi söyler; ayrıca "seçili" bildirilmez (TalkBack "Favorilerden çıkar, seçili" demesin).
+  const add = screen.getByRole("button", { name: "Favorilere ekle" });
+  expect(add.props.accessibilityState?.selected).toBeUndefined();
+  await fireEvent.press(add);
+  expect(useUserStore.getState().favorites.ids).toEqual(["latte"]);
+  const remove = screen.getByRole("button", { name: "Favorilerden çıkar" });
+  expect(remove.props.accessibilityState?.selected).toBeUndefined();
+  await fireEvent.press(remove);
+  expect(useUserStore.getState().favorites.ids).toEqual([]);
+  expect(screen.getByRole("button", { name: "Favorilere ekle" })).toBeTruthy();
 });

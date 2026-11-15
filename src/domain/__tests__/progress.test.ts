@@ -154,3 +154,12 @@ describe("eşdeğerlik: eski replay ile damgalı replay", () => {
     }
   });
 });
+
+// Favoriler: en sık yapılanlar kayıt dizisi başına bir kez hesaplanır (Keşfet ortak sonucu okur).
+test("progressOf en sık yapılan 5 kahveyi taşır", () => {
+  const list = [c("latte", 1), c("latte", 2), c("espresso", 3)];
+  expect(progressOf(list).mostMade).toEqual([
+    { recipeId: "latte", count: 2 },
+    { recipeId: "espresso", count: 1 },
+  ]);
+});

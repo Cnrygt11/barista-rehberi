@@ -9,22 +9,29 @@ import { spacing } from "@/ui/theme";
 
 interface Props {
   title: string;
-  entries: readonly { recipe: Recipe; missing?: string }[];
+  /** `note` kartın altında görünür (ör. "Eksik: Süt", "×3"); `noteA11y` ekran okuyucu için (yoksa `note`). */
+  entries: readonly { recipe: Recipe; note?: string; noteA11y?: string }[];
   onOpen(id: string): void;
+  /** Başlığın önünde iri rakamla tarif sayısı (varsayılan açık). */
+  showCount?: boolean;
 }
 
 /**
- * Başlıkta iri rakamla tarif sayısı, altında yatay kayan mini kartlar.
+ * Başlıkta iri rakamla tarif sayısı (`showCount`), altında yatay kayan mini kartlar.
  * memo: Keşfet'te etiket filtresi değişince veri değişmeyen şerit yeniden çizilmez.
  */
-export const RecipeStrip = memo(function RecipeStrip({ title, entries, onOpen }: Props) {
+export const RecipeStrip = memo(function RecipeStrip({ title, entries, onOpen, showCount = true }: Props) {
   const { loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.wrap}>
       <View style={styles.header}>
-        <Text style={styles.count}>{entries.length}</Text>
+        {showCount && (
+          <Text testID="serit-sayi" style={styles.count}>
+            {entries.length}
+          </Text>
+        )}
         <Text style={styles.title}>{title}</Text>
       </View>
       {/* Şerit ekran kenarına kadar uzanır; ilk kart sayfa kenar boşluğuyla hizalı. */}
@@ -34,14 +41,14 @@ export const RecipeStrip = memo(function RecipeStrip({ title, entries, onOpen }:
         style={styles.bleed}
         contentContainerStyle={styles.row}
       >
-        {entries.map(({ recipe, missing }) => {
+        {entries.map(({ recipe, note, noteA11y }) => {
           const name = loc(recipe.name);
           return (
             <Pressable
               key={recipe.id}
               onPress={() => onOpen(recipe.id)}
               accessibilityRole="button"
-              accessibilityLabel={missing ? `${name}, ${missing}` : name}
+              accessibilityLabel={note ? `${name}, ${noteA11y ?? note}` : name}
               android_ripple={{ color: c.track }}
               style={({ pressed }) => [styles.card, pressed && styles.pressed]}
             >
@@ -55,7 +62,7 @@ export const RecipeStrip = memo(function RecipeStrip({ title, entries, onOpen }:
               <Text style={styles.name} numberOfLines={2}>
                 {name}
               </Text>
-              {missing && <Text style={styles.missing}>{missing}</Text>}
+              {note && <Text style={styles.note}>{note}</Text>}
             </Pressable>
           );
         })}
@@ -82,5 +89,5 @@ const useStyles = makeStyles(({ c, type }) => ({
   pressed: { opacity: 0.85 },
   photo: { width: "100%", height: 80, borderRadius: 14, backgroundColor: c.track },
   name: { ...type.cardTitle, color: c.text, paddingHorizontal: spacing.xs, paddingTop: spacing.xs },
-  missing: { ...type.caption, color: c.textMuted, paddingHorizontal: spacing.xs },
+  note: { ...type.caption, color: c.textMuted, paddingHorizontal: spacing.xs },
 }));

@@ -1,7 +1,7 @@
 import kv from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 
-import { serializeUserState } from "@/domain/userState";
+import { EMPTY_USER_STATE, serializeUserState } from "@/domain/userState";
 import { parseStoredUserState } from "@/test-utils/storedState";
 import { getStoredValue, setKvReadThrows, setKvWriteThrows, setStoredValue } from "@/test-utils/i18nMocks";
 
@@ -68,6 +68,7 @@ test("açılışta kayıt okunur", () => {
   setStoredValue(
     "user-state",
     serializeUserState({
+      favorites: { ids: [], updatedAt: 0 },
       inventory: { ids: ["sut"], updatedAt: 3 },
       shoppingList: { items: [{ itemId: "buz", checked: false }], updatedAt: 4 },
       completions: [
@@ -142,10 +143,25 @@ test("okuma hatasından sonraki ilk işlem kayıtlı geçmişi silmez, birleşti
 });
 
 // F1: okuma hatasından sonraki dokunuş kayıttaki tam envanteri ve listeyi ezmez.
+test("okuma hatasından sonraki favori değişikliği kayıttaki favorileri korur", () => {
+  setStoredValue(
+    "user-state",
+    serializeUserState({ ...EMPTY_USER_STATE, favorites: { ids: ["espresso"], updatedAt: 5 } }),
+  );
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  useUserStore.getState().toggleFavorite("latte");
+  expect(useUserStore.getState().favorites.ids).toEqual(["espresso", "latte"]);
+  flushUserStore();
+  expect(stored().favorites.ids).toEqual(["espresso", "latte"]);
+});
+
 test("okuma hatasından sonraki işaretleme kayıttaki envanter ve listeyi korur", () => {
   setStoredValue(
     "user-state",
     serializeUserState({
+      favorites: { ids: [], updatedAt: 0 },
       inventory: { ids: ["sut", "buz", "krema"], updatedAt: 5 },
       shoppingList: { items: [{ itemId: "seker", checked: false }], updatedAt: 6 },
       completions: [],
@@ -167,6 +183,7 @@ test("okuma hatasından sonraki kayıt, okunan geçmişe göre damgalanır", () 
   setStoredValue(
     "user-state",
     serializeUserState({
+      favorites: { ids: [], updatedAt: 0 },
       inventory: { ids: [], updatedAt: 0 },
       shoppingList: { items: [], updatedAt: 0 },
       completions: [{ id: "eski", recipeId: "french-press", methodId: "press", at: 1 }],
@@ -240,7 +257,7 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
 describe("tanınmayan kayıt", () => {
   test.each([
     ["bozuk JSON", '{"v":3,"completions":[{"id"'],
-    ["bilinmeyen sürüm", JSON.stringify({ v: 5, completions: [{ id: "a" }] })],
+    ["bilinmeyen sürüm", JSON.stringify({ v: 6, completions: [{ id: "a" }] })],
   ])("%s: yedeğe alınır, uygulama boş durumla devam eder", (_name, raw) => {
     setStoredValue("user-state", raw);
     hydrateUserStore();
@@ -291,6 +308,16 @@ describe("tanınmayan kayıt", () => {
     hydrateUserStore();
     expect(getStoredValue("user-state-yedek")).toBeNull();
   });
+});
+
+test("favori ekleme ve çıkarma kaydedilir", () => {
+  useUserStore.getState().toggleFavorite("latte");
+  expect(useUserStore.getState().favorites.ids).toEqual(["latte"]);
+  flushUserStore();
+  expect(stored().favorites.ids).toEqual(["latte"]);
+  useUserStore.getState().toggleFavorite("latte");
+  flushUserStore();
+  expect(stored().favorites.ids).toEqual([]);
 });
 
 test("listeden çıkarma kaydedilir", () => {

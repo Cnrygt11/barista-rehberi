@@ -1,7 +1,7 @@
+import { unionIds } from "./idSet";
 import {
   type Completion,
   compareCompletions,
-  type Inventory,
   type ShoppingList,
   type UserState,
 } from "./userState";
@@ -13,16 +13,14 @@ import {
  */
 export function unionUserStates(stored: UserState, local: UserState): UserState {
   return {
-    inventory: unionInventory(stored.inventory, local.inventory),
+    inventory: unionIds(stored.inventory, local.inventory),
     shoppingList: unionList(stored.shoppingList, local.shoppingList),
     completions: mergeUserStates(local, stored).completions,
+    favorites: unionIds(stored.favorites, local.favorites),
   };
 }
 
-function unionInventory(stored: Inventory, local: Inventory): Inventory {
-  const added = local.ids.filter((id) => !stored.ids.includes(id));
-  return added.length === 0 ? stored : { ids: [...stored.ids, ...added], updatedAt: local.updatedAt };
-}
+
 
 function unionList(stored: ShoppingList, local: ShoppingList): ShoppingList {
   const added = local.items.filter((i) => !stored.items.some((s) => s.itemId === i.itemId));
@@ -32,7 +30,7 @@ function unionList(stored: ShoppingList, local: ShoppingList): ShoppingList {
 /**
  * İki kullanıcı durumunu birleştirir (ana spec §8.1):
  * - kayıtlar `id`'ye göre birleşir (çift sayım yok), `compareCompletions` sırasıyla;
- * - envanter ve liste: `updatedAt` büyük olan kazanır (eşitse `a`).
+ * - envanter, liste ve favoriler: `updatedAt` büyük olan kazanır (eşitse `a`).
  * İdempotenttir: mergeUserStates(a, a) == a.
  */
 export function mergeUserStates(a: UserState, b: UserState): UserState {
@@ -42,5 +40,6 @@ export function mergeUserStates(a: UserState, b: UserState): UserState {
     inventory: b.inventory.updatedAt > a.inventory.updatedAt ? b.inventory : a.inventory,
     shoppingList: b.shoppingList.updatedAt > a.shoppingList.updatedAt ? b.shoppingList : a.shoppingList,
     completions: [...byId.values()].sort(compareCompletions),
+    favorites: b.favorites.updatedAt > a.favorites.updatedAt ? b.favorites : a.favorites,
   };
 }

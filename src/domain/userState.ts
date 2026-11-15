@@ -1,6 +1,8 @@
 import { getItem } from "../content/items";
 
-export type Inventory = { ids: string[]; updatedAt: number };
+import type { IdSet } from "./idSet";
+
+export type Inventory = IdSet;
 export type ShoppingItem = { itemId: string; checked: boolean };
 export type ShoppingList = { items: ShoppingItem[]; updatedAt: number };
 /**
@@ -20,12 +22,20 @@ export type Completion = {
   /** Kayıt anındaki yöntemin adım sayısı: tarif sonradan düzeltilse de kazanılan XP değişmez. */
   steps?: number;
 };
-export type UserState = { inventory: Inventory; shoppingList: ShoppingList; completions: Completion[] };
+/** Favori tarif id'leri, ekleniş sırasıyla. Aşama 5 birleştirmesi: `updatedAt` büyük olan kazanır. */
+export type Favorites = IdSet;
+export type UserState = {
+  inventory: Inventory;
+  shoppingList: ShoppingList;
+  completions: Completion[];
+  favorites: Favorites;
+};
 
 export const EMPTY_USER_STATE: UserState = {
   inventory: { ids: [], updatedAt: 0 },
   shoppingList: { items: [], updatedAt: 0 },
   completions: [],
+  favorites: { ids: [], updatedAt: 0 },
 };
 
 // v3: tamamlanma kayıtlarında dondurulmuş `bonus` ve `badges`. v2 kayıtlar çökmeden ve kayıpsız
@@ -33,7 +43,8 @@ export const EMPTY_USER_STATE: UserState = {
 // hesaplanmaz (Aşama 4 kayıtları test verisiydi; kullanıcı kararı).
 // v4: tamamlanma kayıtlarında dondurulmuş `steps` (XP adım sayısından). v3 kayıtlar kayıpsız
 // okunur; `steps` alanı olmayan kaydın XP'si katalogdaki yöntemden hesaplanır.
-const VERSION = 4;
+// v5: favoriler. v1–v4 kayıtlar boş favorilerle okunur.
+const VERSION = 5;
 
 export function serializeUserState(state: UserState): string {
   return JSON.stringify({
@@ -41,6 +52,7 @@ export function serializeUserState(state: UserState): string {
     inventory: state.inventory,
     shoppingList: state.shoppingList,
     completions: state.completions,
+    favorites: state.favorites,
   });
 }
 
@@ -92,10 +104,13 @@ function parseBadgeIds(value: unknown): string[] {
   return [...new Set(value.filter((id): id is string => typeof id === "string" && id !== ""))];
 }
 
-function parseInventory(value: unknown): Inventory {
-  if (!isRecord(value) || !Array.isArray(value.ids)) return EMPTY_USER_STATE.inventory;
-  return { ids: [...new Set(value.ids.filter(isStorableId))], updatedAt: timestamp(value.updatedAt) };
+/** Kimlik kümesi bölümü: biçim bozuksa boş küme; geçersiz ve tekrar eden id'ler atılır. */
+function parseIdSet(value: unknown, keep: (id: unknown) => id is string): IdSet {
+  if (!isRecord(value) || !Array.isArray(value.ids)) return { ids: [], updatedAt: 0 };
+  return { ids: [...new Set(value.ids.filter(keep))], updatedAt: timestamp(value.updatedAt) };
 }
+
+const parseInventory = (value: unknown): Inventory => parseIdSet(value, isStorableId);
 
 function parseShoppingList(value: unknown): ShoppingList {
   if (!isRecord(value) || !Array.isArray(value.items)) return EMPTY_USER_STATE.shoppingList;
@@ -123,10 +138,16 @@ export function readStoredUserState(raw: string): UserState | null {
   } catch {
     return null;
   }
-  if (!isRecord(data) || (data.v !== 1 && data.v !== 2 && data.v !== 3 && data.v !== VERSION)) return null;
+  // Bilinen sürümler 1..VERSION (her biri okunabilir); `typeof` tip daraltması için.
+  if (!isRecord(data) || typeof data.v !== "number" || !Number.isInteger(data.v) || data.v < 1 || data.v > VERSION) return null;
   return {
     inventory: parseInventory(data.inventory),
     shoppingList: parseShoppingList(data.shoppingList),
     completions: data.v === 1 ? [] : parseCompletions(data.completions),
+    favorites: parseFavorites(data.favorites),
   };
 }
+
+/** Katalogda olmayan favori id'si saklanır (ekranlar göstermez); geçersiz ve tekrar edenler atılır. */
+const parseFavorites = (value: unknown): Favorites =>
+  parseIdSet(value, (id): id is string => typeof id === "string" && id !== "");

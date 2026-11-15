@@ -4,7 +4,7 @@ import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getItem } from "@/content/items";
-import { RECIPES } from "@/content/recipes";
+import { getRecipe, RECIPES } from "@/content/recipes";
 import type { Recipe, TagId } from "@/content/types";
 import { isMakeable, oneMissing } from "@/domain/availability";
 import { defaultSteps } from "@/domain/steps";
@@ -31,7 +31,27 @@ export default function KesfetScreen() {
   const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
   const inventory = useUserStore((s) => s.inventory);
   const visibleInventory = useVisibleInventoryIds();
-  const { doneIds } = useProgress();
+  const { doneIds, mostMade } = useProgress();
+  const favoriteIds = useUserStore((s) => s.favorites.ids);
+  // Favoriler ve sık yapılanlar mutfaktan bağımsız; katalogda olmayanlar gösterilmez.
+  const favorites = useMemo(
+    () =>
+      [...favoriteIds].reverse().flatMap((id) => {
+        const recipe = getRecipe(id);
+        return recipe ? [{ recipe }] : [];
+      }),
+    [favoriteIds],
+  );
+  const mostMadeEntries = useMemo(
+    () =>
+      mostMade.flatMap(({ recipeId, count }) => {
+        const recipe = getRecipe(recipeId);
+        if (!recipe) return [];
+        const a11y = count === 1 ? t.kesfet.madeCountA11y.one : t.kesfet.madeCountA11y.other;
+        return [{ recipe, note: format(t.kesfet.madeCount, { n: count }), noteA11y: format(a11y, { n: count }) }];
+      }),
+    [mostMade, t],
+  );
 
   // Şeritler filtreden bağımsız, her zaman tüm katalogdan hesaplanır.
   const makeable = useMemo(
@@ -50,7 +70,7 @@ export default function KesfetScreen() {
     () =>
       almost.map(({ recipe, itemId }) => {
         const item = getItem(itemId);
-        return { recipe, missing: format(t.kesfet.missing, { name: item ? loc(item.name) : itemId }) };
+        return { recipe, note: format(t.kesfet.missing, { name: item ? loc(item.name) : itemId }) };
       }),
     [almost, t, loc],
   );
@@ -100,6 +120,12 @@ export default function KesfetScreen() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.title}>{t.kesfet.title}</Text>
+          {favorites.length > 0 && (
+            <RecipeStrip title={t.kesfet.favoritesTitle} entries={favorites} onOpen={openRecipe} />
+          )}
+          {mostMadeEntries.length > 0 && (
+            <RecipeStrip title={t.kesfet.mostMadeTitle} entries={mostMadeEntries} onOpen={openRecipe} showCount={false} />
+          )}
           {visibleInventory.length === 0 ? (
             <KitchenIntro onPress={() => router.push("/mutfagim")} />
           ) : (
