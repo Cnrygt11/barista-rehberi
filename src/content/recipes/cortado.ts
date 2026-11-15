@@ -28,7 +28,7 @@ export const cortado: Recipe = {
       steps: [
         ...doubleShot(INTO_GLASS),
         {
-          text: { tr: "40–60 ml sütü ılıt; neredeyse hiç köpük oluşturma.", en: "Warm 40–60 ml of milk, with almost no foam." },
+          text: { tr: "40–60 ml sütü 54–60°C'ye ılıt; neredeyse hiç köpük oluşturma.", en: "Warm 40–60 ml of milk to 54–60°C, with almost no foam." },
           animation: { type: "froth", vessel: "pitcher", params: { amount: 60 } },
         },
         {
@@ -55,7 +55,7 @@ export const cortado: Recipe = {
       steps: [
         ...mokaBrew(),
         {
-          text: { tr: "Yaklaşık 60 ml sütü ılıt; neredeyse hiç köpük oluşturma.", en: "Warm about 60 ml of milk, with almost no foam." },
+          text: { tr: "Yaklaşık 60 ml sütü 54–60°C'ye ılıt; neredeyse hiç köpük oluşturma.", en: "Warm about 60 ml of milk to 54–60°C, with almost no foam." },
           animation: { type: "froth", vessel: "pitcher", params: { amount: 60 } },
           tip: { tr: "Köpürtücün yoksa sütü küçük bir tencerede ya da mikrodalgada ılıt; köpürtmen gerekmez.", en: "No frother? Warm the milk in a small pan or the microwave; it doesn't need frothing." },
         },

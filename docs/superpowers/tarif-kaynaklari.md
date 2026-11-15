@@ -44,9 +44,9 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 | Kahve | Seçilen değer | Kaynak aralığı ve not | Kaynak |
 |---|---|---|---|
 | Latte (mevcut) | Çift espresso + 180–200 ml süt (60–65 °C), ince köpük (~1 cm), 250–300 ml fincan | 1:3–1:5, 250–350 ml. Mevcut tarif (200 ml) aralıkta. | merakitech.com, regionscoffeesupply.com |
-| Cappuccino | Çift espresso + ~120 ml süt, kalın ve kuru köpük (içeceğin ~1/3'ü), ~180 ml fincan | Kabaca 1/3 espresso, 1/3 süt, 1/3 köpük, ~180 ml | ticafew.ma, homegrounds.co, merakitech.com |
+| Cappuccino | Çift espresso + ~120 ml süt, kalın ama pürüzsüz köpük (içeceğin ~1/3'ü), ~180 ml fincan | Kabaca 1/3 espresso, 1/3 süt, 1/3 köpük, ~180 ml | ticafew.ma, homegrounds.co, merakitech.com |
 | Flat White | Çift espresso (ya da iki ristretto) + ~100–120 ml süt, çok ince ve parlak mikroköpük, 150–180 ml fincan | 1:2 espresso:süt, 150–180 ml | kitchenaid.com, azcoffeeshops.com, methodicalcoffee.com |
-| Cortado | Çift espresso + eşit miktarda (~40–60 ml) ılık süt, çok az köpük, ~120 ml bardak | ~1:1, ~120 ml | Cortado (Wikipedia), regionscoffeesupply.com, ticafew.ma |
+| Cortado | Çift espresso + eşit miktarda (~40–60 ml) ılık süt (54–60 °C), çok az köpük, ~120 ml bardak | ~1:1, ~120 ml; süt 54–60 °C (completehomebarista.com) | Cortado (Wikipedia), regionscoffeesupply.com, ticafew.ma, completehomebarista.com |
 | Espresso Macchiato | Espresso + 1–2 tatlı kaşığı süt köpüğü ("lekelenmiş"), espresso fincanı | En küçük içecek. Kaynakların oranları ters yönde çelişiyor; ortak nokta "bir kaşık köpük". | homegrounds.co, majestycoffee.com |
 | Latte Macchiato | Uzun cam bardakta önce ~200 ml köpürtülmüş süt (~65 °C). Biraz bekletilip espresso köpüğün ortasından yavaşça dökülür; katmanlar oluşur. | Süt 200–240 ml, espresso tek ya da çift. Süt espressodan sıcak olmalı ama çok değil. | arlafoods.co.uk, nespresso.com, completehomebarista.com |
 | Moka ile sütlü ve tatlı içecekler | Çift shot espressonun yerine **~60 ml Moka kahvesi** (3 fincanlık potun yaklaşık yarısı). Süt, köpük ve şurup miktarları makine tarifindekiyle aynı kalır. | Tek bir yetkili dönüşüm yok. Moka "fincanı" ~50 ml. Moka kahvesi espresso yerine "2 oz (≈60 ml) shot" olarak kullanılıyor. Latte için ~1 ölçü Moka kahvesine 3 ölçü köpürtülmüş süt öneriliyor. Eklendi: 2026-11-12, Aşama 6 Görev 5. | copykat.com (2 oz moka shot), baristalife.co (moka pot size guide), completehomebarista.com (moka pot ratio) |
@@ -264,9 +264,9 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 
 **Doğrulanamayan ve karta konmayanlar:** soğuk suyun köpüğü artırdığı; moka için 4–5 dk demleme süresi; CO₂'nin ekşilik verdiği; döküş hızının tadı hangi yönde değiştirdiği; laktozun ısıyla tatlandığı; tonik köpürme mekanizması; şurup ve süt yoğunluk değerleri; cold brew'un daha az asitli olduğu (kaynaklar çelişiyor; kart yalnız "daha az acı" der); Barista Hustle dersleri (ücretli).
 
-**Tariflere önerilen küçük ipuçları (kullanıcı onayı bekliyor):**
-- `tampShot`'a "düz bastır".
-- Moka'da ocaktan alınca alt hazneyi soğuk suya tutma.
-- AeroPress'te koyu kavrum için 80 °C.
-- Cortado sıcaklığı 54–60 °C.
-- Cappuccino'da "kalın, kuru köpük" yerine "kalın ama pürüzsüz köpük".
+**Tariflere eklenen küçük ipuçları (kullanıcı onayladı, 2026-11-15; tariflere işlendi):**
+- `tampShot`: "sıkıca bastır" yerine "dümdüz bastır" (sevenmiles.com.au: 10/20/30 kg arasında fark yok, eğik bastırma kanallaşma yapar).
+- Moka: ocaktan alınca alt hazneyi soğuk suyun altına tutmak demlemeyi durdurur (completehomebarista.com moka bitter, honestcoffeeguide.com moka tips).
+- AeroPress: koyu kavrumda 80 °C (help.aeropress.com 80/85 °C).
+- Cortado: süt 54–60 °C (completehomebarista.com cortado vs flat white).
+- Cappuccino: "kalın, kuru köpük" yerine "kalın ama pürüzsüz köpük" ("kuru" kaynaklarda yalnızca "daha çok köpük" demek; iri kabarcıklı sert köpük hata sayılır — breville.com wet vs dry).
