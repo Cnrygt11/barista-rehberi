@@ -1,4 +1,4 @@
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 
 import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
@@ -39,8 +39,7 @@ test("isteğe bağlı ekipman etiketi", async () => {
   expect(screen.getByLabelText("Terazi, isteğe bağlı, eksik")).toBeTruthy();
 });
 
-// Kullanıcı kararı (2026-11-15): Detay'dan Mutfağım'a geçiş düğmesi kaldırıldı; eksikler listedeyse düğme yok.
-test("alışveriş butonu: eksik varsa ekle, hepsi listedeyse düğme yok", async () => {
+test("alışveriş butonu üç durum", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
 
   await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
@@ -51,19 +50,38 @@ test("alışveriş butonu: eksik varsa ekle, hepsi listedeyse düğme yok", asyn
     "sut",
   ]);
   expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Alışveriş listesini aç" })).toBeNull();
+
+  await fireEvent.press(screen.getByRole("button", { name: "Alışveriş listesini aç" }));
+  await waitFor(() => expect(screen).toHavePathname("/mutfagim"));
+  expect(screen.getByRole("checkbox", { name: "Süt" })).toBeTruthy();
+  expect(
+    screen.getByRole("radio", { name: /^Alışveriş/ }).props.accessibilityState,
+  ).toMatchObject({ checked: true });
+});
+
+test("listeyi açmak mevcut sekmelere döner, yığına yeni sekme eklemez", async () => {
+  const app = await renderRouter("./app");
+  await fireEvent.press(screen.getAllByText("Latte")[0]);
+  await waitFor(() => expect(screen).toHavePathname("/kahve/latte"));
+  await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Alışveriş listesini aç" }));
+
+  await waitFor(() => expect(screen).toHavePathname("/mutfagim"));
+  const root = app.getRouterState()!.routes[0].state!;
+  expect(root.routes.map((r) => r.name)).toEqual(["(tabs)"]);
 });
 
 test("eksik yoksa alışveriş butonu yok", async () => {
   own("french-press", "su-isiticisi", "kahve-degirmeni", "kahve-cekirdegi");
   await renderRouter("./app", { initialUrl: "/kahve/french-press" });
   expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Alışveriş listesini aç" })).toBeNull();
 });
 
 test("yöntem değişince göstergeler ve buton güncellenir", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
   await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
-  expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
 
   await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
 
@@ -117,8 +135,8 @@ describe("tek tek listeye ekleme", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Kahve değirmeni, listeye ekle" }));
     expect(listedIds()).toEqual(["kahve-degirmeni"]);
     expect(screen.getByRole("button", { name: "Kahve değirmeni, listeden çıkar" })).toBeTruthy();
-    // Tek eksik listede: toplu düğme yok.
-    expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
+    // Tek eksik listede: toplu buton listeyi açar.
+    expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
   });
 
   // Listede öğütülmüş kahve zaten varsa eksik karşılanmış sayılır; düğme onu çıkarır.
@@ -129,7 +147,7 @@ describe("tek tek listeye ekleme", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
 
     expect(screen.getByLabelText("Öğütülmüş kahve, 15 g, eksik, Eksik: Kahve değirmeni, listede")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Öğütülmüş kahve, listeden çıkar" }));
     expect(listedIds()).toEqual([]);
   });
@@ -142,12 +160,12 @@ describe("tek tek listeye ekleme", () => {
     expect(listedIds()).toEqual(["kahve-degirmeni"]);
   });
 
-  test("zorunlu eksikler tek tek eklenince toplu düğme kalkar", async () => {
+  test("zorunlu eksikler tek tek eklenince toplu buton listeyi açar", async () => {
     await renderRouter("./app", { initialUrl: "/kahve/latte" });
     for (const name of ["Espresso makinesi", "Süt köpürtücü", "Kahve çekirdeği", "Süt"]) {
       await fireEvent.press(screen.getByRole("button", { name: `${name}, listeye ekle` }));
     }
     expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Alışveriş listesini aç" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
   });
 });

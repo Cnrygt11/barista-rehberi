@@ -125,10 +125,23 @@ export default function DetayScreen() {
           listedIds={listedIds}
           onToggleListed={toggleListed}
         />
-        {/* Eksikler listede değilse toplu ekleme; Mutfağım'a geçiş düğmesi yok (kullanıcı kararı, 2026-11-15). */}
-        {missing.length > 0 && !allListed && (
-          <Button label={t.detay.addMissing} variant="secondary" onPress={() => addMissing(missing)} fullWidth />
-        )}
+        {missing.length > 0 &&
+          (allListed ? (
+            <Button
+              label={t.detay.openList}
+              variant="secondary"
+              // Yığına yeni sekme eklemeden mevcut sekmelere dönülür; Detay yığından çıkar.
+              onPress={() => router.dismissTo("/mutfagim?gorunum=alisveris")}
+              fullWidth
+            />
+          ) : (
+            <Button
+              label={t.detay.addMissing}
+              variant="secondary"
+              onPress={() => addMissing(missing)}
+              fullWidth
+            />
+          ))}
         <Button
           label={t.detay.start}
           onPress={() =>
