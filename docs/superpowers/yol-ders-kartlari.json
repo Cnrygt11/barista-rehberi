@@ -1,0 +1,477 @@
+[
+  {
+    "no": 1,
+    "tr": "Demlemenin temeli",
+    "en": "Brewing basics",
+    "purpose": "Oran, öğütme, süre ve ısı: demlemenin temel değişkenleri, en affedici yöntemlerle. Kahve kurslarının demleme modülü de bu değişkenlerle başlar.",
+    "stops": [
+      {
+        "id": "french-press",
+        "name": "French Press",
+        "tr": {
+          "skill": "Oran, öğütme, süre",
+          "why": "French press'te kahve demleme boyunca suyun içinde bekler. Tadı üç şey belirler: oran, öğütme ve süre.",
+          "how": [
+            "Tartıyla ölç: 30 g kahveye 450 ml su (1:15).",
+            "İri öğüt. İnce kahve telden geçer, filtreyi tıkar ve acılaşır.",
+            "4 dakika beklet, pistonu yavaşça bastır ve kahveyi hemen başka bir kaba aktar. Telveyle bekleyen kahve demlenmeye devam eder."
+          ],
+          "avoid": "Fazla ince öğütme. Piston zor iner, kahve çamurlu ve acı olur. Daha iri öğüt."
+        },
+        "en": {
+          "skill": "Ratio, grind, time",
+          "why": "In a French press the coffee sits in the water for the whole brew. Three things set the taste: ratio, grind and time.",
+          "how": [
+            "Weigh it: 30 g of coffee to 450 ml of water (1:15).",
+            "Grind coarse. Fine coffee slips through the mesh, clogs the filter and turns bitter.",
+            "Steep for 4 minutes, press the plunger slowly and pour the coffee into another container right away. Coffee left on the grounds keeps brewing."
+          ],
+          "avoid": "Grinding too fine. The plunger is hard to push and the cup is muddy and bitter. Grind coarser."
+        }
+      },
+      {
+        "id": "cold-brew",
+        "name": "Cold Brew",
+        "tr": {
+          "skill": "Isı yerine zaman",
+          "why": "Cold brew, French press'teki daldırmanın soğuk suyla yapılanıdır. Soğuk su kahveyi çok yavaş çözer: sıcakta yarım saatte olan, buzdolabında 10 saatten uzun sürer. Sonuç daha az acı, daha yumuşak bir kahvedir.",
+          "how": [
+            "Kahveyi iri, deniz tuzu gibi öğüt.",
+            "Karıştırıp kapağı kapat, buzdolabında 12–16 saat beklet.",
+            "Süzdükten sonra buzla servis et. Bu tarif doğrudan içmek için ayarlı."
+          ],
+          "avoid": "Süreyi kısaltma. 12 saatten kısa demlenen kahve sulu ve zayıf olur. Akşam hazırla, sabah süz."
+        },
+        "en": {
+          "skill": "Time instead of heat",
+          "why": "Cold brew is the French press's immersion done with cold water. Cold water dissolves coffee very slowly: what takes half an hour hot takes over 10 hours in the fridge. The result is less bitter and smoother.",
+          "how": [
+            "Grind coarse, like sea salt.",
+            "Stir, close the lid and leave it in the fridge for 12–16 hours.",
+            "Strain and serve over ice. This recipe is made to drink as is."
+          ],
+          "avoid": "Cutting the time short. Under 12 hours the brew is watery and weak. Set it up at night, strain it in the morning."
+        }
+      },
+      {
+        "id": "turk-kahvesi",
+        "name": "Türk Kahvesi",
+        "tr": {
+          "skill": "Kısık ateş ve köpük",
+          "why": "Köpük, Türk kahvesinin en belirgin özelliğidir. Yavaş ısınma köpüğü oluşturur. Kaynatmak köpüğü bozar ve tadı acılaştırır.",
+          "how": [
+            "Pudra inceliğinde kahve ve soğuk su kullan. Ocağa koymadan önce bir kez karıştır.",
+            "En kısık ateşte, karıştırmadan pişir.",
+            "Köpük kabarınca, taşmadan ve kaynamadan ocaktan al. Köpüğü fincanlara paylaştır."
+          ],
+          "avoid": "Ateşi açmak. Köpük çabuk söner. Ocağın küçük gözünde, en kısık ateşte pişir."
+        },
+        "en": {
+          "skill": "Low heat and foam",
+          "why": "Foam is the defining feature of Turkish coffee. Slow heating builds it. Boiling breaks the foam and makes the coffee bitter.",
+          "how": [
+            "Use powder-fine coffee and cold water. Stir once before it goes on the heat.",
+            "Cook over the lowest heat, without stirring.",
+            "When the foam rises, take it off the heat before it spills over or boils. Share the foam between the cups."
+          ],
+          "avoid": "Turning the heat up. The foam collapses quickly. Use the small burner on its lowest setting."
+        }
+      },
+      {
+        "id": "moka-pot",
+        "name": "Moka Pot",
+        "tr": {
+          "skill": "Isı kontrolü",
+          "why": "Moka'da ısınan su buhar basıncıyla (yaklaşık 1,5 bar) kahvenin içinden yukarı itilir. Acı ve yanık tadın en sık nedeni fazla ısıdır.",
+          "how": [
+            "Alt hazneye valf hizasına kadar oda sıcaklığında su koy.",
+            "Kahve espressodan biraz iri olsun. Huniyi düz doldur, bastırma.",
+            "Kısık-orta ateşte demle. Fokurdama başlayınca hemen ocaktan al."
+          ],
+          "avoid": "Yüksek ateş. Kahve çok hızlı akar, acı ve yanık tadar. Ateşi kıs, ilk fokurdamada ocaktan al."
+        },
+        "en": {
+          "skill": "Heat control",
+          "why": "In a moka pot, heated water is pushed up through the coffee by steam pressure (about 1.5 bar). Too much heat is the most common cause of a bitter, burnt taste.",
+          "how": [
+            "Fill the bottom chamber with room-temperature water up to the valve.",
+            "Grind slightly coarser than espresso. Fill the funnel level and don't tamp.",
+            "Brew over low to medium heat. Take it off the heat as soon as it gurgles."
+          ],
+          "avoid": "High heat. The coffee rushes through and tastes bitter and burnt. Lower the heat and take the pot off at the first gurgle."
+        }
+      }
+    ]
+  },
+  {
+    "no": 2,
+    "tr": "Elle demleme",
+    "en": "Hand brewing",
+    "purpose": "Suyun kahveyi karıştırması (döküş) ve filtre: ikisini elle kontrol etmek. AeroPress ikisini demleyip bastırmayla birleştirir.",
+    "stops": [
+      {
+        "id": "v60",
+        "name": "V60",
+        "tr": {
+          "skill": "Ön demleme ve dairesel döküm",
+          "why": "Taze kahve suya ilk değdiğinde gaz bırakır; bu gaz suyun kahveyi eşit ıslatmasını engeller. V60'ın büyük tek deliği akışı kısıtlamaz, bu yüzden fincanı döküşün belirler.",
+          "how": [
+            "Kahveyi ancak ıslatacak kadar suyla (kahvenin ~2 katı) ıslat, 30–45 sn kabarmasını bekle.",
+            "Kalan suyu ortadan dışa doğru, yavaş ve dairesel dök.",
+            "Döküş hızını sabit tut; hız değişirse tat da değişir."
+          ],
+          "avoid": "Suyu kenardaki kâğıda dökmek. Su kahveye uğramadan süzülür, kahve sulu olur. Akışı kahvenin üstünde tut."
+        },
+        "en": {
+          "skill": "Bloom and circular pouring",
+          "why": "Fresh coffee releases gas when water first hits it, and that gas stops the water from wetting the grounds evenly. The V60's large single hole doesn't restrict flow, so your pour shapes the cup.",
+          "how": [
+            "Wet the coffee with just enough water (about 2× its weight) and let it bloom for 30–45 s.",
+            "Pour the rest slowly in circles, from the centre outward.",
+            "Keep your pour speed steady; changing it changes the taste."
+          ],
+          "avoid": "Pouring onto the bare paper. Water runs past the coffee and the cup tastes weak. Keep the stream on the coffee bed."
+        }
+      },
+      {
+        "id": "chemex",
+        "name": "Chemex",
+        "tr": {
+          "skill": "Kalın filtre, iri öğütme",
+          "why": "Chemex filtresi üreticiye göre çoğu filtreden %20–30 daha kalındır; yağı ve tortuyu tutar, fincan çok berrak ve hafif gövdeli olur. Kalın kâğıt suyu da yavaş geçirir.",
+          "how": [
+            "Filtrenin üç katlı yanını ağız kısmına koy; ağız hava yolu olarak açık kalmalı.",
+            "Orta-iri öğüt; ince kahve filtreyi tıkar.",
+            "V60'taki ön demlemeyi ve dairesel dökümü uygula; demlemenin tamamı 4–5 dk sürer."
+          ],
+          "avoid": "Çok ince öğütmek. Süzülme yavaşlar ya da durur. Bir kademe iri öğüt."
+        },
+        "en": {
+          "skill": "Thick filter, coarser grind",
+          "why": "According to its maker, the Chemex filter is 20–30% thicker than most; it holds back oils and sediment for a very clean, light-bodied cup. The thick paper also lets water through slowly.",
+          "how": [
+            "Put the three-layer side of the filter toward the spout, which must stay open as an air channel.",
+            "Use a medium-coarse grind; fine coffee clogs the filter.",
+            "Use the bloom and circular pour from the V60; the whole brew takes 4–5 min."
+          ],
+          "avoid": "Grinding too fine. The flow slows or stalls. Go one step coarser."
+        }
+      },
+      {
+        "id": "aeropress",
+        "name": "AeroPress",
+        "tr": {
+          "skill": "Demle, sonra bastır",
+          "why": "AeroPress'te ayıklamanın çoğu kahve suda beklerken olur; piston havayı iterek demlemeyi bitirir, kâğıt filtre tortuyu tutar. Fincan French press gibi dolgun ama tortusuz olur.",
+          "how": [
+            "85 °C su kullan; üreticiye göre daha sıcak su acılık katar.",
+            "3 sn hafifçe karıştır, sonra 60 sn bekle; karıştırmak ayıklamayı hızlandırır.",
+            "Tıslama sesi gelene kadar hafif ve sabit bastır."
+          ],
+          "avoid": "Sert bastırmak. Kahve sıkışıp tıkaç olur, piston zor iner. Hafifçe, kısa aralarla bastır; yine zorsa daha iri öğüt."
+        },
+        "en": {
+          "skill": "Steep, then press",
+          "why": "In an AeroPress most extraction happens while the coffee steeps; the plunger's air pressure finishes the brew and the paper filter catches the grit. The cup is full-bodied like a French press, but without sediment.",
+          "how": [
+            "Use 85 °C water; according to the maker, hotter water adds bitterness.",
+            "Stir gently for 3 s, then wait 60 s; stirring speeds up extraction.",
+            "Press gently and steadily until you hear a hiss."
+          ],
+          "avoid": "Pressing hard. The grounds compact into a plug and the plunger sticks. Press gently in short steps; if it's still hard, grind coarser."
+        }
+      }
+    ]
+  },
+  {
+    "no": 3,
+    "tr": "Espresso",
+    "en": "Espresso",
+    "purpose": "Doz, oran ve öğütmeyle shot ayarlamak. Kurslarda öğütücü ayarından sonra, sütten önce gelir; sütlü kahveler bunun üstüne kurulur.",
+    "flag": "Espresso ve Ristretto espresso makinesi ister. Makinesi olmayan kullanıcı bu iki durağı atlar; bölüm Americano ile tamamlanır.",
+    "stops": [
+      {
+        "id": "espresso",
+        "name": "Espresso",
+        "machine": true,
+        "tr": {
+          "skill": "Shot'ı ayarlamak",
+          "why": "Espressoda tadı akış süresi belirler. Aynı doz ve verimde hızlı akan shot ekşi ve sulu, yavaş akan shot acı olur.",
+          "how": [
+            "Oranı sabit tut: 9 g kahveden yaklaşık 18 g espresso (1:2).",
+            "Kahveyi sepete düz yay, dümdüz bastır, her seferinde aynı şekilde yap. Düzlük, bastırma gücünden önemlidir.",
+            "Süreyi ölç, hedef 25–30 saniye. Hızlı akıyorsa daha ince, yavaş akıyorsa daha iri öğüt. Her denemede yalnızca bir şeyi değiştir."
+          ],
+          "avoid": "Shot 20 saniyeden kısa sürüyor ve ekşi: öğütme fazla iri, daha ince öğüt. Değirmenin yoksa espresso için öğütülmüş kahve kullan; filtre öğütümü fazla iridir."
+        },
+        "en": {
+          "skill": "Dialing in a shot",
+          "why": "In espresso, flow time sets the taste. At the same dose and yield, a fast shot tastes sour and watery, a slow one bitter.",
+          "how": [
+            "Fix the ratio: about 18 g of espresso from 9 g of coffee (1:2).",
+            "Spread the coffee evenly in the basket and tamp it level, the same way every time. Level matters more than force.",
+            "Time it, aiming for 25–30 seconds. If it runs fast, grind finer; if slow, coarser. Change only one thing per try."
+          ],
+          "avoid": "Shot under 20 seconds and sour: the grind is too coarse, grind finer. No grinder? Use coffee ground for espresso; a filter grind is too coarse."
+        }
+      },
+      {
+        "id": "ristretto",
+        "name": "Ristretto",
+        "machine": true,
+        "tr": {
+          "skill": "Oranı kısaltmak",
+          "why": "Aynı dozdan daha az espresso almak daha yoğun ve gövdeli bir shot verir. Genellikle daha tatlı ve daha az acıdır, ama tat notaları daha az belirgin olabilir.",
+          "how": [
+            "Dozu değiştirme (18 g, çift sepet), yalnızca verimi kısalt: yaklaşık 27 g (1:1,5).",
+            "Biraz daha ince öğüt; hedef 20–25 saniye.",
+            "Doppio'yla (aynı 18 g dozdan 36 g) karşılaştır; gövde ve tatlılık farkına dikkat et."
+          ],
+          "avoid": "Öğütmeyi değiştirmeden shot'ı erken kesmek. Shot çok kısa sürer, ekşi ve az demlenmiş olur. Daha ince öğüt."
+        },
+        "en": {
+          "skill": "Shortening the ratio",
+          "why": "Taking less espresso from the same dose gives a more concentrated, fuller-bodied shot. It is usually sweeter and less bitter, though flavour notes can be less distinct.",
+          "how": [
+            "Keep the dose (18 g, double basket) and shorten only the yield: about 27 g (1:1.5).",
+            "Grind slightly finer; aim for 20–25 seconds.",
+            "Compare it with a Doppio (36 g from the same 18 g dose); notice the body and sweetness."
+          ],
+          "avoid": "Cutting the shot early without changing the grind. It runs too short and tastes sour and under-extracted. Grind finer."
+        }
+      },
+      {
+        "id": "americano",
+        "name": "Americano",
+        "tr": {
+          "skill": "Espressoyu suyla uzatmak",
+          "why": "Sıcak su espressonun yoğunluğunu düşürür ve uzun içimli bir fincan verir. Suyun miktarı fincanın gücünü, sırası da kremanın kalıp kalmayacağını belirler.",
+          "how": [
+            "Önce fincana sıcak suyu koy: makinede 120–150 ml, moka'da 120 ml.",
+            "Espressoyu ya da moka kahvesini suyun üstüne al. Makinede krema üstte bütün kalır.",
+            "Kremayı korumak için karıştırmadan iç."
+          ],
+          "avoid": "Suyu espressonun üstüne dökmek. Krema dağılır. Kremayı istiyorsan önce suyu koy; tersi de yaygındır, bir tat tercihidir."
+        },
+        "en": {
+          "skill": "Lengthening espresso with water",
+          "why": "Hot water lowers the espresso's concentration and gives a long cup. How much water you use sets the strength; the order decides whether the crema survives.",
+          "how": [
+            "Put the hot water in the cup first: 120–150 ml with a machine, 120 ml with a moka pot.",
+            "Pull the espresso, or pour the moka coffee, over the water. With a machine the crema stays whole on top.",
+            "Drink it without stirring to keep the crema."
+          ],
+          "avoid": "Pouring water onto the espresso. The crema breaks up. If you want the crema, water goes first; the reverse is also common and a matter of taste."
+        }
+      }
+    ]
+  },
+  {
+    "no": 4,
+    "tr": "Süt dokusu",
+    "en": "Milk texture",
+    "purpose": "Sütü doğru sıcaklıkta ısıtmak ve ne kadar hava katılacağını ayarlamak. Dört durak aynı becerinin çeşitleri: temel, çok hava, az hava, hava yok.",
+    "stops": [
+      {
+        "id": "latte",
+        "name": "Latte",
+        "tr": {
+          "skill": "Sütü ısıtmak, mikroköpük",
+          "why": "Süt 60–65 °C'de tatlı ve dengeli tadar; tatlılık en iyi 60 °C civarında algılanır. İnce köpük kahveyle karışıp içeceği kadifemsi yapar.",
+          "how": [
+            "Soğuk sütle başla, havayı süt hâlâ soğukken ver: buhar çubuğunun ucu yüzeyde, kısa \"çıt çıt\" sesiyle. Kavanozdaysan çalkalayarak.",
+            "Buhar çubuğundaysan ucu biraz daldır, sütü girdap gibi döndürerek ısıt. Kabarcıklar incelir, yüzey parlar.",
+            "60–65 °C'de dur. Dökmeden önce sürahiyi tezgâha hafifçe vur ve döndür."
+          ],
+          "avoid": "70 °C'yi geçmek. Süt yanık ve yavan tadar. Termometren yoksa sürahi elle tutulamayacak kadar ısınınca dur."
+        },
+        "en": {
+          "skill": "Heating milk and microfoam",
+          "why": "Milk tastes sweet and balanced at 60–65 °C; sweetness is perceived best around 60 °C. Fine foam blends with the coffee and makes the drink velvety.",
+          "how": [
+            "Start with cold milk and add air while it is still cold: wand tip at the surface, a short \"tch-tch\" sound. With a jar, add air by shaking.",
+            "With a steam wand, sink the tip slightly and spin the milk in a whirlpool as it heats. Bubbles get finer and the surface turns glossy.",
+            "Stop at 60–65 °C. Before pouring, tap the pitcher gently on the counter and swirl it."
+          ],
+          "avoid": "Going past 70 °C. The milk tastes burnt and flat. With no thermometer, stop when the pitcher is too hot to hold."
+        }
+      },
+      {
+        "id": "cappuccino",
+        "name": "Cappuccino",
+        "tr": {
+          "skill": "Köpük miktarını artırmak",
+          "why": "Cappuccino'yu latte'den ayıran köpüktür: içeceğin yaklaşık üçte biri köpüktür. Süt daha az olduğu için kahve daha belirgindir.",
+          "how": [
+            "Hava verme süresini uzat: latte'de 2–3 sn, cappuccino'da 4–5 sn. Süt hacmi yaklaşık %40–50 artar.",
+            "Kavanozda daha uzun çalkala: 30 sn hafif köpük, 60 sn yoğun köpük verir.",
+            "Sonra yine 60–65 °C'ye kadar ısıt."
+          ],
+          "avoid": "Havayı geç vermek. Büyük kabarcıklar sütle karışmaz. Havayı süt vücut ısısına gelmeden bitir."
+        },
+        "en": {
+          "skill": "Building more foam",
+          "why": "Foam is what sets a cappuccino apart from a latte: about a third of the drink is foam. With less milk, the coffee comes through more.",
+          "how": [
+            "Add air for longer: 2–3 s for a latte, 4–5 s for a cappuccino. The milk grows by about 40–50%.",
+            "With a jar, shake for longer: 30 s gives light foam, 60 s gives dense foam.",
+            "Then heat to 60–65 °C as before."
+          ],
+          "avoid": "Adding air too late. Big bubbles won't blend into the milk. Finish adding air before the milk reaches body temperature."
+        }
+      },
+      {
+        "id": "flat-white",
+        "name": "Flat White",
+        "tr": {
+          "skill": "İnce, parlak mikroköpük",
+          "why": "Az süt ve çok ince köpük kahvenin tadını öne çıkarır. Flat white latte'den küçüktür, kahvesi daha belirgindir.",
+          "how": [
+            "Havayı latte'den de kısa ver; kavanozdaysan kısa çalkala. Köpük latte'dekinden ince olmalı.",
+            "Sütü 60–65 °C'ye ısıt. Yüzey parlak olmalı, kabarcık görünmemeli.",
+            "150–180 ml'lik fincanı kenarına kadar doldur."
+          ],
+          "avoid": "Fazla hava. İçecek küçük bir latte'ye döner. Hava vermeyi çok kısa tut."
+        },
+        "en": {
+          "skill": "Thin, glossy microfoam",
+          "why": "Less milk and a very thin foam put the coffee's flavour forward. A flat white is smaller than a latte and tastes more of coffee.",
+          "how": [
+            "Add air for even less time than for a latte; with a jar, shake briefly. The foam should be thinner than a latte's.",
+            "Heat the milk to 60–65 °C. The surface should be glossy, with no visible bubbles.",
+            "Fill a 150–180 ml cup to the rim."
+          ],
+          "avoid": "Too much air. The drink becomes a small latte. Keep the air phase very short."
+        }
+      },
+      {
+        "id": "cortado",
+        "name": "Cortado",
+        "tr": {
+          "skill": "Sütü ılıtmak, dengeyi kurmak",
+          "why": "Az ve ılık süt espressonun sertliğini yumuşatır ama kahvenin tadını örtmez.",
+          "how": [
+            "Espressoyla yaklaşık eşit miktarda (40–60 ml) süt kullan.",
+            "Sütü yalnızca ılıt. Neredeyse hiç hava verme; üstte köpük katmanı olmamalı.",
+            "Küçük bir bardakta (~120 ml) servis et."
+          ],
+          "avoid": "Sütü köpürtmek ya da fazla ısıtmak. İçecek küçük bir flat white'a döner, kahvenin tadı geri çekilir. Sütü ılık tut, hava verme."
+        },
+        "en": {
+          "skill": "Warming milk, keeping balance",
+          "why": "A little warm milk softens the espresso's sharpness without hiding the coffee.",
+          "how": [
+            "Use roughly as much milk as espresso (40–60 ml).",
+            "Only warm the milk. Add almost no air; there should be no foam layer on top.",
+            "Serve in a small glass (~120 ml)."
+          ],
+          "avoid": "Frothing or overheating the milk. It turns into a small flat white and the coffee recedes. Keep the milk warm and skip the air."
+        }
+      }
+    ]
+  },
+  {
+    "no": 5,
+    "tr": "Birleştirme",
+    "en": "Building drinks",
+    "purpose": "Öğrenilen espressoyu ve sütü çikolata, şurup, buz ve tonikle birleştirmek. Kurslarda içecek kurmak, espresso ve süt öğrenildikten sonra gelir.",
+    "stops": [
+      {
+        "id": "mocha",
+        "name": "Mocha",
+        "tr": {
+          "skill": "Çikolatayı espressoda eritmek",
+          "why": "Çikolata ısıyla çözünür. Sıcak espressoda eritilen çikolata süte pürüzsüzce karışır, fincanda topak kalmaz.",
+          "how": [
+            "Sosu fincana koy, espressoyu doğrudan üstüne al.",
+            "Sütü eklemeden önce, iz ya da topak kalmayana dek karıştır.",
+            "Kalıp çikolata kullanıyorsan ince doğra, daha hızlı erir."
+          ],
+          "avoid": "Fazla çikolata koymak. Kahvenin tadı kaybolur, içecek sıcak çikolataya döner. Tarifteki miktarla başla, sonra zevkine göre ayarla."
+        },
+        "en": {
+          "skill": "Melting chocolate into espresso",
+          "why": "Chocolate needs heat to dissolve. Melted into hot espresso, it blends smoothly into the milk with no lumps.",
+          "how": [
+            "Put the sauce in the cup and pull the espresso straight onto it.",
+            "Stir until no streaks or lumps remain, before adding milk.",
+            "Using a bar? Chop it finely so it melts faster."
+          ],
+          "avoid": "Too much chocolate. It hides the coffee and the drink turns into hot chocolate. Start with the recipe amount and adjust to taste."
+        }
+      },
+      {
+        "id": "caramel-macchiato",
+        "name": "Caramel Macchiato",
+        "tr": {
+          "skill": "Katman kurmak",
+          "why": "Yoğun ve soğuk sıvılar dibe çöker, hafif ve sıcak olanlar yükselir. Doğru sırayla eklenen malzemeler bu yüzden bir süre karışmadan üst üste durur.",
+          "how": [
+            "Sıra: dibe şurup, üstüne süt ve köpük, sonra espresso, en üste karamel.",
+            "Espressoyu köpüğün ortasından, ince ama kesintisiz bir akışla dök.",
+            "Sütü 65 °C'nin üstüne ısıtma; aşırı ısınan süt katmanları bulanıklaştırır."
+          ],
+          "avoid": "Espressoyu damla damla ya da kenardan dökmek. Katmanlar birbirine karışır. Ortadan, tek bir akışla dök."
+        },
+        "en": {
+          "skill": "Building layers",
+          "why": "Denser, cooler liquids sink and lighter, hotter ones rise. Added in the right order, the parts stay stacked for a while instead of mixing.",
+          "how": [
+            "Order: syrup at the bottom, then milk and foam, then espresso, caramel on top.",
+            "Pour the espresso through the centre of the foam in a thin, steady stream.",
+            "Don't heat the milk past 65 °C; overheated milk blurs the layers."
+          ],
+          "avoid": "Trickling the espresso in or pouring at the edge. The layers blend. Pour through the centre in one stream."
+        }
+      },
+      {
+        "id": "iced-latte",
+        "name": "Iced Latte",
+        "tr": {
+          "skill": "Buzun üstüne kurmak",
+          "why": "Buz eridikçe içeceğe su katar. Doğru sıra, sıcak espressonun buzu hızla eritip kahveyi sulandırmasını azaltır.",
+          "how": [
+            "Süt buzdolabından soğuk gelsin, ısıtılmaz.",
+            "Sıra: buz, soğuk süt, en son espresso. Süt, espressoyu buza ulaşmadan soğutur.",
+            "Büyük buz küpleri daha yavaş erir."
+          ],
+          "avoid": "Espressoyu doğrudan buza dökmek. Buz hızla erir, içecek sulu ve sert olur. Önce sütü koy, espressoyu sütün üstüne dök."
+        },
+        "en": {
+          "skill": "Building over ice",
+          "why": "Melting ice adds water to the drink. The right order keeps hot espresso from melting the ice fast and watering the coffee down.",
+          "how": [
+            "Use fridge-cold milk; don't heat it.",
+            "Order: ice, cold milk, espresso last. The milk cools the espresso before it reaches the ice.",
+            "Large ice cubes melt more slowly."
+          ],
+          "avoid": "Pouring espresso straight onto ice. It melts fast and the drink turns watery and harsh. Add the milk first and pour the espresso over it."
+        }
+      },
+      {
+        "id": "espresso-tonic",
+        "name": "Espresso Tonic",
+        "tr": {
+          "skill": "Gazlı tabana kahve",
+          "why": "Espresso gazlı toniğe çarpınca tonik köpürür. Doğru sıra ve yavaş döküm hem taşmayı önler hem katmanları ayrı tutar.",
+          "how": [
+            "Bardağı buzla doldur, önce toniği koy, espressoyu en son ekle.",
+            "Tonik buz gibi soğuk ve yeni açılmış olsun; gazını zamanla kaybeder.",
+            "Espressoyu yavaşça dök, istersen bir kaşığın sırtından."
+          ],
+          "avoid": "Espressoyu hızlı dökmek. Tonik köpürüp taşar. Yavaş dök; biraz soğumuş espresso daha az köpürtür."
+        },
+        "en": {
+          "skill": "Coffee on a fizzy base",
+          "why": "Espresso hitting fizzy tonic makes it foam. The right order and a slow pour prevent overflow and keep the layers apart.",
+          "how": [
+            "Fill the glass with ice, add the tonic first, espresso last.",
+            "Use fridge-cold, freshly opened tonic; it loses fizz over time.",
+            "Pour the espresso slowly, over the back of a spoon if you like."
+          ],
+          "avoid": "Pouring the espresso fast. The tonic foams and overflows. Pour slowly; slightly cooled espresso foams less."
+        }
+      }
+    ]
+  }
+]
