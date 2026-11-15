@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { type LayoutChangeEvent, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -51,14 +51,24 @@ export default function YolScreen() {
   const fraction = path.total === 0 ? 0 : path.passed / path.total;
   const pathTop = useRef<number | null>(null);
 
-  // Açılışta sıradaki durak ekranın ortasına gelir (yoksa en üstte kalır); iki ölçüm de gelince, bir kez.
-  // Ölçümlerin sırası belli değil: iki onLayout da dener.
-  const tryScroll = () => {
-    if (scrolled.current || pathTop.current === null || viewport.current === 0) return;
-    scrolled.current = true;
-    const y = initialScrollY(layout, path.next, pathTop.current, viewport.current);
+  // Sıradaki durak ekranın ortasına gelir (yoksa yerinde kalır): açılışta iki ölçüm de gelince ve
+  // sekmeye her dönüşte (kullanıcı başka yere kaydırmış olsa da). Ölçümlerin sırası belli değil.
+  const latest = useRef({ layout, next: path.next });
+  latest.current = { layout, next: path.next };
+  const scrollToNext = useCallback(() => {
+    if (pathTop.current === null || viewport.current === 0) return false;
+    const y = initialScrollY(latest.current.layout, latest.current.next, pathTop.current, viewport.current);
     if (y !== null) scroll.current?.scrollTo({ y, animated: false });
+    return true;
+  }, []);
+  const tryScroll = () => {
+    if (!scrolled.current) scrolled.current = scrollToNext();
   };
+  useFocusEffect(
+    useCallback(() => {
+      scrollToNext();
+    }, [scrollToNext]),
+  );
   const onPathLayout = (e: LayoutChangeEvent) => {
     setWidth(e.nativeEvent.layout.width);
     pathTop.current = e.nativeEvent.layout.y;

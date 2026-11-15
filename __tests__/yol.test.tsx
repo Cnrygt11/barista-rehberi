@@ -87,3 +87,9 @@ test("İngilizce", async () => {
   expect(screen.getByRole("header", { name: "Chapter 2, Espresso, 0 of 2" })).toBeTruthy();
   expect(screen.getByRole("progressbar", { name: "0 of 3 stops passed" })).toBeTruthy();
 });
+
+// Telefonda: durak adı "1-French Press" biçiminde (numara ile ad arasında tire).
+test("durak adı numarayla tireli", async () => {
+  await open();
+  expect(within(screen.getByTestId("yol-durak-french-press")).getByText("1-French Press")).toBeTruthy();
+});

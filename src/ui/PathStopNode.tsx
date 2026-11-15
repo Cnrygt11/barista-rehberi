@@ -60,7 +60,7 @@ export const PathStopNode = memo(function PathStopNode({ recipe, number, skill, 
         </View>
       )}
       <Text style={styles.name} numberOfLines={2}>
-        <Text style={styles.number}>{number} </Text>
+        <Text style={styles.number}>{number}-</Text>
         {name}
       </Text>
       <Text style={styles.skill} numberOfLines={2}>

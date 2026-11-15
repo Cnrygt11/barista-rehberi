@@ -1,10 +1,15 @@
 /** Zikzak Yol'un yerleşimi: bölüm başlığı satırı ve durak satırları, yukarıdan aşağıya hesaplanır. */
 export const PATH_NODE = 72;
 export const PATH_NODE_NEXT = 88;
-const HEADER_H = 76;
+export const HEADER_H = 76;
 const ROW_H = 156;
+/** Düğüm merkezinin üstünde (SIRADAKİ yazısı + büyük fotoğrafın yarısı) ve altında (yarı fotoğraf + iki satır ad + iki satır beceri + bonus) kalan en büyük yükseklik. */
+export const LABEL_ABOVE = 70;
+export const LABEL_BELOW = 140;
+/** Her bölümün ilk (en alttaki) durağının yazıları alttaki başlığa binmesin diye bölüm sonu boşluğu. */
+const CHAPTER_GAP = LABEL_BELOW - ROW_H / 2;
 const TOP = 8;
-const BOTTOM = 24;
+const BOTTOM = 8;
 /** Düğüm merkezlerinin genişliğe oranı: tek numaralı durak solda, çift numaralı sağda. */
 const LEFT = 0.28;
 const RIGHT = 0.72;
@@ -39,6 +44,7 @@ export function pathLayout(width: number, stops: readonly StopIn[], chapterIds: 
       });
       cursor += ROW_H;
     }
+    cursor += CHAPTER_GAP;
   }
   return { height: cursor + BOTTOM, nodes, headers };
 }

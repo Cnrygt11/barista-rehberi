@@ -1,4 +1,4 @@
-import { initialScrollY, pathLayout } from "../pathLayout";
+import { HEADER_H, initialScrollY, LABEL_ABOVE, LABEL_BELOW, pathLayout } from "../pathLayout";
 
 const stops = [
   { recipeId: "a", chapterId: "x", number: 1 },
@@ -42,4 +42,17 @@ describe("initialScrollY", () => {
   test("üst sınırın altına inmez", () => expect(initialScrollY(L, "c", 0, 2000)).toBe(0));
 
   test("sıradaki yoksa kaydırma yok", () => expect(initialScrollY(L, null, 140, 800)).toBeNull());
+});
+
+// Telefonda: bölümün ilk durağının yazıları alttaki bölüm başlığının üstüne biniyordu.
+describe("yazılar başlıklara binmez", () => {
+  test("alttaki bölüm başlığı, üstteki bölümün ilk durağının yazılarının altında", () =>
+    expect(header("x").y).toBeGreaterThanOrEqual(node("b").y + LABEL_BELOW));
+
+  test("başlığın altındaki ilk düğüm başlığa binmez", () => {
+    expect(node("c").y - LABEL_ABOVE).toBeGreaterThanOrEqual(header("y").y + HEADER_H);
+    expect(node("a").y - LABEL_ABOVE).toBeGreaterThanOrEqual(header("x").y + HEADER_H);
+  });
+
+  test("en alttaki durağın yazıları içerikte kalır", () => expect(L.height).toBeGreaterThanOrEqual(node("a").y + LABEL_BELOW));
 });
