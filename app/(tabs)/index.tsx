@@ -124,7 +124,7 @@ export default function KesfetScreen() {
             <RecipeStrip title={t.kesfet.favoritesTitle} entries={favorites} onOpen={openRecipe} />
           )}
           {mostMadeEntries.length > 0 && (
-            <RecipeStrip title={t.kesfet.mostMadeTitle} entries={mostMadeEntries} onOpen={openRecipe} />
+            <RecipeStrip title={t.kesfet.mostMadeTitle} entries={mostMadeEntries} onOpen={openRecipe} showCount={false} />
           )}
           {visibleInventory.length === 0 ? (
             <KitchenIntro onPress={() => router.push("/mutfagim")} />

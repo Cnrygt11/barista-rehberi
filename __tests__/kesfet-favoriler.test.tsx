@@ -47,3 +47,11 @@ test("mutfak boşken de şeritler tanıtımla birlikte görünür (Türkçe)", a
   const texts = screen.getAllByText(/^(Favorilerin|En sık yaptıkların|Mutfağında ne var\?)$/).map((n) => n.props.children);
   expect(texts).toEqual(order);
 });
+
+// Kullanıcı isteği: "En sık yaptıkların" başlığının önünde sayı yok; diğer şeritler sayısını gösterir.
+test("en sık yapılanlar başlığında sayı yok", async () => {
+  useUserStore.setState({ favorites: { ids: ["latte"], updatedAt: 1 }, completions: [c("espresso", 1), c("latte", 2)] });
+  await renderRouter("./app");
+  expect(screen.getByText("Your most made")).toBeTruthy();
+  expect(screen.getAllByTestId("serit-sayi").map((n) => n.props.children)).toEqual([1]);
+});

@@ -12,20 +12,26 @@ interface Props {
   /** `note` kartın altında görünür (ör. "Eksik: Süt", "×3"); `noteA11y` ekran okuyucu için (yoksa `note`). */
   entries: readonly { recipe: Recipe; note?: string; noteA11y?: string }[];
   onOpen(id: string): void;
+  /** Başlığın önünde iri rakamla tarif sayısı (varsayılan açık). */
+  showCount?: boolean;
 }
 
 /**
- * Başlıkta iri rakamla tarif sayısı, altında yatay kayan mini kartlar.
+ * Başlıkta iri rakamla tarif sayısı (`showCount`), altında yatay kayan mini kartlar.
  * memo: Keşfet'te etiket filtresi değişince veri değişmeyen şerit yeniden çizilmez.
  */
-export const RecipeStrip = memo(function RecipeStrip({ title, entries, onOpen }: Props) {
+export const RecipeStrip = memo(function RecipeStrip({ title, entries, onOpen, showCount = true }: Props) {
   const { loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.wrap}>
       <View style={styles.header}>
-        <Text style={styles.count}>{entries.length}</Text>
+        {showCount && (
+          <Text testID="serit-sayi" style={styles.count}>
+            {entries.length}
+          </Text>
+        )}
         <Text style={styles.title}>{title}</Text>
       </View>
       {/* Şerit ekran kenarına kadar uzanır; ilk kart sayfa kenar boşluğuyla hizalı. */}
