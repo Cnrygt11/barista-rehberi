@@ -38,8 +38,16 @@ function validRecipe(): Recipe {
   };
 }
 
+function lesson(how: { tr: string; en: string }[] = [L("Isıt", "Heat")]) {
+  return { skill: L("Beceri", "Skill"), why: L("Neden", "Why"), how, avoid: L("Kaçın", "Avoid") };
+}
+
+function chapter(id: string, recipeIds: string[]) {
+  return { id, title: L("Bölüm", "Chapter"), badgeId: `bolum-${id}`, stops: recipeIds.map((recipeId) => ({ recipeId, lesson: lesson() })) };
+}
+
 function ok() {
-  return { recipes: [validRecipe()], items: validItems(), path: ["latte"] };
+  return { recipes: [validRecipe()], items: validItems(), chapters: [chapter("sut", ["latte"])] };
 }
 
 function expectError(input: ReturnType<typeof ok>, part: string) {
@@ -161,14 +169,14 @@ describe("validateCatalog", () => {
 
   test("yolda olmayan tarif id", () => {
     const input = ok();
-    input.path = ["yok"];
-    expectError(input, 'path: unknown recipe "yok"');
+    input.chapters = [chapter("sut", ["yok"])];
+    expectError(input, 'chapter sut: unknown recipe "yok"');
   });
 
   test("yolda tekrar", () => {
     const input = ok();
-    input.path = ["latte", "latte"];
-    expectError(input, 'path: duplicate "latte"');
+    input.chapters = [chapter("sut", ["latte"]), chapter("elle", ["latte"])];
+    expectError(input, 'chapter elle: duplicate stop "latte"');
   });
 
   describe("iki dilli metin", () => {
@@ -305,6 +313,32 @@ describe("validateCatalog", () => {
   });
 });
 
+describe("Barista Yolu bölümleri", () => {
+  test("boş ders metni", () => {
+    const input = ok();
+    input.chapters[0].stops[0].lesson.why = L("Neden", " ");
+    expectError(input, "chapter sut/latte: missing en text at why");
+  });
+
+  test("Nasıl maddesi yok", () => {
+    const input = ok();
+    input.chapters[0].stops[0].lesson = lesson([]);
+    expectError(input, "chapter sut/latte: no how");
+  });
+
+  test("boş bölüm başlığı", () => {
+    const input = ok();
+    input.chapters[0].title = L("", "Chapter");
+    expectError(input, "chapter sut: missing tr text at title");
+  });
+
+  test("tekrarlanan bölüm id", () => {
+    const input = ok();
+    input.chapters = [chapter("sut", ["latte"]), chapter("sut", [])];
+    expectError(input, 'duplicate chapter id "sut"');
+  });
+});
+
 describe("validateBadges", () => {
   const badge = (patch: Partial<Badge> = {}): Badge => ({
     id: "x",
@@ -316,19 +350,27 @@ describe("validateBadges", () => {
   });
   const titles = [{ name: L("Çırak", "Apprentice") }];
 
-  test("geçerli rozet ve unvan hata vermez", () => expect(validateBadges([badge()], titles)).toEqual([]));
+  test("bilinmeyen bölüm", () =>
+    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "yok" } })], titles, ["sut"])).toContain(
+      'badge x: unknown chapter "yok"',
+    ));
+
+  test("bilinen bölüm hata vermez", () =>
+    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "sut" } })], titles, ["sut"])).toEqual([]));
+
+  test("geçerli rozet ve unvan hata vermez", () => expect(validateBadges([badge()], titles, [])).toEqual([]));
 
   test("boş en adı", () =>
-    expect(validateBadges([badge({ name: { tr: "X", en: " " } })], titles)).toContain("badge x: missing en text at name"));
+    expect(validateBadges([badge({ name: { tr: "X", en: " " } })], titles, [])).toContain("badge x: missing en text at name"));
 
   test("tekrar eden id", () =>
-    expect(validateBadges([badge(), badge()], titles)).toContain('duplicate badge id "x"'));
+    expect(validateBadges([badge(), badge()], titles, [])).toContain('duplicate badge id "x"'));
 
   test("bilinmeyen etiket", () =>
     expect(
-      validateBadges([badge({ rule: { kind: "tag", tag: "y" as never } })], titles),
+      validateBadges([badge({ rule: { kind: "tag", tag: "y" as never } })], titles, []),
     ).toContain('badge x: unknown tag "y"'));
 
   test("boş unvan", () =>
-    expect(validateBadges([badge()], [{ name: { tr: "", en: "A" } }])).toContain("title 0: missing tr text at name"));
+    expect(validateBadges([badge()], [{ name: { tr: "", en: "A" } }], [])).toContain("title 0: missing tr text at name"));
 });

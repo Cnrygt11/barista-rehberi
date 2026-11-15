@@ -3,6 +3,7 @@
 // modüllerini bununla taklit eder. Gerçek katalog yalnızca catalog.test.ts,
 // availability-katalog.test.ts ve timelines-volume.test.ts'te denetlenir.
 // Bu dosya gerçek tariflerden import etmez: Aşama 4 sonundaki tariflerin değer kopyasıdır.
+import type { PathChapter } from "../content/path";
 import type { Recipe } from "../content/types";
 
 const espresso: Recipe = {
@@ -170,4 +171,30 @@ const latte: Recipe = {
 
 export const FIXTURE_RECIPES: readonly Recipe[] = [espresso, latte, frenchPress];
 
-export const FIXTURE_PATH: readonly string[] = ["french-press", "espresso", "latte"];
+const lesson = (skill: string, en: string) => ({
+  skill: { tr: skill, en },
+  why: { tr: `${skill} neden önemli.`, en: `Why ${en} matters.` },
+  how: [{ tr: `${skill}: ilk adım.`, en: `${en}: first step.` }, { tr: `${skill}: ikinci adım.`, en: `${en}: second step.` }],
+  avoid: { tr: `${skill}: yaygın hata.`, en: `${en}: common mistake.` },
+});
+
+// Gerçek bölüm id'leri (demleme, espresso): bölüm rozetleri test kataloğunda da çalışır.
+export const FIXTURE_CHAPTERS: readonly PathChapter[] = [
+  {
+    id: "demleme",
+    title: { tr: "Demlemenin temeli", en: "Brewing basics" },
+    badgeId: "bolum-demleme",
+    stops: [{ recipeId: "french-press", lesson: lesson("Oran ve süre", "Ratio and time") }],
+  },
+  {
+    id: "espresso",
+    title: { tr: "Espresso", en: "Espresso" },
+    badgeId: "bolum-espresso",
+    stops: [
+      { recipeId: "espresso", lesson: lesson("Shot'ı ayarlamak", "Dialing in a shot") },
+      { recipeId: "latte", lesson: lesson("Mikroköpük", "Microfoam") },
+    ],
+  },
+];
+
+export const FIXTURE_PATH: readonly string[] = FIXTURE_CHAPTERS.flatMap((c) => c.stops.map((s) => s.recipeId));

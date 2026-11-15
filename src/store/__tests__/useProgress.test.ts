@@ -22,6 +22,7 @@ test("kayıtlardan ilerleme hesaplanır", async () => {
     "ilk-fincan",
     "demleme-kasifi",
     "sutlu-severler",
+    "bolum-demleme",
     "yolun-yarisi",
   ]);
 });

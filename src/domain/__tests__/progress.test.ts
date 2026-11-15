@@ -19,7 +19,7 @@ describe("stampCompletion (kayıt anında dondurulan kazanımlar)", () => {
     expect(stampCompletion([], c("french-press", 1))).toEqual({
       ...c("french-press", 1),
       bonus: true,
-      badges: ["ilk-fincan", "demleme-kasifi"],
+      badges: ["ilk-fincan", "demleme-kasifi", "bolum-demleme"],
     });
   });
 
