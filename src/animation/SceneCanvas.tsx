@@ -17,8 +17,6 @@ import { Cube, DOTS, Dot, Drizzle, Source, Stream, WISPS, Wisp } from "./scene/e
 import { Crank, Plunger, Spoon, Tamp } from "./scene/tools";
 import { svgPath } from "./scene/shared";
 
-export { labelLayout } from "./scene/layers";
-
 interface Props {
   spec: AnimationSpec;
   timerSec?: number;
@@ -44,6 +42,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
   const { inner } = v;
   const ctx = useMemo(() => ({ timerSec }), [timerSec]);
   const { progress, idleT, replay, isStatic } = useScenePlayback(spec, { active, externalProgress });
+  // Sayfa aktifliğine bağlı değil: sayfa geçişinde sahne hesabı yeniden kurulmaz (saat hook'ta).
   const looping = !isStatic && externalProgress === undefined;
 
   useEffect(() => {

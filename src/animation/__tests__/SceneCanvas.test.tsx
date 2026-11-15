@@ -5,7 +5,8 @@ import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 import { setReducedMotion } from "@/test-utils/motionMocks";
 import { ThemeProvider } from "@/theme/ThemeProvider";
-import { SceneCanvas, labelLayout } from "../SceneCanvas";
+import { SceneCanvas } from "../SceneCanvas";
+import { labelLayout } from "../scene/layers";
 import { PALETTES } from "@/theme/palette";
 import { TAMPER, VESSELS, streamSource } from "../vessels";
 import { Path } from "@shopify/react-native-skia";
@@ -183,6 +184,22 @@ describe("useScenePlayback", () => {
     expect(result.current.progress.value).toBe(0);
     await rerender({ ext: 0.4 });
     expect(result.current.progress.value).toBe(0.4);
+  });
+
+  // Temizlik turu: boşta hiçbir şey değişmeyen sahnede kare saati açılmaz.
+  test.each([
+    ["buz", { type: "ice", vessel: "glass", params: { base: ["milk"] } } as AnimationSpec, false],
+    ["soğuk döküm", { type: "pour", vessel: "glass", params: { liquid: "milk", amount: 150, cold: true } } as AnimationSpec, false],
+    ["sıcak döküm", POUR, true],
+    ["köpürtme", { type: "froth", vessel: "pitcher", params: {} } as AnimationSpec, true],
+  ])("%s: döngü %s", async (_name, spec, loops) => {
+    const { result } = await renderHook(() => useScenePlayback(spec, { active: true }));
+    expect(result.current.looping).toBe(loops);
+  });
+
+  test("aktif olmayan sayfa döngüye girmez", async () => {
+    const { result } = await renderHook(() => useScenePlayback(POUR, { active: false }));
+    expect(result.current.looping).toBe(false);
   });
 
   test("dış ilerleme aktif olmasa da izlenir", async () => {

@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useNavigation } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -90,11 +90,12 @@ function InventoryView() {
           <Text style={styles.heading}>{loc(section.category)}</Text>
           <View style={styles.surface}>
             {section.items.map((item, i) => (
-              <CheckRow
+              <InventoryRow
                 key={item.id}
+                id={item.id}
                 label={loc(item.name)}
                 checked={inventory.ids.includes(item.id)}
-                onPress={() => toggle(item.id)}
+                onToggle={toggle}
                 divided={i > 0}
               />
             ))}
@@ -104,6 +105,23 @@ function InventoryView() {
     </>
   );
 }
+
+/** Envanter satırı: `onToggle` depo eylemi (sabit), dokununca yalnızca değişen satır çizilir. */
+const InventoryRow = memo(function InventoryRow({
+  id,
+  label,
+  checked,
+  onToggle,
+  divided,
+}: {
+  id: string;
+  label: string;
+  checked: boolean;
+  onToggle(id: string): void;
+  divided: boolean;
+}) {
+  return <CheckRow label={label} checked={checked} onPress={() => onToggle(id)} divided={divided} />;
+});
 
 function ShoppingView() {
   const { t, loc } = useLang();

@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
   cancelAnimation,
   Easing,
@@ -9,7 +9,7 @@ import {
 } from "react-native-reanimated";
 
 import { useReduceMotion } from "./reducedMotion";
-import { getPart, sceneAt } from "./timelines";
+import { getPart, idleLoops, sceneAt } from "./timelines";
 import type { SceneContext } from "./timelines";
 import type { AnimationSpec, SceneState } from "./types";
 
@@ -44,6 +44,8 @@ export interface ScenePlayback {
   replay(): void;
   /** Animasyonlar azaltılmış: son kare, döngü yok. */
   isStatic: boolean;
+  /** Kare saati çalışıyor: sayfa görünür ve boştaki sahne zamanla değişiyor (`idleLoops`). */
+  looping: boolean;
 }
 
 /**
@@ -65,7 +67,10 @@ export function useScenePlayback(
   const progress = useSharedValue(external ? externalProgress : reduce ? 1 : 0);
   const idleT = useSharedValue(0);
   const durationMs = getPart(spec.type)?.durationMs ?? 0;
-  const looping = active && !reduce && !external;
+  // Boşta hiçbir şey değişmeyen sahnede (buz, soğuk döküm, piston...) kare saati açılmaz:
+  // sahne her karede yeniden hesaplanıp çizilmez.
+  const moves = useMemo(() => !reduce && !external && idleLoops(spec), [spec, reduce, external]);
+  const looping = active && moves;
 
   const clock = useFrameCallback((frame) => {
     "worklet";
@@ -102,5 +107,5 @@ export function useScenePlayback(
     play();
   }, [reduce, external, play]);
 
-  return { progress, idleT, replay, isStatic: reduce };
+  return { progress, idleT, replay, isStatic: reduce, looping };
 }

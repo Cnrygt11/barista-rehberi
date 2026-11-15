@@ -54,6 +54,9 @@ export default function AdimScreen() {
     () => steps.map((_, i) => (change: (s: TimerState, now: number) => TimerState) => update(i, change)),
     [steps, update],
   );
+  // Yapılan kahve, servis kabında (sabit bir latte değil). Bir kez kurulur: ekran yeniden çizilince
+  // memo'lu SceneCanvas'a yeni spec gitmez.
+  const closingSpec = useMemo(() => (method ? closingScene(method) : null), [method]);
 
   // Detay'a döner; derin linkle açıldıysa Detay'ı (kahve yoksa Keşfet'i) açar.
   const goBack = () => {
@@ -66,9 +69,7 @@ export default function AdimScreen() {
     return <NotFound onBack={goBack} minHeight={48} />;
   }
 
-  if (result) {
-    // Yapılan kahve, servis kabında (sabit bir latte değil).
-    const closingSpec = closingScene(method);
+  if (result && closingSpec) {
     return (
       <SceneFontsProvider>
         <ScrollView
