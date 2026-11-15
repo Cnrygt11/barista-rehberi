@@ -27,7 +27,8 @@ export type UserStore = UserState & {
   addMissing(itemIds: readonly string[]): void;
   removeFromList(itemId: string): void;
   toggleChecked(itemId: string): void;
-  moveToInventory(itemId: string): void;
+  /** İşaretlileri mutfağa (envantere) gönderir. */
+  moveCheckedToInventory(): void;
   clearChecked(): void;
   /** Tarifi favorilere ekler ya da çıkarır. */
   toggleFavorite(recipeId: string): void;
@@ -48,8 +49,8 @@ export const useUserStore = create<UserStore>()((set, get) => ({
     set((s) => ({ shoppingList: shopping.removeFromList(s.shoppingList, itemId, Date.now()) })),
   toggleChecked: (itemId) =>
     set((s) => ({ shoppingList: shopping.toggleChecked(s.shoppingList, itemId, Date.now()) })),
-  moveToInventory: (itemId) =>
-    set((s) => shopping.moveToInventory(s.inventory, s.shoppingList, itemId, Date.now())),
+  moveCheckedToInventory: () =>
+    set((s) => shopping.moveCheckedToInventory(s.inventory, s.shoppingList, Date.now())),
   clearChecked: () =>
     set((s) => ({ shoppingList: shopping.clearChecked(s.shoppingList, Date.now()) })),
   toggleFavorite: (recipeId) =>
