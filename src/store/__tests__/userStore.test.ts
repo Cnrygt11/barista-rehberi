@@ -1,7 +1,7 @@
 import kv from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 
-import { serializeUserState } from "@/domain/userState";
+import { EMPTY_USER_STATE, serializeUserState } from "@/domain/userState";
 import { parseStoredUserState } from "@/test-utils/storedState";
 import { getStoredValue, setKvReadThrows, setKvWriteThrows, setStoredValue } from "@/test-utils/i18nMocks";
 
@@ -143,6 +143,20 @@ test("okuma hatasından sonraki ilk işlem kayıtlı geçmişi silmez, birleşti
 });
 
 // F1: okuma hatasından sonraki dokunuş kayıttaki tam envanteri ve listeyi ezmez.
+test("okuma hatasından sonraki favori değişikliği kayıttaki favorileri korur", () => {
+  setStoredValue(
+    "user-state",
+    serializeUserState({ ...EMPTY_USER_STATE, favorites: { ids: ["espresso"], updatedAt: 5 } }),
+  );
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  useUserStore.getState().toggleFavorite("latte");
+  expect(useUserStore.getState().favorites.ids).toEqual(["espresso", "latte"]);
+  flushUserStore();
+  expect(stored().favorites.ids).toEqual(["espresso", "latte"]);
+});
+
 test("okuma hatasından sonraki işaretleme kayıttaki envanter ve listeyi korur", () => {
   setStoredValue(
     "user-state",

@@ -19,7 +19,7 @@ Kullanıcı sevdiği ve sık yaptığı kahvelere Keşfet'ten hızlıca ulaşmak
 - **Şerit sırası:** Favorilerin → En sık yaptıkların → (mevcut) mutfak tanıtımı ya da Yapabileceklerin / Bir eksikle → filtreler. Favori ve sık yapılanlar mutfaktan bağımsızdır; mutfak boşken de görünür.
 - **Favorilerin sırası:** en son eklenen önce.
 - **En sık yaptıkların:** en az bir kez yapılan kahveler girer (eşik yok); sayım tüm yapışları sayar (XP'nin 5 tekrar sınırı burada yok). Katalogda olmayan tarif sayılmaz ve gösterilmez (mevcut kural).
-- **Kalp düğmesi:** Detay fotoğrafının sağ üst köşesinde, geri düğmesinin karşısında, aynı yuvarlak düğme biçiminde. Dolu kalp = favori. Ekran okuyucu: "Favorilere ekle" / "Favorilerden çıkar", seçili durumu bildirilir.
+- **Kalp düğmesi:** Detay fotoğrafının sağ üst köşesinde, geri düğmesinin karşısında, aynı yuvarlak düğme biçiminde. Dolu kalp = favori. Ekran okuyucu: "Favorilere ekle" / "Favorilerden çıkar"; etiket yapılacak işi söyler, ayrıca "seçili" bildirilmez (inceleme: TalkBack "Favorilerden çıkar, seçili" diye çelişkili okuyordu).
 - **Şerit kartındaki not:** mevcut "Eksik: …" satırı genel bir nota dönüşür; sık yapılanlarda "×7" yazar, ekran okuyucu "7 kez yapıldı" okur.
 - **Kayıt:** `user-state` v5 (`favorites`); v1–v4 kayıtlar boş favorilerle okunur. Bozuk favori listesi yalnızca o bölümü boşaltır. Katalogda olmayan favori id'si saklanır, gösterilmez.
 - **Yazım:** favori değişikliği envanter gibi toplanıp tek yazımla kaydedilir.

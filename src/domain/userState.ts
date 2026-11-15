@@ -1,6 +1,8 @@
 import { getItem } from "../content/items";
 
-export type Inventory = { ids: string[]; updatedAt: number };
+import type { IdSet } from "./idSet";
+
+export type Inventory = IdSet;
 export type ShoppingItem = { itemId: string; checked: boolean };
 export type ShoppingList = { items: ShoppingItem[]; updatedAt: number };
 /**
@@ -21,7 +23,7 @@ export type Completion = {
   steps?: number;
 };
 /** Favori tarif id'leri, ekleniş sırasıyla. Aşama 5 birleştirmesi: `updatedAt` büyük olan kazanır. */
-export type Favorites = { ids: string[]; updatedAt: number };
+export type Favorites = IdSet;
 export type UserState = {
   inventory: Inventory;
   shoppingList: ShoppingList;
@@ -102,10 +104,13 @@ function parseBadgeIds(value: unknown): string[] {
   return [...new Set(value.filter((id): id is string => typeof id === "string" && id !== ""))];
 }
 
-function parseInventory(value: unknown): Inventory {
-  if (!isRecord(value) || !Array.isArray(value.ids)) return EMPTY_USER_STATE.inventory;
-  return { ids: [...new Set(value.ids.filter(isStorableId))], updatedAt: timestamp(value.updatedAt) };
+/** Kimlik kümesi bölümü: biçim bozuksa boş küme; geçersiz ve tekrar eden id'ler atılır. */
+function parseIdSet(value: unknown, keep: (id: unknown) => id is string): IdSet {
+  if (!isRecord(value) || !Array.isArray(value.ids)) return { ids: [], updatedAt: 0 };
+  return { ids: [...new Set(value.ids.filter(keep))], updatedAt: timestamp(value.updatedAt) };
 }
+
+const parseInventory = (value: unknown): Inventory => parseIdSet(value, isStorableId);
 
 function parseShoppingList(value: unknown): ShoppingList {
   if (!isRecord(value) || !Array.isArray(value.items)) return EMPTY_USER_STATE.shoppingList;
@@ -133,7 +138,8 @@ export function readStoredUserState(raw: string): UserState | null {
   } catch {
     return null;
   }
-  if (!isRecord(data) || (typeof data.v !== "number" || !Number.isInteger(data.v) || data.v < 1 || data.v > VERSION)) return null;
+  // Bilinen sürümler 1..VERSION (her biri okunabilir); `typeof` tip daraltması için.
+  if (!isRecord(data) || typeof data.v !== "number" || !Number.isInteger(data.v) || data.v < 1 || data.v > VERSION) return null;
   return {
     inventory: parseInventory(data.inventory),
     shoppingList: parseShoppingList(data.shoppingList),
@@ -143,8 +149,5 @@ export function readStoredUserState(raw: string): UserState | null {
 }
 
 /** Katalogda olmayan favori id'si saklanır (ekranlar göstermez); geçersiz ve tekrar edenler atılır. */
-function parseFavorites(value: unknown): Favorites {
-  if (!isRecord(value) || !Array.isArray(value.ids)) return EMPTY_USER_STATE.favorites;
-  const ids = value.ids.filter((id): id is string => typeof id === "string" && id !== "");
-  return { ids: [...new Set(ids)], updatedAt: timestamp(value.updatedAt) };
-}
+const parseFavorites = (value: unknown): Favorites =>
+  parseIdSet(value, (id): id is string => typeof id === "string" && id !== "");

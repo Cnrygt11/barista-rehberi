@@ -111,12 +111,13 @@ test("Yapmaya başla seçili yöntemle Adım Modu'nu açar", async () => {
 
 test("kalp düğmesi favorilere ekler ve çıkarır", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  // Etiket yapılacak işi söyler; ayrıca "seçili" bildirilmez (TalkBack "Favorilerden çıkar, seçili" demesin).
   const add = screen.getByRole("button", { name: "Favorilere ekle" });
-  expect(add.props.accessibilityState).toMatchObject({ selected: false });
+  expect(add.props.accessibilityState?.selected).toBeUndefined();
   await fireEvent.press(add);
   expect(useUserStore.getState().favorites.ids).toEqual(["latte"]);
   const remove = screen.getByRole("button", { name: "Favorilerden çıkar" });
-  expect(remove.props.accessibilityState).toMatchObject({ selected: true });
+  expect(remove.props.accessibilityState?.selected).toBeUndefined();
   await fireEvent.press(remove);
   expect(useUserStore.getState().favorites.ids).toEqual([]);
   expect(screen.getByRole("button", { name: "Favorilere ekle" })).toBeTruthy();

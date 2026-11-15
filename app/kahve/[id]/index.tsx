@@ -79,8 +79,8 @@ export default function DetayScreen() {
       <Pressable
         onPress={() => toggleFavorite(recipe.id)}
         accessibilityRole="button"
+        // Etiket yapılacak işi söyler; ayrıca "seçili" bildirilmez (TalkBack çelişkili okumasın).
         accessibilityLabel={favorite ? t.detay.favoriteRemove : t.detay.favoriteAdd}
-        accessibilityState={{ selected: favorite }}
         android_ripple={{ color: c.track }}
         style={({ pressed }) => [
           styles.fab,

@@ -1,11 +1,9 @@
 import { getRecipe } from "../content/recipes";
+import { toggleId } from "./idSet";
 import type { Completion, Favorites } from "./userState";
 
 /** Favoride yoksa sona ekler, varsa çıkarır. */
-export function toggleFavorite(fav: Favorites, recipeId: string, now: number): Favorites {
-  const ids = fav.ids.includes(recipeId) ? fav.ids.filter((id) => id !== recipeId) : [...fav.ids, recipeId];
-  return { ids, updatedAt: now };
-}
+export const toggleFavorite: (fav: Favorites, recipeId: string, now: number) => Favorites = toggleId;
 
 /**
  * En sık yapılan kahveler: tüm "Yaptım!" kayıtları sayılır (XP'nin tekrar sınırı burada yok).

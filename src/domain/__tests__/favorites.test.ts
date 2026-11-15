@@ -37,8 +37,5 @@ describe("mostMade", () => {
       "espresso",
     ]));
 
-  test("varsayılan sınır 5", () => {
-    const many = Array.from({ length: 12 }, (_, i) => c(["latte", "espresso", "french-press"][i % 3], i));
-    expect(mostMade(many).length).toBeLessThanOrEqual(5);
-  });
+  // Varsayılan 5 sınırı gerçek katalogla: favorites-katalog.test.ts.
 });

@@ -42,4 +42,8 @@ test("mutfak boşken de şeritler tanıtımla birlikte görünür (Türkçe)", a
   expect(screen.getByText("Favorilerin")).toBeTruthy();
   expect(screen.getByText("En sık yaptıkların")).toBeTruthy();
   expect(stripCard("Espresso, 1 kez yapıldı")).toBeTruthy();
+  // Sıra: favoriler, en sık yapılanlar, sonra mutfak tanıtımı.
+  const order = ["Favorilerin", "En sık yaptıkların", "Mutfağında ne var?"];
+  const texts = screen.getAllByText(/^(Favorilerin|En sık yaptıkların|Mutfağında ne var\?)$/).map((n) => n.props.children);
+  expect(texts).toEqual(order);
 });
