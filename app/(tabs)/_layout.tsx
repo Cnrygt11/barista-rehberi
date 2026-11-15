@@ -31,6 +31,9 @@ export default function TabsLayout() {
       // Dil ve tema değişince yalnızca görünen sekme çizilir; diğerleri açılınca güncellenir.
       screenLayout={({ children }) => <FreezeWhenBlurred>{children}</FreezeWhenBlurred>}
       screenOptions={{
+        // Sekmeler açılışta oluşturulur: tembel sekme Detay kapanırken aynı anda oluşturulunca Android'de
+        // görünür katmana bağlanmıyordu (boş ekran) ve her sekmenin ilk açılışı gecikiyordu.
+        lazy: false,
         headerShown: false,
         tabBarActiveTintColor: c.text,
         tabBarInactiveTintColor: c.textMuted,
