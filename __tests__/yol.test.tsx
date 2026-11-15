@@ -5,6 +5,7 @@ import type { Completion } from "@/domain/userState";
 import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 
+// Test kataloğu: 1. bölüm Demlemenin temeli [french-press], 2. bölüm Espresso [espresso, latte].
 const c = (recipeId: string, methodId: string, at: number): Completion => ({
   id: `${recipeId}-${at}`,
   recipeId,
@@ -17,45 +18,60 @@ beforeEach(() => setDeviceLanguage("tr"));
 const open = () => renderRouter("./app", { initialUrl: "/yol" });
 const stops = () => screen.getAllByTestId(/^yol-durak-/).map((el) => el.props.testID);
 
-test("boş durumda ilk durak sıradaki", async () => {
+test("duraklar aşağıdan yukarıya, bölüm başlıklarıyla", async () => {
   await open();
   expect(screen.getByRole("header", { name: "Barista Yolu" })).toBeTruthy();
+  // En üstteki önce: 3. durak en üstte, 1. en altta.
+  expect(stops()).toEqual(["yol-durak-latte", "yol-durak-espresso", "yol-durak-french-press"]);
+  expect(screen.getByRole("header", { name: "2. bölüm, Espresso, 0 / 2" })).toBeTruthy();
+  expect(screen.getByRole("header", { name: "1. bölüm, Demlemenin temeli, 0 / 1" })).toBeTruthy();
+});
+
+test("boş durumda ilk durak sıradaki", async () => {
+  await open();
   expect(screen.getByText("0 / 3")).toBeTruthy();
-  expect(stops()).toEqual(["yol-durak-french-press", "yol-durak-espresso", "yol-durak-latte"]);
   const nextStop = screen.getByTestId("yol-durak-french-press");
   expect(within(nextStop).getByText("SIRADAKİ")).toBeTruthy();
   expect(within(nextStop).getByText("İlk yapışta +%50 XP")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "1. French Press, 5 adımlı, sıradaki, İlk yapışta +%50 XP" })).toBeTruthy();
-  expect(screen.getByRole("progressbar", { name: "0 / 3 kahve yapıldı" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "1. French Press, Oran ve süre, sıradaki, İlk yapışta +%50 XP" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "2. Espresso, Shot'ı ayarlamak" })).toBeTruthy();
+  expect(screen.getByRole("progressbar", { name: "0 / 3 durak geçildi" })).toBeTruthy();
 });
 
-test("yapılan durak işaretli, sıradaki ilerler", async () => {
-  useUserStore.setState({ completions: [c("french-press", "press", 1)] });
+test("yapılan ve atlanan durak geçilmiş sayılır, sıradaki ilerler", async () => {
+  useUserStore.setState({ completions: [c("french-press", "press", 1)], skipped: { ids: ["espresso"], updatedAt: 1 } });
   await open();
-  expect(screen.getByText("1 / 3")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "1. French Press, 5 adımlı, yapıldı" })).toBeTruthy();
-  expect(within(screen.getByTestId("yol-durak-espresso")).getByText("SIRADAKİ")).toBeTruthy();
+  expect(screen.getByText("2 / 3")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "1. French Press, Oran ve süre, yapıldı" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "2. Espresso, Shot'ı ayarlamak, atlandı" })).toBeTruthy();
+  expect(within(screen.getByTestId("yol-durak-latte")).getByText("SIRADAKİ")).toBeTruthy();
   expect(screen.getAllByText("SIRADAKİ")).toHaveLength(1);
+  expect(screen.getByRole("header", { name: "2. bölüm, Espresso, 1 / 2" })).toBeTruthy();
 });
 
-test("hepsi yapılınca tamam, sıradaki yok", async () => {
-  useUserStore.setState({
-    completions: [c("french-press", "press", 1), c("espresso", "makine", 2), c("latte", "makine", 3)],
-  });
+test("hepsi atlanınca Yol tamam ama rozet yok", async () => {
+  useUserStore.setState({ skipped: { ids: ["french-press", "espresso", "latte"], updatedAt: 1 } });
   await open();
   expect(screen.getByText("Barista Yolu tamam")).toBeTruthy();
   expect(screen.queryByText("SIRADAKİ")).toBeNull();
-  expect(screen.queryByText("İlk yapışta +%50 XP")).toBeNull();
+  expect(screen.getByRole("header", { name: "2. bölüm, Espresso, 2 / 2, geçildi" })).toBeTruthy();
+  expect(screen.queryByLabelText(/rozet kazanıldı/)).toBeNull();
 });
 
-test("durağa dokununca Detay açılır, geri Yol'a döner, yığın büyümez", async () => {
+test("bölümün bütün kahveleri yapılınca rozet kazanıldı", async () => {
+  useUserStore.setState({ completions: [c("espresso", "makine", 1), c("latte", "makine", 2)] });
+  await open();
+  expect(screen.getByRole("header", { name: "2. bölüm, Espresso, 2 / 2, geçildi, rozet kazanıldı" })).toBeTruthy();
+  expect(screen.getByRole("header", { name: "1. bölüm, Demlemenin temeli, 0 / 1" })).toBeTruthy();
+});
+
+test("durağa dokununca ders kartı açılır, geri Yol'a döner, yığın büyümez", async () => {
   const app = await open();
   const rootNames = () => app.getRouterState()!.routes[0].state!.routes.map((r) => r.name);
   for (let i = 0; i < 2; i++) {
-    await fireEvent.press(screen.getByRole("button", { name: "3. Latte, 3 adımlı" }));
-    expect(screen).toHavePathname("/kahve/latte");
-    expect(screen.getByRole("button", { name: "Yapmaya başla" })).toBeTruthy();
-    expect(rootNames()).toEqual(["(tabs)", "kahve/[id]/index"]);
+    await fireEvent.press(screen.getByRole("button", { name: "3. Latte, Mikroköpük" }));
+    expect(screen).toHavePathname("/yol/latte");
+    expect(rootNames()).toEqual(["(tabs)", "yol/[id]"]);
     await act(async () => router.back());
     expect(screen).toHavePathname("/yol");
     expect(rootNames()).toEqual(["(tabs)"]);
@@ -67,7 +83,7 @@ test("İngilizce", async () => {
   await open();
   expect(screen.getByRole("header", { name: "Barista Path" })).toBeTruthy();
   expect(screen.getByText("UP NEXT")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "1. French Press, 5 steps, up next, +50% XP on first make" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "2. Espresso, 3 steps" })).toBeTruthy();
-  expect(screen.getByRole("progressbar", { name: "0 of 3 coffees made" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "1. French Press, Ratio and time, up next, +50% XP on first make" })).toBeTruthy();
+  expect(screen.getByRole("header", { name: "Chapter 2, Espresso, 0 of 2" })).toBeTruthy();
+  expect(screen.getByRole("progressbar", { name: "0 of 3 stops passed" })).toBeTruthy();
 });
