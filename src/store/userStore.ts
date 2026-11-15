@@ -5,6 +5,7 @@ import { create } from "zustand";
 
 import { getRecipe } from "../content/recipes";
 import { toggleFavorite } from "../domain/favorites";
+import { setId } from "../domain/idSet";
 import { unionUserStates } from "../domain/merge";
 import { stampCompletion } from "../domain/progress";
 import * as shopping from "../domain/shopping";
@@ -30,6 +31,8 @@ export type UserStore = UserState & {
   clearChecked(): void;
   /** Tarifi favorilere ekler ya da çıkarır. */
   toggleFavorite(recipeId: string): void;
+  /** Barista Yolu durağını atlar ya da atlamayı geri alır. */
+  setSkipped(recipeId: string, skipped: boolean): void;
   /** "Yaptım!" kaydı ekler ve eklenen kaydı döner. */
   complete(recipeId: string, methodId: string): Completion;
 };
@@ -51,6 +54,7 @@ export const useUserStore = create<UserStore>()((set, get) => ({
     set((s) => ({ shoppingList: shopping.clearChecked(s.shoppingList, Date.now()) })),
   toggleFavorite: (recipeId) =>
     set((s) => ({ favorites: toggleFavorite(s.favorites, recipeId, Date.now()) })),
+  setSkipped: (recipeId, skipped) => set((s) => ({ skipped: setId(s.skipped, recipeId, skipped, Date.now()) })),
   complete: (recipeId, methodId) => {
     // Açılışta kayıt okunamadıysa önce okunur: yeni kayıt gerçek geçmişe göre damgalanmalı.
     recoverAfterReadFailure();
@@ -181,7 +185,8 @@ useUserStore.subscribe((state, prev) => {
     state.inventory === prev.inventory &&
     state.shoppingList === prev.shoppingList &&
     state.completions === prev.completions &&
-    state.favorites === prev.favorites
+    state.favorites === prev.favorites &&
+    state.skipped === prev.skipped
   ) {
     return;
   }
@@ -194,7 +199,7 @@ useUserStore.subscribe((state, prev) => {
     write();
     return;
   }
-  // Envanter, liste ve favoriler: art arda değişiklikler tek yazıma toplanır, yazılan son durumdur.
+  // Envanter, liste, favoriler ve atlamalar: art arda değişiklikler tek yazıma toplanır, yazılan son durumdur.
   if (pending === null) pending = setTimeout(write, WRITE_DELAY_MS);
 });
 

@@ -69,6 +69,7 @@ test("açılışta kayıt okunur", () => {
     "user-state",
     serializeUserState({
       favorites: { ids: [], updatedAt: 0 },
+      skipped: { ids: [], updatedAt: 0 },
       inventory: { ids: ["sut"], updatedAt: 3 },
       shoppingList: { items: [{ itemId: "buz", checked: false }], updatedAt: 4 },
       completions: [
@@ -162,6 +163,7 @@ test("okuma hatasından sonraki işaretleme kayıttaki envanter ve listeyi korur
     "user-state",
     serializeUserState({
       favorites: { ids: [], updatedAt: 0 },
+      skipped: { ids: [], updatedAt: 0 },
       inventory: { ids: ["sut", "buz", "krema"], updatedAt: 5 },
       shoppingList: { items: [{ itemId: "seker", checked: false }], updatedAt: 6 },
       completions: [],
@@ -184,6 +186,7 @@ test("okuma hatasından sonraki kayıt, okunan geçmişe göre damgalanır", () 
     "user-state",
     serializeUserState({
       favorites: { ids: [], updatedAt: 0 },
+      skipped: { ids: [], updatedAt: 0 },
       inventory: { ids: [], updatedAt: 0 },
       shoppingList: { items: [], updatedAt: 0 },
       completions: [{ id: "eski", recipeId: "french-press", methodId: "press", at: 1 }],
@@ -257,7 +260,7 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
 describe("tanınmayan kayıt", () => {
   test.each([
     ["bozuk JSON", '{"v":3,"completions":[{"id"'],
-    ["bilinmeyen sürüm", JSON.stringify({ v: 6, completions: [{ id: "a" }] })],
+    ["bilinmeyen sürüm", JSON.stringify({ v: 7, completions: [{ id: "a" }] })],
   ])("%s: yedeğe alınır, uygulama boş durumla devam eder", (_name, raw) => {
     setStoredValue("user-state", raw);
     hydrateUserStore();
@@ -308,6 +311,29 @@ describe("tanınmayan kayıt", () => {
     hydrateUserStore();
     expect(getStoredValue("user-state-yedek")).toBeNull();
   });
+});
+
+test("durak atlama ve geri alma kaydedilir", () => {
+  useUserStore.getState().setSkipped("latte", true);
+  expect(useUserStore.getState().skipped.ids).toEqual(["latte"]);
+  const once = useUserStore.getState().skipped;
+  useUserStore.getState().setSkipped("latte", true);
+  expect(useUserStore.getState().skipped).toBe(once); // değişiklik yok: aynı nesne, yazım yok
+  flushUserStore();
+  expect(stored().skipped.ids).toEqual(["latte"]);
+  useUserStore.getState().setSkipped("latte", false);
+  flushUserStore();
+  expect(stored().skipped.ids).toEqual([]);
+});
+
+test("okuma hatasından sonraki atlama kayıttaki atlamaları korur", () => {
+  setStoredValue("user-state", serializeUserState({ ...EMPTY_USER_STATE, skipped: { ids: ["v60"], updatedAt: 5 } }));
+  setKvReadThrows(true);
+  hydrateUserStore();
+  setKvReadThrows(false);
+  useUserStore.getState().setSkipped("chemex", true);
+  flushUserStore();
+  expect(stored().skipped.ids).toEqual(["v60", "chemex"]);
 });
 
 test("favori ekleme ve çıkarma kaydedilir", () => {

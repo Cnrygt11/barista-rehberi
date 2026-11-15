@@ -3,7 +3,7 @@ import { EMPTY_USER_STATE, readStoredUserState, serializeUserState, type UserSta
 
 test("tanınmayan kayıt null döner (depo ezmeden önce yedekler)", () => {
   expect(readStoredUserState("{")).toBeNull();
-  expect(readStoredUserState(JSON.stringify({ v: 6 }))).toBeNull();
+  expect(readStoredUserState(JSON.stringify({ v: 7 }))).toBeNull();
   expect(readStoredUserState("[]")).toBeNull();
 });
 
@@ -21,6 +21,7 @@ const VALID: UserState = {
     { id: "b", recipeId: "latte", methodId: "makine", at: 20 },
   ],
   favorites: { ids: ["latte", "espresso"], updatedAt: 9 },
+  skipped: { ids: ["chemex"], updatedAt: 11 },
 };
 
 const raw = (value: unknown) => JSON.stringify(value);
@@ -30,7 +31,7 @@ describe("parseStoredUserState", () => {
     ["kayıt yok", null],
     ["bozuk JSON", "{"],
     ["dizi", "[]"],
-    ["başka sürüm", raw({ v: 6, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
+    ["başka sürüm", raw({ v: 7, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
   ])("%s: boş durum", (_name, value) => {
     expect(parseStoredUserState(value)).toEqual(EMPTY_USER_STATE);
   });
@@ -115,6 +116,7 @@ describe("v2 tamamlanma kayıtları", () => {
       inventory: { ids: ["sut"], updatedAt: 3 },
       shoppingList: { items: [{ itemId: "buz", checked: false }], updatedAt: 4 },
       favorites: { ids: [], updatedAt: 0 },
+      skipped: { ids: [], updatedAt: 0 },
       completions: [],
     });
   });
@@ -223,7 +225,7 @@ describe("v3 dondurulmuş kazanımlar", () => {
   // Eski biçimdeki kayıt (Aşama 4 v2, dondurulmuş alan yok) çökmeden ve kayıpsız okunur.
   test("v2 kayıt okunur: envanter, liste ve kayıtlar korunur", () => {
     const v2 = raw({ v: 2, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: VALID.completions });
-    expect(parseStoredUserState(v2)).toEqual({ ...VALID, favorites: { ids: [], updatedAt: 0 } });
+    expect(parseStoredUserState(v2)).toEqual({ ...VALID, favorites: { ids: [], updatedAt: 0 }, skipped: { ids: [], updatedAt: 0 } });
   });
 
   test("bozuk bonus ya da rozet alanı satırı atmaz, yalnızca alan düşer", () => {
@@ -271,15 +273,14 @@ describe("v4 dondurulmuş adım sayısı", () => {
 
 // Favoriler (v5).
 describe("v5 favoriler", () => {
-  test("v5 olarak yazılır, favorilerle gidiş-dönüş kayıpsız", () => {
+  test("favorilerle gidiş-dönüş kayıpsız", () => {
     const text = serializeUserState(VALID);
-    expect(JSON.parse(text).v).toBe(5);
     expect(parseStoredUserState(text)).toEqual(VALID);
   });
 
   test("v4 kayıt boş favorilerle okunur, diğer bölümler korunur", () => {
     const v4 = raw({ v: 4, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: VALID.completions });
-    expect(parseStoredUserState(v4)).toEqual({ ...VALID, favorites: { ids: [], updatedAt: 0 } });
+    expect(parseStoredUserState(v4)).toEqual({ ...VALID, favorites: { ids: [], updatedAt: 0 }, skipped: { ids: [], updatedAt: 0 } });
   });
 
   test.each([
@@ -291,5 +292,26 @@ describe("v5 favoriler", () => {
     const state = parseStoredUserState(v5);
     expect(state.favorites).toEqual(expected);
     expect(state.inventory).toEqual(VALID.inventory);
+  });
+});
+
+// Barista Yolu: kullanıcının atladığı duraklar (v6).
+describe("v6 atlanan duraklar", () => {
+  test("v6 olarak yazılır, gidiş-dönüş kayıpsız", () => {
+    const text = serializeUserState(VALID);
+    expect(JSON.parse(text).v).toBe(6);
+    expect(parseStoredUserState(text)).toEqual(VALID);
+  });
+
+  test("v5 kayıt boş atlamalarla okunur, diğer bölümler korunur", () => {
+    const v5 = raw({ v: 5, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: VALID.completions, favorites: VALID.favorites });
+    expect(parseStoredUserState(v5)).toEqual({ ...VALID, skipped: { ids: [], updatedAt: 0 } });
+  });
+
+  test("bozuk atlamalar yalnızca kendini düzeltir", () => {
+    const v6 = raw({ ...JSON.parse(serializeUserState(VALID)), skipped: { ids: [3, "", "v60", "v60"], updatedAt: 4 } });
+    const state = parseStoredUserState(v6);
+    expect(state.skipped).toEqual({ ids: ["v60"], updatedAt: 4 });
+    expect(state.favorites).toEqual(VALID.favorites);
   });
 });
