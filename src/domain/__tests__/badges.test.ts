@@ -8,7 +8,7 @@ const L = { tr: "x", en: "x" };
 const at = (completions: Completion[], id: string) =>
   earnedBadges(completions).find((s) => s.badge.id === id)!.earnedAt;
 
-test("on rozet, spec sırasıyla", () => {
+test("on beş rozet, spec sırasıyla (bölüm rozetleri Yol rozetlerinden önce)", () => {
   expect(BADGES.map((b) => b.id)).toEqual([
     "ilk-fincan",
     "kasif",
@@ -18,6 +18,11 @@ test("on rozet, spec sırasıyla", () => {
     "demleme-kasifi",
     "sutlu-severler",
     "sabah-rutini",
+    "bolum-demleme",
+    "bolum-elle",
+    "bolum-espresso",
+    "bolum-sut",
+    "bolum-birlestirme",
     "yolun-yarisi",
     "yol-tamam",
   ]);
@@ -65,4 +70,22 @@ test("path: yarısı yukarı yuvarlanır, tamamı", () => {
 
 test("sırasız girdi: en erken kayıt", () => {
   expect(at([c("latte", 9), c("latte", 2)], "ilk-fincan")).toBe(2);
+});
+
+// Barista Yolu bölüm rozeti: bölümün bütün kahveleri yapılınca (test kataloğu: espresso bölümü = espresso, latte).
+describe("chapter", () => {
+  test("bölümün bütün kahveleri yapılınca, son kahvenin anında", () =>
+    expect(at([c("espresso", 1), c("latte", 5)], "bolum-espresso")).toBe(5));
+
+  test("bir kahve eksikse kazanılmaz", () => expect(at([c("espresso", 1)], "bolum-espresso")).toBeNull());
+
+  test("tek duraklı bölüm", () => expect(at([c("french-press", 3)], "bolum-demleme")).toBe(3));
+
+  test("test kataloğunda olmayan bölüm kazanılmaz", () =>
+    expect(at([c("espresso", 1), c("latte", 2), c("french-press", 3)], "bolum-sut")).toBeNull());
+});
+
+test("atlanan duraktan rozet gelmez: hiçbir kahve yapılmadan Yol ve bölüm rozeti yok", () => {
+  const earned = earnedBadges([]).filter((s) => s.earnedAt !== null);
+  expect(earned).toEqual([]);
 });

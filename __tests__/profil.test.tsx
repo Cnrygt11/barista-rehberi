@@ -23,7 +23,7 @@ test("boş durum: LV 1, çağrı Yol'a götürür", async () => {
   expect(screen.getByText("0 / 100 XP")).toBeTruthy();
   expect(screen.getByText("İlk kahveni yap, XP kazanmaya başla.")).toBeTruthy();
   expect(screen.getByText("Rozetler")).toBeTruthy();
-  expect(screen.getByText("0 / 10")).toBeTruthy();
+  expect(screen.getByText("0 / 15")).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "Barista Yolu'na git" }));
   expect(screen).toHavePathname("/yol");
   expect(screen.getByText("SIRADAKİ")).toBeTruthy();
@@ -40,7 +40,7 @@ test("kayıtlardan level, XP ve rozetler", async () => {
   expect(screen.queryByText("İlk kahveni yap, XP kazanmaya başla.")).toBeNull();
   expect(screen.getByLabelText("İlk Fincan, kazanıldı")).toBeTruthy();
   expect(screen.getByLabelText("Gezgin, kazanılmadı. 15 farklı kahve yap")).toBeTruthy();
-  expect(screen.getByText("4 / 10")).toBeTruthy();
+  expect(screen.getByText("5 / 15")).toBeTruthy();
 });
 
 test("tam 100 XP: level 2 başında", async () => {

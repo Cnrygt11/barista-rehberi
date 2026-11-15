@@ -13,9 +13,9 @@ async function doubleTap(name: RegExp | string) {
   error.mockRestore();
 }
 
-test("Yol durağına çift dokunma Detay'ı bir kez açar", async () => {
+test("Yol durağına çift dokunma ders kartını bir kez açar", async () => {
   setDeviceLanguage("tr");
   const app = await renderRouter("./app", { initialUrl: "/yol" });
   await doubleTap(/^2\. Espresso/);
-  expect(app.getRouterState()!.routes[0].state!.routes.map((r) => r.name)).toEqual(["(tabs)", "kahve/[id]/index"]);
+  expect(app.getRouterState()!.routes[0].state!.routes.map((r) => r.name)).toEqual(["(tabs)", "yol/[id]"]);
 });

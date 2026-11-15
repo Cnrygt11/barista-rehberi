@@ -17,6 +17,7 @@ export function unionUserStates(stored: UserState, local: UserState): UserState 
     shoppingList: unionList(stored.shoppingList, local.shoppingList),
     completions: mergeUserStates(local, stored).completions,
     favorites: unionIds(stored.favorites, local.favorites),
+    skipped: unionIds(stored.skipped, local.skipped),
   };
 }
 
@@ -30,7 +31,7 @@ function unionList(stored: ShoppingList, local: ShoppingList): ShoppingList {
 /**
  * İki kullanıcı durumunu birleştirir (ana spec §8.1):
  * - kayıtlar `id`'ye göre birleşir (çift sayım yok), `compareCompletions` sırasıyla;
- * - envanter, liste ve favoriler: `updatedAt` büyük olan kazanır (eşitse `a`).
+ * - envanter, liste, favoriler ve atlamalar: `updatedAt` büyük olan kazanır (eşitse `a`).
  * İdempotenttir: mergeUserStates(a, a) == a.
  */
 export function mergeUserStates(a: UserState, b: UserState): UserState {
@@ -41,5 +42,6 @@ export function mergeUserStates(a: UserState, b: UserState): UserState {
     shoppingList: b.shoppingList.updatedAt > a.shoppingList.updatedAt ? b.shoppingList : a.shoppingList,
     completions: [...byId.values()].sort(compareCompletions),
     favorites: b.favorites.updatedAt > a.favorites.updatedAt ? b.favorites : a.favorites,
+    skipped: b.skipped.updatedAt > a.skipped.updatedAt ? b.skipped : a.skipped,
   };
 }

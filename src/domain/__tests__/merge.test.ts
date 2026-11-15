@@ -7,6 +7,7 @@ const state = (patch: Partial<UserState>): UserState => ({
   shoppingList: { items: [], updatedAt: 0 },
   completions: [],
   favorites: { ids: [], updatedAt: 0 },
+  skipped: { ids: [], updatedAt: 0 },
   ...patch,
 });
 
@@ -66,6 +67,7 @@ describe("unionUserStates", () => {
       },
       completions: [c("a", 1), c("b", 2)],
       favorites: { ids: [], updatedAt: 0 },
+      skipped: { ids: [], updatedAt: 0 },
     });
   });
 
@@ -93,5 +95,19 @@ describe("favoriler", () => {
   test("unionUserStates: eklenecek favori yoksa kayıttaki aynen döner", () => {
     const stored = state({ favorites: { ids: ["latte"], updatedAt: 5 } });
     expect(unionUserStates(stored, state({})).favorites).toBe(stored.favorites);
+  });
+});
+
+describe("atlanan duraklar", () => {
+  test("mergeUserStates: updatedAt büyük olan kazanır", () => {
+    const older = state({ skipped: { ids: ["v60"], updatedAt: 5 } });
+    const newer = state({ skipped: { ids: ["chemex"], updatedAt: 8 } });
+    expect(mergeUserStates(older, newer).skipped.ids).toEqual(["chemex"]);
+  });
+
+  test("unionUserStates: kayıttaki atlamalar kalır, yeniler eklenir", () => {
+    const stored = state({ skipped: { ids: ["v60"], updatedAt: 5 } });
+    const local = state({ skipped: { ids: ["chemex"], updatedAt: 9 } });
+    expect(unionUserStates(stored, local).skipped).toEqual({ ids: ["v60", "chemex"], updatedAt: 9 });
   });
 });

@@ -48,6 +48,7 @@ test("okuma hatasından sonraki Yaptım! gerçek geçmişe göre kazanç göster
     "user-state",
     serializeUserState({
       favorites: { ids: [], updatedAt: 0 },
+      skipped: { ids: [], updatedAt: 0 },
       inventory: { ids: [], updatedAt: 0 },
       shoppingList: { items: [], updatedAt: 0 },
       completions: [c("latte", "makine", 1), c("french-press", "press", 2)], // eski biçim: bonus yok

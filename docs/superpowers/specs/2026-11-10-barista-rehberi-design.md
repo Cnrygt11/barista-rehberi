@@ -128,8 +128,8 @@ Alt menüde 4 sekme bulunur.
 - Kahve kartları: fotoğraf, isim, sertlik/tatlılık/sütlülük göstergesi (0–3 nokta), adım sayısı ("5 adımlı"; Detay'ın açılışta seçeceği yöntemin), yapıldıysa ✓ (zorluk 2026-11-13'te kaldırıldı: `specs/2026-11-13-adim-xp-design.md`)
 
 ### 4.2 Barista Yolu
-- Kolaydan zora sıralı kahve listesi (rota), ilerleme çubuğu
-- Sıradaki kahve vurgulanır. Herhangi bir kahveye dokunulabilir, kilit yoktur.
+- 2026-11-15'ten beri bölümlere ayrılmış bir kurs: 5 bölüm, 18 durak; her durak = ders kartı + kahveyi yaparak uygulama. Duraklar aşağıdan yukarıya zikzak bir yolda. Kullanıcı her durağı atlayabilir (mutfaktan bağımsız); atlanan duraktan XP ve rozet gelmez. Kilit yoktur.
+- Ayrıntılar: `2026-11-15-barista-yolu-design.md`; ders metinleri `docs/superpowers/yol-ders-kartlari.json`.
 
 ### 4.3 Mutfağım
 - **Envanter sekmesi:** Ekipmanlar ve malzemeler kategorili listeler halinde, işaretlenebilir kutularla
@@ -375,7 +375,7 @@ Etiketler çoklu olabilir (örn. Iced Mocha: `soguk` + `tatli`, Dalgona: `tatli`
 - Görseller gelene kadar paletle uyumlu yer tutucu görseller kullanılır.
 
 ### 10.4 Barista Yolu sırası
-Kolaydan zora: French Press → Americano → Espresso → Latte → Cappuccino → Moka Pot → Mocha → Flat White → Cortado → Iced Latte → V60 → Türk Kahvesi → Cold Brew → AeroPress → Chemex → Ristretto → Caramel Macchiato → Espresso Tonic. Sıra `content/path.ts` dosyasında tutulur, kolayca değiştirilebilir.
+2026-11-15'ten beri bölümlerle (`content/path.ts`, `PATH_CHAPTERS`): Demlemenin temeli (French Press → Cold Brew → Türk Kahvesi → Moka Pot) → Elle demleme (V60 → Chemex → AeroPress) → Espresso (Espresso → Ristretto → Americano) → Süt dokusu (Latte → Cappuccino → Flat White → Cortado) → Birleştirme (Mocha → Caramel Macchiato → Iced Latte → Espresso Tonic). `path.ts`, `scripts/yol-dersleri.mjs` ile onaylı JSON'dan üretilir.
 
 ---
 

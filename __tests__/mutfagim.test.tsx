@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { Alert, type AlertButton } from "react-native";
 
@@ -12,7 +11,8 @@ afterEach(() => jest.restoreAllMocks());
 const checkbox = (name: string) => screen.getByRole("checkbox", { name });
 
 async function openShopping() {
-  await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=alisveris" });
+  await renderRouter("./app", { initialUrl: "/mutfagim" });
+  await fireEvent.press(screen.getByRole("radio", { name: /^Alışveriş/ }));
 }
 
 // Senkron act() test ortamını bozuyor (sonraki testler de çizilmiyor); hep async act.
@@ -38,16 +38,6 @@ test("temel öğeler listede yok", async () => {
   expect(screen.queryByRole("checkbox", { name: "Su" })).toBeNull();
   expect(screen.queryByRole("checkbox", { name: "Fincan" })).toBeNull();
   expect(screen.queryByRole("checkbox", { name: "Bardak" })).toBeNull();
-});
-
-test("gorunum parametresi", async () => {
-  await openShopping();
-  expect(screen.getByText("Listen boş")).toBeTruthy();
-});
-
-test("tanınmayan gorunum Envanter açar", async () => {
-  await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=x" });
-  expect(screen.getByLabelText("0 kahve yapabilirsin")).toBeTruthy();
 });
 
 test("görünüm geçişi", async () => {
@@ -138,16 +128,6 @@ test("dil değişince gruplar ve işaretler korunur", async () => {
 
   expect(checkbox("French press").props.accessibilityState).toMatchObject({ checked: true });
   expect(screen.getByText("Brewing gear")).toBeTruthy();
-});
-
-test("sekme açıkken aynı parametreyle tekrar gelince Alışveriş açılır", async () => {
-  await openShopping();
-  await fireEvent.press(screen.getByRole("radio", { name: "Envanter" }));
-  expect(screen.getByLabelText("0 kahve yapabilirsin")).toBeTruthy();
-
-  await act(async () => router.push("/mutfagim?gorunum=alisveris"));
-
-  expect(screen.getByText("Listen boş")).toBeTruthy();
 });
 
 test("İngilizcede tek kahve tekil yazılır", async () => {

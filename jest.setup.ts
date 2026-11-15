@@ -24,9 +24,10 @@ jest.mock("./src/content/recipes", () => {
   };
 });
 
-jest.mock("./src/content/path", () => ({
-  BARISTA_PATH: require("./src/test-utils/catalogFixture").FIXTURE_PATH,
-}));
+jest.mock("./src/content/path", () => {
+  const { FIXTURE_CHAPTERS, FIXTURE_PATH } = require("./src/test-utils/catalogFixture");
+  return { PATH_CHAPTERS: FIXTURE_CHAPTERS, BARISTA_PATH: FIXTURE_PATH };
+});
 
 // Yazı tipi yüklemesi jest'te hemen tamamlanır.
 // useFonts jest.fn: yükleme hatası yolu için testte mockReturnValueOnce kullanılabilir.

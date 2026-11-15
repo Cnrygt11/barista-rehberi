@@ -29,6 +29,8 @@ export type UserState = {
   shoppingList: ShoppingList;
   completions: Completion[];
   favorites: Favorites;
+  /** Barista Yolu'nda kullanıcının atladığı duraklar (tarif id'leri). Mutfaktan bağımsız. */
+  skipped: IdSet;
 };
 
 export const EMPTY_USER_STATE: UserState = {
@@ -36,6 +38,7 @@ export const EMPTY_USER_STATE: UserState = {
   shoppingList: { items: [], updatedAt: 0 },
   completions: [],
   favorites: { ids: [], updatedAt: 0 },
+  skipped: { ids: [], updatedAt: 0 },
 };
 
 // v3: tamamlanma kayıtlarında dondurulmuş `bonus` ve `badges`. v2 kayıtlar çökmeden ve kayıpsız
@@ -44,7 +47,8 @@ export const EMPTY_USER_STATE: UserState = {
 // v4: tamamlanma kayıtlarında dondurulmuş `steps` (XP adım sayısından). v3 kayıtlar kayıpsız
 // okunur; `steps` alanı olmayan kaydın XP'si katalogdaki yöntemden hesaplanır.
 // v5: favoriler. v1–v4 kayıtlar boş favorilerle okunur.
-const VERSION = 5;
+// v6: Barista Yolu'nda atlanan duraklar. v1–v5 kayıtlar boş atlamalarla okunur.
+const VERSION = 6;
 
 export function serializeUserState(state: UserState): string {
   return JSON.stringify({
@@ -53,6 +57,7 @@ export function serializeUserState(state: UserState): string {
     shoppingList: state.shoppingList,
     completions: state.completions,
     favorites: state.favorites,
+    skipped: state.skipped,
   });
 }
 
@@ -145,9 +150,11 @@ export function readStoredUserState(raw: string): UserState | null {
     shoppingList: parseShoppingList(data.shoppingList),
     completions: data.v === 1 ? [] : parseCompletions(data.completions),
     favorites: parseFavorites(data.favorites),
+    skipped: parseIdSet(data.skipped, isNonEmptyString),
   };
 }
 
 /** Katalogda olmayan favori id'si saklanır (ekranlar göstermez); geçersiz ve tekrar edenler atılır. */
-const parseFavorites = (value: unknown): Favorites =>
-  parseIdSet(value, (id): id is string => typeof id === "string" && id !== "");
+const isNonEmptyString = (id: unknown): id is string => typeof id === "string" && id !== "";
+
+const parseFavorites = (value: unknown): Favorites => parseIdSet(value, isNonEmptyString);

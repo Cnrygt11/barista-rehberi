@@ -1,13 +1,12 @@
 import { earnedBadges } from "../badges";
 import { gains } from "../gains";
-import { nextOnPath } from "../path";
+import { pathOf } from "../path";
 import * as progression from "../progression";
 import { replay } from "../progression";
 import { methodSteps } from "../steps";
 import { progressOf, stampCompletion } from "../progress";
 import type { Completion } from "../userState";
 import { getRecipe } from "../../content/recipes";
-import { BARISTA_PATH } from "../../content/path";
 import { played, playOne } from "../../test-utils/played";
 
 const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
@@ -16,26 +15,26 @@ const earned = (completions: Completion[]) =>
 
 describe("stampCompletion (kayıt anında dondurulan kazanımlar)", () => {
   test("Yol'da sıradaki kahvenin ilk yapışı bonus alır, yeni rozetler kayda yazılır", () => {
-    expect(stampCompletion([], c("french-press", 1))).toEqual({
+    expect(stampCompletion([], c("french-press", 1), [])).toEqual({
       ...c("french-press", 1),
       bonus: true,
-      badges: ["ilk-fincan", "demleme-kasifi"],
+      badges: ["ilk-fincan", "demleme-kasifi", "bolum-demleme"],
     });
   });
 
   test("sıradaki olmayan kahvede bonus alanı yok", () => {
-    const stamped = stampCompletion([], c("latte", 1));
+    const stamped = stampCompletion([], c("latte", 1), []);
     expect(stamped.bonus).toBeUndefined();
     expect(stamped.badges).toEqual(["ilk-fincan", "sutlu-severler"]);
   });
 
   test("yeni rozet yoksa rozet alanı yok", () => {
-    const before = [stampCompletion([], c("latte", 1))];
-    expect(stampCompletion(before, c("latte", 2))).toEqual(c("latte", 2));
+    const before = [stampCompletion([], c("latte", 1), [])];
+    expect(stampCompletion(before, c("latte", 2), [])).toEqual(c("latte", 2));
   });
 
   test("katalogda olmayan kahve damga almaz", () => {
-    expect(stampCompletion([], c("yok", 1))).toEqual(c("yok", 1));
+    expect(stampCompletion([], c("yok", 1), [])).toEqual(c("yok", 1));
   });
 });
 
@@ -92,8 +91,8 @@ describe("progressOf: aynı kayıt dizisi için tek hesap", () => {
   });
 
   test("gains önceki ve sonraki durumu ortak hesaptan alır", () => {
-    const before = [stampCompletion([], c("latte", 1))];
-    const after = [...before, stampCompletion(before, c("espresso", 2))];
+    const before = [stampCompletion([], c("latte", 1), [])];
+    const after = [...before, stampCompletion(before, c("espresso", 2), [])];
     progressOf(before);
     progressOf(after);
     const spy = jest.spyOn(progression, "replay");
@@ -105,7 +104,7 @@ describe("progressOf: aynı kayıt dizisi için tek hesap", () => {
 // B2: Aşama 4'teki replay (Yol bonusunu her kayıt için baştan hesaplayan, O(n²)) ile yeni
 // replay (kayıt anında damgalanan bonus) aynı sırayla yapılan kayıtlarda aynı sonucu verir.
 describe("eşdeğerlik: eski replay ile damgalı replay", () => {
-  function oldReplay(completions: readonly Completion[], path: readonly string[] = BARISTA_PATH) {
+  function oldReplay(completions: readonly Completion[]) {
     const counts: Record<string, number> = {};
     const seen: Completion[] = [];
     const entries: { id: string; xp: number; bonus: boolean }[] = [];
@@ -118,7 +117,7 @@ describe("eşdeğerlik: eski replay ile damgalı replay", () => {
       if (recipe) {
         if (count === 0) {
           xp = methodSteps(recipe, completion.methodId) * 10;
-          bonus = nextOnPath(seen, path) === recipe.id;
+          bonus = pathOf([...seen], []).next === recipe.id;
           if (bonus) xp *= 1.5;
         } else if (count <= 5) {
           xp = methodSteps(recipe, completion.methodId) * 3;
@@ -162,4 +161,13 @@ test("progressOf en sık yapılan 5 kahveyi taşır", () => {
     { recipeId: "latte", count: 2 },
     { recipeId: "espresso", count: 1 },
   ]);
+});
+
+// Barista Yolu: atlanan durak sıradaki olamaz; bonus bir sonrakine kayar.
+describe("stampCompletion atlamaları görür", () => {
+  test("sıradaki atlanınca sonraki durağın ilk yapışı bonus alır", () =>
+    expect(stampCompletion([], c("espresso", 1), ["french-press"]).bonus).toBe(true));
+
+  test("atlanmış durak sonradan yapılınca bonus almaz", () =>
+    expect(stampCompletion([], c("french-press", 1), ["french-press"]).bonus).toBeUndefined());
 });

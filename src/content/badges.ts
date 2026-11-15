@@ -10,7 +10,9 @@ export type BadgeRule =
   | { kind: "all" }
   | { kind: "tag"; tag: TagId }
   | { kind: "same"; count: number }
-  | { kind: "path"; fraction: number };
+  | { kind: "path"; fraction: number }
+  /** Barista Yolu bölümünün bütün durakları yapıldı (atlanan durak sayılmaz). */
+  | { kind: "chapter"; chapterId: string };
 
 export interface Badge {
   id: string;
@@ -77,6 +79,41 @@ export const BADGES: readonly Badge[] = [
     description: { tr: "Aynı kahveyi 5 kez yap", en: "Make the same coffee 5 times" },
     icon: "sunny-outline",
     rule: { kind: "same", count: 5 },
+  },
+  {
+    id: "bolum-demleme",
+    name: { tr: "Demleme Temeli", en: "Brewing Basics" },
+    description: { tr: "Demlemenin temeli bölümünün bütün kahvelerini yap", en: "Make every coffee in Brewing basics" },
+    icon: "flame-outline",
+    rule: { kind: "chapter", chapterId: "demleme" },
+  },
+  {
+    id: "bolum-elle",
+    name: { tr: "Elle Demleme", en: "Hand Brewer" },
+    description: { tr: "Elle demleme bölümünün bütün kahvelerini yap", en: "Make every coffee in Hand brewing" },
+    icon: "water-outline",
+    rule: { kind: "chapter", chapterId: "elle" },
+  },
+  {
+    id: "bolum-espresso",
+    name: { tr: "Espresso Ustası", en: "Espresso Hand" },
+    description: { tr: "Espresso bölümünün bütün kahvelerini yap", en: "Make every coffee in Espresso" },
+    icon: "cafe-outline",
+    rule: { kind: "chapter", chapterId: "espresso" },
+  },
+  {
+    id: "bolum-sut",
+    name: { tr: "Süt Ustası", en: "Milk Master" },
+    description: { tr: "Süt dokusu bölümünün bütün kahvelerini yap", en: "Make every coffee in Milk texture" },
+    icon: "color-fill-outline",
+    rule: { kind: "chapter", chapterId: "sut" },
+  },
+  {
+    id: "bolum-birlestirme",
+    name: { tr: "Birleştirme Ustası", en: "Drink Builder" },
+    description: { tr: "Birleştirme bölümünün bütün kahvelerini yap", en: "Make every coffee in Building drinks" },
+    icon: "layers-outline",
+    rule: { kind: "chapter", chapterId: "birlestirme" },
   },
   {
     id: "yolun-yarisi",

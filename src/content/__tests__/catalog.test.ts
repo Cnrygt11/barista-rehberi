@@ -4,16 +4,16 @@ jest.unmock("../path");
 
 import { getItem, inventorySections, isBasic, ITEMS } from "../items";
 import type { Item, Recipe } from "../types";
-import { BARISTA_PATH } from "../path";
+import { BARISTA_PATH, PATH_CHAPTERS } from "../path";
 import { getRecipe, RECIPES } from "../recipes";
 import { BADGES } from "../badges";
 import { TITLES } from "../titles";
 import { validateBadges, validateCatalog } from "../validate";
 
 test("gerçek katalog geçerli", () =>
-  expect(validateCatalog({ recipes: RECIPES, items: ITEMS, path: BARISTA_PATH })).toEqual([]));
+  expect(validateCatalog({ recipes: RECIPES, items: ITEMS, chapters: PATH_CHAPTERS })).toEqual([]));
 
-test("gerçek rozetler ve unvanlar geçerli", () => expect(validateBadges(BADGES, TITLES)).toEqual([]));
+test("gerçek rozetler ve unvanlar geçerli", () => expect(validateBadges(BADGES, TITLES, PATH_CHAPTERS.map((c) => c.id))).toEqual([]));
 
 test("katalog spec §3'teki 29 tarif", () =>
   expect(RECIPES.map((r) => r.id).sort()).toEqual(
@@ -26,12 +26,27 @@ test("katalog spec §3'teki 29 tarif", () =>
     ].sort(),
   ));
 
-test("Barista Yolu spec §4'teki 18 kahve, bu sırayla", () =>
+test("Barista Yolu tasarımındaki 18 kahve, bu sırayla (2026-11-15)", () =>
   expect(BARISTA_PATH).toEqual([
-    "french-press", "americano", "espresso", "latte", "cappuccino", "moka-pot",
-    "mocha", "flat-white", "cortado", "iced-latte", "v60", "turk-kahvesi",
-    "cold-brew", "aeropress", "chemex", "ristretto", "caramel-macchiato", "espresso-tonic",
+    "french-press", "cold-brew", "turk-kahvesi", "moka-pot",
+    "v60", "chemex", "aeropress",
+    "espresso", "ristretto", "americano",
+    "latte", "cappuccino", "flat-white", "cortado",
+    "mocha", "caramel-macchiato", "iced-latte", "espresso-tonic",
   ]));
+
+// İnceleme: bölümün badgeId'si var olan ve o bölümü gösteren bir rozete bağlı.
+test("her bölümün rozeti var ve o bölümü gösteriyor", () => {
+  for (const chapter of PATH_CHAPTERS) {
+    const badge = BADGES.find((b) => b.id === chapter.badgeId);
+    expect([chapter.id, badge?.rule]).toEqual([chapter.id, { kind: "chapter", chapterId: chapter.id }]);
+  }
+});
+
+test("her bölüm rozetinin bölümü var", () =>
+  expect(
+    BADGES.flatMap((b) => (b.rule.kind === "chapter" ? [b.rule.chapterId] : [])),
+  ).toEqual(PATH_CHAPTERS.map((c) => c.id)));
 
 test("getRecipe", () => {
   expect(getRecipe("latte")?.name).toEqual({ tr: "Latte", en: "Latte" });

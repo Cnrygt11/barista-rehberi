@@ -1,5 +1,4 @@
-import { useLocalSearchParams, useNavigation } from "expo-router";
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -24,17 +23,7 @@ export default function MutfagimScreen() {
   const { t } = useLang();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation<{ setParams(params: { gorunum?: string }): void }>();
-  const { gorunum } = useLocalSearchParams<{ gorunum?: string }>();
-  const [view, setView] = useState<Mode>(gorunum === "alisveris" ? "alisveris" : "envanter");
-  // Sekme açıkken "Alışveriş listesini aç" ile gelinirse de doğru görünüm açılır. Parametre
-  // uygulanınca temizlenir: aynı parametreyle tekrar gelmek de görünümü değiştirsin.
-  useEffect(() => {
-    if (gorunum !== "alisveris") return;
-    setView("alisveris");
-    // Ekranın kendi navigation nesnesi: kök yönlendirici ilk karede henüz hazır değil.
-    navigation.setParams({ gorunum: undefined });
-  }, [gorunum, navigation]);
+  const [view, setView] = useState<Mode>("envanter");
 
   const unchecked = useVisibleShoppingItems().filter((i) => !i.checked).length;
 

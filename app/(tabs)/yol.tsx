@@ -1,75 +1,135 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import { memo, useCallback, useMemo } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { type LayoutChangeEvent, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { BARISTA_PATH } from "@/content/path";
+import { BADGES } from "@/content/badges";
+import { PATH_CHAPTERS } from "@/content/path";
 import { getRecipe } from "@/content/recipes";
-import type { Recipe } from "@/content/types";
-import { defaultSteps } from "@/domain/steps";
+import type { LocalizedText } from "@/i18n/lang";
 import { useLang } from "@/i18n/LanguageProvider";
-import { useProgress } from "@/store/useProgress";
-import { useUserStore } from "@/store/userStore";
+import { usePath, useProgress } from "@/store/useProgress";
 import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
-import { stepsText } from "@/ui/stepsText";
-import { useOpenOnce } from "@/ui/useOpenOnce";
+import { PathLine } from "@/ui/PathLine";
+import { initialScrollY, pathLayout } from "@/ui/pathLayout";
+import { PathStopNode } from "@/ui/PathStopNode";
 import { spacing } from "@/ui/theme";
+import { useOpenOnce } from "@/ui/useOpenOnce";
 
+// İçerik sabit: düğüm ve başlık bilgileri bir kez hazırlanır.
+const LESSON_SKILL = new Map(PATH_CHAPTERS.flatMap((ch) => ch.stops.map((s) => [s.recipeId, s.lesson.skill] as const)));
+const CHAPTER_INFO = new Map(
+  PATH_CHAPTERS.map((ch, i) => [ch.id, { no: i + 1, title: ch.title, badgeId: ch.badgeId, icon: BADGES.find((b) => b.id === ch.badgeId)?.icon ?? "ribbon-outline" }] as const),
+);
+
+/** Barista Yolu: duraklar aşağıdan yukarıya, bir sağa bir sola; dokununca ders kartı açılır. Mutfaktan bağımsız. */
 export default function YolScreen() {
   const { t } = useLang();
   const styles = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { path, next, doneIds } = useProgress();
-  const inventory = useUserStore((s) => s.inventory);
-  // Sabit ve çift dokunmaya dayanıklı: memo'lu duraklar yalnızca kendi verisi değişince çizilir.
-  const openRecipe = useOpenOnce(useCallback((id: string) => router.push(`/kahve/${id}`), [router]));
-  // Rota ve adım sayıları yalnızca envanter değişince yeniden hesaplanır.
-  const route = useMemo(
-    () =>
-      BARISTA_PATH.flatMap((id) => getRecipe(id) ?? []).map((recipe) => ({
-        recipe,
-        steps: defaultSteps(recipe, inventory),
-      })),
-    [inventory],
+  const path = usePath();
+  const { badges } = useProgress();
+  const [width, setWidth] = useState(0);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrolled = useRef(false);
+  const viewport = useRef(0);
+  const openLesson = useOpenOnce(useCallback((id: string) => router.push({ pathname: "/yol/[id]", params: { id } }), [router]));
+
+  const layout = useMemo(
+    () => pathLayout(width, path.stops, PATH_CHAPTERS.map((ch) => ch.id)),
+    [width, path.stops],
   );
-  const fraction = path.total === 0 ? 0 : path.done / path.total;
+  const passedNumbers = useMemo(
+    () => new Set(path.stops.filter((s) => s.status === "done" || s.status === "skipped").map((s) => s.number)),
+    [path.stops],
+  );
+  const statusOf = useMemo(() => new Map(path.stops.map((s) => [s.recipeId, s.status])), [path.stops]);
+  const earned = useMemo(() => new Set(badges.filter((b) => b.earnedAt !== null).map((b) => b.badge.id)), [badges]);
+  const fraction = path.total === 0 ? 0 : path.passed / path.total;
+  const pathTop = useRef<number | null>(null);
+
+  // Sıradaki durak ekranın ortasına gelir (yoksa yerinde kalır): açılışta iki ölçüm de gelince ve
+  // sekmeye her dönüşte (kullanıcı başka yere kaydırmış olsa da). Ölçümlerin sırası belli değil.
+  const latest = useRef({ layout, next: path.next });
+  latest.current = { layout, next: path.next };
+  const scrollToNext = useCallback(() => {
+    if (pathTop.current === null || viewport.current === 0) return false;
+    const y = initialScrollY(latest.current.layout, latest.current.next, pathTop.current, viewport.current);
+    if (y !== null) scroll.current?.scrollTo({ y, animated: false });
+    return true;
+  }, []);
+  const tryScroll = () => {
+    if (!scrolled.current) scrolled.current = scrollToNext();
+  };
+  useFocusEffect(
+    useCallback(() => {
+      scrollToNext();
+    }, [scrollToNext]),
+  );
+  const onPathLayout = (e: LayoutChangeEvent) => {
+    setWidth(e.nativeEvent.layout.width);
+    pathTop.current = e.nativeEvent.layout.y;
+    tryScroll();
+  };
 
   return (
     <ScrollView
+      ref={scroll}
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}
+      onLayout={(e) => {
+        viewport.current = e.nativeEvent.layout.height;
+        tryScroll();
+      }}
     >
       <Text accessibilityRole="header" style={styles.title}>
         {t.yol.title}
       </Text>
       <View style={styles.progress}>
-        <Text style={styles.count}>{format(t.yol.count, { done: path.done, total: path.total })}</Text>
-        {next === null && <Text style={styles.complete}>{t.yol.complete}</Text>}
+        <Text style={styles.count}>{format(t.yol.count, { done: path.passed, total: path.total })}</Text>
+        {path.next === null && <Text style={styles.complete}>{t.yol.complete}</Text>}
         <View
           accessible
           accessibilityRole="progressbar"
-          accessibilityLabel={format(t.yol.progressA11y, { done: path.done, total: path.total })}
-          accessibilityValue={{ min: 0, max: path.total, now: path.done }}
+          accessibilityLabel={format(t.yol.progressA11y, { done: path.passed, total: path.total })}
+          accessibilityValue={{ min: 0, max: path.total, now: path.passed }}
           style={styles.track}
         >
           <View style={[styles.fill, { width: `${fraction * 100}%` }]} />
         </View>
       </View>
-      <View>
-        {route.map(({ recipe, steps }, i) => (
-          <Stop
-            key={recipe.id}
-            recipe={recipe}
-            number={i + 1}
-            steps={steps}
-            first={i === 0}
-            last={i === route.length - 1}
-            done={doneIds.has(recipe.id)}
-            isNext={recipe.id === next}
-            onOpen={openRecipe}
+      <View onLayout={onPathLayout} style={{ height: layout.height }}>
+        {width > 0 && <PathLine layout={layout} width={width} passed={passedNumbers} />}
+        {layout.headers.map(({ chapterId, y }) => {
+          const info = CHAPTER_INFO.get(chapterId)!;
+          const state = path.chapters.find((ch) => ch.id === chapterId)!;
+          return (
+            <ChapterHeader
+              key={chapterId}
+              no={info.no}
+              titleText={info.title}
+              passed={state.passed}
+              total={state.total}
+              isPassed={state.isPassed}
+              badgeIcon={info.icon}
+              earned={earned.has(info.badgeId)}
+              y={y}
+            />
+          );
+        })}
+        {layout.nodes.map((node) => (
+          <PathStopNode
+            key={node.recipeId}
+            recipe={getRecipe(node.recipeId)!}
+            number={node.number}
+            skill={LESSON_SKILL.get(node.recipeId)!}
+            status={statusOf.get(node.recipeId)!}
+            x={node.x}
+            y={node.y}
+            onOpen={openLesson}
           />
         ))}
       </View>
@@ -77,65 +137,45 @@ export default function YolScreen() {
   );
 }
 
-interface StopProps {
-  recipe: Recipe;
-  number: number;
-  /** Kartla aynı: Detay'ın açılışta seçeceği yöntemin adım sayısı. */
-  steps: number;
-  first: boolean;
-  last: boolean;
-  done: boolean;
-  isNext: boolean;
-  onOpen(id: string): void;
+interface HeaderProps {
+  no: number;
+  titleText: LocalizedText;
+  passed: number;
+  total: number;
+  isPassed: boolean;
+  badgeIcon: React.ComponentProps<typeof Ionicons>["name"];
+  earned: boolean;
+  y: number;
 }
 
-/** Rota durağı: solda çizgi üzerinde nokta, sağda kahve. Sıradaki durak iri kart. */
-const Stop = memo(function Stop({ recipe, number, steps, first, last, done, isNext, onOpen }: StopProps) {
+/** Bölüm başlığı: numara, ad, "2 / 4"; geçildiyse işaret, rozet kazanıldıysa dolu simge. */
+const ChapterHeader = memo(function ChapterHeader({ no, titleText, passed, total, isPassed, badgeIcon, earned, y }: HeaderProps) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
-  const name = loc(recipe.name);
-  const stepsLabel = stepsText(t, steps);
+  const name = loc(titleText);
   const label = [
-    `${number}. ${name}`,
-    stepsLabel,
-    done && t.yol.stepDone,
-    isNext && t.yol.nextA11y,
-    isNext && t.yol.bonus,
+    format(t.yol.chapterA11y, { no, name, passed, total }),
+    isPassed && t.yol.chapterPassed,
+    earned && t.yol.badgeEarned,
   ]
     .filter(Boolean)
     .join(", ");
-
   return (
-    <Pressable
-      testID={`yol-durak-${recipe.id}`}
-      onPress={() => onOpen(recipe.id)}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      android_ripple={{ color: c.track }}
-      style={({ pressed }) => [styles.stop, pressed && styles.pressed]}
-    >
-      <View style={styles.rail}>
-        <View style={[styles.line, first && styles.hidden]} />
-        <View style={[styles.dot, done && styles.dotDone, isNext && styles.dotNext]}>
-          {done && <Ionicons name="checkmark" size={14} color={c.onSelected} />}
-        </View>
-        <View style={[styles.line, last && styles.hidden]} />
+    <View accessible accessibilityRole="header" accessibilityLabel={label} style={[styles.header, { top: y }]}>
+      <View style={styles.headerText}>
+        <Text style={styles.chapterNo}>{format(t.yol.chapterNo, { no })}</Text>
+        <Text style={styles.chapterName} numberOfLines={1} adjustsFontSizeToFit>
+          {name}
+        </Text>
       </View>
-      <View style={[styles.body, isNext && styles.nextCard]}>
-        {isNext && <Text style={styles.nextLabel}>{t.yol.next}</Text>}
-        <View style={styles.nameRow}>
-          <Text style={styles.number}>{number}</Text>
-          <Text style={isNext ? styles.nextName : styles.name}>{name}</Text>
-        </View>
-        <Text style={styles.meta}>{stepsLabel}</Text>
-        {isNext && <Text style={styles.bonus}>{t.yol.bonus}</Text>}
-      </View>
-    </Pressable>
+      <Text style={styles.chapterCount}>{format(t.yol.count, { done: passed, total })}</Text>
+      {isPassed && <Text style={styles.chapterPassed}>{t.yol.chapterPassed}</Text>}
+      {/* Kazanılınca simge karamel renkle belirginleşir (biçim aynı, durum etiketle de söylenir). */}
+      <Ionicons name={badgeIcon} size={26} color={earned ? c.number : c.textMuted} />
+    </View>
   );
 });
-
-const DOT = 18;
 
 const useStyles = makeStyles(({ c, type }) => ({
   screen: { flex: 1, backgroundColor: c.bg },
@@ -146,36 +186,21 @@ const useStyles = makeStyles(({ c, type }) => ({
   complete: { ...type.cardTitle, color: c.text },
   track: { height: 10, borderRadius: 5, overflow: "hidden", backgroundColor: c.track },
   fill: { height: "100%", borderRadius: 5, backgroundColor: c.number },
-  stop: { flexDirection: "row", gap: spacing.md, minHeight: 72 },
-  pressed: { opacity: 0.85 },
-  rail: { width: DOT, alignItems: "center" },
-  line: { flex: 1, width: 2, backgroundColor: c.track },
-  hidden: { backgroundColor: "transparent" },
-  dot: {
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
-    borderWidth: 2,
-    borderColor: c.track,
-    backgroundColor: c.bg,
+  header: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-  },
-  dotDone: { borderColor: c.number, backgroundColor: c.number },
-  dotNext: { borderColor: c.accent, borderWidth: 4 },
-  body: { flex: 1, justifyContent: "center", gap: 2, paddingVertical: spacing.sm },
-  nextCard: {
-    marginVertical: spacing.sm,
-    padding: spacing.md,
-    gap: spacing.xs,
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
     borderRadius: 20,
     backgroundColor: c.surface,
   },
-  nextLabel: { ...type.caption, color: c.accent },
-  nameRow: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm },
-  number: { ...type.cardTitle, color: c.textMuted },
-  name: { ...type.cardTitle, color: c.text },
-  nextName: { ...type.displaySmall, color: c.text },
-  meta: { ...type.caption, color: c.textMuted },
-  bonus: { ...type.caption, color: c.number },
+  headerText: { flex: 1, gap: 2 },
+  chapterNo: { ...type.caption, color: c.textMuted },
+  chapterName: { ...type.displaySmall, color: c.text },
+  chapterCount: { ...type.cardTitle, color: c.number },
+  chapterPassed: { ...type.caption, color: c.textMuted },
 }));

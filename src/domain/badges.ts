@@ -1,5 +1,5 @@
 import { BADGES, type Badge, type BadgeRule } from "../content/badges";
-import { BARISTA_PATH } from "../content/path";
+import { BARISTA_PATH, PATH_CHAPTERS } from "../content/path";
 import { getRecipe, RECIPES } from "../content/recipes";
 import { knownPath } from "./path";
 import { byTime } from "./progression";
@@ -53,6 +53,11 @@ function ruleAt(rule: BadgeRule, sorted: readonly Completion[], path: readonly s
     case "path": {
       const ids = knownPath(path);
       return countDoneAt(sorted, new Set(ids), Math.ceil(ids.length * rule.fraction));
+    }
+    case "chapter": {
+      // Yalnızca gerçekten yapılan kahveler: atlanan durak bölüm rozetine sayılmaz.
+      const chapter = PATH_CHAPTERS.find((c) => c.id === rule.chapterId);
+      return chapter ? allDoneAt(sorted, knownPath(chapter.stops.map((s) => s.recipeId))) : null;
     }
   }
 }

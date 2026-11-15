@@ -1,6 +1,7 @@
 import { ANIMATION_TYPES, LIQUID_IDS, VESSEL_IDS } from "../animation/types";
 import type { LocalizedText } from "../i18n/lang";
 import type { Badge } from "./badges";
+import type { PathChapter } from "./path";
 import { TAG_IDS, type Item, type Recipe, type Step } from "./types";
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -61,9 +62,9 @@ function checkStep(errors: string[], context: string, step: Step): void {
 export function validateCatalog(input: {
   recipes: readonly Recipe[];
   items: readonly Item[];
-  path: readonly string[];
+  chapters: readonly PathChapter[];
 }): string[] {
-  const { recipes, items, path } = input;
+  const { recipes, items, chapters } = input;
   const errors: string[] = [];
 
   const itemsById = new Map<string, Item>();
@@ -135,18 +136,36 @@ export function validateCatalog(input: {
     if (!recipes.some((recipe) => recipe.tags.includes(tag))) errors.push(`tag ${tag}: no recipe`);
   }
 
+  // Barista Yolu: her durağın tarifi var, durak Yol'da bir kez, ders metinleri iki dilde dolu.
+  const chapterIds = new Set<string>();
   const seen = new Set<string>();
-  for (const id of path) {
-    if (!recipeIds.has(id)) errors.push(`path: unknown recipe "${id}"`);
-    if (seen.has(id)) errors.push(`path: duplicate "${id}"`);
-    seen.add(id);
+  for (const chapter of chapters) {
+    const ch = `chapter ${chapter.id}`;
+    if (chapterIds.has(chapter.id)) errors.push(`duplicate chapter id "${chapter.id}"`);
+    chapterIds.add(chapter.id);
+    checkText(errors, ch, "title", chapter.title);
+    for (const stop of chapter.stops) {
+      const st = `${ch}/${stop.recipeId}`;
+      if (!recipeIds.has(stop.recipeId)) errors.push(`${ch}: unknown recipe "${stop.recipeId}"`);
+      if (seen.has(stop.recipeId)) errors.push(`${ch}: duplicate stop "${stop.recipeId}"`);
+      seen.add(stop.recipeId);
+      checkText(errors, st, "skill", stop.lesson.skill);
+      checkText(errors, st, "why", stop.lesson.why);
+      checkText(errors, st, "avoid", stop.lesson.avoid);
+      if (stop.lesson.how.length === 0) errors.push(`${st}: no how`);
+      stop.lesson.how.forEach((how, i) => checkText(errors, st, `how ${i}`, how));
+    }
   }
 
   return errors;
 }
 
 /** Rozet ve unvan metinleri iki dilde dolu, rozet id'leri benzersiz, etiketler tanımlı. */
-export function validateBadges(badges: readonly Badge[], titles: readonly { name: LocalizedText }[]): string[] {
+export function validateBadges(
+  badges: readonly Badge[],
+  titles: readonly { name: LocalizedText }[],
+  chapterIds: readonly string[],
+): string[] {
   const errors: string[] = [];
   const ids = new Set<string>();
   for (const badge of badges) {
@@ -156,6 +175,9 @@ export function validateBadges(badges: readonly Badge[], titles: readonly { name
     checkText(errors, `badge ${badge.id}`, "description", badge.description);
     if (badge.rule.kind === "tag" && !(TAG_IDS as readonly string[]).includes(badge.rule.tag)) {
       errors.push(`badge ${badge.id}: unknown tag "${badge.rule.tag}"`);
+    }
+    if (badge.rule.kind === "chapter" && !chapterIds.includes(badge.rule.chapterId)) {
+      errors.push(`badge ${badge.id}: unknown chapter "${badge.rule.chapterId}"`);
     }
   }
   titles.forEach((title, i) => checkText(errors, `title ${i}`, "name", title.name));
