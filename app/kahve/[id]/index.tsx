@@ -34,6 +34,8 @@ export default function DetayScreen() {
   const shoppingItems = useVisibleShoppingItems();
   const addMissing = useUserStore((s) => s.addMissing);
   const removeFromList = useUserStore((s) => s.removeFromList);
+  const favorite = useUserStore((s) => s.favorites.ids.includes(String(id)));
+  const toggleFavorite = useUserStore((s) => s.toggleFavorite);
   // Hook'lar, bilinmeyen id için yapılan erken return'den önce çağrılır.
   // Varsayılan yöntem açılışta envantere göre seçilir; ekran açıkken kullanıcının seçimi korunur.
   const [methodId, setMethodId] = useState(() => (recipe ? bestMethod(recipe, inventory).id : ""));
@@ -66,12 +68,28 @@ export default function DetayScreen() {
         accessibilityLabel={t.detay.back}
         android_ripple={{ color: c.track }}
         style={({ pressed }) => [
+          styles.fab,
           styles.backFab,
           { top: insets.top + spacing.sm },
           pressed && styles.pressed,
         ]}
       >
         <Ionicons name="arrow-back" size={24} color={c.text} />
+      </Pressable>
+      <Pressable
+        onPress={() => toggleFavorite(recipe.id)}
+        accessibilityRole="button"
+        accessibilityLabel={favorite ? t.detay.favoriteRemove : t.detay.favoriteAdd}
+        accessibilityState={{ selected: favorite }}
+        android_ripple={{ color: c.track }}
+        style={({ pressed }) => [
+          styles.fab,
+          styles.favoriteFab,
+          { top: insets.top + spacing.sm },
+          pressed && styles.pressed,
+        ]}
+      >
+        <Ionicons name={favorite ? "heart" : "heart-outline"} size={24} color={favorite ? c.number : c.text} />
       </Pressable>
       <View style={styles.body}>
         <View style={styles.intro}>
@@ -137,14 +155,13 @@ export default function DetayScreen() {
   );
 }
 
-// Fotoğraf kenardan kenara ve köşesiz; ekrandaki tek yükselti geri butonundadır.
+// Fotoğraf kenardan kenara ve köşesiz; ekrandaki tek yükseltiler fotoğrafın üstündeki iki yuvarlak düğmede.
 const useStyles = makeStyles(({ c, type }) => ({
   screen: { flex: 1, backgroundColor: c.bg },
   content: { paddingBottom: spacing.xl },
   photo: { width: "100%", height: 280, backgroundColor: c.track },
-  backFab: {
+  fab: {
     position: "absolute",
-    left: spacing.md,
     width: 44,
     height: 44,
     alignItems: "center",
@@ -154,6 +171,8 @@ const useStyles = makeStyles(({ c, type }) => ({
     backgroundColor: c.surface,
     elevation: 2,
   },
+  backFab: { left: spacing.md },
+  favoriteFab: { right: spacing.md },
   pressed: { opacity: 0.85 },
   body: { gap: spacing.lg, paddingHorizontal: spacing.md, paddingTop: spacing.lg },
   intro: { gap: spacing.sm },
