@@ -48,3 +48,12 @@ export function curve(a: { x: number; y: number }, b: { x: number; y: number }):
   const mid = (a.y + b.y) / 2;
   return `M${a.x} ${a.y} C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${b.y}`;
 }
+
+/**
+ * Açılış kaydırması: sıradaki düğüm ekranın ortasına (`pathTop` Yol görünümünün kaydırma içeriğindeki üstü).
+ * Düğüm y'leri genişlikten bağımsızdır; genişlik ölçülmeden de doğru hesaplanır. Sıradaki yoksa null.
+ */
+export function initialScrollY(layout: PathLayout, next: string | null, pathTop: number, viewport: number): number | null {
+  const target = layout.nodes.find((n) => n.recipeId === next);
+  return target ? Math.max(0, pathTop + target.y - viewport / 2) : null;
+}

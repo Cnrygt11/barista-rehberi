@@ -49,7 +49,7 @@ export function progressOf(completions: readonly Completion[]): Progress {
 export function stampCompletion(
   before: readonly Completion[],
   draft: Completion,
-  skipped: readonly string[] = [],
+  skipped: readonly string[],
 ): Completion {
   if (getRecipe(draft.recipeId) === undefined) return draft;
   const prior = progressOf(before);

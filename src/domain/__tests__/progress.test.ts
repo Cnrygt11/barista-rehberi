@@ -15,7 +15,7 @@ const earned = (completions: Completion[]) =>
 
 describe("stampCompletion (kayıt anında dondurulan kazanımlar)", () => {
   test("Yol'da sıradaki kahvenin ilk yapışı bonus alır, yeni rozetler kayda yazılır", () => {
-    expect(stampCompletion([], c("french-press", 1))).toEqual({
+    expect(stampCompletion([], c("french-press", 1), [])).toEqual({
       ...c("french-press", 1),
       bonus: true,
       badges: ["ilk-fincan", "demleme-kasifi", "bolum-demleme"],
@@ -23,18 +23,18 @@ describe("stampCompletion (kayıt anında dondurulan kazanımlar)", () => {
   });
 
   test("sıradaki olmayan kahvede bonus alanı yok", () => {
-    const stamped = stampCompletion([], c("latte", 1));
+    const stamped = stampCompletion([], c("latte", 1), []);
     expect(stamped.bonus).toBeUndefined();
     expect(stamped.badges).toEqual(["ilk-fincan", "sutlu-severler"]);
   });
 
   test("yeni rozet yoksa rozet alanı yok", () => {
-    const before = [stampCompletion([], c("latte", 1))];
-    expect(stampCompletion(before, c("latte", 2))).toEqual(c("latte", 2));
+    const before = [stampCompletion([], c("latte", 1), [])];
+    expect(stampCompletion(before, c("latte", 2), [])).toEqual(c("latte", 2));
   });
 
   test("katalogda olmayan kahve damga almaz", () => {
-    expect(stampCompletion([], c("yok", 1))).toEqual(c("yok", 1));
+    expect(stampCompletion([], c("yok", 1), [])).toEqual(c("yok", 1));
   });
 });
 
@@ -91,8 +91,8 @@ describe("progressOf: aynı kayıt dizisi için tek hesap", () => {
   });
 
   test("gains önceki ve sonraki durumu ortak hesaptan alır", () => {
-    const before = [stampCompletion([], c("latte", 1))];
-    const after = [...before, stampCompletion(before, c("espresso", 2))];
+    const before = [stampCompletion([], c("latte", 1), [])];
+    const after = [...before, stampCompletion(before, c("espresso", 2), [])];
     progressOf(before);
     progressOf(after);
     const spy = jest.spyOn(progression, "replay");

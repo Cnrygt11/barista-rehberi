@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import type { Recipe } from "@/content/types";
 import type { StopStatus } from "@/domain/path";
+import type { LocalizedText } from "@/i18n/lang";
 import { useLang } from "@/i18n/LanguageProvider";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { PATH_NODE, PATH_NODE_NEXT } from "@/ui/pathLayout";
@@ -15,7 +16,7 @@ const LABEL_W = 156;
 interface Props {
   recipe: Recipe;
   number: number;
-  skill: string;
+  skill: LocalizedText;
   status: StopStatus;
   x: number;
   y: number;
@@ -31,9 +32,10 @@ export const PathStopNode = memo(function PathStopNode({ recipe, number, skill, 
   const isNext = status === "next";
   const size = isNext ? PATH_NODE_NEXT : PATH_NODE;
   const name = loc(recipe.name);
+  const skillText = loc(skill);
   const state =
     status === "done" ? t.yol.stepDone : status === "skipped" ? t.yol.skippedLabel : isNext ? t.yol.nextA11y : null;
-  const label = [`${number}. ${name}`, skill, state, isNext && t.yol.bonus].filter(Boolean).join(", ");
+  const label = [`${number}. ${name}`, skillText, state, isNext && t.yol.bonus].filter(Boolean).join(", ");
 
   return (
     <Pressable
@@ -57,12 +59,12 @@ export const PathStopNode = memo(function PathStopNode({ recipe, number, skill, 
           <Ionicons name="checkmark" size={14} color={c.onSelected} />
         </View>
       )}
-      <Text style={styles.name} numberOfLines={1}>
+      <Text style={styles.name} numberOfLines={2}>
         <Text style={styles.number}>{number} </Text>
         {name}
       </Text>
       <Text style={styles.skill} numberOfLines={2}>
-        {status === "skipped" ? `${skill} · ${t.yol.skippedLabel}` : skill}
+        {status === "skipped" ? `${skillText} · ${t.yol.skippedLabel}` : skillText}
       </Text>
       {isNext && <Text style={styles.bonus}>{t.yol.bonus}</Text>}
     </Pressable>

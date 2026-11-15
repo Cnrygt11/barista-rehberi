@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,7 +28,14 @@ export default function DersScreen() {
   const setSkipped = useUserStore((s) => s.setSkipped);
   const openRecipe = useOpenOnce(useCallback((recipeId: string) => router.push(`/kahve/${recipeId}`), [router]));
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/yol"));
+  // Çift dokunmada iki kez geri gidip sekmelerden çıkmasın: ekrandan bir kez çıkılır.
+  const leaving = useRef(false);
+  const goBack = () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    if (router.canGoBack()) router.back();
+    else router.replace("/yol");
+  };
 
   const chapterIndex = PATH_CHAPTERS.findIndex((ch) => ch.stops.some((s) => s.recipeId === String(id)));
   const chapter = PATH_CHAPTERS[chapterIndex];

@@ -35,6 +35,14 @@ test("Barista Yolu tasarımındaki 18 kahve, bu sırayla (2026-11-15)", () =>
     "mocha", "caramel-macchiato", "iced-latte", "espresso-tonic",
   ]));
 
+// İnceleme: bölümün badgeId'si var olan ve o bölümü gösteren bir rozete bağlı.
+test("her bölümün rozeti var ve o bölümü gösteriyor", () => {
+  for (const chapter of PATH_CHAPTERS) {
+    const badge = BADGES.find((b) => b.id === chapter.badgeId);
+    expect([chapter.id, badge?.rule]).toEqual([chapter.id, { kind: "chapter", chapterId: chapter.id }]);
+  }
+});
+
 test("her bölüm rozetinin bölümü var", () =>
   expect(
     BADGES.flatMap((b) => (b.rule.kind === "chapter" ? [b.rule.chapterId] : [])),

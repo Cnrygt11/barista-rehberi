@@ -1,4 +1,4 @@
-import { pathLayout } from "../pathLayout";
+import { initialScrollY, pathLayout } from "../pathLayout";
 
 const stops = [
   { recipeId: "a", chapterId: "x", number: 1 },
@@ -32,4 +32,14 @@ test("düğümler kenara taşmaz", () => {
     expect(n.x).toBeGreaterThan(0);
     expect(n.x).toBeLessThan(400);
   }
+});
+
+// İnceleme: açılışta sıradaki durak ekranın ortasına gelir; genişliğe bağlı değil (y genişlikten bağımsız).
+describe("initialScrollY", () => {
+  test("sıradaki düğüm ekranın ortasına", () =>
+    expect(initialScrollY(pathLayout(0, stops, ["x", "y"]), "a", 140, 800)).toBe(140 + node("a").y - 400));
+
+  test("üst sınırın altına inmez", () => expect(initialScrollY(L, "c", 0, 2000)).toBe(0));
+
+  test("sıradaki yoksa kaydırma yok", () => expect(initialScrollY(L, null, 140, 800)).toBeNull());
 });

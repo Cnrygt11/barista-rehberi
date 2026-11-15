@@ -7,15 +7,22 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BADGES } from "@/content/badges";
 import { PATH_CHAPTERS } from "@/content/path";
 import { getRecipe } from "@/content/recipes";
+import type { LocalizedText } from "@/i18n/lang";
 import { useLang } from "@/i18n/LanguageProvider";
 import { usePath, useProgress } from "@/store/useProgress";
 import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { PathLine } from "@/ui/PathLine";
-import { pathLayout } from "@/ui/pathLayout";
+import { initialScrollY, pathLayout } from "@/ui/pathLayout";
 import { PathStopNode } from "@/ui/PathStopNode";
 import { spacing } from "@/ui/theme";
 import { useOpenOnce } from "@/ui/useOpenOnce";
+
+// İçerik sabit: düğüm ve başlık bilgileri bir kez hazırlanır.
+const LESSON_SKILL = new Map(PATH_CHAPTERS.flatMap((ch) => ch.stops.map((s) => [s.recipeId, s.lesson.skill] as const)));
+const CHAPTER_INFO = new Map(
+  PATH_CHAPTERS.map((ch, i) => [ch.id, { no: i + 1, title: ch.title, badgeId: ch.badgeId, icon: BADGES.find((b) => b.id === ch.badgeId)?.icon ?? "ribbon-outline" }] as const),
+);
 
 /** Barista Yolu: duraklar aşağıdan yukarıya, bir sağa bir sola; dokununca ders kartı açılır. Mutfaktan bağımsız. */
 export default function YolScreen() {
@@ -39,20 +46,23 @@ export default function YolScreen() {
     () => new Set(path.stops.filter((s) => s.status === "done" || s.status === "skipped").map((s) => s.number)),
     [path.stops],
   );
+  const statusOf = useMemo(() => new Map(path.stops.map((s) => [s.recipeId, s.status])), [path.stops]);
   const earned = useMemo(() => new Set(badges.filter((b) => b.earnedAt !== null).map((b) => b.badge.id)), [badges]);
   const fraction = path.total === 0 ? 0 : path.passed / path.total;
-  const pathTop = useRef(0);
+  const pathTop = useRef<number | null>(null);
 
+  // Açılışta sıradaki durak ekranın ortasına gelir (yoksa en üstte kalır); iki ölçüm de gelince, bir kez.
+  // Ölçümlerin sırası belli değil: iki onLayout da dener.
+  const tryScroll = () => {
+    if (scrolled.current || pathTop.current === null || viewport.current === 0) return;
+    scrolled.current = true;
+    const y = initialScrollY(layout, path.next, pathTop.current, viewport.current);
+    if (y !== null) scroll.current?.scrollTo({ y, animated: false });
+  };
   const onPathLayout = (e: LayoutChangeEvent) => {
     setWidth(e.nativeEvent.layout.width);
     pathTop.current = e.nativeEvent.layout.y;
-  };
-  // Açılışta sıradaki durak ekranın ortasına gelir (yoksa en üstte kalır); yalnızca bir kez.
-  const onContentSizeChange = () => {
-    if (scrolled.current || width === 0) return;
-    scrolled.current = true;
-    const target = layout.nodes.find((n) => n.recipeId === path.next);
-    if (target) scroll.current?.scrollTo({ y: Math.max(0, pathTop.current + target.y - viewport.current / 2), animated: false });
+    tryScroll();
   };
 
   return (
@@ -60,8 +70,10 @@ export default function YolScreen() {
       ref={scroll}
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}
-      onLayout={(e) => (viewport.current = e.nativeEvent.layout.height)}
-      onContentSizeChange={onContentSizeChange}
+      onLayout={(e) => {
+        viewport.current = e.nativeEvent.layout.height;
+        tryScroll();
+      }}
     >
       <Text accessibilityRole="header" style={styles.title}>
         {t.yol.title}
@@ -82,67 +94,42 @@ export default function YolScreen() {
       <View onLayout={onPathLayout} style={{ height: layout.height }}>
         {width > 0 && <PathLine layout={layout} width={width} passed={passedNumbers} />}
         {layout.headers.map(({ chapterId, y }) => {
-          const index = PATH_CHAPTERS.findIndex((ch) => ch.id === chapterId);
-          const chapter = PATH_CHAPTERS[index];
+          const info = CHAPTER_INFO.get(chapterId)!;
           const state = path.chapters.find((ch) => ch.id === chapterId)!;
           return (
             <ChapterHeader
               key={chapterId}
-              no={index + 1}
-              titleText={chapter.title}
+              no={info.no}
+              titleText={info.title}
               passed={state.passed}
               total={state.total}
               isPassed={state.isPassed}
-              badgeIcon={BADGES.find((b) => b.id === chapter.badgeId)?.icon ?? "ribbon-outline"}
-              earned={earned.has(chapter.badgeId)}
+              badgeIcon={info.icon}
+              earned={earned.has(info.badgeId)}
               y={y}
             />
           );
         })}
-        {layout.nodes.map((node) => {
-          const recipe = getRecipe(node.recipeId)!;
-          const stop = path.stops.find((s) => s.recipeId === node.recipeId)!;
-          const lesson = PATH_CHAPTERS.flatMap((ch) => ch.stops).find((s) => s.recipeId === node.recipeId)!.lesson;
-          return (
-            <StopNode key={node.recipeId} recipe={recipe} lessonSkill={lesson.skill} status={stop.status} node={node} onOpen={openLesson} />
-          );
-        })}
+        {layout.nodes.map((node) => (
+          <PathStopNode
+            key={node.recipeId}
+            recipe={getRecipe(node.recipeId)!}
+            number={node.number}
+            skill={LESSON_SKILL.get(node.recipeId)!}
+            status={statusOf.get(node.recipeId)!}
+            x={node.x}
+            y={node.y}
+            onOpen={openLesson}
+          />
+        ))}
       </View>
     </ScrollView>
   );
 }
 
-/** Düğüm: beceri adını dile göre çözer, memo'lu düğüme düz değerler verir. */
-function StopNode({
-  recipe,
-  lessonSkill,
-  status,
-  node,
-  onOpen,
-}: {
-  recipe: NonNullable<ReturnType<typeof getRecipe>>;
-  lessonSkill: { tr: string; en: string };
-  status: ReturnType<typeof usePath>["stops"][number]["status"];
-  node: { number: number; x: number; y: number };
-  onOpen(id: string): void;
-}) {
-  const { loc } = useLang();
-  return (
-    <PathStopNode
-      recipe={recipe}
-      number={node.number}
-      skill={loc(lessonSkill)}
-      status={status}
-      x={node.x}
-      y={node.y}
-      onOpen={onOpen}
-    />
-  );
-}
-
 interface HeaderProps {
   no: number;
-  titleText: { tr: string; en: string };
+  titleText: LocalizedText;
   passed: number;
   total: number;
   isPassed: boolean;
@@ -168,15 +155,14 @@ const ChapterHeader = memo(function ChapterHeader({ no, titleText, passed, total
     <View accessible accessibilityRole="header" accessibilityLabel={label} style={[styles.header, { top: y }]}>
       <View style={styles.headerText}>
         <Text style={styles.chapterNo}>{format(t.yol.chapterNo, { no })}</Text>
-        <Text style={styles.chapterName}>{name}</Text>
+        <Text style={styles.chapterName} numberOfLines={1} adjustsFontSizeToFit>
+          {name}
+        </Text>
       </View>
       <Text style={styles.chapterCount}>{format(t.yol.count, { done: passed, total })}</Text>
       {isPassed && <Text style={styles.chapterPassed}>{t.yol.chapterPassed}</Text>}
-      <Ionicons
-        name={earned ? (badgeIcon.replace("-outline", "") as HeaderProps["badgeIcon"]) : badgeIcon}
-        size={26}
-        color={earned ? c.number : c.track}
-      />
+      {/* Kazanılınca simge karamel renkle belirginleşir (biçim aynı, durum etiketle de söylenir). */}
+      <Ionicons name={badgeIcon} size={26} color={earned ? c.number : c.textMuted} />
     </View>
   );
 });
