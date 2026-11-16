@@ -1,6 +1,5 @@
 import { router } from "expo-router";
 import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
-import { Alert, type AlertButton } from "react-native";
 
 import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
@@ -15,10 +14,9 @@ async function openShopping() {
   await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=alisveris" });
 }
 
-// Senkron act() test ortamını bozuyor (sonraki testler de çizilmiyor); hep async act.
-async function pressAlertButton(text: string) {
-  const buttons = (Alert.alert as jest.Mock).mock.calls.at(-1)![2] as AlertButton[];
-  await act(async () => buttons.find((b) => b.text === text)!.onPress?.());
+// Onay penceresi uygulamanın kendi temalı penceresidir (Android'in varsayılan uyarı kutusu değil).
+async function pressDialogButton(text: string) {
+  await fireEvent.press(screen.getByRole("button", { name: text }));
 }
 
 test("işaretleme yapılabilir sayısını değiştirir", async () => {
@@ -91,12 +89,11 @@ describe("sözlükte olmayan öğe", () => {
 // mutfağa gönderilir.
 test("alışveriş: işaretlemek pencere açmaz", async () => {
   useUserStore.getState().addMissing(["sut"]);
-  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
   await openShopping();
 
   await fireEvent.press(checkbox("Süt"));
 
-  expect(alert).not.toHaveBeenCalled();
+  expect(screen.queryByText(/mutfağına eklensin mi|listeden kaldırılsın mı/)).toBeNull();
   expect(checkbox("Süt").props.accessibilityState).toMatchObject({ checked: true });
 });
 
@@ -109,14 +106,14 @@ test("alışveriş: seçili yoksa iki düğme de yok", async () => {
 
 test("alışveriş: seçilenleri mutfağa gönder, onayla", async () => {
   useUserStore.getState().addMissing(["sut", "buz", "krema"]);
-  jest.spyOn(Alert, "alert").mockImplementation(() => {});
   await openShopping();
   await fireEvent.press(checkbox("Süt"));
   await fireEvent.press(checkbox("Buz"));
 
   await fireEvent.press(screen.getByRole("button", { name: "Seçilenleri mutfağa gönder" }));
-  expect((Alert.alert as jest.Mock).mock.calls[0][0]).toBe("Seçilen 2 malzeme mutfağına eklensin mi?");
-  await pressAlertButton("Gönder");
+  expect(screen.getByText("Seçilen 2 malzeme mutfağına eklensin mi?")).toBeTruthy();
+  await pressDialogButton("Gönder");
+  expect(screen.queryByText("Seçilen 2 malzeme mutfağına eklensin mi?")).toBeNull();
 
   expect(useUserStore.getState().inventory.ids).toEqual(expect.arrayContaining(["sut", "buz"]));
   expect(useUserStore.getState().shoppingList.items.map((x) => x.itemId)).toEqual(["krema"]);
@@ -124,13 +121,12 @@ test("alışveriş: seçilenleri mutfağa gönder, onayla", async () => {
 
 test("alışveriş: seçilenleri kaldır, onayla; mutfağa eklemez", async () => {
   useUserStore.getState().addMissing(["sut", "buz"]);
-  jest.spyOn(Alert, "alert").mockImplementation(() => {});
   await openShopping();
   await fireEvent.press(checkbox("Süt"));
 
   await fireEvent.press(screen.getByRole("button", { name: "Seçilenleri kaldır" }));
-  expect((Alert.alert as jest.Mock).mock.calls[0][0]).toBe("Seçilen 1 malzeme listeden kaldırılsın mı?");
-  await pressAlertButton("Kaldır");
+  expect(screen.getByText("Seçilen 1 malzeme listeden kaldırılsın mı?")).toBeTruthy();
+  await pressDialogButton("Kaldır");
 
   expect(useUserStore.getState().shoppingList.items.map((x) => x.itemId)).toEqual(["buz"]);
   expect(useUserStore.getState().inventory.ids).not.toContain("sut");
@@ -138,14 +134,15 @@ test("alışveriş: seçilenleri kaldır, onayla; mutfağa eklemez", async () =>
 
 test("alışveriş: Vazgeç hiçbir şeyi değiştirmez", async () => {
   useUserStore.getState().addMissing(["sut"]);
-  jest.spyOn(Alert, "alert").mockImplementation(() => {});
   await openShopping();
   await fireEvent.press(checkbox("Süt"));
 
   await fireEvent.press(screen.getByRole("button", { name: "Seçilenleri mutfağa gönder" }));
-  await pressAlertButton("Vazgeç");
+  await pressDialogButton("Vazgeç");
+  expect(screen.queryByText("Seçilen 1 malzeme mutfağına eklensin mi?")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Seçilenleri kaldır" }));
-  await pressAlertButton("Vazgeç");
+  await pressDialogButton("Vazgeç");
+  expect(screen.queryByText("Seçilen 1 malzeme listeden kaldırılsın mı?")).toBeNull();
 
   expect(checkbox("Süt").props.accessibilityState).toMatchObject({ checked: true });
   expect(useUserStore.getState().inventory.ids).not.toContain("sut");
@@ -154,11 +151,10 @@ test("alışveriş: Vazgeç hiçbir şeyi değiştirmez", async () => {
 test("alışveriş: İngilizce tekil onay", async () => {
   setDeviceLanguage("en");
   useUserStore.getState().addMissing(["sut"]);
-  jest.spyOn(Alert, "alert").mockImplementation(() => {});
   await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=alisveris" });
   await fireEvent.press(checkbox("Milk"));
   await fireEvent.press(screen.getByRole("button", { name: "Send selected to kitchen" }));
-  expect((Alert.alert as jest.Mock).mock.calls[0][0]).toBe("Add 1 selected item to your kitchen?");
+  expect(screen.getByText("Add 1 selected item to your kitchen?")).toBeTruthy();
 });
 
 test("dil değişince gruplar ve işaretler korunur", async () => {

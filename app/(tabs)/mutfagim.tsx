@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { memo, useEffect, useMemo, useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getItem, inventorySections } from "@/content/items";
@@ -13,6 +13,7 @@ import { format } from "@/strings/format";
 import { makeStyles } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
 import { CheckRow } from "@/ui/CheckRow";
+import { ConfirmDialog } from "@/ui/ConfirmDialog";
 import { Segmented } from "@/ui/Segmented";
 import { spacing } from "@/ui/theme";
 
@@ -130,6 +131,7 @@ function ShoppingView() {
   const toggleChecked = useUserStore((s) => s.toggleChecked);
   const moveCheckedToInventory = useUserStore((s) => s.moveCheckedToInventory);
   const clearChecked = useUserStore((s) => s.clearChecked);
+  const [pending, setPending] = useState<"send" | "remove" | null>(null);
 
   if (items.length === 0) {
     return (
@@ -141,17 +143,12 @@ function ShoppingView() {
   }
 
   const checkedCount = items.filter((i) => i.checked).length;
-  // Yanlışlıkla basmaya karşı iki toplu işlem de önce onay ister; "Vazgeç" ya da geri tuşu hiçbir şeyi değiştirmez.
-  const confirm = (title: { one: string; other: string }, yes: string, run: () => void, destructive: boolean) =>
-    Alert.alert(
-      format(checkedCount === 1 ? title.one : title.other, { n: checkedCount }),
-      undefined,
-      [
-        { text: t.mutfagim.confirmCancel, style: "cancel" },
-        { text: yes, style: destructive ? "destructive" : "default", onPress: run },
-      ],
-      { cancelable: true },
-    );
+  // Yanlışlıkla basmaya karşı iki toplu işlem de önce onay ister; "Vazgeç", karartma ya da geri tuşu hiçbir şeyi
+  // değiştirmez.
+  const dialog =
+    pending === "send"
+      ? { title: t.mutfagim.confirmSend, yes: t.mutfagim.confirmSendYes, run: moveCheckedToInventory }
+      : { title: t.mutfagim.confirmRemove, yes: t.mutfagim.confirmRemoveYes, run: clearChecked };
 
   return (
     <>
@@ -174,17 +171,28 @@ function ShoppingView() {
         <View style={styles.actions}>
           <Button
             label={t.mutfagim.sendChecked}
-            onPress={() => confirm(t.mutfagim.confirmSend, t.mutfagim.confirmSendYes, moveCheckedToInventory, false)}
+            onPress={() => setPending("send")}
             fullWidth
           />
           <Button
             label={t.mutfagim.removeChecked}
             variant="secondary"
-            onPress={() => confirm(t.mutfagim.confirmRemove, t.mutfagim.confirmRemoveYes, clearChecked, true)}
+            onPress={() => setPending("remove")}
             fullWidth
           />
         </View>
       )}
+      <ConfirmDialog
+        visible={pending !== null}
+        title={format(checkedCount === 1 ? dialog.title.one : dialog.title.other, { n: checkedCount })}
+        confirmLabel={dialog.yes}
+        cancelLabel={t.mutfagim.confirmCancel}
+        onConfirm={() => {
+          setPending(null);
+          dialog.run();
+        }}
+        onCancel={() => setPending(null)}
+      />
     </>
   );
 }
