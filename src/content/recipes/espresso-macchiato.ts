@@ -8,6 +8,7 @@ export const espressoMacchiato: Recipe = {
   name: { tr: "Espresso Macchiato", en: "Espresso Macchiato" },
   description: { tr: "Bir kaşık süt köpüğüyle \"lekelenmiş\" espresso; sütlü kahvelerin en küçüğü.", en: "Espresso \"stained\" with a spoonful of milk foam; the smallest of the milk drinks." },
   photo: require("../../../assets/photos/espresso-macchiato.webp"),
+  category: "kahve",
   tags: ["sutlu"],
   profile: { strength: 3, sweetness: 0, milkiness: 1 },
   servingMl: 45,

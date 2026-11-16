@@ -27,6 +27,7 @@ export const caramelMacchiato: Recipe = {
   name: { tr: "Caramel Macchiato", en: "Caramel Macchiato" },
   description: { tr: "Vanilyalı süt, üstten dökülen espresso ve karamel sos çizgileriyle katmanlı, tatlı bir kahve.", en: "A sweet, layered coffee: vanilla milk, espresso poured on top and a caramel drizzle." },
   photo: require("../../../assets/photos/caramel-macchiato.webp"),
+  category: "kahve",
   tags: ["tatli", "sutlu"],
   profile: { strength: 1, sweetness: 3, milkiness: 3 },
   servingMl: 250,

@@ -5,6 +5,7 @@ export const dalgona: Recipe = {
   name: { tr: "Dalgona", en: "Dalgona" },
   description: { tr: "Hazır kahve, şeker ve sıcak suyun çırpılmasıyla oluşan koyu köpük, soğuk sütün üstünde.", en: "A thick whipped foam of instant coffee, sugar and hot water, spooned over cold milk." },
   photo: require("../../../assets/photos/dalgona.webp"),
+  category: "kahve",
   tags: ["tatli", "soguk", "sutlu"],
   profile: { strength: 2, sweetness: 3, milkiness: 3 },
   servingMl: 300,

@@ -38,23 +38,27 @@ function sameDoneAt(sorted: readonly Completion[], count: number): number | null
 }
 
 function ruleAt(rule: BadgeRule, sorted: readonly Completion[], path: readonly string[]): number | null {
-  const all = RECIPES.map((r) => r.id);
+  // Kategori kuralları yalnızca o kategorinin tariflerini ve kayıtlarını sayar.
+  const inCategory = "category" in rule ? RECIPES.filter((r) => r.category === rule.category) : RECIPES;
+  const all = inCategory.map((r) => r.id);
+  const ids = new Set(all);
+  const own = sorted.filter((c) => ids.has(c.recipeId));
   // Yol ve bölüm rozetleri Yol'u izler: yalnızca durağı tamamlayan (sırası gelince yapılan) kayıtlar sayılır.
   const onPath = sorted.filter((c) => c.stop === true);
   switch (rule.kind) {
     case "first":
-      return sorted[0]?.at ?? null;
+      return own[0]?.at ?? null;
     case "distinct":
-      return countDoneAt(sorted, new Set(all), rule.count);
+      return countDoneAt(sorted, ids, rule.count);
     case "all":
       return allDoneAt(sorted, all);
     case "tag":
-      return allDoneAt(sorted, RECIPES.filter((r) => r.tags.includes(rule.tag)).map((r) => r.id));
+      return allDoneAt(sorted, inCategory.filter((r) => r.tags.includes(rule.tag)).map((r) => r.id));
     case "same":
-      return sameDoneAt(sorted, rule.count);
+      return sameDoneAt(own, rule.count);
     case "path": {
-      const ids = knownPath(path);
-      return countDoneAt(onPath, new Set(ids), Math.ceil(ids.length * rule.fraction));
+      const stops = knownPath(path);
+      return countDoneAt(onPath, new Set(stops), Math.ceil(stops.length * rule.fraction));
     }
     case "chapter": {
       // Yalnızca gerçekten yapılan kahveler: atlanan durak bölüm rozetine sayılmaz.

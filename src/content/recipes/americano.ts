@@ -6,6 +6,7 @@ export const americano: Recipe = {
   name: { tr: "Americano", en: "Americano" },
   description: { tr: "Sıcak suyla uzatılmış espresso: sade, hafif ve uzun içimli.", en: "Espresso lengthened with hot water: simple, lighter and long." },
   photo: require("../../../assets/photos/americano.webp"),
+  category: "kahve",
   tags: ["sert"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   servingMl: 180,

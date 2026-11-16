@@ -6,6 +6,7 @@ export const flatWhite: Recipe = {
   name: { tr: "Flat White", en: "Flat White" },
   description: { tr: "Latte'den küçük ve kahvesi daha belirgin; çok ince, parlak bir süt köpüğüyle.", en: "Smaller than a latte, with more coffee flavor and a very thin, glossy microfoam." },
   photo: require("../../../assets/photos/flat-white.webp"),
+  category: "kahve",
   tags: ["sutlu"],
   profile: { strength: 2, sweetness: 1, milkiness: 2 },
   servingMl: 160,

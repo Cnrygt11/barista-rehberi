@@ -2,7 +2,7 @@ import { ANIMATION_TYPES, LIQUID_IDS, VESSEL_IDS } from "../animation/types";
 import type { LocalizedText } from "../i18n/lang";
 import type { Badge } from "./badges";
 import type { PathChapter } from "./path";
-import { TAG_IDS, type Item, type Recipe, type Step } from "./types";
+import { CATEGORIES, TAG_IDS, type Item, type Recipe, type Step } from "./types";
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -86,6 +86,9 @@ export function validateCatalog(input: {
     checkText(errors, r, "name", recipe.name);
     checkText(errors, r, "description", recipe.description);
     if (typeof recipe.photo !== "number") errors.push(`${r}: missing photo`);
+    if (!(CATEGORIES as readonly unknown[]).includes(recipe.category)) {
+      errors.push(`${r}: unknown category "${String(recipe.category)}"`);
+    }
     if (recipe.tags.length === 0) errors.push(`${r}: no tags`);
     if (recipe.methods.length === 0) errors.push(`${r}: no methods`);
     for (const key of ["strength", "sweetness", "milkiness"] as const) {
@@ -173,6 +176,9 @@ export function validateBadges(
     ids.add(badge.id);
     checkText(errors, `badge ${badge.id}`, "name", badge.name);
     checkText(errors, `badge ${badge.id}`, "description", badge.description);
+    if ("category" in badge.rule && !(CATEGORIES as readonly string[]).includes(badge.rule.category)) {
+      errors.push(`badge ${badge.id}: unknown category "${String(badge.rule.category)}"`);
+    }
     if (badge.rule.kind === "tag" && !(TAG_IDS as readonly string[]).includes(badge.rule.tag)) {
       errors.push(`badge ${badge.id}: unknown tag "${badge.rule.tag}"`);
     }

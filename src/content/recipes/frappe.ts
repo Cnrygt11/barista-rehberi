@@ -5,6 +5,7 @@ export const frappe: Recipe = {
   name: { tr: "Frappé", en: "Frappé" },
   description: { tr: "Hazır kahvenin çırpılıp köpürtülmesiyle yapılan buzlu Yunan kahvesi.", en: "The Greek iced coffee: instant coffee whipped into a foam and served over ice." },
   photo: require("../../../assets/photos/frappe.webp"),
+  category: "kahve",
   tags: ["soguk"],
   profile: { strength: 2, sweetness: 1, milkiness: 0 },
   servingMl: 250,

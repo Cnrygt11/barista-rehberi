@@ -8,6 +8,7 @@ export const cortado: Recipe = {
   name: { tr: "Cortado", en: "Cortado" },
   description: { tr: "Espresso ve eşit miktarda ılık sütle yapılan küçük, dengeli bir kahve.", en: "A small, balanced coffee: espresso cut with an equal amount of warm milk." },
   photo: require("../../../assets/photos/cortado.webp"),
+  category: "kahve",
   tags: ["sutlu"],
   profile: { strength: 2, sweetness: 1, milkiness: 2 },
   servingMl: 120,

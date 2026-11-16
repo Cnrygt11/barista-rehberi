@@ -6,6 +6,7 @@ export const icedLatte: Recipe = {
   name: { tr: "Iced Latte", en: "Iced Latte" },
   description: { tr: "Buzlu soğuk sütün üstüne dökülen espresso: serin ve yumuşak.", en: "Espresso poured over iced cold milk: cool and smooth." },
   photo: require("../../../assets/photos/iced-latte.webp"),
+  category: "kahve",
   tags: ["soguk", "sutlu"],
   profile: { strength: 1, sweetness: 1, milkiness: 3 },
   servingMl: 300,

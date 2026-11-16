@@ -2,14 +2,15 @@ import type { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
 
 import type { LocalizedText } from "../i18n/lang";
-import type { TagId } from "./types";
+import type { Category, TagId } from "./types";
 
+/** `category`: kural yalnızca o kategorideki tariflerin kayıtlarını sayar (kahve rozetleri kahveleri). */
 export type BadgeRule =
-  | { kind: "first" }
-  | { kind: "distinct"; count: number }
-  | { kind: "all" }
-  | { kind: "tag"; tag: TagId }
-  | { kind: "same"; count: number }
+  | { kind: "first"; category: Category }
+  | { kind: "distinct"; category: Category; count: number }
+  | { kind: "all"; category: Category }
+  | { kind: "tag"; category: Category; tag: TagId }
+  | { kind: "same"; category: Category; count: number }
   | { kind: "path"; fraction: number }
   /** Barista Yolu bölümünün bütün durakları yapıldı (atlanan durak sayılmaz). */
   | { kind: "chapter"; chapterId: string };
@@ -29,56 +30,56 @@ export const BADGES: readonly Badge[] = [
     name: { tr: "İlk Fincan", en: "First Cup" },
     description: { tr: "İlk kahveni yap", en: "Make your first coffee" },
     icon: "cafe-outline",
-    rule: { kind: "first" },
+    rule: { kind: "first", category: "kahve" },
   },
   {
     id: "kasif",
     name: { tr: "Kâşif", en: "Explorer" },
     description: { tr: "5 farklı kahve yap", en: "Make 5 different coffees" },
     icon: "compass-outline",
-    rule: { kind: "distinct", count: 5 },
+    rule: { kind: "distinct", category: "kahve", count: 5 },
   },
   {
     id: "gezgin",
     name: { tr: "Gezgin", en: "Globetrotter" },
     description: { tr: "15 farklı kahve yap", en: "Make 15 different coffees" },
     icon: "earth-outline",
-    rule: { kind: "distinct", count: 15 },
+    rule: { kind: "distinct", category: "kahve", count: 15 },
   },
   {
     id: "koleksiyoncu",
     name: { tr: "Koleksiyoncu", en: "Collector" },
     description: { tr: "Tüm kahveleri yap", en: "Make every coffee" },
     icon: "albums-outline",
-    rule: { kind: "all" },
+    rule: { kind: "all", category: "kahve" },
   },
   {
     id: "soguk-ustasi",
     name: { tr: "Soğuk Kahve Ustası", en: "Cold Coffee Master" },
     description: { tr: "Tüm soğuk kahveleri yap", en: "Make every cold coffee" },
     icon: "snow-outline",
-    rule: { kind: "tag", tag: "soguk" },
+    rule: { kind: "tag", category: "kahve", tag: "soguk" },
   },
   {
     id: "demleme-kasifi",
     name: { tr: "Demleme Kâşifi", en: "Brewing Explorer" },
     description: { tr: "Tüm demleme kahveleri yap", en: "Make every brewed coffee" },
     icon: "flask-outline",
-    rule: { kind: "tag", tag: "demleme" },
+    rule: { kind: "tag", category: "kahve", tag: "demleme" },
   },
   {
     id: "sutlu-severler",
     name: { tr: "Sütlü Severler", en: "Milk Lover" },
     description: { tr: "Tüm sütlü kahveleri yap", en: "Make every milky coffee" },
     icon: "water-outline",
-    rule: { kind: "tag", tag: "sutlu" },
+    rule: { kind: "tag", category: "kahve", tag: "sutlu" },
   },
   {
     id: "sabah-rutini",
     name: { tr: "Sabah Rutini", en: "Morning Routine" },
     description: { tr: "Aynı kahveyi 5 kez yap", en: "Make the same coffee 5 times" },
     icon: "sunny-outline",
-    rule: { kind: "same", count: 5 },
+    rule: { kind: "same", category: "kahve", count: 5 },
   },
   {
     id: "bolum-demleme",

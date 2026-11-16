@@ -6,6 +6,7 @@ export const ristretto: Recipe = {
   name: { tr: "Ristretto", en: "Ristretto" },
   description: { tr: "Doppio ile aynı dozdan daha az suyla çekilen kısa ve yoğun bir shot.", en: "A short, intense shot: the same dose as a doppio, pulled with less water." },
   photo: require("../../../assets/photos/ristretto.webp"),
+  category: "kahve",
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
   servingMl: 27,

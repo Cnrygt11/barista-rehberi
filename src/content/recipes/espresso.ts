@@ -6,6 +6,7 @@ export const espresso: Recipe = {
   name: { tr: "Espresso", en: "Espresso" },
   description: { tr: "Yoğun, kalın kremalı ve küçük hacimli bir kahve.", en: "A strong, small-volume coffee with a thick layer of crema." },
   photo: require("../../../assets/photos/espresso.webp"),
+  category: "kahve",
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
   servingMl: 18,

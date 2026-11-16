@@ -5,6 +5,7 @@ export const aeropress: Recipe = {
   name: { tr: "AeroPress", en: "AeroPress" },
   description: { tr: "Kısa demlenip pistonla bastırılan, yumuşak ve dolgun bir kahve.", en: "A short steep pressed through a filter: smooth and full-bodied." },
   photo: require("../../../assets/photos/aeropress.webp"),
+  category: "kahve",
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   servingMl: 200,

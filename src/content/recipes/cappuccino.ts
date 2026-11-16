@@ -11,6 +11,7 @@ export const cappuccino: Recipe = {
   name: { tr: "Cappuccino", en: "Cappuccino" },
   description: { tr: "Espresso, süt ve kalın, hafif bir köpüğün eşit bölündüğü klasik İtalyan kahvesi.", en: "The Italian classic: espresso, milk and a thick, airy foam in equal parts." },
   photo: require("../../../assets/photos/cappuccino.webp"),
+  category: "kahve",
   tags: ["sutlu"],
   profile: { strength: 2, sweetness: 1, milkiness: 2 },
   servingMl: 180,

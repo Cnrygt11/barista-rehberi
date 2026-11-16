@@ -5,6 +5,7 @@ export const turkKahvesi: Recipe = {
   name: { tr: "Türk Kahvesi", en: "Turkish Coffee" },
   description: { tr: "Cezvede yavaşça pişen, bol köpüklü ve telvesiyle içilen kahve.", en: "Coffee slowly brewed in a cezve, with a thick foam and the grounds left in the cup." },
   photo: require("../../../assets/photos/turk-kahvesi.webp"),
+  category: "kahve",
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
   servingMl: 70,

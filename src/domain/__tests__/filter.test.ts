@@ -1,5 +1,5 @@
 import type { Recipe, TagId } from "../../content/types";
-import { filterRecipes } from "../filter";
+import { filterRecipes, tagsOf } from "../filter";
 
 function makeRecipe(id: string, tags: TagId[]): Recipe {
   return {
@@ -7,6 +7,7 @@ function makeRecipe(id: string, tags: TagId[]): Recipe {
     name: { tr: id, en: id },
     description: { tr: "", en: "" },
     photo: 0,
+    category: "kahve",
     tags,
     profile: { strength: 0, sweetness: 0, milkiness: 0 },
     servingMl: 100,
@@ -37,3 +38,6 @@ test("girdi dizisini değiştirmez ve yeni dizi döndürür", () => {
   expect(result).not.toBe(input);
   expect(input).toEqual([A, B, C]);
 });
+
+test("tagsOf tariflerde geçen etiketleri TAG_IDS sırasıyla döndürür", () =>
+  expect(tagsOf([C, makeRecipe("d", ["sutlu", "sert", "tatli"])])).toEqual(["sert", "sutlu", "tatli", "soguk"]));

@@ -36,7 +36,7 @@ test("first: ilk kaydın zamanı, boşta null", () => {
 });
 
 test("distinct: farklı kahve sayısına ulaşılan an", () => {
-  const two: Badge = { id: "iki", name: L, description: L, icon: "cafe-outline", rule: { kind: "distinct", count: 2 } };
+  const two: Badge = { id: "iki", name: L, description: L, icon: "cafe-outline", rule: { kind: "distinct", category: "kahve", count: 2 } };
   const [status] = earnedBadges([c("latte", 1), c("latte", 2), c("espresso", 3)], undefined, [two]);
   expect(status.earnedAt).toBe(3);
 });
@@ -48,6 +48,25 @@ test("gezgin şimdilik kazanılamaz", () => {
 test("all: tüm katalog", () => {
   expect(at([c("french-press", 1), c("espresso", 2), c("latte", 3)], "koleksiyoncu")).toBe(3);
   expect(at([c("french-press", 1), c("latte", 3)], "koleksiyoncu")).toBeNull();
+});
+
+test("kahve rozetleri kahve dışı içeceği saymaz", () => {
+  expect(at([c("sicak-cikolata", 1)], "ilk-fincan")).toBeNull();
+  expect(at([c("sicak-cikolata", 1), c("latte", 2)], "ilk-fincan")).toBe(2);
+  // Koleksiyoncu fixture'ın 3 kahvesiyle kazanılır; sıcak çikolata gerekmez.
+  expect(at([c("french-press", 1), c("espresso", 2), c("latte", 3)], "koleksiyoncu")).toBe(3);
+  const fiveCocoa = [1, 2, 3, 4, 5].map((n) => c("sicak-cikolata", n));
+  expect(at(fiveCocoa, "sabah-rutini")).toBeNull();
+});
+
+test("diğer kategorisinin kuralı yalnızca diğer içecekleri sayar", () => {
+  const first: Badge = { id: "ilk-diger", name: L, description: L, icon: "cafe-outline", rule: { kind: "first", category: "diger" } };
+  const [status] = earnedBadges([c("latte", 1), c("sicak-cikolata", 2)], undefined, [first]);
+  expect(status.earnedAt).toBe(2);
+});
+
+test("kayda dondurulmuş kahve rozeti kahve dışı kayıtta da kazanılmış kalır", () => {
+  expect(at([{ ...c("sicak-cikolata", 4), badges: ["ilk-fincan"] }], "ilk-fincan")).toBe(4);
 });
 
 test("tag: etiketli tümü", () => {

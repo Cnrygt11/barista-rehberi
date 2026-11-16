@@ -6,6 +6,10 @@ export type TagId = (typeof TAG_IDS)[number];
 
 export type Level = 0 | 1 | 2 | 3;
 
+/** Tarifin türü: içinde kahve olan "kahve", diğerleri (matcha, chai, limonata…) "diger". */
+export const CATEGORIES = ["kahve", "diger"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
 export interface Step {
   text: LocalizedText;
   animation: AnimationSpec;
@@ -26,6 +30,7 @@ export interface Recipe {
   name: LocalizedText;
   description: LocalizedText;
   photo: number;
+  category: Category;
   tags: TagId[];
   profile: { strength: Level; sweetness: Level; milkiness: Level };
   servingMl: number;

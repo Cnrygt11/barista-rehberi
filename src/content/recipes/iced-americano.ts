@@ -11,6 +11,7 @@ export const icedAmericano: Recipe = {
   name: { tr: "Iced Americano", en: "Iced Americano" },
   description: { tr: "Buz ve soğuk suyla uzatılmış, ferah ve sade bir espresso.", en: "Espresso lengthened with ice and cold water: crisp and simple." },
   photo: require("../../../assets/photos/iced-americano.webp"),
+  category: "kahve",
   tags: ["soguk"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   servingMl: 300,

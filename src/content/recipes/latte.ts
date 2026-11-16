@@ -6,6 +6,7 @@ export const latte: Recipe = {
   name: { tr: "Latte", en: "Latte" },
   description: { tr: "Yumuşak, sütlü ve kadifemsi köpüklü bir klasik.", en: "A soft, milky classic with velvety foam." },
   photo: require("../../../assets/photos/latte.webp"),
+  category: "kahve",
   tags: ["sutlu"],
   profile: { strength: 1, sweetness: 1, milkiness: 3 },
   servingMl: 250,

@@ -11,6 +11,7 @@ const espresso: Recipe = {
   name: { tr: "Espresso", en: "Espresso" },
   description: { tr: "Yoğun, kalın kremalı ve küçük hacimli bir kahve.", en: "A strong, small-volume coffee with a thick layer of crema." },
   photo: 1,
+  category: "kahve",
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
   servingMl: 36,
@@ -51,6 +52,7 @@ const frenchPress: Recipe = {
   name: { tr: "French Press", en: "French Press" },
   description: { tr: "Gövdesi dolgun, yumuşak içimli bir demleme kahvesi.", en: "A full-bodied, smooth-drinking brewed coffee." },
   photo: 1,
+  category: "kahve",
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   servingMl: 450,
@@ -102,6 +104,7 @@ const latte: Recipe = {
   name: { tr: "Latte", en: "Latte" },
   description: { tr: "Yumuşak, sütlü ve kadifemsi köpüklü bir klasik.", en: "A soft, milky classic with velvety foam." },
   photo: 1,
+  category: "kahve",
   tags: ["sutlu"],
   profile: { strength: 1, sweetness: 1, milkiness: 3 },
   servingMl: 250,
@@ -169,7 +172,41 @@ const latte: Recipe = {
   ],
 };
 
-export const FIXTURE_RECIPES: readonly Recipe[] = [espresso, latte, frenchPress];
+// Katalog genişlemesi: "diğer" kategorisinden bir içecek (Keşfet sekmeleri, Tezgâh Yolu).
+const sicakCikolata: Recipe = {
+  id: "sicak-cikolata",
+  name: { tr: "Sıcak Çikolata", en: "Hot Chocolate" },
+  description: { tr: "Sütte eritilmiş kakaoyla yoğun bir içecek.", en: "A rich drink of cocoa melted into milk." },
+  photo: 1,
+  category: "diger",
+  tags: ["sutlu", "tatli"],
+  profile: { strength: 0, sweetness: 2, milkiness: 3 },
+  servingMl: 250,
+  methods: [
+    {
+      id: "tencere",
+      label: { tr: "Tencerede", en: "In a pot" },
+      equipment: [{ itemId: "fincan" }],
+      ingredients: [
+        { itemId: "sut", amount: { tr: "250 ml", en: "250 ml" } },
+        { itemId: "kakao", amount: { tr: "2 yemek kaşığı", en: "2 tablespoons" } },
+        { itemId: "seker", amount: { tr: "isteğe göre", en: "to taste" }, optional: true },
+      ],
+      steps: [
+        {
+          text: { tr: "250 ml sütü fincana dök.", en: "Pour 250 ml of milk into the cup." },
+          animation: { type: "pour", vessel: "cup", params: { liquid: "milk", amount: 250 } },
+        },
+        {
+          text: { tr: "Kakaoyu ekleyip topak kalmayana dek karıştır.", en: "Add the cocoa and stir until no lumps remain." },
+          animation: { type: "stir", vessel: "cup", params: { base: ["milk", "chocolate"] } },
+        },
+      ],
+    },
+  ],
+};
+
+export const FIXTURE_RECIPES: readonly Recipe[] = [espresso, latte, frenchPress, sicakCikolata];
 
 const lesson = (skill: string, en: string) => ({
   skill: { tr: skill, en },

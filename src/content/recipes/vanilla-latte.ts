@@ -14,6 +14,7 @@ export const vanillaLatte: Recipe = {
   name: { tr: "Vanilla Latte", en: "Vanilla Latte" },
   description: { tr: "Dibine vanilya şurubu konmuş, yumuşak ve tatlı bir latte.", en: "A smooth, sweet latte with vanilla syrup at the bottom." },
   photo: require("../../../assets/photos/vanilla-latte.webp"),
+  category: "kahve",
   tags: ["tatli", "sutlu"],
   profile: { strength: 1, sweetness: 2, milkiness: 3 },
   servingMl: 250,

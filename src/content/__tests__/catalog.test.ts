@@ -15,6 +15,9 @@ test("gerçek katalog geçerli", () =>
 
 test("gerçek rozetler ve unvanlar geçerli", () => expect(validateBadges(BADGES, TITLES, PATH_CHAPTERS.map((c) => c.id))).toEqual([]));
 
+test("katalog altyapı dalında yalnızca kahve kategorisinde", () =>
+  expect(RECIPES.filter((r) => r.category !== "kahve").map((r) => r.id)).toEqual([]));
+
 test("katalog spec §3'teki 29 tarif", () =>
   expect(RECIPES.map((r) => r.id).sort()).toEqual(
     [

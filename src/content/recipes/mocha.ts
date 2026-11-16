@@ -19,6 +19,7 @@ export const mocha: Recipe = {
   name: { tr: "Mocha", en: "Mocha" },
   description: { tr: "Espresso, çikolata ve sıcak sütün buluştuğu tatlı bir kahve.", en: "A sweet coffee bringing together espresso, chocolate and steamed milk." },
   photo: require("../../../assets/photos/mocha.webp"),
+  category: "kahve",
   tags: ["tatli", "sutlu"],
   profile: { strength: 1, sweetness: 2, milkiness: 3 },
   servingMl: 270,

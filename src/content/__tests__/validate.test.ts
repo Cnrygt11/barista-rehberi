@@ -19,6 +19,7 @@ function validRecipe(): Recipe {
     name: L("Latte"),
     description: L("Sütlü kahve", "Coffee with milk"),
     photo: 1,
+    category: "kahve",
     // Geçerli katalogda her etikette en az bir tarif olmalı.
     tags: ["sert", "sutlu", "tatli", "soguk", "demleme"],
     profile: { strength: 1, sweetness: 1, milkiness: 3 },
@@ -56,6 +57,12 @@ function expectError(input: ReturnType<typeof ok>, part: string) {
 }
 
 describe("validateCatalog", () => {
+  test("bilinmeyen kategori hata verir", () => {
+    const input = ok();
+    (input.recipes[0] as { category: string }).category = "çay";
+    expectError(input, 'recipe latte: unknown category "çay"');
+  });
+
   test("geçerli katalog hata vermez", () => {
     expect(validateCatalog(ok())).toEqual([]);
   });
@@ -345,7 +352,7 @@ describe("validateBadges", () => {
     name: L("X"),
     description: L("Y"),
     icon: "cafe-outline",
-    rule: { kind: "first" },
+    rule: { kind: "first", category: "kahve" },
     ...patch,
   });
   const titles = [{ name: L("Çırak", "Apprentice") }];
@@ -368,8 +375,13 @@ describe("validateBadges", () => {
 
   test("bilinmeyen etiket", () =>
     expect(
-      validateBadges([badge({ rule: { kind: "tag", tag: "y" as never } })], titles, []),
+      validateBadges([badge({ rule: { kind: "tag", category: "kahve", tag: "y" as never } })], titles, []),
     ).toContain('badge x: unknown tag "y"'));
+
+  test("bilinmeyen kategori", () =>
+    expect(
+      validateBadges([badge({ rule: { kind: "all", category: "çay" as never } })], titles, []),
+    ).toContain('badge x: unknown category "çay"'));
 
   test("boş unvan", () =>
     expect(validateBadges([badge()], [{ name: { tr: "", en: "A" } }], [])).toContain("title 0: missing tr text at name"));

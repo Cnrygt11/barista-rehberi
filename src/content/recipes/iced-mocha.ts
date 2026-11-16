@@ -11,6 +11,7 @@ export const icedMocha: Recipe = {
   name: { tr: "Iced Mocha", en: "Iced Mocha" },
   description: { tr: "Çikolatalı espressonun buzlu soğuk sütle buluştuğu tatlı, serin bir kahve.", en: "A sweet, cool coffee: chocolate espresso over iced cold milk." },
   photo: require("../../../assets/photos/iced-mocha.webp"),
+  category: "kahve",
   tags: ["soguk", "tatli", "sutlu"],
   profile: { strength: 1, sweetness: 2, milkiness: 3 },
   servingMl: 330,
