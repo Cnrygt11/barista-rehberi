@@ -48,6 +48,8 @@ export const en: Strings = {
     back: "Go back",
     favoriteAdd: "Add to favorites",
     favoriteRemove: "Remove from favorites",
+    aroma: "Flavour",
+    aromaMissingA11y: "{name}, missing ingredients",
     start: "Start making",
     have: "in your kitchen",
     missing: "missing",

@@ -32,7 +32,7 @@ export const RecipeCard = memo(function RecipeCard({ recipe, onOpen, done, steps
     loc(recipe.name),
     stepsLabel,
     `${recipe.servingMl} ml`,
-    meter(t.profile.strength, profile.strength),
+    recipe.category === "kahve" && meter(t.profile.strength, profile.strength),
     meter(t.profile.sweetness, profile.sweetness),
     meter(t.profile.milkiness, profile.milkiness),
     done && t.kesfet.done,
@@ -72,7 +72,8 @@ export const RecipeCard = memo(function RecipeCard({ recipe, onOpen, done, steps
           <Text style={styles.unit}>ml</Text>
         </View>
         <View style={styles.profile}>
-          <ProfileMeter label={t.profile.strength} value={profile.strength} />
+          {/* Sertlik kahve sertliğidir: kahvesiz içecekte gösterilmez. */}
+          {recipe.category === "kahve" && <ProfileMeter label={t.profile.strength} value={profile.strength} />}
           <ProfileMeter label={t.profile.sweetness} value={profile.sweetness} />
           <ProfileMeter label={t.profile.milkiness} value={profile.milkiness} />
         </View>

@@ -46,6 +46,8 @@ export const tr = {
     back: "Geri dön",
     favoriteAdd: "Favorilere ekle",
     favoriteRemove: "Favorilerden çıkar",
+    aroma: "Aroma",
+    aromaMissingA11y: "{name}, eksik malzeme var",
     start: "Yapmaya başla",
     have: "mutfağında var",
     missing: "eksik",

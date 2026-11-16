@@ -105,7 +105,7 @@ test("Yapmaya başla seçili yöntemle Adım Modu'nu açar", async () => {
   await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
   await fireEvent.press(screen.getByRole("button", { name: "Yapmaya başla" }));
   expect(screen).toHavePathname("/kahve/latte/adim");
-  expect(screen).toHaveSearchParams({ id: "latte", yontem: "moka" });
+  expect(screen).toHaveSearchParams({ id: "latte", yontem: "moka", aroma: "sade" });
   expect(screen.getByText("Alt hazneye valf hizasına kadar sıcak su koy.")).toBeTruthy();
 });
 
