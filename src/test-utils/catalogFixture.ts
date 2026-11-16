@@ -4,7 +4,7 @@
 // availability-katalog.test.ts ve timelines-volume.test.ts'te denetlenir.
 // Bu dosya gerçek tariflerden import etmez: Aşama 4 sonundaki tariflerin değer kopyasıdır.
 import type { PathChapter } from "../content/path";
-import type { Recipe } from "../content/types";
+import type { Recipe, Step } from "../content/types";
 
 const espresso: Recipe = {
   id: "espresso",
@@ -99,6 +99,11 @@ const frenchPress: Recipe = {
   ],
 };
 
+const VANILLA_SYRUP_STEP: Step = {
+  text: { tr: "Fincanın dibine 15–20 ml vanilya şurubu koy.", en: "Put 15–20 ml of vanilla syrup in the bottom of the cup." },
+  animation: { type: "pour", vessel: "cup", params: { liquid: "syrup", amount: 20 } },
+};
+
 const latte: Recipe = {
   id: "latte",
   name: { tr: "Latte", en: "Latte" },
@@ -168,6 +173,72 @@ const latte: Recipe = {
           animation: { type: "pour", vessel: "cup", params: { liquid: "milk", amount: 200, base: ["brewedCoffee"] } },
         },
       ],
+    },
+  ],
+  // Katalog genişlemesi: aromalı tarif. Vanilya şurup ekler, sütü azaltır, adım ekler, tatlılığı artırır.
+  aromas: [
+    { id: "sade", label: { tr: "Sade", en: "Plain" } },
+    {
+      id: "vanilya",
+      label: { tr: "Vanilya", en: "Vanilla" },
+      sweetness: 2,
+      methods: {
+        makine: {
+          ingredients: [
+            { itemId: "kahve-cekirdegi", amount: { tr: "18 g", en: "18 g" } },
+            { itemId: "vanilya-surubu", amount: { tr: "15–20 ml", en: "15–20 ml" } },
+            { itemId: "sut", amount: { tr: "180 ml", en: "180 ml" } },
+          ],
+          steps: [
+            VANILLA_SYRUP_STEP,
+            {
+              text: { tr: "Şurubun üstüne çift shot (yaklaşık 36 g) espresso al.", en: "Pull a double shot (about 36 g) of espresso over the syrup." },
+              animation: { type: "extract", vessel: "machine", params: { amount: 36 } },
+              timerSec: 30,
+            },
+            {
+              text: { tr: "180 ml sütü 60–65°C'ye kadar ısıtıp ince bir köpük oluştur.", en: "Heat 180 ml of milk to 60–65°C and create a fine foam." },
+              animation: { type: "froth", vessel: "pitcher", params: { amount: 180 } },
+            },
+            {
+              text: { tr: "Sütü espressonun ortasından yavaşça dök.", en: "Slowly pour the milk into the center of the espresso." },
+              animation: { type: "pour", vessel: "cup", params: { liquid: "milk", amount: 180, base: ["syrup", "espresso"] } },
+            },
+          ],
+        },
+        moka: {
+          ingredients: [
+            { itemId: "filtre-kahve", amount: { tr: "15 g", en: "15 g" } },
+            { itemId: "su", amount: { tr: "150 ml", en: "150 ml" } },
+            { itemId: "vanilya-surubu", amount: { tr: "15–20 ml", en: "15–20 ml" } },
+            { itemId: "sut", amount: { tr: "180 ml", en: "180 ml" } },
+          ],
+          steps: [
+            {
+              text: { tr: "Alt hazneye valf hizasına kadar sıcak su koy.", en: "Fill the bottom chamber with hot water up to the valve." },
+              animation: { type: "pour", vessel: "moka", params: { liquid: "water", amount: 150 } },
+            },
+            {
+              text: { tr: "Kahveyi hazneye bastırmadan, düz bir şekilde doldur.", en: "Fill the basket with coffee, level and without tamping." },
+              animation: { type: "pour", vessel: "moka", params: { liquid: "grounds", base: ["water"] } },
+            },
+            {
+              text: { tr: "Orta ateşte, fokurdama sesi gelene kadar demle.", en: "Brew over medium heat until you hear it gurgle." },
+              animation: { type: "steam", vessel: "moka", params: { base: ["brewedCoffee"] } },
+              timerSec: 300,
+            },
+            {
+              text: { tr: "180 ml sütü ısıtıp köpürt.", en: "Heat and froth 180 ml of milk." },
+              animation: { type: "froth", vessel: "pitcher", params: { amount: 180 } },
+            },
+            VANILLA_SYRUP_STEP,
+            {
+              text: { tr: "Kahveyi şurubun üstüne, ardından sütü dök.", en: "Pour the coffee over the syrup, then the milk." },
+              animation: { type: "pour", vessel: "cup", params: { liquid: "milk", amount: 180, base: ["syrup", "brewedCoffee"] } },
+            },
+          ],
+        },
+      },
     },
   ],
 };

@@ -3,12 +3,14 @@ jest.unmock("../../content/recipes");
 
 import { getRecipe, RECIPES } from "../../content/recipes";
 import type { Step } from "../../content/types";
+import { methodVariants } from "../../test-utils/variants";
 import { getPart, idleLoops, sceneAt } from "../timelines";
 import type { AnimationSpec } from "../types";
 
 const PROGRESS = [0, 0.25, 0.5, 0.75, 1];
+// Aromalı tariflerde her yöntem her aromasıyla taranır.
 const ALL = RECIPES.flatMap((r) =>
-  r.methods.flatMap((m) => m.steps.map((step, i) => ({ where: `${r.id}/${m.id} #${i + 1}`, method: m, step }))),
+  methodVariants(r).flatMap(({ where, method: m }) => m.steps.map((step, i) => ({ where: `${where} #${i + 1}`, method: m, step }))),
 );
 const steamAt = (spec: AnimationSpec, timerSec?: number) =>
   Math.max(...PROGRESS.map((p) => sceneAt(spec, p, { timerSec }).steam ?? 0), getPart(spec.type)!.idle(spec, 0).steam ?? 0);
@@ -62,14 +64,14 @@ test("sayacın birimi metindeki birimle aynı", () => {
 test("sayacın değeri metinde ya da yöntemin önceki adımlarında geçer", () => {
   const missing: string[] = [];
   for (const r of RECIPES) {
-    for (const m of r.methods) {
+    for (const { where, method: m } of methodVariants(r)) {
       const ingredients = m.ingredients.map((i) => i.amount.tr).join(" ");
       m.steps.forEach((step, i) => {
         const counter = sceneAt(step.animation, 1, { timerSec: step.timerSec }).counter;
         if (!counter || counter.unit === "s") return;
         const known = [ingredients, step.tip?.tr ?? "", ...m.steps.slice(0, i + 1).map((s) => s.text.tr)].join(" ");
         if (!new RegExp(`(?:^|[^\\d])${counter.value}(?!\\d)`).test(known)) {
-          missing.push(`${r.id}/${m.id} #${i + 1}: ${counter.value} ${counter.unit}`);
+          missing.push(`${where} #${i + 1}: ${counter.value} ${counter.unit}`);
         }
       });
     }

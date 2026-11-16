@@ -25,6 +25,24 @@ export interface Method {
   steps: Step[];
 }
 
+/** Aromanın bir yöntemdeki hâli: verilen liste tabandakinin tamamının yerine geçer. */
+export interface AromaOverride {
+  ingredients?: Method["ingredients"];
+  steps?: Step[];
+}
+
+/**
+ * Aynı yapım şekline yalnızca tat katan seçenek (spec §6). Her yöntemde geçerlidir; `methods`'ta
+ * olmayan yöntem tabanı kullanır. İçerikte "Sade" varsa listenin başına yazılır.
+ */
+export interface Aroma {
+  id: string;
+  label: LocalizedText;
+  /** Verilirse tarifin tatlılığının yerine geçer. */
+  sweetness?: Level;
+  methods?: Record<string, AromaOverride>;
+}
+
 export interface Recipe {
   id: string;
   name: LocalizedText;
@@ -35,6 +53,7 @@ export interface Recipe {
   profile: { strength: Level; sweetness: Level; milkiness: Level };
   servingMl: number;
   methods: Method[];
+  aromas?: Aroma[];
 }
 
 export interface Item {

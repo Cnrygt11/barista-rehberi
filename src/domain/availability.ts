@@ -1,5 +1,6 @@
 import { isBasic } from "../content/items";
 import type { Method, Recipe } from "../content/types";
+import { aromaMakeable, defaultAroma, resolveMethod } from "./aroma";
 import type { Inventory } from "./userState";
 
 /**
@@ -46,11 +47,15 @@ export function missingFor(method: Method, inv: Inventory): string[] {
   return [...new Set(missingEntries(method, inv).map((id) => neededFor(inv, id)))];
 }
 
-/** En az eksiği olan yöntem; eşitlikte tarifteki ilk yöntem. */
-export function bestMethod(recipe: Recipe, inv: Inventory): Method {
-  let best = recipe.methods[0];
+/**
+ * Aromayla çözümlenmiş, en az eksiği olan yöntem; eşitlikte tarifteki ilk yöntem. Aroma verilmezse
+ * Detay'ın açılış aroması (`defaultAroma`).
+ */
+export function bestMethod(recipe: Recipe, inv: Inventory, aromaId: string | undefined = defaultAroma(recipe, inv)): Method {
+  const methods = recipe.methods.map((m) => resolveMethod(recipe, m.id, aromaId) ?? m);
+  let best = methods[0];
   let bestCount = missingFor(best, inv).length;
-  for (const method of recipe.methods.slice(1)) {
+  for (const method of methods.slice(1)) {
     const count = missingFor(method, inv).length;
     if (count < bestCount) {
       best = method;
@@ -60,11 +65,13 @@ export function bestMethod(recipe: Recipe, inv: Inventory): Method {
   return best;
 }
 
+/** Herhangi bir (yöntem, aroma) ikilisi eksiksiz yapılabiliyorsa. */
 export function isMakeable(recipe: Recipe, inv: Inventory): boolean {
+  if (recipe.aromas) return recipe.aromas.some((a) => aromaMakeable(recipe, a.id, inv));
   return recipe.methods.some((method) => missingFor(method, inv).length === 0);
 }
 
-/** Yapılamayan ve en iyi yönteminde tam 1 eksiği olan tarif için o yöntem ve eksik öğe. */
+/** Yapılamayan ve (açılış aromasıyla) en iyi yönteminde tam 1 eksiği olan tarif için o yöntem ve eksik öğe. */
 export function oneMissing(
   recipe: Recipe,
   inv: Inventory,

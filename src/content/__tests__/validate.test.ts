@@ -57,6 +57,54 @@ function expectError(input: ReturnType<typeof ok>, part: string) {
 }
 
 describe("validateCatalog", () => {
+  describe("aromalar", () => {
+    const withAromas = (aromas: Recipe["aromas"]) => {
+      const input = ok();
+      input.recipes[0].aromas = aromas;
+      return input;
+    };
+    const sade = { id: "sade", label: L("Sade", "Plain") };
+
+    test("geçerli aroma hata vermez", () =>
+      expect(
+        validateCatalog(
+          withAromas([sade, { id: "vanilya", label: L("Vanilya", "Vanilla"), sweetness: 2, methods: { makine: { ingredients: [{ itemId: "sut", amount: L("180 ml") }] } } }]),
+        ),
+      ).toEqual([]));
+
+    test("boş aroma listesi", () => expectError(withAromas([]), "recipe latte: empty aromas"));
+
+    test("tekrar eden aroma id", () => expectError(withAromas([sade, sade]), 'recipe latte: duplicate aroma id "sade"'));
+
+    test("aroma etiketi iki dilde dolu", () =>
+      expectError(withAromas([{ id: "sade", label: { tr: "Sade", en: " " } }]), "recipe latte/aroma sade: missing en text at label"));
+
+    test("bilinmeyen yöntem", () =>
+      expectError(withAromas([{ ...sade, methods: { moka: {} } }]), 'recipe latte/aroma sade: unknown method "moka"'));
+
+    test("override içinde bilinmeyen öğe ve boş adım metni", () => {
+      const input = withAromas([
+        {
+          ...sade,
+          methods: {
+            makine: {
+              ingredients: [{ itemId: "yok", amount: L("1") }],
+              steps: [{ text: L(""), animation: { type: "extract", vessel: "machine" } }],
+            },
+          },
+        },
+      ]);
+      expectError(input, 'recipe latte/makine/aroma sade: unknown item "yok"');
+      expectError(input, "recipe latte/makine/aroma sade step 1: missing tr text at text");
+    });
+
+    test("override'da adım listesi boş olamaz", () =>
+      expectError(withAromas([{ ...sade, methods: { makine: { steps: [] } } }]), "recipe latte/makine/aroma sade: no steps"));
+
+    test("aroma tatlılığı aralıkta", () =>
+      expectError(withAromas([{ ...sade, sweetness: 5 as never }]), "recipe latte/aroma sade: sweetness out of range"));
+  });
+
   test("bilinmeyen kategori hata verir", () => {
     const input = ok();
     (input.recipes[0] as { category: string }).category = "çay";

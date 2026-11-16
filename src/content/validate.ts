@@ -2,7 +2,7 @@ import { ANIMATION_TYPES, LIQUID_IDS, VESSEL_IDS } from "../animation/types";
 import type { LocalizedText } from "../i18n/lang";
 import type { Badge } from "./badges";
 import type { PathChapter } from "./path";
-import { CATEGORIES, TAG_IDS, type Item, type Recipe, type Step } from "./types";
+import { CATEGORIES, TAG_IDS, type Item, type Method, type Recipe, type Step } from "./types";
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -59,6 +59,46 @@ function checkStep(errors: string[], context: string, step: Step): void {
   }
 }
 
+/** Yöntemin (ya da aromalı yöntemin) öğeleri ve adımları. */
+function checkMethodBody(
+  errors: string[],
+  m: string,
+  itemsById: ReadonlyMap<string, Item>,
+  method: Pick<Method, "equipment" | "ingredients" | "steps">,
+): void {
+  for (const { itemId, amount } of method.ingredients) {
+    checkText(errors, m, `ingredients[${itemId}].amount`, amount);
+  }
+  const usedItems = new Set<string>();
+  for (const { itemId } of [...method.equipment, ...method.ingredients]) {
+    if (usedItems.has(itemId)) errors.push(`${m}: duplicate item "${itemId}"`);
+    usedItems.add(itemId);
+  }
+  for (const { itemId: id } of method.equipment) {
+    const item = itemsById.get(id);
+    if (!item) errors.push(`${m}: unknown item "${id}"`);
+    else if (item.kind !== "equipment") errors.push(`${m}: "${id}" is not equipment`);
+  }
+  for (const { itemId } of method.ingredients) {
+    const item = itemsById.get(itemId);
+    if (!item) errors.push(`${m}: unknown item "${itemId}"`);
+    else if (item.kind !== "ingredient") errors.push(`${m}: "${itemId}" is not an ingredient`);
+  }
+  if (method.steps.length === 0) errors.push(`${m}: no steps`);
+  method.steps.forEach((step, i) => {
+    const s = `${m} step ${i + 1}`;
+    checkText(errors, s, "text", step.text);
+    if (step.tip !== undefined) checkText(errors, s, "tip", step.tip);
+    if (!(ANIMATION_TYPES as readonly string[]).includes(step.animation.type)) {
+      errors.push(`${s}: unknown animation "${step.animation.type}"`);
+    }
+    if (!(VESSEL_IDS as readonly string[]).includes(step.animation.vessel)) {
+      errors.push(`${s}: unknown vessel "${step.animation.vessel}"`);
+    }
+    checkStep(errors, s, step);
+  });
+}
+
 export function validateCatalog(input: {
   recipes: readonly Recipe[];
   items: readonly Item[];
@@ -101,37 +141,32 @@ export function validateCatalog(input: {
       if (methodIds.has(method.id)) errors.push(`${r}: duplicate method id "${method.id}"`);
       methodIds.add(method.id);
       checkText(errors, m, "label", method.label);
-      for (const { itemId, amount } of method.ingredients) {
-        checkText(errors, m, `ingredients[${itemId}].amount`, amount);
-      }
-      const usedItems = new Set<string>();
-      for (const { itemId } of [...method.equipment, ...method.ingredients]) {
-        if (usedItems.has(itemId)) errors.push(`${m}: duplicate item "${itemId}"`);
-        usedItems.add(itemId);
-      }
-      for (const { itemId: id } of method.equipment) {
-        const item = itemsById.get(id);
-        if (!item) errors.push(`${m}: unknown item "${id}"`);
-        else if (item.kind !== "equipment") errors.push(`${m}: "${id}" is not equipment`);
-      }
-      for (const { itemId } of method.ingredients) {
-        const item = itemsById.get(itemId);
-        if (!item) errors.push(`${m}: unknown item "${itemId}"`);
-        else if (item.kind !== "ingredient") errors.push(`${m}: "${itemId}" is not an ingredient`);
-      }
-      if (method.steps.length === 0) errors.push(`${m}: no steps`);
-      method.steps.forEach((step, i) => {
-        const s = `${m} step ${i + 1}`;
-        checkText(errors, s, "text", step.text);
-        if (step.tip !== undefined) checkText(errors, s, "tip", step.tip);
-        if (!(ANIMATION_TYPES as readonly string[]).includes(step.animation.type)) {
-          errors.push(`${s}: unknown animation "${step.animation.type}"`);
+      checkMethodBody(errors, m, itemsById, method);
+    }
+
+    if (recipe.aromas !== undefined) {
+      if (recipe.aromas.length === 0) errors.push(`${r}: empty aromas`);
+      const aromaIds = new Set<string>();
+      for (const aroma of recipe.aromas) {
+        const a = `${r}/aroma ${aroma.id}`;
+        if (aromaIds.has(aroma.id)) errors.push(`${r}: duplicate aroma id "${aroma.id}"`);
+        aromaIds.add(aroma.id);
+        checkText(errors, a, "label", aroma.label);
+        if (aroma.sweetness !== undefined && ![0, 1, 2, 3].includes(aroma.sweetness)) errors.push(`${a}: sweetness out of range`);
+        for (const [methodId, override] of Object.entries(aroma.methods ?? {})) {
+          const base = recipe.methods.find((m) => m.id === methodId);
+          if (!base) {
+            errors.push(`${a}: unknown method "${methodId}"`);
+            continue;
+          }
+          // Aromalı yöntem de bir yöntem gibi denetlenir: tabanın ekipmanı, aromanın listeleri.
+          checkMethodBody(errors, `${r}/${methodId}/aroma ${aroma.id}`, itemsById, {
+            equipment: base.equipment,
+            ingredients: override.ingredients ?? base.ingredients,
+            steps: override.steps ?? base.steps,
+          });
         }
-        if (!(VESSEL_IDS as readonly string[]).includes(step.animation.vessel)) {
-          errors.push(`${s}: unknown vessel "${step.animation.vessel}"`);
-        }
-        checkStep(errors, s, step);
-      });
+      }
     }
   }
 
