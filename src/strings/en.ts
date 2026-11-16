@@ -22,8 +22,8 @@ export const en: Strings = {
   steps: { one: "{n} step", other: "{n} steps" },
   kesfet: {
     title: "What shall we drink today?",
-    empty: "No coffees match these filters",
-    clearFilters: "Clear filters",
+    categoryLabel: "Drink type",
+    categories: { kahve: "Coffees", diger: "Other drinks" },
     makeableTitle: "You can make now",
     oneMissingTitle: "One item away",
     missing: "Missing: {name}",

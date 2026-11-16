@@ -20,8 +20,8 @@ export const tr = {
   steps: { one: "{n} adımlı", other: "{n} adımlı" },
   kesfet: {
     title: "Bugün ne içelim?",
-    empty: "Bu filtrelere uyan kahve yok",
-    clearFilters: "Filtreleri temizle",
+    categoryLabel: "İçecek türü",
+    categories: { kahve: "Kahveler", diger: "Diğerleri" },
     makeableTitle: "Şu an yapabileceklerin",
     oneMissingTitle: "Bir eksikle",
     missing: "Eksik: {name}",

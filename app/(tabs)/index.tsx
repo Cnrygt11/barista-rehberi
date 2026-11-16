@@ -5,23 +5,26 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getItem } from "@/content/items";
 import { getRecipe, RECIPES } from "@/content/recipes";
-import type { Recipe, TagId } from "@/content/types";
+import type { Category, Recipe, TagId } from "@/content/types";
 import { isMakeable, oneMissing } from "@/domain/availability";
 import { defaultSteps } from "@/domain/steps";
-import { filterRecipes } from "@/domain/filter";
+import { filterRecipes, shownCategories, tagsOf } from "@/domain/filter";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useProgress } from "@/store/useProgress";
 import { useUserStore } from "@/store/userStore";
 import { useVisibleInventoryIds } from "@/store/visible";
 import { format } from "@/strings/format";
 import { makeStyles } from "@/theme/ThemeProvider";
-import { Button } from "@/ui/Button";
 import { KitchenIntro } from "@/ui/KitchenIntro";
 import { RecipeCard } from "@/ui/RecipeCard";
 import { RecipeStrip } from "@/ui/RecipeStrip";
+import { Segmented } from "@/ui/Segmented";
 import { TagFilterBar } from "@/ui/TagFilterBar";
 import { useOpenOnce } from "@/ui/useOpenOnce";
 import { spacing } from "@/ui/theme";
+
+// Katalog sabit: sekmeler bir kez hesaplanır.
+const SHOWN_CATEGORIES = shownCategories(RECIPES);
 
 export default function KesfetScreen() {
   const { t, loc } = useLang();
@@ -29,6 +32,11 @@ export default function KesfetScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
+  // Kahveler | Diğerleri: açılışta Kahveler. Kart listesi, çipler ve mutfak şeritleri sekmeye uyar;
+  // favoriler ve sık yapılanlar kişisel listelerdir, bütün içecekleri gösterir.
+  const [category, setCategory] = useState<Category>("kahve");
+  const tabRecipes = useMemo(() => RECIPES.filter((r) => r.category === category), [category]);
+  const tags = useMemo(() => tagsOf(tabRecipes), [tabRecipes]);
   const inventory = useUserStore((s) => s.inventory);
   const visibleInventory = useVisibleInventoryIds();
   const { doneIds, mostMade } = useProgress();
@@ -53,18 +61,18 @@ export default function KesfetScreen() {
     [mostMade, t],
   );
 
-  // Şeritler filtreden bağımsız, her zaman tüm katalogdan hesaplanır.
+  // Mutfak şeritleri etiket filtresinden bağımsız, seçili sekmenin bütün tariflerinden hesaplanır.
   const makeable = useMemo(
-    () => RECIPES.filter((r) => isMakeable(r, inventory)).map((recipe) => ({ recipe })),
-    [inventory],
+    () => tabRecipes.filter((r) => isMakeable(r, inventory)).map((recipe) => ({ recipe })),
+    [tabRecipes, inventory],
   );
   const almost = useMemo(
     () =>
-      RECIPES.flatMap((recipe) => {
+      tabRecipes.flatMap((recipe) => {
         const gap = oneMissing(recipe, inventory);
         return gap ? [{ recipe, itemId: gap.itemId }] : [];
       }),
-    [inventory],
+    [tabRecipes, inventory],
   );
   const almostEntries = useMemo(
     () =>
@@ -104,7 +112,13 @@ export default function KesfetScreen() {
       return next;
     });
 
-  const recipes = filterRecipes(RECIPES, selected);
+  // Sekme değişince etiket seçimi temizlenir (diğer sekmede olmayan çip gizli kalmasın).
+  const selectCategory = (next: Category) => {
+    setCategory(next);
+    setSelected(new Set());
+  };
+
+  const recipes = filterRecipes(tabRecipes, selected);
   // Tek sayıda kartta son satıra boş hücre ekle: tek kalan kart da yarım genişlikte kalır.
   const cells: (Recipe | null)[] = recipes.length % 2 === 1 ? [...recipes, null] : recipes;
 
@@ -120,6 +134,15 @@ export default function KesfetScreen() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.title}>{t.kesfet.title}</Text>
+          {/* Katalogda iki türde de içecek yoksa anahtar gösterilmez. */}
+          {SHOWN_CATEGORIES.length > 1 && (
+            <Segmented
+              label={t.kesfet.categoryLabel}
+              options={SHOWN_CATEGORIES.map((value) => ({ value, text: t.kesfet.categories[value] }))}
+              value={category}
+              onChange={selectCategory}
+            />
+          )}
           {favorites.length > 0 && (
             <RecipeStrip title={t.kesfet.favoritesTitle} entries={favorites} onOpen={openRecipe} />
           )}
@@ -138,15 +161,10 @@ export default function KesfetScreen() {
               )}
             </>
           )}
-          <TagFilterBar selected={selected} onToggle={toggle} />
+          <TagFilterBar tags={tags} selected={selected} onToggle={toggle} />
         </View>
       }
-      ListEmptyComponent={
-        <View style={styles.empty}>
-          <Text style={styles.emptyText}>{t.kesfet.empty}</Text>
-          <Button label={t.kesfet.clearFilters} onPress={() => setSelected(new Set())} />
-        </View>
-      }
+      // Boş liste olmaz: çipler yalnızca sekmedeki tariflerde geçen etiketler, filtre VEYA ile çalışır.
       renderItem={renderItem}
     />
   );
@@ -159,6 +177,4 @@ const useStyles = makeStyles(({ c, type }) => ({
   spacer: { flex: 1 },
   header: { gap: spacing.md, marginBottom: spacing.sm },
   title: { ...type.display, color: c.text },
-  empty: { alignItems: "flex-start", gap: spacing.md, paddingVertical: spacing.lg },
-  emptyText: { ...type.displaySmall, color: c.text },
 }));

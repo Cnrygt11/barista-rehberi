@@ -1,16 +1,18 @@
 import { Pressable, ScrollView, Text } from "react-native";
 
-import { TAG_IDS, type TagId } from "@/content/types";
+import type { TagId } from "@/content/types";
 import { useLang } from "@/i18n/LanguageProvider";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/ui/theme";
 
 interface Props {
+  /** Gösterilecek etiketler (seçili sekmedeki tariflerde geçenler). */
+  tags: readonly TagId[];
   selected: ReadonlySet<TagId>;
   onToggle: (tag: TagId) => void;
 }
 
-export function TagFilterBar({ selected, onToggle }: Props) {
+export function TagFilterBar({ tags, selected, onToggle }: Props) {
   const { t } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -21,7 +23,7 @@ export function TagFilterBar({ selected, onToggle }: Props) {
       style={styles.scroller}
       contentContainerStyle={styles.row}
     >
-      {TAG_IDS.map((tag) => {
+      {tags.map((tag) => {
         const isSelected = selected.has(tag);
         return (
           <Pressable

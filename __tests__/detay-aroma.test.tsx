@@ -11,7 +11,19 @@ describe("Detay'da aroma", () => {
     expect(screen.getByText("Flavour")).toBeTruthy();
     // Boş mutfakta hiçbir aroma yapılamaz: ilk aroma seçili, ikisi de eksik diye okunur.
     expect(screen.getByRole("button", { name: "Plain, missing ingredients" }).props.accessibilityState).toMatchObject({ selected: true });
-    expect(screen.getByRole("button", { name: /^Vanilla/ }).props.accessibilityState).toMatchObject({ selected: false });
+    expect(screen.getByRole("button", { name: "Vanilla, missing ingredients" }).props.accessibilityState).toMatchObject({
+      selected: false,
+    });
+  });
+
+  test("yöntem ve aroma birlikte: Moka + Vanilla", async () => {
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    await fireEvent.press(screen.getByRole("button", { name: "With a moka pot" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Vanilla/ }));
+    expect(screen.getByText("Vanilla syrup")).toBeTruthy();
+    expect(screen.getByLabelText("6 steps")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Start making" }));
+    expect(screen).toHaveSearchParams({ id: "latte", yontem: "moka", aroma: "vanilya" });
   });
 
   test("Vanilla seçilince malzeme, adım sayısı ve tatlılık değişir", async () => {
@@ -68,8 +80,9 @@ describe("kahvesiz içecekte sertlik yok", () => {
 
   test("Keşfet kartında sertlik yalnızca kahvede", async () => {
     await renderRouter("./app");
-    expect(screen.getByRole("button", { name: "Hot Chocolate, 2 steps, 250 ml, Sweetness: 2/3, Milkiness: 3/3" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Latte, 3 steps, 250 ml, Strength: 1\/3/ })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("radio", { name: "Other drinks" }));
+    expect(screen.getByRole("button", { name: "Hot Chocolate, 2 steps, 250 ml, Sweetness: 2/3, Milkiness: 3/3" })).toBeTruthy();
   });
 });
 
