@@ -13,6 +13,8 @@ import { drizzlePart } from "./drizzle";
 import { pressPart } from "./press";
 import { grindPart } from "./grind";
 import { timerPart } from "./timer";
+import { blendPart } from "./blend";
+import { shakePart } from "./shake";
 
 export type { Part, SceneContext } from "./helpers";
 export * from "./helpers";
@@ -30,6 +32,8 @@ export const PARTS: { [K in AnimationType]: Part<Extract<AnimationSpec, { type: 
   press: pressPart,
   grind: grindPart,
   timer: timerPart,
+  blend: blendPart,
+  shake: shakePart,
 };
 
 export function getPart(type: string): Part<AnimationSpec> | null {

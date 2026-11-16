@@ -14,7 +14,7 @@ import { SCENE_H, SCENE_W, levelAt, streamSource, vesselOf } from "./vessels";
 import { Counter, Ring } from "./scene/overlay";
 import { BandSlot, LabelSlot, LayerSlot, labelLayout } from "./scene/layers";
 import { Cube, DOTS, Dot, Drizzle, Source, Stream, WISPS, Wisp } from "./scene/effects";
-import { Crank, Plunger, Spoon, Tamp } from "./scene/tools";
+import { Blades, Crank, Plunger, Spoon, Tamp } from "./scene/tools";
 import { svgPath } from "./scene/shared";
 
 interface Props {
@@ -67,6 +67,9 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
     [width],
   );
   const transform = useDerivedValue(() => [{ scale: width.get() / SCENE_W }]);
+  // Çalkalamada kabın tamamı dibinin ortası etrafında salınır (ölçek ve sayaç yerinde kalır).
+  const tilt = useDerivedValue(() => [{ rotate: scene.value.tilt ?? 0 }]);
+  const tiltOrigin = useMemo(() => vec(v.inlet.x, inner.bottom), [v, inner]);
 
   const body = useMemo(() => svgPath(v.body), [v]);
   const interior = useMemo(() => svgPath(v.interior), [v]);
@@ -104,33 +107,36 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
     >
       <Canvas style={styles.canvas}>
         <Group transform={transform}>
-          <Path path={body} color={palette.vessel} />
+          <Group transform={tilt} origin={tiltOrigin}>
+            <Path path={body} color={palette.vessel} />
 
-          {!tamp && (
-            <Group clip={interior}>
-              {slots.map((i) => (
-                <LayerSlot key={i} scene={scene} index={i} inner={inner} palette={palette} />
-              ))}
-              {slots.slice(0, -1).map((i) => (
-                <BandSlot key={i} scene={scene} index={i} inner={inner} palette={palette} />
-              ))}
-              {DOTS.map((d, i) => (
-                <Dot key={i} scene={scene} inner={inner} color={palette.vessel} {...d} />
-              ))}
-              {drizzleLiquid && <Drizzle scene={scene} inner={inner} color={palette[drizzleLiquid]} />}
-              {hasCubes &&
-                Array.from({ length: MAX_CUBES }, (_, i) => (
-                  <Cube key={i} scene={scene} index={i} inner={inner} color={palette.ice} />
+            {!tamp && (
+              <Group clip={interior}>
+                {slots.map((i) => (
+                  <LayerSlot key={i} scene={scene} index={i} inner={inner} palette={palette} />
                 ))}
-            </Group>
-          )}
+                {slots.slice(0, -1).map((i) => (
+                  <BandSlot key={i} scene={scene} index={i} inner={inner} palette={palette} />
+                ))}
+                {DOTS.map((d, i) => (
+                  <Dot key={i} scene={scene} inner={inner} color={palette.vessel} {...d} />
+                ))}
+                {drizzleLiquid && <Drizzle scene={scene} inner={inner} color={palette[drizzleLiquid]} />}
+                {hasCubes &&
+                  Array.from({ length: MAX_CUBES }, (_, i) => (
+                    <Cube key={i} scene={scene} index={i} inner={inner} color={palette.ice} />
+                  ))}
+              </Group>
+            )}
 
-          {v.accessory === "plunger" && (
-            <Plunger scene={scene} v={v} color={palette.vessel} wide={spec.vessel === "aeropress"} />
-          )}
-          {/* akış kapak ve bileziklerin arkasından geçer */}
-          <Stream scene={scene} inner={inner} top={streamTop} palette={palette} />
-          {cover && <Path path={cover} color={palette.vessel} />}
+            {v.accessory === "plunger" && (
+              <Plunger scene={scene} v={v} color={palette.vessel} wide={spec.vessel === "aeropress"} />
+            )}
+            {/* akış kapak ve bileziklerin arkasından geçer */}
+            <Stream scene={scene} inner={inner} top={streamTop} palette={palette} />
+            {cover && <Path path={cover} color={palette.vessel} />}
+            {spec.type === "blend" && <Blades scene={scene} v={v} color={c.textMuted} />}
+          </Group>
           {tamp && <Tamp scene={scene} grounds={palette.grounds} color={c.textMuted} />}
           {v.accessory === "grinderCrank" && <Crank scene={scene} v={v} color={palette.vessel} />}
           {sourceShape && <Source scene={scene} path={sourceShape} color={palette.vessel} />}

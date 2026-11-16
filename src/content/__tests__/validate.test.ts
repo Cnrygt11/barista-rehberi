@@ -315,6 +315,14 @@ describe("validateCatalog", () => {
       expectOnly(withStep({ type: "pour", vessel: "cup" }), "pour needs params.liquid");
     });
 
+    test("blend taban ve sonuç ister", () => {
+      expectOnly(withStep({ type: "blend", vessel: "blender", params: { result: "milk" } } as never), "blend needs params.base");
+      expectOnly(withStep({ type: "blend", vessel: "blender", params: { base: [], result: "milk" } } as never), "blend needs params.base");
+      expectOnly(withStep({ type: "blend", vessel: "blender", params: { base: ["milk"] } } as never), "blend needs params.result");
+      expectOnly(withStep({ type: "blend", vessel: "blender", params: { base: ["milk"], result: "ayran" } } as never), 'unknown liquid "ayran"');
+      expect(validateCatalog(withStep({ type: "blend", vessel: "blender", params: { base: ["milk", "ice"], result: "fruit", amount: 300 } }))).toEqual([]);
+    });
+
     test("pour bilinmeyen sıvı", () => {
       expectOnly(withStep({ type: "pour", vessel: "cup", params: { liquid: "cola" } }), 'unknown liquid "cola"');
     });

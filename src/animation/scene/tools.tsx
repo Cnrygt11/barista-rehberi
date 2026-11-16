@@ -78,3 +78,17 @@ export function Crank({ scene, v, color }: { scene: SharedValue<SceneState>; v: 
     </Group>
   );
 }
+
+/** Blender bıçağı: haznenin dibinde, yan bakışta dönüşle kısalıp uzayan kanat ve göbek. */
+export function Blades({ scene, v, color }: { scene: SharedValue<SceneState>; v: VesselGeometry; color: string }) {
+  const y = levelAt(v.inner, 0.06);
+  const reach = (v.inner.right - v.inner.left) * 0.3;
+  const p1 = useDerivedValue(() => vec(v.inlet.x - reach * Math.cos(scene.value.spin ?? 0), y - 4));
+  const p2 = useDerivedValue(() => vec(v.inlet.x + reach * Math.cos(scene.value.spin ?? 0), y + 4));
+  return (
+    <Group color={color}>
+      <Line p1={p1} p2={p2} strokeWidth={5} strokeCap="round" style="stroke" />
+      <Circle cx={v.inlet.x} cy={y} r={5} />
+    </Group>
+  );
+}

@@ -10,6 +10,8 @@ export const ANIMATION_TYPES = [
   "drizzle",
   "press",
   "timer",
+  "blend",
+  "shake",
 ] as const;
 
 export const VESSEL_IDS = [
@@ -82,7 +84,11 @@ export type AnimationSpec =
       vessel: VesselId;
       /** `still`: sayaçsız, durağan sahne (süzülme, saatlik bekleme, boş kap); adımda timerSec olmaz. */
       params?: { base?: LiquidId[]; still?: true };
-    };
+    }
+  /** Blender: `base` karışır, sonunda tek `result` katmanı kalır. */
+  | { type: "blend"; vessel: VesselId; params: { base: LiquidId[]; result: LiquidId; amount?: number } }
+  /** Çalkalama: kap salınır, katmanlar karışır, üstte ince köpük. */
+  | { type: "shake"; vessel: VesselId; params?: { base?: LiquidId[] } };
 
 export type CounterUnit = "ml" | "g" | "s";
 
@@ -93,6 +99,7 @@ export const COUNTER_UNIT: Partial<Record<AnimationType, CounterUnit>> = {
   extract: "g",
   grind: "g",
   timer: "s",
+  blend: "ml",
 };
 
 export interface SceneState {
@@ -108,5 +115,6 @@ export interface SceneState {
   spin?: number; // değirmen dönüş açısı
   bubbles?: number; // 0..1
   blend?: number; // 0..1 katman sınırlarının yumuşaması (stir)
+  tilt?: number; // radyan, kabın tamamının salınımı (shake)
   counter?: { value: number; unit: CounterUnit };
 }

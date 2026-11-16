@@ -37,6 +37,11 @@ function checkStep(errors: string[], context: string, step: Step): void {
       checkLiquid(errors, context, params.liquid);
     }
   }
+  if (type === "blend") {
+    if (!Array.isArray(params?.base) || params.base.length === 0) errors.push(`${context}: blend needs params.base`);
+    if (params?.result === undefined) errors.push(`${context}: blend needs params.result`);
+    else checkLiquid(errors, context, params.result);
+  }
   if (params?.amount !== undefined && !(typeof params.amount === "number" && params.amount > 0)) {
     errors.push(`${context}: amount must be > 0`);
   }
