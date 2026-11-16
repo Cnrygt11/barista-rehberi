@@ -88,6 +88,10 @@ export const tr = {
     chocolate: "çikolata",
     brewedCoffee: "kahve",
     grounds: "kahve tozu",
+    matcha: "matcha",
+    tea: "çay",
+    fruit: "meyve",
+    lemonade: "limonata",
   },
   bitis: {
     title: "Afiyet olsun",

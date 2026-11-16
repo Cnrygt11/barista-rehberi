@@ -25,6 +25,11 @@ export const VESSEL_IDS = [
   "cezve",
   "grinder",
   "machine",
+  // Katalog genişlemesi: blender haznesi, shaker (kavanoz da), tencere/sütlük, filtre kahve makinesi.
+  "blender",
+  "shaker",
+  "pot",
+  "dripper",
 ] as const;
 
 export type AnimationType = (typeof ANIMATION_TYPES)[number];
@@ -41,6 +46,10 @@ export const LIQUID_IDS = [
   "chocolate",
   "brewedCoffee",
   "grounds",
+  "matcha",
+  "tea",
+  "fruit",
+  "lemonade",
 ] as const;
 
 export type LiquidId = (typeof LIQUID_IDS)[number];

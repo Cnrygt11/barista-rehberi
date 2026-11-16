@@ -1,7 +1,12 @@
-import { VESSEL_IDS } from "../types";
+import { LIQUID_IDS, VESSEL_IDS } from "../types";
 import { MACHINE_SPOUT_Y, RING_R, SCENE_H, SCENE_W, VESSELS, blendBand, streamSource } from "../vessels";
 
 const FRACTIONS = [0, 0.25, 0.5, 0.75, 1];
+
+test("katalog genişlemesinin kapları ve sıvıları tanımlı", () => {
+  for (const id of ["blender", "shaker", "pot", "dripper"]) expect(VESSEL_IDS).toContain(id);
+  for (const id of ["matcha", "tea", "fruit", "lemonade"]) expect(LIQUID_IDS).toContain(id);
+});
 
 test("her kap için tanım var, fazlası yok", () => {
   expect(Object.keys(VESSELS).sort()).toEqual([...VESSEL_IDS].sort());

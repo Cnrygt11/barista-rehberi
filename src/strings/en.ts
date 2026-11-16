@@ -90,6 +90,10 @@ export const en: Strings = {
     chocolate: "chocolate",
     brewedCoffee: "coffee",
     grounds: "grounds",
+    matcha: "matcha",
+    tea: "tea",
+    fruit: "fruit",
+    lemonade: "lemonade",
   },
   bitis: {
     title: "Enjoy",
