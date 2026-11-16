@@ -54,7 +54,7 @@ test("yapılan ve atlanan durak geçilmiş sayılır, sıradaki ilerler", async 
 test("hepsi atlanınca Yol tamam ama rozet yok", async () => {
   useUserStore.setState({ skipped: { ids: ["french-press", "espresso", "latte"], updatedAt: 1 } });
   await open();
-  expect(screen.getByText("Barista Yolu tamam")).toBeTruthy();
+  expect(screen.getByText("Kahve Yolu tamam")).toBeTruthy();
   expect(screen.queryByText("SIRADAKİ")).toBeNull();
   expect(screen.getByRole("header", { name: "2. bölüm, Espresso, 2 / 2, geçildi" })).toBeTruthy();
   expect(screen.queryByLabelText(/rozet kazanıldı/)).toBeNull();
