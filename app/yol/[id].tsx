@@ -4,7 +4,7 @@ import { useCallback, useRef } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PATH_CHAPTERS } from "@/content/path";
+import { PATHS } from "@/content/path";
 import { getRecipe } from "@/content/recipes";
 import { useLang } from "@/i18n/LanguageProvider";
 import { usePath } from "@/store/useProgress";
@@ -24,7 +24,7 @@ export default function DersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { stops } = usePath();
+  const { stops } = usePath("kahve");
   const setSkipped = useUserStore((s) => s.setSkipped);
   const openRecipe = useOpenOnce(useCallback((recipeId: string) => router.push(`/kahve/${recipeId}`), [router]));
 
@@ -37,6 +37,7 @@ export default function DersScreen() {
     else router.replace("/yol");
   };
 
+  const PATH_CHAPTERS = PATHS[0].chapters;
   const chapterIndex = PATH_CHAPTERS.findIndex((ch) => ch.stops.some((s) => s.recipeId === String(id)));
   const chapter = PATH_CHAPTERS[chapterIndex];
   const lesson = chapter?.stops.find((s) => s.recipeId === String(id))?.lesson;

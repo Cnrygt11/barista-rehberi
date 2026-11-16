@@ -1,7 +1,7 @@
 // A1/A2: katalog ve Barista Yolu yayından sonra büyüdüğünde kullanıcı kazandığı XP'yi ve rozetleri
 // kaybetmez (asama-4-kararlar). Kullanıcı eski katalogda (3 tarif, Aşama 4 Yol'u) kahve yapar,
 // kayıt kv-store'a yazılır; uygulama gerçek katalogla yeniden açılır.
-import { FIXTURE_PATH, FIXTURE_RECIPES } from "../../test-utils/catalogFixture";
+import { FIXTURE_PATHS, FIXTURE_RECIPES } from "../../test-utils/catalogFixture";
 
 type App = {
   complete(recipeId: string, methodId: string): void;
@@ -19,7 +19,7 @@ function openApp(catalog: "eski" | "yeni", stored: string | null): App {
         RECIPES: FIXTURE_RECIPES,
         getRecipe: (id: string) => FIXTURE_RECIPES.find((r) => r.id === id),
       }));
-      jest.doMock("../../content/path", () => ({ BARISTA_PATH: FIXTURE_PATH }));
+      jest.doMock("../../content/path", () => ({ PATHS: FIXTURE_PATHS }));
     } else {
       jest.doMock("../../content/recipes", () => jest.requireActual("../../content/recipes"));
       jest.doMock("../../content/path", () => jest.requireActual("../../content/path"));

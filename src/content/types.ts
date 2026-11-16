@@ -10,6 +10,10 @@ export type Level = 0 | 1 | 2 | 3;
 export const CATEGORIES = ["kahve", "diger"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
+/** Barista Yolu'nun yolları ve her yolun durak olabilen tarif kategorisi (spec 2026-11-16 §7). */
+export type PathId = "kahve" | "tezgah";
+export const PATH_CATEGORY: Readonly<Record<PathId, Category>> = { kahve: "kahve", tezgah: "diger" };
+
 export interface Step {
   text: LocalizedText;
   animation: AnimationSpec;

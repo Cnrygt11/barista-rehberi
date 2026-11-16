@@ -1,7 +1,7 @@
 import { BADGES, type Badge, type BadgeRule } from "../content/badges";
-import { BARISTA_PATH, PATH_CHAPTERS } from "../content/path";
+import { PATHS } from "../content/path";
 import { getRecipe, RECIPES } from "../content/recipes";
-import { knownPath } from "./path";
+import { knownPath, pathStops } from "./path";
 import { byTime } from "./progression";
 import type { Completion } from "./userState";
 
@@ -37,7 +37,7 @@ function sameDoneAt(sorted: readonly Completion[], count: number): number | null
   return null;
 }
 
-function ruleAt(rule: BadgeRule, sorted: readonly Completion[], path: readonly string[]): number | null {
+function ruleAt(rule: BadgeRule, sorted: readonly Completion[]): number | null {
   // Kategori kuralları yalnızca o kategorinin tariflerini ve kayıtlarını sayar.
   const inCategory = "category" in rule ? RECIPES.filter((r) => r.category === rule.category) : RECIPES;
   const all = inCategory.map((r) => r.id);
@@ -57,12 +57,12 @@ function ruleAt(rule: BadgeRule, sorted: readonly Completion[], path: readonly s
     case "same":
       return sameDoneAt(own, rule.count);
     case "path": {
-      const stops = knownPath(path);
+      const stops = pathStops(rule.pathId);
       return countDoneAt(onPath, new Set(stops), Math.ceil(stops.length * rule.fraction));
     }
     case "chapter": {
       // Yalnızca gerçekten yapılan kahveler: atlanan durak bölüm rozetine sayılmaz.
-      const chapter = PATH_CHAPTERS.find((c) => c.id === rule.chapterId);
+      const chapter = PATHS.flatMap((p) => p.chapters).find((c) => c.id === rule.chapterId);
       return chapter ? allDoneAt(onPath, knownPath(chapter.stops.map((s) => s.recipeId))) : null;
     }
   }
@@ -83,16 +83,12 @@ const earliest = (a: number | null, b: number | undefined) =>
  * kaydın ya da rozeti dondurulmuş olarak taşıyan ilk kaydın `at`'idir (hangisi erkense).
  * Dondurulmuş rozet katalog büyüse de kazanılmış kalır; kaydın tarifi katalogda olmasa da sayılır.
  */
-export function earnedBadges(
-  completions: readonly Completion[],
-  path: readonly string[] = BARISTA_PATH,
-  badges: readonly Badge[] = BADGES,
-): BadgeStatus[] {
+export function earnedBadges(completions: readonly Completion[], badges: readonly Badge[] = BADGES): BadgeStatus[] {
   const all = byTime(completions);
   const frozen = frozenAt(all);
   const sorted = all.filter((c) => getRecipe(c.recipeId) !== undefined);
   return badges.map((badge) => ({
     badge,
-    earnedAt: earliest(ruleAt(badge.rule, sorted, path), frozen.get(badge.id)),
+    earnedAt: earliest(ruleAt(badge.rule, sorted), frozen.get(badge.id)),
   }));
 }

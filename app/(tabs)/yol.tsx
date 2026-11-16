@@ -5,7 +5,7 @@ import { type LayoutChangeEvent, ScrollView, Text, useWindowDimensions, View } f
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BADGES } from "@/content/badges";
-import { PATH_CHAPTERS } from "@/content/path";
+import { PATHS } from "@/content/path";
 import { getRecipe } from "@/content/recipes";
 import type { LocalizedText } from "@/i18n/lang";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -18,7 +18,8 @@ import { PathStopNode } from "@/ui/PathStopNode";
 import { spacing } from "@/ui/theme";
 import { useOpenOnce } from "@/ui/useOpenOnce";
 
-// İçerik sabit: düğüm ve başlık bilgileri bir kez hazırlanır.
+// İçerik sabit: düğüm ve başlık bilgileri bir kez hazırlanır. (İki yol arayüzü: Görev 7.)
+const PATH_CHAPTERS = PATHS[0].chapters;
 const LESSON_SKILL = new Map(PATH_CHAPTERS.flatMap((ch) => ch.stops.map((s) => [s.recipeId, s.lesson.skill] as const)));
 const CHAPTER_INFO = new Map(
   PATH_CHAPTERS.map((ch, i) => [ch.id, { no: i + 1, title: ch.title, badgeId: ch.badgeId, icon: BADGES.find((b) => b.id === ch.badgeId)?.icon ?? "ribbon-outline" }] as const),
@@ -30,7 +31,7 @@ export default function YolScreen() {
   const styles = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const path = usePath();
+  const path = usePath("kahve");
   const { badges } = useProgress();
   const [width, setWidth] = useState(0);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);

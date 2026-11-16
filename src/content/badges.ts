@@ -2,7 +2,7 @@ import type { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
 
 import type { LocalizedText } from "../i18n/lang";
-import type { Category, TagId } from "./types";
+import type { Category, PathId, TagId } from "./types";
 
 /** `category`: kural yalnızca o kategorideki tariflerin kayıtlarını sayar (kahve rozetleri kahveleri). */
 export type BadgeRule =
@@ -11,7 +11,8 @@ export type BadgeRule =
   | { kind: "all"; category: Category }
   | { kind: "tag"; category: Category; tag: TagId }
   | { kind: "same"; category: Category; count: number }
-  | { kind: "path"; fraction: number }
+  /** Yolun duraklarının `fraction` kadarı sırası gelince yapıldı (atlanan durak sayılmaz). */
+  | { kind: "path"; pathId: PathId; fraction: number }
   /** Barista Yolu bölümünün bütün durakları yapıldı (atlanan durak sayılmaz). */
   | { kind: "chapter"; chapterId: string };
 
@@ -119,15 +120,15 @@ export const BADGES: readonly Badge[] = [
   {
     id: "yolun-yarisi",
     name: { tr: "Yolun Yarısı", en: "Halfway There" },
-    description: { tr: "Barista Yolu'nun yarısını tamamla", en: "Finish half of the Barista Path" },
+    description: { tr: "Kahve Yolu'nun yarısını tamamla", en: "Finish half of the Coffee Path" },
     icon: "flag-outline",
-    rule: { kind: "path", fraction: 0.5 },
+    rule: { kind: "path", pathId: "kahve", fraction: 0.5 },
   },
   {
     id: "yol-tamam",
-    name: { tr: "Barista Yolu Tamam", en: "Barista Path Complete" },
-    description: { tr: "Barista Yolu'nu tamamla", en: "Finish the Barista Path" },
+    name: { tr: "Kahve Yolu Tamam", en: "Coffee Path Complete" },
+    description: { tr: "Kahve Yolu'nu tamamla", en: "Finish the Coffee Path" },
     icon: "trophy-outline",
-    rule: { kind: "path", fraction: 1 },
+    rule: { kind: "path", pathId: "kahve", fraction: 1 },
   },
 ];

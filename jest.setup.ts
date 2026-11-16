@@ -25,8 +25,8 @@ jest.mock("./src/content/recipes", () => {
 });
 
 jest.mock("./src/content/path", () => {
-  const { FIXTURE_CHAPTERS, FIXTURE_PATH } = require("./src/test-utils/catalogFixture");
-  return { PATH_CHAPTERS: FIXTURE_CHAPTERS, BARISTA_PATH: FIXTURE_PATH };
+  const { FIXTURE_PATHS } = require("./src/test-utils/catalogFixture");
+  return { PATHS: FIXTURE_PATHS };
 });
 
 // Yazı tipi yüklemesi jest'te hemen tamamlanır.

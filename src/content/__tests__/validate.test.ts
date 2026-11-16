@@ -1,6 +1,7 @@
 import type { Badge } from "../badges";
 import { validateBadges, validateCatalog } from "../validate";
-import type { Item, Recipe } from "../types";
+import type { Path } from "../path";
+import type { Item, PathId, Recipe } from "../types";
 
 const L = (tr: string, en: string = tr) => ({ tr, en });
 
@@ -47,8 +48,12 @@ function chapter(id: string, recipeIds: string[]) {
   return { id, title: L("Bölüm", "Chapter"), badgeId: `bolum-${id}`, stops: recipeIds.map((recipeId) => ({ recipeId, lesson: lesson() })) };
 }
 
+function path(id: PathId, chapters: ReturnType<typeof chapter>[]): Path {
+  return { id, title: L("Yol", "Path"), chapters };
+}
+
 function ok() {
-  return { recipes: [validRecipe()], items: validItems(), chapters: [chapter("sut", ["latte"])] };
+  return { recipes: [validRecipe()], items: validItems(), paths: [path("kahve", [chapter("sut", ["latte"])])] };
 }
 
 function expectError(input: ReturnType<typeof ok>, part: string) {
@@ -224,13 +229,13 @@ describe("validateCatalog", () => {
 
   test("yolda olmayan tarif id", () => {
     const input = ok();
-    input.chapters = [chapter("sut", ["yok"])];
+    input.paths[0].chapters = [chapter("sut", ["yok"])];
     expectError(input, 'chapter sut: unknown recipe "yok"');
   });
 
   test("yolda tekrar", () => {
     const input = ok();
-    input.chapters = [chapter("sut", ["latte"]), chapter("elle", ["latte"])];
+    input.paths[0].chapters = [chapter("sut", ["latte"]), chapter("elle", ["latte"])];
     expectError(input, 'chapter elle: duplicate stop "latte"');
   });
 
@@ -371,25 +376,66 @@ describe("validateCatalog", () => {
 describe("Barista Yolu bölümleri", () => {
   test("boş ders metni", () => {
     const input = ok();
-    input.chapters[0].stops[0].lesson.why = L("Neden", " ");
+    input.paths[0].chapters[0].stops[0].lesson.why = L("Neden", " ");
     expectError(input, "chapter sut/latte: missing en text at why");
   });
 
   test("Nasıl maddesi yok", () => {
     const input = ok();
-    input.chapters[0].stops[0].lesson = lesson([]);
+    input.paths[0].chapters[0].stops[0].lesson = lesson([]);
     expectError(input, "chapter sut/latte: no how");
   });
 
   test("boş bölüm başlığı", () => {
     const input = ok();
-    input.chapters[0].title = L("", "Chapter");
+    input.paths[0].chapters[0].title = L("", "Chapter");
     expectError(input, "chapter sut: missing tr text at title");
+  });
+
+  describe("iki yol", () => {
+    const withCocoa = () => {
+      const input = ok();
+      input.recipes.push({ ...validRecipe(), id: "sicak-cikolata", category: "diger" });
+      return input;
+    };
+
+    test("Tezgâh Yolu'nda diğer içecek hata vermez", () => {
+      const input = withCocoa();
+      input.paths.push(path("tezgah", [chapter("sicaklar", ["sicak-cikolata"])]));
+      expect(validateCatalog(input)).toEqual([]);
+    });
+
+    test("iki yolda aynı bölüm id'si", () => {
+      const input = withCocoa();
+      input.paths.push(path("tezgah", [chapter("sut", ["sicak-cikolata"])]));
+      expectError(input, 'duplicate chapter id "sut"');
+    });
+
+    test("iki yolda aynı tarif", () => {
+      const input = ok();
+      input.paths.push(path("tezgah", [chapter("sicaklar", ["latte"])]));
+      expectError(input, 'chapter sicaklar: duplicate stop "latte"');
+    });
+
+    test("yolun kategorisine uymayan durak", () => {
+      const input = ok();
+      input.paths.push(path("tezgah", [chapter("sicaklar", ["latte"])]));
+      expectError(input, 'path tezgah/chapter sicaklar: "latte" is not a diger recipe');
+      const coffee = withCocoa();
+      coffee.paths[0].chapters[0].stops.push(...chapter("x", ["sicak-cikolata"]).stops);
+      expectError(coffee, 'path kahve/chapter sut: "sicak-cikolata" is not a kahve recipe');
+    });
+
+    test("tekrar eden yol id'si", () => {
+      const input = ok();
+      input.paths.push(path("kahve", []));
+      expectError(input, 'duplicate path id "kahve"');
+    });
   });
 
   test("tekrarlanan bölüm id", () => {
     const input = ok();
-    input.chapters = [chapter("sut", ["latte"]), chapter("sut", [])];
+    input.paths[0].chapters = [chapter("sut", ["latte"]), chapter("sut", [])];
     expectError(input, 'duplicate chapter id "sut"');
   });
 });
@@ -406,12 +452,17 @@ describe("validateBadges", () => {
   const titles = [{ name: L("Çırak", "Apprentice") }];
 
   test("bilinmeyen bölüm", () =>
-    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "yok" } })], titles, ["sut"])).toContain(
+    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "yok" } })], titles, [path("kahve", [chapter("sut", [])])])).toContain(
       'badge x: unknown chapter "yok"',
     ));
 
   test("bilinen bölüm hata vermez", () =>
-    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "sut" } })], titles, ["sut"])).toEqual([]));
+    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "sut" } })], titles, [path("kahve", [chapter("sut", [])])])).toEqual([]));
+
+  test("bilinmeyen yol", () =>
+    expect(
+      validateBadges([badge({ rule: { kind: "path", pathId: "tezgah", fraction: 1 } })], titles, [path("kahve", [])]),
+    ).toContain('badge x: unknown path "tezgah"'));
 
   test("geçerli rozet ve unvan hata vermez", () => expect(validateBadges([badge()], titles, [])).toEqual([]));
 

@@ -1,3 +1,4 @@
+import type { PathId } from "@/content/types";
 import { type PathState, pathOf } from "@/domain/path";
 import { type Progress, progressOf } from "@/domain/progress";
 
@@ -10,9 +11,9 @@ export function useProgress(): Progress {
   return progressOf(useUserStore((s) => s.completions));
 }
 
-/** Barista Yolu durumu: kayıtlar ve atlamalar değişmedikçe aynı nesne. */
-export function usePath(): PathState {
+/** Bir yolun durumu: kayıtlar ve atlamalar değişmedikçe aynı nesne. */
+export function usePath(pathId: PathId): PathState {
   const completions = useUserStore((s) => s.completions);
   const skipped = useUserStore((s) => s.skipped.ids);
-  return pathOf(completions, skipped);
+  return pathOf(pathId, completions, skipped);
 }

@@ -3,7 +3,7 @@
 // modüllerini bununla taklit eder. Gerçek katalog yalnızca catalog.test.ts,
 // availability-katalog.test.ts ve timelines-volume.test.ts'te denetlenir.
 // Bu dosya gerçek tariflerden import etmez: Aşama 4 sonundaki tariflerin değer kopyasıdır.
-import type { PathChapter } from "../content/path";
+import type { Path } from "../content/path";
 import type { Recipe, Step } from "../content/types";
 
 const espresso: Recipe = {
@@ -287,22 +287,39 @@ const lesson = (skill: string, en: string) => ({
 });
 
 // Gerçek bölüm id'leri (demleme, espresso): bölüm rozetleri test kataloğunda da çalışır.
-export const FIXTURE_CHAPTERS: readonly PathChapter[] = [
+// Tezgâh Yolu: tek bölüm, sıcak çikolata (bölüm rozeti gerçek rozetlerde yok).
+export const FIXTURE_PATHS: readonly Path[] = [
   {
-    id: "demleme",
-    title: { tr: "Demlemenin temeli", en: "Brewing basics" },
-    badgeId: "bolum-demleme",
-    stops: [{ recipeId: "french-press", lesson: lesson("Oran ve süre", "Ratio and time") }],
+    id: "kahve",
+    title: { tr: "Kahve Yolu", en: "Coffee Path" },
+    chapters: [
+      {
+        id: "demleme",
+        title: { tr: "Demlemenin temeli", en: "Brewing basics" },
+        badgeId: "bolum-demleme",
+        stops: [{ recipeId: "french-press", lesson: lesson("Oran ve süre", "Ratio and time") }],
+      },
+      {
+        id: "espresso",
+        title: { tr: "Espresso", en: "Espresso" },
+        badgeId: "bolum-espresso",
+        stops: [
+          { recipeId: "espresso", lesson: lesson("Shot'ı ayarlamak", "Dialing in a shot") },
+          { recipeId: "latte", lesson: lesson("Mikroköpük", "Microfoam") },
+        ],
+      },
+    ],
   },
   {
-    id: "espresso",
-    title: { tr: "Espresso", en: "Espresso" },
-    badgeId: "bolum-espresso",
-    stops: [
-      { recipeId: "espresso", lesson: lesson("Shot'ı ayarlamak", "Dialing in a shot") },
-      { recipeId: "latte", lesson: lesson("Mikroköpük", "Microfoam") },
+    id: "tezgah",
+    title: { tr: "Tezgâh Yolu", en: "Counter Path" },
+    chapters: [
+      {
+        id: "sutlu-sicaklar",
+        title: { tr: "Sütlü sıcaklar", en: "Warm & milky" },
+        badgeId: "bolum-sutlu-sicaklar",
+        stops: [{ recipeId: "sicak-cikolata", lesson: lesson("Çikolatayı eritmek", "Melting chocolate") }],
+      },
     ],
   },
 ];
-
-export const FIXTURE_PATH: readonly string[] = FIXTURE_CHAPTERS.flatMap((c) => c.stops.map((s) => s.recipeId));

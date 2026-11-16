@@ -1,8 +1,8 @@
 import { ANIMATION_TYPES, LIQUID_IDS, VESSEL_IDS } from "../animation/types";
 import type { LocalizedText } from "../i18n/lang";
 import type { Badge } from "./badges";
-import type { PathChapter } from "./path";
-import { CATEGORIES, TAG_IDS, type Item, type Method, type Recipe, type Step } from "./types";
+import type { Path } from "./path";
+import { CATEGORIES, PATH_CATEGORY, TAG_IDS, type Item, type Method, type Recipe, type Step } from "./types";
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -102,9 +102,9 @@ function checkMethodBody(
 export function validateCatalog(input: {
   recipes: readonly Recipe[];
   items: readonly Item[];
-  chapters: readonly PathChapter[];
+  paths: readonly Path[];
 }): string[] {
-  const { recipes, items, chapters } = input;
+  const { recipes, items, paths } = input;
   const errors: string[] = [];
 
   const itemsById = new Map<string, Item>();
@@ -117,6 +117,7 @@ export function validateCatalog(input: {
   }
 
   const recipeIds = new Set<string>();
+  const categoryOf = new Map(recipes.map((r) => [r.id, r.category]));
   for (const recipe of recipes) {
     if (!ID_PATTERN.test(recipe.id)) errors.push(`invalid id "${recipe.id}"`);
     if (recipeIds.has(recipe.id)) errors.push(`duplicate recipe id "${recipe.id}"`);
@@ -174,24 +175,34 @@ export function validateCatalog(input: {
     if (!recipes.some((recipe) => recipe.tags.includes(tag))) errors.push(`tag ${tag}: no recipe`);
   }
 
-  // Barista Yolu: her durağın tarifi var, durak Yol'da bir kez, ders metinleri iki dilde dolu.
+  // Barista Yolu: yol ve bölüm id'leri tekil, her durağın tarifi var ve yolun kategorisinde, bir tarif
+  // bütün yollarda en fazla bir kez durak, ders metinleri iki dilde dolu.
+  const pathIds = new Set<string>();
   const chapterIds = new Set<string>();
   const seen = new Set<string>();
-  for (const chapter of chapters) {
-    const ch = `chapter ${chapter.id}`;
-    if (chapterIds.has(chapter.id)) errors.push(`duplicate chapter id "${chapter.id}"`);
-    chapterIds.add(chapter.id);
-    checkText(errors, ch, "title", chapter.title);
-    for (const stop of chapter.stops) {
-      const st = `${ch}/${stop.recipeId}`;
-      if (!recipeIds.has(stop.recipeId)) errors.push(`${ch}: unknown recipe "${stop.recipeId}"`);
-      if (seen.has(stop.recipeId)) errors.push(`${ch}: duplicate stop "${stop.recipeId}"`);
-      seen.add(stop.recipeId);
-      checkText(errors, st, "skill", stop.lesson.skill);
-      checkText(errors, st, "why", stop.lesson.why);
-      checkText(errors, st, "avoid", stop.lesson.avoid);
-      if (stop.lesson.how.length === 0) errors.push(`${st}: no how`);
-      stop.lesson.how.forEach((how, i) => checkText(errors, st, `how ${i}`, how));
+  for (const path of paths) {
+    if (pathIds.has(path.id)) errors.push(`duplicate path id "${path.id}"`);
+    pathIds.add(path.id);
+    checkText(errors, `path ${path.id}`, "title", path.title);
+    for (const chapter of path.chapters) {
+      const ch = `chapter ${chapter.id}`;
+      if (chapterIds.has(chapter.id)) errors.push(`duplicate chapter id "${chapter.id}"`);
+      chapterIds.add(chapter.id);
+      checkText(errors, ch, "title", chapter.title);
+      for (const stop of chapter.stops) {
+        const st = `${ch}/${stop.recipeId}`;
+        if (!recipeIds.has(stop.recipeId)) errors.push(`${ch}: unknown recipe "${stop.recipeId}"`);
+        else if (categoryOf.get(stop.recipeId) !== PATH_CATEGORY[path.id]) {
+          errors.push(`path ${path.id}/${ch}: "${stop.recipeId}" is not a ${PATH_CATEGORY[path.id]} recipe`);
+        }
+        if (seen.has(stop.recipeId)) errors.push(`${ch}: duplicate stop "${stop.recipeId}"`);
+        seen.add(stop.recipeId);
+        checkText(errors, st, "skill", stop.lesson.skill);
+        checkText(errors, st, "why", stop.lesson.why);
+        checkText(errors, st, "avoid", stop.lesson.avoid);
+        if (stop.lesson.how.length === 0) errors.push(`${st}: no how`);
+        stop.lesson.how.forEach((how, i) => checkText(errors, st, `how ${i}`, how));
+      }
     }
   }
 
@@ -202,8 +213,9 @@ export function validateCatalog(input: {
 export function validateBadges(
   badges: readonly Badge[],
   titles: readonly { name: LocalizedText }[],
-  chapterIds: readonly string[],
+  paths: readonly Path[],
 ): string[] {
+  const chapterIds = paths.flatMap((p) => p.chapters.map((c) => c.id));
   const errors: string[] = [];
   const ids = new Set<string>();
   for (const badge of badges) {
@@ -216,6 +228,9 @@ export function validateBadges(
     }
     if (badge.rule.kind === "tag" && !(TAG_IDS as readonly string[]).includes(badge.rule.tag)) {
       errors.push(`badge ${badge.id}: unknown tag "${badge.rule.tag}"`);
+    }
+    if (badge.rule.kind === "path" && !paths.some((p) => p.id === (badge.rule as { pathId: string }).pathId)) {
+      errors.push(`badge ${badge.id}: unknown path "${badge.rule.pathId}"`);
     }
     if (badge.rule.kind === "chapter" && !chapterIds.includes(badge.rule.chapterId)) {
       errors.push(`badge ${badge.id}: unknown chapter "${badge.rule.chapterId}"`);
