@@ -26,6 +26,11 @@ export type Completion = {
   badges?: string[];
   /** Kayıt anındaki yöntemin adım sayısı: tarif sonradan düzeltilse de kazanılan XP değişmez. */
   steps?: number;
+  /**
+   * Seçilen aroma (yalnızca aromalı tarifte). XP, favori, sık yapılanlar, rozet ve Yol tarif başına
+   * sayar; aroma ileride kullanılsın diye saklanır.
+   */
+  aroma?: string;
 };
 /** Favori tarif id'leri, ekleniş sırasıyla. Aşama 5 birleştirmesi: `updatedAt` büyük olan kazanır. */
 export type Favorites = IdSet;
@@ -55,7 +60,8 @@ export const EMPTY_USER_STATE: UserState = {
 // v6: Barista Yolu'nda atlanan duraklar. v1–v5 kayıtlar boş atlamalarla okunur.
 // v7: durağı tamamlayan kayıtta `stop`. v2–v6 kayıtlar kayıpsız okunur ama `stop` alanları yoktur:
 // Yol'da durak tamamlamazlar, geriye dönük damgalanmazlar (yayın öncesi kayıtlar test verisi).
-const VERSION = 7;
+// v8: kayıtta seçilen aroma. v2–v7 kayıtlar kayıpsız okunur, aroma alanları yoktur.
+const VERSION = 8;
 
 export function serializeUserState(state: UserState): string {
   return JSON.stringify({
@@ -107,6 +113,7 @@ function parseCompletions(value: unknown): Completion[] {
     const badges = parseBadgeIds(row.badges);
     if (badges.length > 0) completion.badges = badges;
     if (typeof row.steps === "number" && Number.isInteger(row.steps) && row.steps > 0) completion.steps = row.steps;
+    if (typeof row.aroma === "string" && row.aroma !== "") completion.aroma = row.aroma;
     rows.push(completion);
   }
   return rows.sort(compareCompletions);

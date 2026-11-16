@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import { create } from "zustand";
 
 import { getRecipe } from "../content/recipes";
+import { resolveMethod } from "../domain/aroma";
 import { toggleFavorite } from "../domain/favorites";
 import { setId } from "../domain/idSet";
 import { unionUserStates } from "../domain/merge";
@@ -34,8 +35,8 @@ export type UserStore = UserState & {
   toggleFavorite(recipeId: string): void;
   /** Barista Yolu durağını atlar ya da atlamayı geri alır. */
   setSkipped(recipeId: string, skipped: boolean): void;
-  /** "Yaptım!" kaydı ekler ve eklenen kaydı döner. */
-  complete(recipeId: string, methodId: string): Completion;
+  /** "Yaptım!" kaydı ekler ve eklenen kaydı döner. Aromalı tarifte aroma verilmezse ilk aroma. */
+  complete(recipeId: string, methodId: string, aromaId?: string): Completion;
 };
 
 // Mantık src/domain/shopping.ts'de; depo yalnızca çağırır ve sonucu yazar.
@@ -56,7 +57,7 @@ export const useUserStore = create<UserStore>()((set, get) => ({
   toggleFavorite: (recipeId) =>
     set((s) => ({ favorites: toggleFavorite(s.favorites, recipeId, Date.now()) })),
   setSkipped: (recipeId, skipped) => set((s) => ({ skipped: setId(s.skipped, recipeId, skipped, Date.now()) })),
-  complete: (recipeId, methodId) => {
+  complete: (recipeId, methodId, aromaId) => {
     // Açılışta kayıt okunamadıysa önce okunur: yeni kayıt gerçek geçmişe göre damgalanmalı.
     recoverAfterReadFailure();
     const before = get().completions;
@@ -65,7 +66,11 @@ export const useUserStore = create<UserStore>()((set, get) => ({
     const draft: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
     // Adım sayısı geçmişe bağlı değil: okuma hatasında da yazılır (XP'yi bu dondurulmuş sayı belirler).
     const recipe = getRecipe(recipeId);
-    if (recipe) draft.steps = methodSteps(recipe, methodId);
+    if (recipe) {
+      draft.steps = resolveMethod(recipe, methodId, aromaId)?.steps.length ?? methodSteps(recipe, methodId);
+      const aroma = aromaId ?? recipe.aromas?.[0].id;
+      if (aroma !== undefined) draft.aroma = aroma;
+    }
     const record = readFailed ? draft : stampCompletion(before, draft, get().skipped.ids);
     set({ completions: [...before, record] });
     return record;

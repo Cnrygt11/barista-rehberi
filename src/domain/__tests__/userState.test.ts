@@ -3,7 +3,7 @@ import { EMPTY_USER_STATE, readStoredUserState, serializeUserState, type UserSta
 
 test("tanınmayan kayıt null döner (depo ezmeden önce yedekler)", () => {
   expect(readStoredUserState("{")).toBeNull();
-  expect(readStoredUserState(JSON.stringify({ v: 8 }))).toBeNull();
+  expect(readStoredUserState(JSON.stringify({ v: 9 }))).toBeNull();
   expect(readStoredUserState("[]")).toBeNull();
 });
 
@@ -31,7 +31,7 @@ describe("parseStoredUserState", () => {
     ["kayıt yok", null],
     ["bozuk JSON", "{"],
     ["dizi", "[]"],
-    ["başka sürüm", raw({ v: 8, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
+    ["başka sürüm", raw({ v: 9, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
   ])("%s: boş durum", (_name, value) => {
     expect(parseStoredUserState(value)).toEqual(EMPTY_USER_STATE);
   });
@@ -226,6 +226,23 @@ describe("v3 dondurulmuş kazanımlar", () => {
     expect(parseStoredUserState(broken)!.completions).toEqual([row]);
   });
 
+  // v8: seçilen aroma kayıpsız okunur; bozuksa yalnızca alan düşer.
+  test("aroma gidiş-dönüş kayıpsız, bozuksa düşer", () => {
+    const row = { id: "s", recipeId: "latte", methodId: "makine", at: 1 };
+    const state: UserState = { ...VALID, completions: [{ ...row, aroma: "vanilya" }] };
+    expect(parseStoredUserState(serializeUserState(state))).toEqual(state);
+    for (const aroma of ["", 3]) {
+      const broken = raw({ ...JSON.parse(serializeUserState(VALID)), completions: [{ ...row, aroma }] });
+      expect(parseStoredUserState(broken)!.completions).toEqual([row]);
+    }
+  });
+
+  test("v7 kayıt kayıpsız okunur: durak, adım ve rozetler korunur, aroma yok", () => {
+    const row = { id: "s", recipeId: "latte", methodId: "makine", at: 1, stop: true, bonus: true, steps: 3, badges: ["ilk-fincan"] };
+    const v7 = raw({ ...JSON.parse(serializeUserState(VALID)), v: 7, completions: [row] });
+    expect(parseStoredUserState(v7)!.completions).toEqual([row]);
+  });
+
   test("bonus ve rozetlerle gidiş-dönüş kayıpsız", () => {
     const text = serializeUserState(STAMPED);
     expect(parseStoredUserState(text)).toEqual(STAMPED);
@@ -306,9 +323,9 @@ describe("v5 favoriler", () => {
 
 // Barista Yolu: kullanıcının atladığı duraklar (v6).
 describe("v6 atlanan duraklar", () => {
-  test("v7 olarak yazılır, gidiş-dönüş kayıpsız", () => {
+  test("v8 olarak yazılır, gidiş-dönüş kayıpsız", () => {
     const text = serializeUserState(VALID);
-    expect(JSON.parse(text).v).toBe(7);
+    expect(JSON.parse(text).v).toBe(8);
     expect(parseStoredUserState(text)).toEqual(VALID);
   });
 
