@@ -4,6 +4,8 @@ import { earnedBadges } from "../badges";
 import type { Completion } from "../userState";
 
 const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
+/** Sırası gelince yapılan (durağı tamamlayan) kayıt. */
+const s = (recipeId: string, at: number): Completion => ({ ...c(recipeId, at), stop: true });
 const L = { tr: "x", en: "x" };
 const at = (completions: Completion[], id: string) =>
   earnedBadges(completions).find((s) => s.badge.id === id)!.earnedAt;
@@ -63,9 +65,13 @@ test("same: aynı kahvenin 5. kaydı", () => {
 });
 
 test("path: yarısı yukarı yuvarlanır, tamamı", () => {
-  expect(at([c("latte", 1), c("french-press", 2)], "yolun-yarisi")).toBe(2);
-  expect(at([c("latte", 1)], "yolun-yarisi")).toBeNull();
-  expect(at([c("latte", 1), c("french-press", 2), c("espresso", 3)], "yol-tamam")).toBe(3);
+  expect(at([s("latte", 1), s("french-press", 2)], "yolun-yarisi")).toBe(2);
+  expect(at([s("latte", 1)], "yolun-yarisi")).toBeNull();
+  expect(at([s("latte", 1), s("french-press", 2), s("espresso", 3)], "yol-tamam")).toBe(3);
+});
+
+test("path: sırası gelmeden yapılan kahve Yol rozetine sayılmaz", () => {
+  expect(at([c("latte", 1), s("french-press", 2)], "yolun-yarisi")).toBeNull();
 });
 
 test("sırasız girdi: en erken kayıt", () => {
@@ -75,14 +81,18 @@ test("sırasız girdi: en erken kayıt", () => {
 // Barista Yolu bölüm rozeti: bölümün bütün kahveleri yapılınca (test kataloğu: espresso bölümü = espresso, latte).
 describe("chapter", () => {
   test("bölümün bütün kahveleri yapılınca, son kahvenin anında", () =>
-    expect(at([c("espresso", 1), c("latte", 5)], "bolum-espresso")).toBe(5));
+    expect(at([s("espresso", 1), s("latte", 5)], "bolum-espresso")).toBe(5));
 
-  test("bir kahve eksikse kazanılmaz", () => expect(at([c("espresso", 1)], "bolum-espresso")).toBeNull());
+  test("bir kahve eksikse kazanılmaz", () => expect(at([s("espresso", 1)], "bolum-espresso")).toBeNull());
 
-  test("tek duraklı bölüm", () => expect(at([c("french-press", 3)], "bolum-demleme")).toBe(3));
+  test("tek duraklı bölüm", () => expect(at([s("french-press", 3)], "bolum-demleme")).toBe(3));
 
   test("test kataloğunda olmayan bölüm kazanılmaz", () =>
-    expect(at([c("espresso", 1), c("latte", 2), c("french-press", 3)], "bolum-sut")).toBeNull());
+    expect(at([s("espresso", 1), s("latte", 2), s("french-press", 3)], "bolum-sut")).toBeNull());
+
+  // Kullanıcı kararı: sırası gelmeden (Keşfet'ten) yapılan kahve durağı tamamlamaz; rozet de Yol'u izler.
+  test("sırası gelmeden yapılan kahve bölüm rozetine sayılmaz", () =>
+    expect(at([s("espresso", 1), c("latte", 5)], "bolum-espresso")).toBeNull());
 });
 
 test("atlanan duraktan rozet gelmez: hiçbir kahve yapılmadan Yol ve bölüm rozeti yok", () => {

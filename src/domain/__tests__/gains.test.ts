@@ -18,7 +18,8 @@ test("french-press sonrası latte: level atlama", () => {
   expect(g).toMatchObject({ xp: 30, bonus: false, fromXp: 75, toXp: 105 });
   expect(g.levelUp?.level).toBe(2);
   expect(g.levelUp?.title.tr).toBe("Çırak");
-  expect(ids(g)).toEqual(["sutlu-severler", "yolun-yarisi"]);
+  // Latte sıradaki durak değil (espresso): Yol'da ilerleme yok, Yol rozeti gelmez.
+  expect(ids(g)).toEqual(["sutlu-severler"]);
 });
 
 test("bonus, zamanca en son kaydın değil yeni kaydın bilgisidir", () => {

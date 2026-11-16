@@ -42,7 +42,8 @@ export function progressOf(completions: readonly Completion[]): Progress {
 
 /**
  * Yeni kaydı, kayıt anındaki katalog ve Yol'la kazanımlarını dondurarak döner:
- * - `bonus`: tarifin ilk yapışı ve Yol'da sıradaki kahve (atlanan duraklar sıradaki olamaz),
+ * - `stop`: kahve Yol'da sıradaki durak (atlanan durak sıradaki olamaz); durağı bu kayıt tamamlar,
+ * - `bonus`: durağı tamamlayan yapış (kahve önceden Keşfet'ten yapılmış olsa da),
  * - `badges`: bu kayıtla ilk kez kazanılan rozetler.
  * Alanlar yalnızca doluysa yazılır. Önceki durum ortak hesaptan (ekranlar zaten hesapladı) gelir.
  */
@@ -53,14 +54,15 @@ export function stampCompletion(
 ): Completion {
   if (getRecipe(draft.recipeId) === undefined) return draft;
   const prior = progressOf(before);
-  const bonus = !prior.doneIds.has(draft.recipeId) && pathOf(before, skipped).next === draft.recipeId;
+  const stop = pathOf(before, skipped).next === draft.recipeId;
+  const record: Completion = { ...draft, ...(stop ? { stop: true as const } : {}) };
   const had = new Set(earnedOf(prior.badges).map((b) => b.id));
-  const fresh = earnedOf(earnedBadges([...before, draft]))
+  const fresh = earnedOf(earnedBadges([...before, record]))
     .map((b) => b.id)
     .filter((id) => !had.has(id));
   return {
-    ...draft,
-    ...(bonus ? { bonus: true as const } : {}),
+    ...record,
+    ...(stop ? { bonus: true as const } : {}),
     ...(fresh.length > 0 ? { badges: fresh } : {}),
   };
 }

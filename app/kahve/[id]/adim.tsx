@@ -11,6 +11,7 @@ import { SceneCanvas } from "@/animation/SceneCanvas";
 import { useReduceMotion } from "@/animation/reducedMotion";
 import { SceneFontsProvider } from "@/animation/SceneFonts";
 import { getRecipe } from "@/content/recipes";
+import type { Method, Recipe } from "@/content/types";
 import { gains, type Gains } from "@/domain/gains";
 import type { TimerState } from "@/domain/timer";
 import { useStepTimers } from "@/domain/useStepTimers";
@@ -26,14 +27,9 @@ import { TimerChip } from "@/ui/TimerChip";
 import { spacing } from "@/ui/theme";
 import { XpGain } from "@/ui/XpGain";
 
+/** Adresteki tarifi ve yöntemi bulur; bulunamazsa "bulunamadı", bulunursa Adım Modu. */
 export default function AdimScreen() {
-  const { t, loc } = useLang();
-  const { c } = useTheme();
-  const styles = useStyles();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
-  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
-
   const params = useLocalSearchParams<{ id: string; yontem?: string }>();
   const id = String(params.id);
   const recipe = getRecipe(id);
@@ -41,7 +37,27 @@ export default function AdimScreen() {
     params.yontem === undefined
       ? recipe?.methods[0]
       : recipe?.methods.find((m) => m.id === String(params.yontem));
-  const steps = method?.steps ?? [];
+
+  // Detay'a döner; derin linkle açıldıysa Detay'ı (kahve yoksa Keşfet'i) açar.
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else if (recipe) router.replace({ pathname: "/kahve/[id]", params: { id } });
+    else router.replace("/");
+  };
+
+  if (!recipe || !method) {
+    return <NotFound onBack={goBack} minHeight={48} />;
+  }
+  return <StepMode recipe={recipe} method={method} onBack={goBack} />;
+}
+
+function StepMode({ recipe, method, onBack: goBack }: { recipe: Recipe; method: Method; onBack(): void }) {
+  const { t, loc } = useLang();
+  const { c } = useTheme();
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
+  const { steps } = method;
 
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<Gains | null>(null);
@@ -56,20 +72,9 @@ export default function AdimScreen() {
   );
   // Yapılan kahve, servis kabında (sabit bir latte değil). Bir kez kurulur: ekran yeniden çizilince
   // memo'lu SceneCanvas'a yeni spec gitmez.
-  const closingSpec = useMemo(() => (method ? closingScene(method) : null), [method]);
+  const closingSpec = useMemo(() => closingScene(method), [method]);
 
-  // Detay'a döner; derin linkle açıldıysa Detay'ı (kahve yoksa Keşfet'i) açar.
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else if (recipe) router.replace({ pathname: "/kahve/[id]", params: { id } });
-    else router.replace("/");
-  };
-
-  if (!recipe || !method) {
-    return <NotFound onBack={goBack} minHeight={48} />;
-  }
-
-  if (result && closingSpec) {
+  if (result) {
     return (
       <SceneFontsProvider>
         <ScrollView

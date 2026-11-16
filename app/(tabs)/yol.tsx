@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import { memo, useCallback, useMemo, useRef, useState } from "react";
-import { type LayoutChangeEvent, ScrollView, Text, View } from "react-native";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type LayoutChangeEvent, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BADGES } from "@/content/badges";
@@ -13,7 +13,7 @@ import { usePath, useProgress } from "@/store/useProgress";
 import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { PathLine } from "@/ui/PathLine";
-import { initialScrollY, pathLayout } from "@/ui/pathLayout";
+import { HEADER_H, initialScrollY, inPathWindow, LABEL_ABOVE, LABEL_BELOW, pathLayout, pathWindow } from "@/ui/pathLayout";
 import { PathStopNode } from "@/ui/PathStopNode";
 import { spacing } from "@/ui/theme";
 import { useOpenOnce } from "@/ui/useOpenOnce";
@@ -24,7 +24,7 @@ const CHAPTER_INFO = new Map(
   PATH_CHAPTERS.map((ch, i) => [ch.id, { no: i + 1, title: ch.title, badgeId: ch.badgeId, icon: BADGES.find((b) => b.id === ch.badgeId)?.icon ?? "ribbon-outline" }] as const),
 );
 
-/** Barista Yolu: duraklar aşağıdan yukarıya, bir sağa bir sola; dokununca ders kartı açılır. Mutfaktan bağımsız. */
+/** Barista Yolu: duraklar yukarıdan aşağıya, bir sağa bir sola; dokununca ders kartı açılır. Mutfaktan bağımsız. */
 export default function YolScreen() {
   const { t } = useLang();
   const styles = useStyles();
@@ -50,17 +50,34 @@ export default function YolScreen() {
   const earned = useMemo(() => new Set(badges.filter((b) => b.earnedAt !== null).map((b) => b.badge.id)), [badges]);
   const fraction = path.total === 0 ? 0 : path.passed / path.total;
   const pathTop = useRef<number | null>(null);
+  // Yalnızca ekrana yakın duraklar ve çizgi parçaları kurulur. İlk pencere, açılışta kaydırılacak yerin
+  // (sıradaki durak; yoksa yolun başı) çevresidir; ölçümler gelince ve kaydırdıkça güncellenir.
+  const screenH = useWindowDimensions().height;
+  const [win, setWin] = useState(() =>
+    pathWindow(layout.nodes.find((n) => n.recipeId === path.next)?.y ?? screenH / 2, screenH),
+  );
+  const updateWindow = useCallback((scrollY: number) => {
+    if (pathTop.current === null || viewport.current === 0) return;
+    const next = pathWindow(scrollY - pathTop.current + viewport.current / 2, viewport.current);
+    setWin((w) => (w.top === next.top && w.bottom === next.bottom ? w : next));
+  }, []);
 
   // Sıradaki durak ekranın ortasına gelir (yoksa yerinde kalır): açılışta iki ölçüm de gelince ve
   // sekmeye her dönüşte (kullanıcı başka yere kaydırmış olsa da). Ölçümlerin sırası belli değil.
   const latest = useRef({ layout, next: path.next });
-  latest.current = { layout, next: path.next };
+  // Ref çizim sırasında değil, kayıttan (commit) sonra yazılır; ölçüm ve odak olayları ondan sonra gelir.
+  useLayoutEffect(() => {
+    latest.current = { layout, next: path.next };
+  });
   const scrollToNext = useCallback(() => {
     if (pathTop.current === null || viewport.current === 0) return false;
     const y = initialScrollY(latest.current.layout, latest.current.next, pathTop.current, viewport.current);
-    if (y !== null) scroll.current?.scrollTo({ y, animated: false });
+    if (y !== null) {
+      scroll.current?.scrollTo({ y, animated: false });
+      updateWindow(y);
+    }
     return true;
-  }, []);
+  }, [updateWindow]);
   const tryScroll = () => {
     if (!scrolled.current) scrolled.current = scrollToNext();
   };
@@ -84,6 +101,8 @@ export default function YolScreen() {
         viewport.current = e.nativeEvent.layout.height;
         tryScroll();
       }}
+      onScroll={(e) => updateWindow(e.nativeEvent.contentOffset.y)}
+      scrollEventThrottle={32}
     >
       <Text accessibilityRole="header" style={styles.title}>
         {t.yol.title}
@@ -102,8 +121,8 @@ export default function YolScreen() {
         </View>
       </View>
       <View onLayout={onPathLayout} style={{ height: layout.height }}>
-        {width > 0 && <PathLine layout={layout} width={width} passed={passedNumbers} />}
-        {layout.headers.map(({ chapterId, y }) => {
+        {width > 0 && <PathLine layout={layout} width={width} passed={passedNumbers} window={win} />}
+        {layout.headers.filter(({ y }) => inPathWindow(win, y, y + HEADER_H)).map(({ chapterId, y }) => {
           const info = CHAPTER_INFO.get(chapterId)!;
           const state = path.chapters.find((ch) => ch.id === chapterId)!;
           return (
@@ -120,7 +139,7 @@ export default function YolScreen() {
             />
           );
         })}
-        {layout.nodes.map((node) => (
+        {layout.nodes.filter(({ y }) => inPathWindow(win, y - LABEL_ABOVE, y + LABEL_BELOW)).map((node) => (
           <PathStopNode
             key={node.recipeId}
             recipe={getRecipe(node.recipeId)!}

@@ -1,20 +1,24 @@
-import { Canvas, Path } from "@shopify/react-native-skia";
+import { Canvas, Group, Path } from "@shopify/react-native-skia";
 import { memo, useMemo } from "react";
-import { StyleSheet } from "react-native";
 
 import { svgPath } from "@/animation/scene/shared";
 import { useTheme } from "@/theme/ThemeProvider";
-import { curve, type PathLayout } from "@/ui/pathLayout";
+import { curve, type PathLayout, pathTiles, type PathWindow } from "@/ui/pathLayout";
 
 interface Props {
   layout: PathLayout;
   width: number;
   /** Geçilen durak numaraları: o duraktan sonrakine giden parça dolu çizilir. */
   passed: ReadonlySet<number>;
+  /** Yalnızca bu aralıktaki parçalar kurulur. */
+  window: PathWindow;
 }
 
-/** Yol çizgisi: düğümlerin arkasında, dokunmaları geçirir. Yalnızca yerleşim ya da ilerleme değişince çizilir. */
-export const PathLine = memo(function PathLine({ layout, width, passed }: Props) {
+/**
+ * Yol çizgisi: düğümlerin arkasında, dokunmaları geçirir. Bütün yol boyunda tek tuval yerine
+ * ekrana yakın, küçük parçalar halinde çizilir; her parça aynı yolu kendi üst kenarı kadar kaydırır.
+ */
+export const PathLine = memo(function PathLine({ layout, width, passed, window }: Props) {
   const { c } = useTheme();
   const { done, rest } = useMemo(() => {
     const byNumber = [...layout.nodes].sort((a, b) => a.number - b.number);
@@ -27,10 +31,12 @@ export const PathLine = memo(function PathLine({ layout, width, passed }: Props)
     }
     return { done: d ? svgPath(d) : null, rest: r ? svgPath(r) : null };
   }, [layout, passed]);
-  return (
-    <Canvas pointerEvents="none" style={[StyleSheet.absoluteFill, { width, height: layout.height }]}>
-      {rest && <Path path={rest} style="stroke" strokeWidth={6} strokeCap="round" color={c.track} />}
-      {done && <Path path={done} style="stroke" strokeWidth={6} strokeCap="round" color={c.number} />}
+  return pathTiles(window, layout.height).map(({ top, height }) => (
+    <Canvas key={top} pointerEvents="none" style={{ position: "absolute", left: 0, top, width, height }}>
+      <Group transform={[{ translateY: -top }]}>
+        {rest && <Path path={rest} style="stroke" strokeWidth={6} strokeCap="round" color={c.track} />}
+        {done && <Path path={done} style="stroke" strokeWidth={6} strokeCap="round" color={c.number} />}
+      </Group>
     </Canvas>
-  );
+  ));
 });

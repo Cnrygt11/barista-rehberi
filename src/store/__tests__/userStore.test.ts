@@ -189,13 +189,13 @@ test("okuma hatasından sonraki kayıt, okunan geçmişe göre damgalanır", () 
       skipped: { ids: [], updatedAt: 0 },
       inventory: { ids: [], updatedAt: 0 },
       shoppingList: { items: [], updatedAt: 0 },
-      completions: [{ id: "eski", recipeId: "french-press", methodId: "press", at: 1 }],
+      completions: [{ id: "eski", recipeId: "french-press", methodId: "press", at: 1, stop: true }],
     }),
   );
   setKvReadThrows(true);
   hydrateUserStore();
   setKvReadThrows(false);
-  // Boş geçmişe göre French Press Yol'da sıradaki olurdu; gerçekte tekrar.
+  // Boş geçmişe göre French Press Yol'da sıradaki olurdu; gerçekte durak çoktan tamamlanmış.
   const record = useUserStore.getState().complete("french-press", "press");
   expect(record.bonus).toBeUndefined();
   expect(useUserStore.getState().completions.map((x) => x.id)).toEqual(["eski", record.id]);
@@ -260,7 +260,7 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
 describe("tanınmayan kayıt", () => {
   test.each([
     ["bozuk JSON", '{"v":3,"completions":[{"id"'],
-    ["bilinmeyen sürüm", JSON.stringify({ v: 7, completions: [{ id: "a" }] })],
+    ["bilinmeyen sürüm", JSON.stringify({ v: 8, completions: [{ id: "a" }] })],
   ])("%s: yedeğe alınır, uygulama boş durumla devam eder", (_name, raw) => {
     setStoredValue("user-state", raw);
     hydrateUserStore();

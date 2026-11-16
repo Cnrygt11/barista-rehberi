@@ -18,7 +18,8 @@ export type PathState = {
 };
 
 function compute(completions: readonly Completion[], skipped: readonly string[]): PathState {
-  const done = new Set(completions.map((c) => c.recipeId));
+  // Durağı yalnızca sırası gelince yapılan kahve tamamlar (kayıt anında dondurulan `stop`).
+  const done = new Set(completions.filter((c) => c.stop === true).map((c) => c.recipeId));
   const skip = new Set(skipped);
   let next: string | null = null;
   const stops: PathState["stops"] = [];
@@ -27,7 +28,7 @@ function compute(completions: readonly Completion[], skipped: readonly string[])
     let passed = 0;
     const ids = knownPath(chapter.stops.map((s) => s.recipeId));
     for (const recipeId of ids) {
-      // Yapılan kahve atlanmış olsa da tamamlandı sayılır.
+      // Tamamlanan durak atlanmış olsa da tamamlandı sayılır.
       let status: StopStatus = done.has(recipeId) ? "done" : skip.has(recipeId) ? "skipped" : "open";
       if (status === "open" && next === null) {
         next = recipeId;

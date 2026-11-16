@@ -22,10 +22,38 @@ test("ders kartı: bölüm, durak, beceri ve üç bölüm", async () => {
   expect(screen.getByText("Mikroköpük: yaygın hata.")).toBeTruthy();
 });
 
+// Önceki duraklar: french-press yapıldı, espresso atlandı (ikisi de geçilmiş sayılır).
+const passEarlier = () =>
+  useUserStore.setState({
+    completions: [{ id: "f", recipeId: "french-press", methodId: "press", at: 1, stop: true }],
+    skipped: { ids: ["espresso"], updatedAt: 1 },
+  });
+
 test("uygula düğmesi tarifin Detay ekranını açar", async () => {
+  passEarlier();
   await open("latte");
   await fireEvent.press(screen.getByRole("button", { name: "Latte yaparak uygula" }));
   expect(screen).toHavePathname("/kahve/latte");
+});
+
+test("ilk durak hemen uygulanabilir", async () => {
+  await open("french-press");
+  expect(screen.getByRole("button", { name: "French Press yaparak uygula" })).toBeTruthy();
+});
+
+// Kullanıcı kararı: önceki durak tamamlanmadan ya da atlanmadan durak açılır ama uygulanamaz.
+test("önceki durak geçilmeden ders okunur ama uygulanamaz", async () => {
+  await open("latte");
+  expect(screen.getByRole("header", { name: "Mikroköpük" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Latte yaparak uygula" })).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Bir önceki durağı tamamla", disabled: true }));
+  expect(screen).toHavePathname("/yol/latte");
+});
+
+test("önceki durak atlanınca uygulanabilir", async () => {
+  useUserStore.setState({ skipped: { ids: ["french-press"], updatedAt: 1 } });
+  await open("espresso");
+  expect(screen.getByRole("button", { name: "Espresso yaparak uygula" })).toBeTruthy();
 });
 
 test("durağı atlamak kaydeder ve Yol'a döner", async () => {
@@ -47,7 +75,7 @@ test("atlanmış durakta geri alma", async () => {
 });
 
 test("tamamlanmış durakta işaret var, atlama yok", async () => {
-  useUserStore.setState({ completions: [{ id: "a", recipeId: "latte", methodId: "makine", at: 1 }] });
+  useUserStore.setState({ completions: [{ id: "a", recipeId: "latte", methodId: "makine", at: 1, stop: true }] });
   await open("latte");
   expect(screen.getByText("Bu durağı tamamladın")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Bu durağı atla" })).toBeNull();
@@ -56,10 +84,17 @@ test("tamamlanmış durakta işaret var, atlama yok", async () => {
 
 test("İngilizce", async () => {
   setDeviceLanguage("en");
+  passEarlier();
   await open("espresso");
   expect(screen.getByText("Chapter 2 · Espresso")).toBeTruthy();
   expect(screen.getByRole("header", { name: "Dialing in a shot" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Practise by making Espresso" })).toBeTruthy();
+});
+
+test("İngilizce: kilitli durak", async () => {
+  setDeviceLanguage("en");
+  await open("latte");
+  expect(screen.getByRole("button", { name: "Complete the previous stop", disabled: true })).toBeTruthy();
 });
 
 test("bilinmeyen durak çökmez", async () => {

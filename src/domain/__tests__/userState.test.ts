@@ -3,7 +3,7 @@ import { EMPTY_USER_STATE, readStoredUserState, serializeUserState, type UserSta
 
 test("tanınmayan kayıt null döner (depo ezmeden önce yedekler)", () => {
   expect(readStoredUserState("{")).toBeNull();
-  expect(readStoredUserState(JSON.stringify({ v: 7 }))).toBeNull();
+  expect(readStoredUserState(JSON.stringify({ v: 8 }))).toBeNull();
   expect(readStoredUserState("[]")).toBeNull();
 });
 
@@ -31,7 +31,7 @@ describe("parseStoredUserState", () => {
     ["kayıt yok", null],
     ["bozuk JSON", "{"],
     ["dizi", "[]"],
-    ["başka sürüm", raw({ v: 7, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
+    ["başka sürüm", raw({ v: 8, inventory: VALID.inventory, shoppingList: VALID.shoppingList })],
   ])("%s: boş durum", (_name, value) => {
     expect(parseStoredUserState(value)).toEqual(EMPTY_USER_STATE);
   });
@@ -217,6 +217,15 @@ describe("v3 dondurulmuş kazanımlar", () => {
     ],
   };
 
+  // v7: durağı tamamlayan kayıt (`stop`) kayıpsız okunur; bozuk alan yalnızca düşer.
+  test("durak damgası gidiş-dönüş kayıpsız, bozuksa düşer", () => {
+    const row = { id: "s", recipeId: "latte", methodId: "makine", at: 1 };
+    const state: UserState = { ...VALID, completions: [{ ...row, stop: true }] };
+    expect(parseStoredUserState(serializeUserState(state))).toEqual(state);
+    const broken = raw({ ...JSON.parse(serializeUserState(VALID)), completions: [{ ...row, stop: "evet" }] });
+    expect(parseStoredUserState(broken)!.completions).toEqual([row]);
+  });
+
   test("bonus ve rozetlerle gidiş-dönüş kayıpsız", () => {
     const text = serializeUserState(STAMPED);
     expect(parseStoredUserState(text)).toEqual(STAMPED);
@@ -297,9 +306,9 @@ describe("v5 favoriler", () => {
 
 // Barista Yolu: kullanıcının atladığı duraklar (v6).
 describe("v6 atlanan duraklar", () => {
-  test("v6 olarak yazılır, gidiş-dönüş kayıpsız", () => {
+  test("v7 olarak yazılır, gidiş-dönüş kayıpsız", () => {
     const text = serializeUserState(VALID);
-    expect(JSON.parse(text).v).toBe(6);
+    expect(JSON.parse(text).v).toBe(7);
     expect(parseStoredUserState(text)).toEqual(VALID);
   });
 

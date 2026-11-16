@@ -22,8 +22,9 @@ export const byTime = (completions: readonly Completion[]) => [...completions].s
  * tekrar adım × 3. Adım sayısı kayda dondurulmuş `steps`'ten okunur; alan yoksa (eski kayıt)
  * katalogdaki yöntemden hesaplanır. Yol bonusu Yol'dan
  * değil, kayıt anında dondurulan `bonus` alanından okunur: damgalı kayda, tarif başına bir kez
- * verilir (ilk yapışın XP'sinin yarısı). Normal kullanımda damgalı kayıt tarifin ilk yapışıdır
- * (×1,5); saat geri alınıp önüne yeni bir kayıt girse de bonus kaybolmaz.
+ * verilir (ilk yapışın XP'sinin yarısı). Damgalı kayıt durağı tamamlayan yapıştır: çoğunlukla
+ * tarifin ilk yapışı (×1,5), kahve önceden Keşfet'ten yapıldıysa bir tekrar. Saat geri alınıp
+ * önüne yeni bir kayıt girse de bonus kaybolmaz.
  */
 export function replay(completions: readonly Completion[]): Replay {
   const counts: Record<string, number> = {};

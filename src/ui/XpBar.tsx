@@ -27,13 +27,13 @@ export function XpBar({ xp, level, accessible = true }: Props) {
   useEffect(() => {
     const levelChanged = shownLevel.current !== level.level;
     shownLevel.current = level.level;
-    if (reduce) progress.value = fraction;
+    if (reduce) progress.set(fraction);
     else if (levelChanged) {
-      progress.value = withSequence(withTiming(0, { duration: 0 }), withTiming(fraction, { duration: XP_BAR_MS }));
-    } else progress.value = withTiming(fraction, { duration: XP_BAR_MS });
+      progress.set(withSequence(withTiming(0, { duration: 0 }), withTiming(fraction, { duration: XP_BAR_MS })));
+    } else progress.set(withTiming(fraction, { duration: XP_BAR_MS }));
   }, [fraction, level.level, reduce, progress]);
 
-  const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
+  const fill = useAnimatedStyle(() => ({ width: `${progress.get() * 100}%` }));
 
   return (
     <View
