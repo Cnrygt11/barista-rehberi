@@ -328,8 +328,8 @@ describe("validateCatalog", () => {
 
     test("base içinde bilinmeyen sıvı", () => {
       expectOnly(
-        withStep({ type: "stir", vessel: "cup", params: { base: ["milk", "tea"] } }),
-        'unknown liquid "tea"',
+        withStep({ type: "stir", vessel: "cup", params: { base: ["milk", "ayran"] } }),
+        'unknown liquid "ayran"',
       );
     });
 
