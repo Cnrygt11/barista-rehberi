@@ -7,6 +7,21 @@ import type { Completion } from "./userState";
 
 export type BadgeStatus = { badge: Badge; earnedAt: number | null };
 
+/** Rozetler ekranının grupları, bu sırayla (spec 2026-11-16 §9). */
+export const BADGE_GROUPS = ["kahve", "diger", "yol-kahve", "yol-tezgah"] as const;
+export type BadgeGroup = (typeof BADGE_GROUPS)[number];
+
+/** Rozetin grubu: yol ve bölüm rozetleri yollarına, diğerleri kategorilerine göre. */
+export function badgeGroup(badge: Badge): BadgeGroup {
+  const { rule } = badge;
+  if (rule.kind === "path") return `yol-${rule.pathId}`;
+  if (rule.kind === "chapter") {
+    const path = PATHS.find((p) => p.chapters.some((c) => c.id === rule.chapterId));
+    return `yol-${path?.id ?? "kahve"}`;
+  }
+  return rule.category;
+}
+
 /** Kazanılmış rozetler, rozet sırasıyla. */
 export const earnedOf = (statuses: readonly BadgeStatus[]): Badge[] =>
   statuses.filter((s) => s.earnedAt !== null).map((s) => s.badge);

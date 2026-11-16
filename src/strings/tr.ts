@@ -109,10 +109,15 @@ export const tr = {
     totalOne: "Toplam {count} kahve",
     emptyBody: "İlk kahveni yap, XP kazanmaya başla.",
     emptyCta: "Barista Yolu'na git",
-    badges: "Rozetler",
+    badgesButton: "Rozetler {earned} / {total}",
     badgesCount: "{earned} / {total}",
     badgeEarned: "{name}, kazanıldı",
     badgeLocked: "{name}, kazanılmadı. {description}",
+  },
+  rozetler: {
+    title: "Rozetler",
+    back: "Profile dön",
+    groups: { kahve: "Kahve", diger: "Diğer içecekler", "yol-kahve": "Kahve Yolu", "yol-tezgah": "Tezgâh Yolu" },
   },
   ayarlar: {
     language: "Dil",

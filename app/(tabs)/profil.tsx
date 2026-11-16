@@ -8,7 +8,6 @@ import { useProgress } from "@/store/useProgress";
 import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import type { ThemeMode } from "@/theme/themeMode";
-import { BadgeCard } from "@/ui/BadgeCard";
 import { Button } from "@/ui/Button";
 import { Segmented } from "@/ui/Segmented";
 import { spacing } from "@/ui/theme";
@@ -54,21 +53,14 @@ export default function ProfilScreen() {
         )}
       </View>
 
-      <View style={styles.section}>
-        <View style={styles.badgesHeader}>
-          <Text style={styles.sectionTitle}>{t.ilerleme.badges}</Text>
-          <Text style={styles.badgesCount}>
-            {format(t.ilerleme.badgesCount, { earned, total: badges.length })}
-          </Text>
-        </View>
-        <View style={styles.grid}>
-          {badges.map(({ badge, earnedAt }) => (
-            <View key={badge.id} style={styles.cell}>
-              <BadgeCard badge={badge} earned={earnedAt !== null} />
-            </View>
-          ))}
-        </View>
-      </View>
+      {/* Rozetler çok yer kapladığı için ayrı ekranda (spec 2026-11-16 §9). */}
+      <Button
+        label={format(t.ilerleme.badgesButton, { earned, total: badges.length })}
+        variant="secondary"
+        on="bg"
+        onPress={() => router.push("/rozetler")}
+        fullWidth
+      />
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t.ayarlar.language}</Text>
@@ -106,8 +98,4 @@ const useStyles = makeStyles(({ c, type }) => ({
   emptyText: { ...type.body, color: c.text },
   section: { gap: spacing.sm },
   sectionTitle: { ...type.cardTitle, color: c.text },
-  badgesHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
-  badgesCount: { ...type.caption, color: c.textMuted },
-  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: spacing.sm },
-  cell: { width: "48.5%" },
 }));

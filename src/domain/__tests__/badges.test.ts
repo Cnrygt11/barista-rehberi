@@ -1,6 +1,6 @@
 import type { Badge } from "../../content/badges";
 import { BADGES } from "../../content/badges";
-import { earnedBadges } from "../badges";
+import { BADGE_GROUPS, badgeGroup, earnedBadges } from "../badges";
 import type { Completion } from "../userState";
 
 const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
@@ -126,4 +126,16 @@ describe("chapter", () => {
 test("atlanan duraktan rozet gelmez: hiçbir kahve yapılmadan Yol ve bölüm rozeti yok", () => {
   const earned = earnedBadges([]).filter((s) => s.earnedAt !== null);
   expect(earned).toEqual([]);
+});
+
+test("rozet grupları: kategori, yol ve bölüm", () => {
+  const find = (id: string) => BADGES.find((b) => b.id === id)!;
+  expect(BADGE_GROUPS).toEqual(["kahve", "diger", "yol-kahve", "yol-tezgah"]);
+  expect(badgeGroup(find("ilk-fincan"))).toBe("kahve");
+  expect(badgeGroup(find("yol-tamam"))).toBe("yol-kahve");
+  expect(badgeGroup(find("bolum-demleme"))).toBe("yol-kahve");
+  const other: Badge = { id: "d", name: L, description: L, icon: "cafe-outline", rule: { kind: "all", category: "diger" } };
+  const counter: Badge = { id: "t", name: L, description: L, icon: "cafe-outline", rule: { kind: "chapter", chapterId: "sutlu-sicaklar" } };
+  expect(badgeGroup(other)).toBe("diger");
+  expect(badgeGroup(counter)).toBe("yol-tezgah");
 });

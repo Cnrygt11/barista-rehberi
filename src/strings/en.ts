@@ -111,10 +111,15 @@ export const en: Strings = {
     totalOne: "{count} coffee in total",
     emptyBody: "Make your first coffee to start earning XP.",
     emptyCta: "Go to the Barista Path",
-    badges: "Badges",
+    badgesButton: "Badges {earned} / {total}",
     badgesCount: "{earned} / {total}",
     badgeEarned: "{name}, earned",
     badgeLocked: "{name}, not earned. {description}",
+  },
+  rozetler: {
+    title: "Badges",
+    back: "Back to profile",
+    groups: { kahve: "Coffee", diger: "Other drinks", "yol-kahve": "Coffee Path", "yol-tezgah": "Counter Path" },
   },
   ayarlar: {
     language: "Language",
