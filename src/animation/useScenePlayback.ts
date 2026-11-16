@@ -74,25 +74,25 @@ export function useScenePlayback(
 
   const clock = useFrameCallback((frame) => {
     "worklet";
-    if (progress.value >= 1) idleT.value += (frame.timeSincePreviousFrame ?? 0) / 1000;
+    if (progress.get() >= 1) idleT.set(idleT.get() + (frame.timeSincePreviousFrame ?? 0) / 1000);
   }, false);
 
   const play = useCallback(() => {
     cancelAnimation(progress);
-    idleT.value = 0;
-    progress.value = 0;
-    progress.value = withTiming(1, { duration: durationMs, easing: Easing.linear });
+    idleT.set(0);
+    progress.set(0);
+    progress.set(withTiming(1, { duration: durationMs, easing: Easing.linear }));
   }, [progress, idleT, durationMs]);
 
   useEffect(() => {
     if (external) {
-      progress.value = reduce ? externalProgress : withTiming(externalProgress, { duration: FOLLOW_MS, easing: Easing.linear });
+      progress.set(reduce ? externalProgress : withTiming(externalProgress, { duration: FOLLOW_MS, easing: Easing.linear }));
       return;
     }
     cancelAnimation(progress);
-    idleT.value = 0;
-    if (reduce) progress.value = 1;
-    else if (!active) progress.value = 0;
+    idleT.set(0);
+    if (reduce) progress.set(1);
+    else if (!active) progress.set(0);
     else play();
   }, [external, externalProgress, reduce, active, play, progress, idleT]);
 

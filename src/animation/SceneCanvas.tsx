@@ -53,7 +53,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
     };
   }, [onReplayRef, replay]);
 
-  const scene = useDerivedValue(() => composeScene(spec, progress.value, idleT.value, ctx, looping));
+  const scene = useDerivedValue(() => composeScene(spec, progress.get(), idleT.get(), ctx, looping));
 
   const labels = useDerivedValue(() => labelLayout(scene.value, inner));
 
@@ -62,11 +62,11 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
   const width = useSharedValue(0);
   const onLayout = useCallback(
     (e: LayoutChangeEvent) => {
-      width.value = e.nativeEvent.layout.width;
+      width.set(e.nativeEvent.layout.width);
     },
     [width],
   );
-  const transform = useDerivedValue(() => [{ scale: width.value / SCENE_W }]);
+  const transform = useDerivedValue(() => [{ scale: width.get() / SCENE_W }]);
 
   const body = useMemo(() => svgPath(v.body), [v]);
   const interior = useMemo(() => svgPath(v.interior), [v]);

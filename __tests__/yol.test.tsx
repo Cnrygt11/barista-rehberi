@@ -11,6 +11,8 @@ const c = (recipeId: string, methodId: string, at: number): Completion => ({
   recipeId,
   methodId,
   at,
+  // Sırası gelince yapıldı: durağı tamamlar.
+  stop: true,
 });
 
 beforeEach(() => setDeviceLanguage("tr"));
@@ -18,11 +20,11 @@ beforeEach(() => setDeviceLanguage("tr"));
 const open = () => renderRouter("./app", { initialUrl: "/yol" });
 const stops = () => screen.getAllByTestId(/^yol-durak-/).map((el) => el.props.testID);
 
-test("duraklar aşağıdan yukarıya, bölüm başlıklarıyla", async () => {
+test("duraklar yukarıdan aşağıya, bölüm başlıklarıyla", async () => {
   await open();
   expect(screen.getByRole("header", { name: "Barista Yolu" })).toBeTruthy();
-  // En üstteki önce: 3. durak en üstte, 1. en altta.
-  expect(stops()).toEqual(["yol-durak-latte", "yol-durak-espresso", "yol-durak-french-press"]);
+  // En üstteki önce: 1. durak en üstte, 3. en altta.
+  expect(stops()).toEqual(["yol-durak-french-press", "yol-durak-espresso", "yol-durak-latte"]);
   expect(screen.getByRole("header", { name: "2. bölüm, Espresso, 0 / 2" })).toBeTruthy();
   expect(screen.getByRole("header", { name: "1. bölüm, Demlemenin temeli, 0 / 1" })).toBeTruthy();
 });
@@ -32,8 +34,8 @@ test("boş durumda ilk durak sıradaki", async () => {
   expect(screen.getByText("0 / 3")).toBeTruthy();
   const nextStop = screen.getByTestId("yol-durak-french-press");
   expect(within(nextStop).getByText("SIRADAKİ")).toBeTruthy();
-  expect(within(nextStop).getByText("İlk yapışta +%50 XP")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "1. French Press, Oran ve süre, sıradaki, İlk yapışta +%50 XP" })).toBeTruthy();
+  expect(within(nextStop).getByText("Bu durakta +%50 XP")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "1. French Press, Oran ve süre, sıradaki, Bu durakta +%50 XP" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "2. Espresso, Shot'ı ayarlamak" })).toBeTruthy();
   expect(screen.getByRole("progressbar", { name: "0 / 3 durak geçildi" })).toBeTruthy();
 });
@@ -83,7 +85,7 @@ test("İngilizce", async () => {
   await open();
   expect(screen.getByRole("header", { name: "Barista Path" })).toBeTruthy();
   expect(screen.getByText("UP NEXT")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "1. French Press, Ratio and time, up next, +50% XP on first make" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "1. French Press, Ratio and time, up next, +50% XP at this stop" })).toBeTruthy();
   expect(screen.getByRole("header", { name: "Chapter 2, Espresso, 0 of 2" })).toBeTruthy();
   expect(screen.getByRole("progressbar", { name: "0 of 3 stops passed" })).toBeTruthy();
 });

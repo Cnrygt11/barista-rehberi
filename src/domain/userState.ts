@@ -15,8 +15,13 @@ export type Completion = {
   recipeId: string;
   methodId: string;
   at: number;
-  /** Kayıt anında Yol'da sıradaki kahvenin ilk yapışıydı. */
+  /** Yol bonusu: durağı tamamlayan yapış (v7'den önce: sıradaki kahvenin ilk yapışı). */
   bonus?: true;
+  /**
+   * Kayıt anında bu kahve Yol'da sıradaki duraktı: durağı bu kayıt tamamlar. Sırası gelmeden
+   * (Keşfet'ten) yapılan kahve durağı tamamlamaz (kullanıcı kararı, 2026-11-16).
+   */
+  stop?: true;
   /** Bu kayıtla ilk kez kazanılan rozetlerin id'leri. */
   badges?: string[];
   /** Kayıt anındaki yöntemin adım sayısı: tarif sonradan düzeltilse de kazanılan XP değişmez. */
@@ -48,7 +53,9 @@ export const EMPTY_USER_STATE: UserState = {
 // okunur; `steps` alanı olmayan kaydın XP'si katalogdaki yöntemden hesaplanır.
 // v5: favoriler. v1–v4 kayıtlar boş favorilerle okunur.
 // v6: Barista Yolu'nda atlanan duraklar. v1–v5 kayıtlar boş atlamalarla okunur.
-const VERSION = 6;
+// v7: durağı tamamlayan kayıtta `stop`. v2–v6 kayıtlar kayıpsız okunur ama `stop` alanları yoktur:
+// Yol'da durak tamamlamazlar, geriye dönük damgalanmazlar (yayın öncesi kayıtlar test verisi).
+const VERSION = 7;
 
 export function serializeUserState(state: UserState): string {
   return JSON.stringify({
@@ -96,6 +103,7 @@ function parseCompletions(value: unknown): Completion[] {
     const completion: Completion = { id, recipeId, methodId, at };
     // Dondurulmuş alanlar bozuksa yalnızca alan düşer, kayıt korunur.
     if (row.bonus === true) completion.bonus = true;
+    if (row.stop === true) completion.stop = true;
     const badges = parseBadgeIds(row.badges);
     if (badges.length > 0) completion.badges = badges;
     if (typeof row.steps === "number" && Number.isInteger(row.steps) && row.steps > 0) completion.steps = row.steps;

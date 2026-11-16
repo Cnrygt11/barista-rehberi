@@ -45,6 +45,8 @@ export default function DersScreen() {
   if (!chapter || !lesson || !recipe || !stop) return <NotFound onBack={goBack} />;
 
   const name = loc(recipe.name);
+  // Önceki duraklar geçilmeden (yapılmadan ya da atlanmadan) ders okunur ama uygulanamaz.
+  const locked = stop.status !== "done" && stops.some((s) => s.number < stop.number && (s.status === "next" || s.status === "open"));
   const skip = () => {
     setSkipped(recipe.id, true);
     goBack();
@@ -108,7 +110,11 @@ export default function DersScreen() {
       </View>
 
       <View style={styles.actions}>
-        <Button label={format(t.yol.lesson.practice, { name })} onPress={() => openRecipe(recipe.id)} minHeight={52} fullWidth />
+        {locked ? (
+          <Button label={t.yol.lesson.practiceLocked} onPress={() => {}} minHeight={52} fullWidth disabled />
+        ) : (
+          <Button label={format(t.yol.lesson.practice, { name })} onPress={() => openRecipe(recipe.id)} minHeight={52} fullWidth />
+        )}
         {stop.status === "skipped" ? (
           <Button label={t.yol.lesson.unskip} variant="secondary" onPress={() => setSkipped(recipe.id, false)} fullWidth />
         ) : stop.status !== "done" ? (

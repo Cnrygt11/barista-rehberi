@@ -21,7 +21,6 @@ test("kayıtlardan ilerleme hesaplanır", async () => {
     "demleme-kasifi",
     "sutlu-severler",
     "bolum-demleme",
-    "yolun-yarisi",
   ]);
 });
 
@@ -42,7 +41,7 @@ test("kayıtlar değişmedikçe aynı nesne", async () => {
 
 test("usePath kayıtları ve atlamaları birlikte okur", async () => {
   useUserStore.setState({
-    completions: [{ id: "a", recipeId: "french-press", methodId: "press", at: 1 }],
+    completions: [{ id: "a", recipeId: "french-press", methodId: "press", at: 1, stop: true }],
     skipped: { ids: ["espresso"], updatedAt: 1 },
   });
   const { result } = await renderHook(() => usePath());

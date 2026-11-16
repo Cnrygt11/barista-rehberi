@@ -39,6 +39,8 @@ function sameDoneAt(sorted: readonly Completion[], count: number): number | null
 
 function ruleAt(rule: BadgeRule, sorted: readonly Completion[], path: readonly string[]): number | null {
   const all = RECIPES.map((r) => r.id);
+  // Yol ve bölüm rozetleri Yol'u izler: yalnızca durağı tamamlayan (sırası gelince yapılan) kayıtlar sayılır.
+  const onPath = sorted.filter((c) => c.stop === true);
   switch (rule.kind) {
     case "first":
       return sorted[0]?.at ?? null;
@@ -52,12 +54,12 @@ function ruleAt(rule: BadgeRule, sorted: readonly Completion[], path: readonly s
       return sameDoneAt(sorted, rule.count);
     case "path": {
       const ids = knownPath(path);
-      return countDoneAt(sorted, new Set(ids), Math.ceil(ids.length * rule.fraction));
+      return countDoneAt(onPath, new Set(ids), Math.ceil(ids.length * rule.fraction));
     }
     case "chapter": {
       // Yalnızca gerçekten yapılan kahveler: atlanan durak bölüm rozetine sayılmaz.
       const chapter = PATH_CHAPTERS.find((c) => c.id === rule.chapterId);
-      return chapter ? allDoneAt(sorted, knownPath(chapter.stops.map((s) => s.recipeId))) : null;
+      return chapter ? allDoneAt(onPath, knownPath(chapter.stops.map((s) => s.recipeId))) : null;
     }
   }
 }

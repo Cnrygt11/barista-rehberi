@@ -3,52 +3,71 @@ import { pathOf } from "../path";
 
 // Test kataloğu: demleme [french-press], espresso [espresso, latte].
 const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
-const statuses = (s: ReturnType<typeof pathOf>) => s.stops.map((x) => [x.recipeId, x.status]);
+/** Sırası gelince (durak sıradakiyken) yapılan kahve: durağı tamamlar. */
+const s = (recipeId: string, at: number): Completion => ({ ...c(recipeId, at), stop: true });
+const statuses = (state: ReturnType<typeof pathOf>) => state.stops.map((x) => [x.recipeId, x.status]);
 
 test("boş kayıtta ilk durak sıradaki, diğerleri açık", () => {
-  const s = pathOf([], []);
-  expect(statuses(s)).toEqual([
+  const state = pathOf([], []);
+  expect(statuses(state)).toEqual([
     ["french-press", "next"],
     ["espresso", "open"],
     ["latte", "open"],
   ]);
-  expect(s.stops.map((x) => [x.chapterId, x.number])).toEqual([
+  expect(state.stops.map((x) => [x.chapterId, x.number])).toEqual([
     ["demleme", 1],
     ["espresso", 2],
     ["espresso", 3],
   ]);
-  expect(s).toMatchObject({ passed: 0, total: 3, next: "french-press" });
-  expect(s.chapters).toEqual([
+  expect(state).toMatchObject({ passed: 0, total: 3, next: "french-press" });
+  expect(state.chapters).toEqual([
     { id: "demleme", passed: 0, total: 1, isPassed: false },
     { id: "espresso", passed: 0, total: 2, isPassed: false },
   ]);
 });
 
-test("sıra dışı yapılan kahve sıradakini değiştirmez, ilerlemeye sayılır", () => {
-  const s = pathOf([c("latte", 1)], []);
-  expect(s.next).toBe("french-press");
-  expect(s.passed).toBe(1);
+// Kullanıcı kararı: ilerideki bir durağın kahvesi Keşfet'ten yapılırsa o durak tamamlanmış sayılmaz.
+test("sırası gelmeden yapılan kahve durağı tamamlamaz", () => {
+  const state = pathOf([c("latte", 1)], []);
+  expect(state.next).toBe("french-press");
+  expect(state.passed).toBe(0);
+  expect(statuses(state)[2]).toEqual(["latte", "open"]);
+});
+
+test("sırası gelince yapılan kahve durağı tamamlar", () => {
+  const state = pathOf([s("french-press", 1)], []);
+  expect(statuses(state)[0]).toEqual(["french-press", "done"]);
+  expect(state).toMatchObject({ passed: 1, next: "espresso" });
+});
+
+test("önceden yapılmış kahvenin durağı, sırası gelince yeniden yapılınca tamamlanır", () => {
+  const state = pathOf([c("espresso", 1), s("french-press", 2), s("espresso", 3)], []);
+  expect(state).toMatchObject({ passed: 2, next: "latte" });
 });
 
 test("atlanan durak geçilmiş sayılır, sıradaki ondan sonraki olur", () => {
-  const s = pathOf([c("french-press", 1)], ["espresso"]);
-  expect(statuses(s)).toEqual([
+  const state = pathOf([s("french-press", 1)], ["espresso"]);
+  expect(statuses(state)).toEqual([
     ["french-press", "done"],
     ["espresso", "skipped"],
     ["latte", "next"],
   ]);
-  expect(s).toMatchObject({ passed: 2, next: "latte" });
-  expect(s.chapters[1]).toEqual({ id: "espresso", passed: 1, total: 2, isPassed: false });
+  expect(state).toMatchObject({ passed: 2, next: "latte" });
+  expect(state.chapters[1]).toEqual({ id: "espresso", passed: 1, total: 2, isPassed: false });
 });
 
 test("hepsi atlanınca sıradaki yok, her bölüm geçildi", () => {
-  const s = pathOf([], ["french-press", "espresso", "latte"]);
-  expect(s).toMatchObject({ passed: 3, total: 3, next: null });
-  expect(s.chapters.every((ch) => ch.isPassed)).toBe(true);
+  const state = pathOf([], ["french-press", "espresso", "latte"]);
+  expect(state).toMatchObject({ passed: 3, total: 3, next: null });
+  expect(state.chapters.every((ch) => ch.isPassed)).toBe(true);
 });
 
-test("atlanıp sonra yapılan durak tamamlandı", () => {
-  expect(statuses(pathOf([c("espresso", 1)], ["espresso"]))[1]).toEqual(["espresso", "done"]);
+test("atlanmış durağın kahvesi Keşfet'ten yapılırsa durak atlanmış kalır", () => {
+  expect(statuses(pathOf([c("espresso", 1)], ["espresso"]))[1]).toEqual(["espresso", "skipped"]);
+});
+
+test("durağı tamamlayan kayıt varsa atlama işareti onu geri almaz", () => {
+  expect(statuses(pathOf([s("french-press", 1), s("espresso", 2)], ["espresso"]))[1]).toEqual(["espresso", "done"]);
 });
 
 test("Yol'da olmayan atlama id'si sayılmaz", () => {

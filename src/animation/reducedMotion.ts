@@ -1,13 +1,6 @@
 import { useReducedMotion } from "react-native-reanimated";
 
-/**
- * Telefonun "Animasyonları kaldır" ayarı (Reanimated `useReducedMotion`).
- * Ayar okunamazsa animasyonlar açık kabul edilir.
- */
+/** Telefonun "Animasyonları kaldır" ayarı (Reanimated `useReducedMotion`; uygulama açılışında okunur). */
 export function useReduceMotion(): boolean {
-  try {
-    return useReducedMotion() === true;
-  } catch {
-    return false;
-  }
+  return useReducedMotion();
 }

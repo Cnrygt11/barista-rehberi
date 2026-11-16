@@ -116,16 +116,20 @@ test("Yaptım kayıt ekler ve kazanımı gösterir", async () => {
 });
 
 test("level atlama ve yeni rozetler", async () => {
-  useUserStore.setState({ completions: played([c("french-press", "press", 1)]) }); // Yol bonusu kayıtta
+  // French press yapıldı, espresso atlandı: latte sıradaki durak (Yol bonusuyla 45 XP).
+  useUserStore.setState({
+    completions: played([c("french-press", "press", 1)]),
+    skipped: { ids: ["espresso"], updatedAt: 1 },
+  });
   await toLastStep();
   await done();
-  expect(screen.getByText("+30 XP")).toBeTruthy();
+  expect(screen.getByText("+45 XP")).toBeTruthy();
   expect(screen.getByText("LEVEL 2 · Çırak")).toBeTruthy();
   expect(screen.getByText("Yolun Yarısı")).toBeTruthy();
   expect(screen.getByText("Sütlü Severler")).toBeTruthy();
   expect(screen.queryByText("İlk Fincan")).toBeNull();
   expect(
-    screen.getByLabelText("30 XP kazandın. Yeni level: 2, Çırak. Yeni rozetler: Sütlü Severler, Yolun Yarısı."),
+    screen.getByLabelText(/^45 XP kazandın\..*Yeni level: 2, Çırak\. Yeni rozetler: Sütlü Severler, Yolun Yarısı\.$/),
   ).toBeTruthy();
   expect(screen.getByText("Yeni rozetler")).toBeTruthy();
 });
@@ -150,7 +154,10 @@ test("kapanışta iç öğeler ekran okuyucuda ayrıca odaklanmaz", async () => 
 
 test("İngilizce çoğul rozet", async () => {
   setDeviceLanguage("en");
-  useUserStore.setState({ completions: [c("french-press", "press", 1)] });
+  useUserStore.setState({
+    completions: [{ ...c("french-press", "press", 1), stop: true }],
+    skipped: { ids: ["espresso"], updatedAt: 1 },
+  });
   await renderRouter("./app", { initialUrl: "/kahve/latte/adim?yontem=makine" });
   await fireEvent.press(screen.getByRole("button", { name: "Next" }));
   await fireEvent.press(screen.getByRole("button", { name: "Next" }));
@@ -160,7 +167,9 @@ test("İngilizce çoğul rozet", async () => {
 });
 
 test("Yol bonusu", async () => {
-  useUserStore.setState({ completions: [c("french-press", "press", 1), c("espresso", "makine", 2)] });
+  useUserStore.setState({
+    completions: [{ ...c("french-press", "press", 1), stop: true }, { ...c("espresso", "makine", 2), stop: true }],
+  });
   await toLastStep();
   await done();
   expect(screen.getByText("+45 XP")).toBeTruthy();

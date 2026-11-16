@@ -16,6 +16,8 @@ interface Props {
   minHeight?: number;
   /** Küçük yazı ve dar yatay boşluk (kart içi butonlar). */
   compact?: boolean;
+  /** Basılamaz ve soluk; ekran okuyucuya "devre dışı" bildirilir. */
+  disabled?: boolean;
 }
 
 /** Tam yuvarlak metin butonu; renkler temadan gelir. */
@@ -28,6 +30,7 @@ export function Button({
   accessibilityLabel,
   minHeight = 44,
   compact = false,
+  disabled = false,
 }: Props) {
   const { c } = useTheme();
   const styles = useStyles();
@@ -37,6 +40,7 @@ export function Button({
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       android_ripple={{ color: ripple }}
@@ -46,10 +50,17 @@ export function Button({
         compact && styles.compact,
         fullWidth && styles.fullWidth,
         background,
+        disabled && styles.disabled,
         pressed && styles.pressed,
       ]}
     >
-      <Text style={[compact ? styles.labelCompact : styles.label, primary ? styles.primaryText : styles.secondaryText]}>
+      <Text
+        style={[
+          compact ? styles.labelCompact : styles.label,
+          primary ? styles.primaryText : styles.secondaryText,
+          disabled && styles.disabledText,
+        ]}
+      >
         {label}
       </Text>
     </Pressable>
@@ -70,6 +81,8 @@ const useStyles = makeStyles(({ c, type }) => ({
   onBg: { backgroundColor: c.surface },
   onSurface: { backgroundColor: c.track },
   pressed: { opacity: 0.85 },
+  disabled: { backgroundColor: c.track },
+  disabledText: { color: c.textMuted },
   label: { ...type.cardTitle },
   labelCompact: { ...type.label },
   primaryText: { color: c.onSelected },

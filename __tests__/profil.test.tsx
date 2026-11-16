@@ -40,7 +40,8 @@ test("kayıtlardan level, XP ve rozetler", async () => {
   expect(screen.queryByText("İlk kahveni yap, XP kazanmaya başla.")).toBeNull();
   expect(screen.getByLabelText("İlk Fincan, kazanıldı")).toBeTruthy();
   expect(screen.getByLabelText("Gezgin, kazanılmadı. 15 farklı kahve yap")).toBeTruthy();
-  expect(screen.getByText("5 / 15")).toBeTruthy();
+  // Latte sırası gelmeden yapıldı: Yolun Yarısı kazanılmaz.
+  expect(screen.getByText("4 / 15")).toBeTruthy();
 });
 
 test("tam 100 XP: level 2 başında", async () => {
