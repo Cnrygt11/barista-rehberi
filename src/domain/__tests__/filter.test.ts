@@ -29,9 +29,6 @@ test("tek etiket yalnızca o etiketi taşıyanları döndürür", () =>
 test("birden fazla etiket VEYA mantığıyla çalışır ve girdi sırasını korur", () =>
   expect(filterRecipes(all, new Set<TagId>(["sert", "tatli"]))).toEqual([A, C]));
 
-test("hiçbir tarifle eşleşmeyen etiket boş liste döndürür", () =>
-  expect(filterRecipes(all, new Set<TagId>(["demleme"]))).toEqual([]));
-
 test("girdi dizisini değiştirmez ve yeni dizi döndürür", () => {
   const input: Recipe[] = [A, B, C];
   const result = filterRecipes(input, new Set<TagId>());
@@ -46,4 +43,11 @@ test("shownCategories: tarifi olan kategoriler, CATEGORIES sırasıyla", () => {
   expect(shownCategories([A, B])).toEqual(["kahve"]);
   expect(shownCategories([makeRecipe("d", ["tatli"], "diger"), A])).toEqual(["kahve", "diger"]);
   expect(shownCategories([])).toEqual([]);
+});
+
+// Görev 5 incelemesi: sekme geçişi işlenirken dokunulan çip, yeni sekmede olmayan bir etiketi seçili
+// bırakabilir. Listede hiç geçmeyen seçili etiket yok sayılır; liste bu yüzden boş kalmaz.
+test("listede geçmeyen seçili etiket yok sayılır", () => {
+  expect(filterRecipes([B, C], new Set<TagId>(["sert"]))).toEqual([B, C]);
+  expect(filterRecipes([B, C], new Set<TagId>(["sert", "soguk"]))).toEqual([C]);
 });

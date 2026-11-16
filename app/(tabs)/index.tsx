@@ -34,7 +34,7 @@ export default function KesfetScreen() {
   const [selected, setSelected] = useState<ReadonlySet<TagId>>(new Set());
   // Kahveler | Diğerleri: açılışta Kahveler. Kart listesi, çipler ve mutfak şeritleri sekmeye uyar;
   // favoriler ve sık yapılanlar kişisel listelerdir, bütün içecekleri gösterir.
-  const [category, setCategory] = useState<Category>("kahve");
+  const [category, setCategory] = useState<Category>(SHOWN_CATEGORIES[0] ?? "kahve");
   const tabRecipes = useMemo(() => RECIPES.filter((r) => r.category === category), [category]);
   const tags = useMemo(() => tagsOf(tabRecipes), [tabRecipes]);
   const inventory = useUserStore((s) => s.inventory);
