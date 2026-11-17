@@ -33,7 +33,7 @@ export const dalgona: Recipe = {
         },
         {
           text: { tr: "Mikserle 2–3 dakika, koyu ve parlak bir köpük olana kadar çırp.", en: "Whip with a hand mixer for 2–3 minutes until thick and glossy." },
-          animation: { type: "whisk", vessel: "cup", params: { base: ["brewedCoffee", "foam"] } },
+          animation: { type: "whisk", vessel: "cup", params: { base: ["brewedCoffee"], foam: true } },
           timerSec: 180,
           tip: { tr: "Mikserin yoksa çırpma teliyle de olur; çok daha uzun sürer.", en: "No mixer? A whisk works too; it just takes much longer." },
         },

@@ -23,9 +23,15 @@ export const blendPart: Part<BlendSpec> = {
     // Doğrulayıcı sonucu ister; yine de eksikse taban rengiyle biter (çizim çökmesin).
     const result: LiquidId = spec.params?.result ?? base[base.length - 1];
     const mixing = p < MIXED;
+    // Buz küp olarak çizildiği için görünen sıvı yalnızca buz dışındaki katmanlardır; sonuç o
+    // seviyeden başlar ve buz ezildikçe tam seviyeye yükselir (geçişte zıplama yok).
+    let liquids = 0;
+    for (let i = 0; i < base.length; i++) if (base[i] !== "ice") liquids++;
+    const visible = (LEVEL * liquids) / base.length;
+    const height = visible + (LEVEL - visible) * easeInOut(segment(p, MIXED, 1));
     return {
       vessel: spec.vessel,
-      layers: mixing ? stack(base, base.map(() => LEVEL / base.length)) : stack([result], [LEVEL]),
+      layers: mixing ? stack(base, base.map(() => LEVEL / base.length)) : stack([result], [height]),
       blend: mixing ? easeInOut(segment(p, 0.15, MIXED)) : 1,
       spin: TURNS * p,
       counter: counterAt(spec, p),

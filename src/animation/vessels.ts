@@ -36,6 +36,8 @@ export interface VesselGeometry {
   scaleX: number;
   /** Sıvıların önünde, aynı tonda çizilen sabit parçalar (kapak, başlık, bilezik). */
   cover?: string;
+  /** Kabın kapağı: yalnızca çalkalama sahnesinde ağzın üstüne çizilir (shaker, kavanoz). */
+  lid?: string;
   /** Zamanlayıcı halkasının merkezi: kabın üstü, yer yoksa sayacın üstü. */
   ring: { x: number; y: number };
 }
@@ -304,11 +306,11 @@ const blender = fromTub(
   },
 );
 
-// Shaker (ya da kapaklı kavanoz): uzun gövde; kapağı yanında tezgâhta.
-const shaker = fromTub(
-  { top: 76, bottom: 200, wTop: 34, wBot: 30, r: 8, wall: 5, base: 6 },
-  { body: [rect(CX + 52, 178, 34, 28), rect(CX + 58, 170, 22, 8)] },
-);
+// Shaker (ya da kapaklı kavanoz): uzun gövde; kapak çalkalarken ağzın üstünde.
+const shaker: VesselGeometry = {
+  ...fromTub({ top: 76, bottom: 200, wTop: 34, wBot: 30, r: 8, wall: 5, base: 6 }),
+  lid: [poly([[CX - 41, 76], [CX - 36, 62], [CX + 36, 62], [CX + 41, 76]]), rect(CX - 14, 54, 28, 8)].join(" "),
+};
 
 // Tencere/sütlük: geniş, alçak gövde, uzun sap ve altında ocak.
 const pot = fromTub(
@@ -334,6 +336,8 @@ const dripper = fromTub(
     ],
     cover: [poly([[CX - 30, 60], [CX + 30, 60], [CX + 16, 88], [CX - 16, 88]])],
     ring: RING_SIDE,
+    // ölçek arka gövdenin solunda
+    scaleX: CX - 88 - 8,
   },
 );
 

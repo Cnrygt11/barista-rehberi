@@ -10,8 +10,8 @@ const TOP = 0.3;
 const PRESSES = 3;
 
 /**
- * Sıkma ya da ezme (limon sıkacağı, nane ezici): alet kabın üstünde iner kalkar, her inişte
- * `liquid` katmanı büyür. Boşta durağan.
+ * Sıkma ya da ezme (limon sıkacağı, nane ezici): alet kabın üstünde iner kalkar;
+ * `liquid` katmanı oynatma boyunca yükselir. Boşta durağan.
  */
 export const squeezePart: Part<SqueezeSpec> = {
   durationMs: 2800,

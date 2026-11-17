@@ -63,6 +63,9 @@ describe.each(["light", "dark"] as const)("%s sahne renkleri kontrastı", (schem
     ["tea", "milk"],
     ["fruit", "milk"],
     ["fruit", "ice"],
+    ["lemonade", "milk"],
+    ["lemonade", "ice"],
+    ["lemonade", "foam"],
   ] as const)("%s / %s en az 1.5:1", (a, b) => {
     expect(contrast(p.scene[a], p.scene[b])).toBeGreaterThanOrEqual(1.5);
   });
@@ -85,7 +88,7 @@ describe("sahne renk değerleri", () => {
       matcha: "#6E8B3D",
       tea: "#A0521D",
       fruit: "#C2405A",
-      lemonade: "#FFF6C2",
+      lemonade: "#BF9420",
     });
   });
 
@@ -105,7 +108,7 @@ describe("sahne renk değerleri", () => {
       matcha: "#8FB35A",
       tea: "#C9783A",
       fruit: "#D8607A",
-      lemonade: "#E8D77A",
+      lemonade: "#BF9A26",
     });
   });
 });

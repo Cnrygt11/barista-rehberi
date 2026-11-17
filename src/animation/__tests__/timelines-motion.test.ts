@@ -1,6 +1,6 @@
 import { ANIMATION_TYPES } from "../types";
 import type { AnimationSpec, SceneState } from "../types";
-import { getPart, idleLoops, sceneAt } from "../timelines";
+import { getPart, hasCubes, idleLoops, sceneAt } from "../timelines";
 import { expectValidScene } from "./timeline-invariants";
 
 const PROGRESS = [0, 0.25, 0.5, 0.75, 1];
@@ -55,7 +55,7 @@ describe.each(Object.keys(MOTION))("%s geçerli sahne", (type) => {
   });
 });
 
-test("11 tipin hepsi kayıtlı", () => {
+test("bütün tipler kayıtlı", () => {
   ANIMATION_TYPES.forEach((t) => expect(getPart(t)).not.toBeNull());
 });
 
@@ -75,6 +75,21 @@ describe("blend", () => {
     expect(sceneAt(spec, 0.4).blend!).toBeGreaterThan(0);
   });
   test("boşta durağan", () => expect(idleLoops(spec)).toBe(false));
+  // Sahne incelemesi: buz karışırken küp olarak görünür; sonda yok olsa da sahne küp çizer.
+  test("tabanında buz olan blend küp çizer", () => {
+    expect(sceneAt(spec, 0.3).cubes).toBeDefined();
+    expect(hasCubes(spec)).toBe(true);
+    expect(hasCubes(MOTION.whisk)).toBe(false);
+  });
+  // Sahne incelemesi: karışım bitince seviye bir anda zıplamaz.
+  test("sonuç katmanına geçişte seviye zıplamaz, sonra tam seviyeye yükselir", () => {
+    const top = (p: number) => {
+      const layers = sceneAt(spec, p).layers;
+      return layers[layers.length - 1].to;
+    };
+    expect(Math.abs(top(0.71) - top(0.69))).toBeLessThan(0.03);
+    expect(top(1)).toBeCloseTo(0.6, 5);
+  });
   test("sonucu verilmeyen blend çökmez (doğrulayıcı reddeder)", () => {
     const odd = { type: "blend", vessel: "blender", params: { base: ["milk"] } } as unknown as AnimationSpec;
     expect(sceneAt(odd, 1).layers).toHaveLength(1);

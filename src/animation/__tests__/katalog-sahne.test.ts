@@ -196,6 +196,11 @@ test("Frappé ve Dalgona'nın mikserle çırpma adımı whisk", () => {
   for (const recipeId of ["frappe", "dalgona"]) {
     const whip = getRecipe(recipeId)!.methods.flatMap((m) => m.steps).filter((s) => s.text.tr.startsWith("Mikserle"));
     expect(whip.length).toBeGreaterThan(0);
-    for (const step of whip) expect([recipeId, step.animation.type]).toEqual([recipeId, "whisk"]);
+    for (const step of whip) {
+      expect([recipeId, step.animation.type]).toEqual([recipeId, "whisk"]);
+      // Köpük çırpılırken oluşur (sahne incelemesi): başta köpük yok, sonda var.
+      expect([recipeId, sceneAt(step.animation, 0).layers.map((l) => l.liquid)]).toEqual([recipeId, ["brewedCoffee"]]);
+      expect([recipeId, endLayers(step)]).toEqual([recipeId, ["brewedCoffee", "foam"]]);
+    }
   }
 });

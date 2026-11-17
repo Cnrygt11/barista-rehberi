@@ -8,7 +8,7 @@ import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { useSceneFonts } from "./SceneFonts";
 import { composeScene, useScenePlayback } from "./useScenePlayback";
 import type { AnimationSpec } from "./types";
-import { sceneAt } from "./timelines";
+import { hasCubes, sceneAt } from "./timelines";
 import { counterUnit } from "./timelines/helpers";
 import { SCENE_H, SCENE_W, levelAt, streamSource, vesselOf } from "./vessels";
 import { Counter, Ring } from "./scene/overlay";
@@ -74,13 +74,15 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
   const body = useMemo(() => svgPath(v.body), [v]);
   const interior = useMemo(() => svgPath(v.interior), [v]);
   const cover = useMemo(() => (v.cover ? svgPath(v.cover) : null), [v]);
+  // Kapak yalnızca çalkalarken takılı (dökerken ağız açık).
+  const lid = useMemo(() => (spec.type === "shake" && v.lid ? svgPath(v.lid) : null), [spec.type, v]);
 
   const { number: numberFont, unit: unitFont, label: labelFont } = useSceneFonts();
 
   // Yapı (sayaç var mı, hangi süsler) spec'ten bir kez çıkar; değerler karede türetilir.
   const hasCounter = useMemo(() => sceneAt(spec, 1, ctx).counter !== undefined, [spec, ctx]);
   // Buz küpleri: buz adımı ve tabanında buz olan sahneler (buz sıvı bandı gibi çizilmez).
-  const hasCubes = useMemo(() => sceneAt(spec, 1, ctx).cubes !== undefined, [spec, ctx]);
+  const withCubes = useMemo(() => hasCubes(spec, ctx), [spec, ctx]);
   const unitKey = counterUnit(spec);
   const unit = unitKey === "s" ? t.units.seconds : unitKey ?? "";
   const drizzleLiquid = spec.type === "drizzle" ? spec.params.liquid : undefined;
@@ -122,7 +124,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
                   <Dot key={i} scene={scene} inner={inner} color={palette.vessel} {...d} />
                 ))}
                 {drizzleLiquid && <Drizzle scene={scene} inner={inner} color={palette[drizzleLiquid]} />}
-                {hasCubes &&
+                {withCubes &&
                   Array.from({ length: MAX_CUBES }, (_, i) => (
                     <Cube key={i} scene={scene} index={i} inner={inner} color={palette.ice} />
                   ))}
@@ -135,6 +137,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
             {/* akış kapak ve bileziklerin arkasından geçer */}
             <Stream scene={scene} inner={inner} top={streamTop} palette={palette} />
             {cover && <Path path={cover} color={palette.vessel} />}
+            {lid && <Path path={lid} color={palette.vessel} />}
             {spec.type === "blend" && <Blades scene={scene} v={v} color={c.textMuted} />}
           </Group>
           {tamp && <Tamp scene={scene} grounds={palette.grounds} color={c.textMuted} />}

@@ -47,7 +47,7 @@ export const PALETTES: Record<Scheme, Palette> = {
       matcha: "#6E8B3D",
       tea: "#A0521D",
       fruit: "#C2405A",
-      lemonade: "#FFF6C2",
+      lemonade: "#BF9420",
     },
   },
   dark: {
@@ -77,7 +77,7 @@ export const PALETTES: Record<Scheme, Palette> = {
       matcha: "#8FB35A",
       tea: "#C9783A",
       fruit: "#D8607A",
-      lemonade: "#E8D77A",
+      lemonade: "#BF9A26",
     },
   },
 };
