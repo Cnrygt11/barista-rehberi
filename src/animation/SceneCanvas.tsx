@@ -14,7 +14,7 @@ import { SCENE_H, SCENE_W, levelAt, streamSource, vesselOf } from "./vessels";
 import { Counter, Ring } from "./scene/overlay";
 import { BandSlot, LabelSlot, LayerSlot, labelLayout } from "./scene/layers";
 import { Cube, DOTS, Dot, Drizzle, Source, Stream, WISPS, Wisp } from "./scene/effects";
-import { Blades, Crank, Plunger, Spoon, Tamp } from "./scene/tools";
+import { Blades, Crank, Plunger, Spoon, Squeezer, Tamp, Whisk } from "./scene/tools";
 import { svgPath } from "./scene/shared";
 
 interface Props {
@@ -141,6 +141,8 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
           {v.accessory === "grinderCrank" && <Crank scene={scene} v={v} color={palette.vessel} />}
           {sourceShape && <Source scene={scene} path={sourceShape} color={palette.vessel} />}
           {spec.type === "stir" && <Spoon scene={scene} v={v} color={c.textMuted} />}
+          {spec.type === "whisk" && <Whisk scene={scene} v={v} color={c.textMuted} />}
+          {spec.type === "squeeze" && <Squeezer scene={scene} v={v} color={c.textMuted} />}
           {WISPS.map((w, i) => (
             <Wisp
               key={i}

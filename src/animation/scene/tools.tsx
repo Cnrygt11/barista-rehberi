@@ -92,3 +92,41 @@ export function Blades({ scene, v, color }: { scene: SharedValue<SceneState>; v:
     </Group>
   );
 }
+
+/** Çırpma teli: kabın içine inen sap ve dönüşle yan bakışta daralıp genişleyen tel halkası. */
+export function Whisk({ scene, v, color }: { scene: SharedValue<SceneState>; v: VesselGeometry; color: string }) {
+  const top = v.inner.top - 40;
+  const tip = levelAt(v.inner, 0.18);
+  const neck = tip - 34;
+  const w = (v.inner.right - v.inner.left) * 0.22;
+  // Halka sabit çizilir (x = 0 ekseninde); dönüş yatay ölçekle gösterilir.
+  const loop = useMemo(
+    () => svgPath(`M0 ${neck} C${-w} ${neck + 8} ${-w} ${tip} 0 ${tip} C${w} ${tip} ${w} ${neck + 8} 0 ${neck} Z`),
+    [neck, tip, w],
+  );
+  const transform = useDerivedValue(() => [
+    { translateX: v.inlet.x },
+    { scaleX: 0.15 + 0.85 * Math.abs(Math.cos(scene.value.spin ?? 0)) },
+  ]);
+  return (
+    <Group color={color}>
+      <Rect x={v.inlet.x - 3} y={top} width={6} height={neck - top} />
+      <Group transform={transform}>
+        <Path path={loop} style="stroke" strokeWidth={3} />
+      </Group>
+    </Group>
+  );
+}
+
+/** Sıkacak ya da ezici: kabın üstünde inip kalkan sap ve topuz (`piston`). */
+export function Squeezer({ scene, v, color }: { scene: SharedValue<SceneState>; v: VesselGeometry; color: string }) {
+  const reach = 26;
+  const y = useDerivedValue(() => v.inner.top - 44 + reach * (scene.value.piston ?? 0));
+  const knobY = useDerivedValue(() => y.value + 34);
+  return (
+    <Group color={color}>
+      <Rect x={v.inlet.x - 4} y={y} width={8} height={34} />
+      <Circle cx={v.inlet.x} cy={knobY} r={9} />
+    </Group>
+  );
+}

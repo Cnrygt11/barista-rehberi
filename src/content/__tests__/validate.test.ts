@@ -315,6 +315,11 @@ describe("validateCatalog", () => {
       expectOnly(withStep({ type: "pour", vessel: "cup" }), "pour needs params.liquid");
     });
 
+    test("squeeze sıvı ister", () => {
+      expectOnly(withStep({ type: "squeeze", vessel: "glass" } as never), "squeeze needs params.liquid");
+      expect(validateCatalog(withStep({ type: "squeeze", vessel: "glass", params: { liquid: "lemonade", amount: 60 } }))).toEqual([]);
+    });
+
     test("blend taban ve sonuç ister", () => {
       expectOnly(withStep({ type: "blend", vessel: "blender", params: { result: "milk" } } as never), "blend needs params.base");
       expectOnly(withStep({ type: "blend", vessel: "blender", params: { base: [], result: "milk" } } as never), "blend needs params.base");

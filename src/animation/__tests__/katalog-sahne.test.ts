@@ -190,3 +190,12 @@ test("döngüsüz adım boşta değişmez ve buharsızdır", () => {
     expect([where, a.steam ?? 0]).toEqual([where, 0]);
   }
 });
+
+// Katalog genişlemesi §8: çırpmayı anlatan adımlar çırpma sahnesiyle gösterilir.
+test("Frappé ve Dalgona'nın mikserle çırpma adımı whisk", () => {
+  for (const recipeId of ["frappe", "dalgona"]) {
+    const whip = getRecipe(recipeId)!.methods.flatMap((m) => m.steps).filter((s) => s.text.tr.startsWith("Mikserle"));
+    expect(whip.length).toBeGreaterThan(0);
+    for (const step of whip) expect([recipeId, step.animation.type]).toEqual([recipeId, "whisk"]);
+  }
+});

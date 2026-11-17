@@ -14,6 +14,8 @@ const MOTION: Record<string, AnimationSpec> = {
   timer: { type: "timer", vessel: "v60", params: { base: ["brewedCoffee"] } },
   blend: { type: "blend", vessel: "blender", params: { base: ["milk", "ice"], result: "fruit", amount: 300 } },
   shake: { type: "shake", vessel: "shaker", params: { base: ["espresso", "milk", "ice"] } },
+  whisk: { type: "whisk", vessel: "cup", params: { base: ["matcha"], foam: true } },
+  squeeze: { type: "squeeze", vessel: "glass", params: { liquid: "lemonade", amount: 60, base: ["ice"] } },
 };
 
 const ALL: Record<string, AnimationSpec> = {
@@ -90,6 +92,34 @@ describe("shake", () => {
     const end = sceneAt(spec, 1);
     expect(end.blend).toBe(1);
     expect(end.layers[end.layers.length - 1].liquid).toBe("foam");
+  });
+  test("boşta durağan", () => expect(idleLoops(spec)).toBe(false));
+});
+
+describe("whisk", () => {
+  const spec = MOTION.whisk;
+  test("tel döner, katmanlar karışır, foam'la üstte köpük kabarır", () => {
+    expect(sceneAt(spec, 0.5).spin!).toBeGreaterThan(sceneAt(spec, 0.25).spin!);
+    const end = sceneAt(spec, 1);
+    expect(end.blend).toBe(1);
+    expect(end.layers.map((l) => l.liquid)).toEqual(["matcha", "foam"]);
+  });
+  test("foam verilmezse köpük eklenmez", () => {
+    const plain: AnimationSpec = { type: "whisk", vessel: "glass", params: { base: ["brewedCoffee", "foam"] } };
+    expect(sceneAt(plain, 1).layers.map((l) => l.liquid)).toEqual(["brewedCoffee", "foam"]);
+  });
+  test("boşta durağan", () => expect(idleLoops(spec)).toBe(false));
+});
+
+describe("squeeze", () => {
+  const spec = MOTION.squeeze;
+  test("sıkacak iner kalkar; sıvı katmanı büyür, sayaç ml", () => {
+    expect(sceneAt(spec, 0).piston ?? 0).toBeCloseTo(0, 5);
+    expect(Math.max(...[0.1, 0.2, 0.3].map((p) => sceneAt(spec, p).piston!))).toBeGreaterThan(0.5);
+    expect(sceneAt(spec, 1).piston).toBeCloseTo(0, 5);
+    const end = sceneAt(spec, 1);
+    expect(end.layers.map((l) => l.liquid)).toEqual(["lemonade"]); // buz küp olarak
+    expect(end.counter).toEqual({ value: 60, unit: "ml" });
   });
   test("boşta durağan", () => expect(idleLoops(spec)).toBe(false));
 });

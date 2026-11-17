@@ -29,7 +29,7 @@ export const frappe: Recipe = {
         },
         {
           text: { tr: "Mikserle 20–30 saniye, koyu bir köpük olana kadar çırp.", en: "Whip with a hand mixer for 20–30 seconds, until you have a thick foam." },
-          animation: { type: "stir", vessel: "glass", params: { base: ["brewedCoffee", "foam"] } },
+          animation: { type: "whisk", vessel: "glass", params: { base: ["brewedCoffee", "foam"] } },
           timerSec: 30,
           tip: { tr: "Kavanozdaysa kapağını kapatıp 20–30 saniye kuvvetlice çalkala, sonra köpüğü bardağa al.", en: "Using a jar? Close the lid, shake hard for 20–30 seconds, then tip the foam into the glass." },
         },

@@ -28,7 +28,7 @@ function checkStep(errors: string[], context: string, step: Step): void {
   const { type } = step.animation;
   const params = (step.animation as { params?: Record<string, unknown> }).params;
 
-  if (type === "pour" || type === "drizzle") {
+  if (type === "pour" || type === "drizzle" || type === "squeeze") {
     if (params === undefined || params.liquid === undefined) {
       errors.push(`${context}: ${type} needs params.liquid`);
     } else if (type === "drizzle" && params.liquid !== "syrup" && params.liquid !== "chocolate") {

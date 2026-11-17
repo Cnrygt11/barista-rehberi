@@ -12,6 +12,8 @@ export const ANIMATION_TYPES = [
   "timer",
   "blend",
   "shake",
+  "whisk",
+  "squeeze",
 ] as const;
 
 export const VESSEL_IDS = [
@@ -88,7 +90,11 @@ export type AnimationSpec =
   /** Blender: `base` karışır, sonunda tek `result` katmanı kalır. */
   | { type: "blend"; vessel: VesselId; params: { base: LiquidId[]; result: LiquidId; amount?: number } }
   /** Çalkalama: kap salınır, katmanlar karışır, üstte ince köpük. */
-  | { type: "shake"; vessel: VesselId; params?: { base?: LiquidId[] } };
+  | { type: "shake"; vessel: VesselId; params?: { base?: LiquidId[] } }
+  /** Çırpma (mikser ya da tel): katmanlar karışır; `foam` ile üstte köpük kabarır. */
+  | { type: "whisk"; vessel: VesselId; params?: { base?: LiquidId[]; foam?: true } }
+  /** Sıkma ya da ezme: alet iner kalkar, `liquid` katmanı büyür (limon, nane). */
+  | { type: "squeeze"; vessel: VesselId; params: { liquid: LiquidId; amount?: number; base?: LiquidId[] } };
 
 export type CounterUnit = "ml" | "g" | "s";
 
@@ -100,6 +106,7 @@ export const COUNTER_UNIT: Partial<Record<AnimationType, CounterUnit>> = {
   grind: "g",
   timer: "s",
   blend: "ml",
+  squeeze: "ml",
 };
 
 export interface SceneState {
