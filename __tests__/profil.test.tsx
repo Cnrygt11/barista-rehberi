@@ -35,7 +35,7 @@ test("kayıtlardan level, XP ve rozetler", async () => {
   await open();
   expect(screen.getByText("LV 2")).toBeTruthy();
   expect(screen.getByText("105 / 300 XP")).toBeTruthy();
-  expect(screen.getByText("Toplam 2 kahve")).toBeTruthy();
+  expect(screen.getByText("Toplam 2 içecek")).toBeTruthy();
   expect(screen.queryByText("İlk kahveni yap, XP kazanmaya başla.")).toBeNull();
   // Rozetler Profil'de listelenmez; düğme sayıyı gösterir. Latte sırası gelmeden yapıldı: Yolun Yarısı yok.
   expect(screen.queryByLabelText("İlk Fincan, kazanıldı")).toBeNull();
@@ -63,7 +63,7 @@ test("İngilizce tekil", async () => {
   setDeviceLanguage("en");
   useUserStore.setState({ completions: [c("latte", "makine", 1)] });
   await open();
-  expect(screen.getByText("1 coffee in total")).toBeTruthy();
+  expect(screen.getByText("1 drink in total")).toBeTruthy();
   expect(screen.getByText("Apprentice")).toBeTruthy();
 });
 
@@ -71,7 +71,7 @@ test("İngilizce çoğul", async () => {
   setDeviceLanguage("en");
   useUserStore.setState({ completions: [c("latte", "makine", 1), c("latte", "makine", 2)] });
   await open();
-  expect(screen.getByText("2 coffees in total")).toBeTruthy();
+  expect(screen.getByText("2 drinks in total")).toBeTruthy();
 });
 
 test("dil ve tema ayarları hâlâ var", async () => {
