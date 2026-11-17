@@ -68,8 +68,9 @@ export const useUserStore = create<UserStore>()((set, get) => ({
     const recipe = getRecipe(recipeId);
     if (recipe) {
       draft.steps = resolveMethod(recipe, methodId, aromaId)?.steps.length ?? methodSteps(recipe, methodId);
+      // Yalnızca tarifte tanımlı aroma yazılır (kayıt "aromalı tarifte seçilen aroma"dır).
       const aroma = aromaId ?? recipe.aromas?.[0].id;
-      if (aroma !== undefined) draft.aroma = aroma;
+      if (recipe.aromas?.some((a) => a.id === aroma)) draft.aroma = aroma;
     }
     const record = readFailed ? draft : stampCompletion(before, draft, get().skipped.ids);
     set({ completions: [...before, record] });

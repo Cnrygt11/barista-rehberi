@@ -19,6 +19,9 @@ test("shaker'ın kapağı ağzın üstünde", () => {
   expect(bbox(v.body).right).toBeLessThanOrEqual(v.inner.right + 12);
 });
 
+// code-review: dökme gibi başka adımlarda da blender'ın bıçağı görünür (kaba bağlı, tipe değil).
+test("blender bıçağı kabın parçası", () => expect(VESSELS.blender.accessory).toBe("blades"));
+
 // Sahne incelemesi: ölçek çizgileri filtre makinesinin gövdesine binmez.
 test("filtre makinesinde ölçek gövdenin solunda", () => {
   expect(VESSELS.dripper.scaleX).toBeLessThan(bbox(VESSELS.dripper.body).left);

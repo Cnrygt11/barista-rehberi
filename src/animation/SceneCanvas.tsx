@@ -138,7 +138,7 @@ export const SceneCanvas = memo(function SceneCanvas({ spec, timerSec, active, e
             <Stream scene={scene} inner={inner} top={streamTop} palette={palette} />
             {cover && <Path path={cover} color={palette.vessel} />}
             {lid && <Path path={lid} color={palette.vessel} />}
-            {spec.type === "blend" && <Blades scene={scene} v={v} color={c.textMuted} />}
+            {v.accessory === "blades" && <Blades scene={scene} v={v} color={c.textMuted} />}
           </Group>
           {tamp && <Tamp scene={scene} grounds={palette.grounds} color={c.textMuted} />}
           {v.accessory === "grinderCrank" && <Crank scene={scene} v={v} color={palette.vessel} />}

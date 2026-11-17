@@ -219,6 +219,9 @@ test("complete seçilen aromayı ve aromalı yöntemin adım sayısını yazar",
 
 test("aromasız tarifin kaydında aroma alanı yok", () => {
   expect(useUserStore.getState().complete("espresso", "makine")).not.toHaveProperty("aroma");
+  // code-review: tarifte olmayan aroma kayda yazılmaz.
+  expect(useUserStore.getState().complete("espresso", "makine", "vanilya")).not.toHaveProperty("aroma");
+  expect(useUserStore.getState().complete("latte", "makine", "yok")).not.toHaveProperty("aroma");
 });
 
 test("katalogda olmayan tarifin kaydında steps yok", () => {

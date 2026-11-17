@@ -80,6 +80,21 @@ describe("aromaya göre yapılabilirlik", () => {
     expect(oneMissing(vanillaOnly, kitchen)).toBeNull();
   });
 
+  // code-review: tek eksik, açılış aromasında değil başka bir aromada olabilir.
+  test("ilk aroma 2, ikinci aroma 1 eksikse tarif bir eksikle sayılır ve o aromayı söyler", () => {
+    const L1 = { tr: "1", en: "1" };
+    const twoShort: Recipe = {
+      ...latte,
+      aromas: [
+        { id: "a", label: L1, methods: { makine: { ingredients: [{ itemId: "krema", amount: L1 }, { itemId: "kakao", amount: L1 }] }, moka: { ingredients: [{ itemId: "krema", amount: L1 }, { itemId: "kakao", amount: L1 }] } } },
+        { id: "b", label: L1, methods: { makine: { ingredients: [{ itemId: "krema", amount: L1 }] }, moka: { ingredients: [{ itemId: "krema", amount: L1 }, { itemId: "kakao", amount: L1 }] } } },
+      ],
+    };
+    const kitchen = inv("espresso-makinesi", "sut-kopurtucu", "fincan");
+    expect(isMakeable(twoShort, kitchen)).toBe(false);
+    expect(oneMissing(twoShort, kitchen)).toEqual({ methodId: "makine", itemId: "krema" });
+  });
+
   test("defaultSteps varsayılan aromanın adım sayısı", () => {
     const kitchen = inv("espresso-makinesi", "sut-kopurtucu", "kahve-cekirdegi", "sut", "vanilya-surubu");
     const vanillaFirst: Recipe = { ...latte, aromas: [...latte.aromas!].reverse() };

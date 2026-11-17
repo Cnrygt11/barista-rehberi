@@ -29,7 +29,7 @@ export interface VesselGeometry {
   levelY(f: number): number;
   /** Akışın girdiği nokta (ağzın ortası). */
   inlet: { x: number; y: number };
-  accessory?: "machineHead" | "pitcherSpout" | "plunger" | "grinderCrank" | "filterCone";
+  accessory?: "machineHead" | "pitcherSpout" | "plunger" | "grinderCrank" | "filterCone" | "blades";
   /** İç alanın kutusu: x oranları ve worklet içindeki y hesabı için. */
   inner: InnerBox;
   /** Ölçek çentiklerinin sağ ucu. */
@@ -303,6 +303,7 @@ const blender = fromTub(
       rect(CX - 40, 172, 80, 10),
       poly([[CX - 56, 184], [CX + 56, 184], [CX + 50, 218], [CX - 50, 218]]),
     ],
+    accessory: "blades",
   },
 );
 
