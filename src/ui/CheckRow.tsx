@@ -9,12 +9,14 @@ interface Props {
   checked: boolean;
   onPress(): void;
   accessibilityLabel?: string;
+  /** Dokununca ne olacağı (ör. envanterde pencere açılır). */
+  accessibilityHint?: string;
   /** Listede ilk satır değilse üstte ince ayırıcı. */
   divided?: boolean;
 }
 
 /** Tamamı dokunulabilir işaret satırı: solda ad, sağda onay dairesi. */
-export function CheckRow({ label, checked, onPress, accessibilityLabel, divided = false }: Props) {
+export function CheckRow({ label, checked, onPress, accessibilityLabel, accessibilityHint, divided = false }: Props) {
   const { c } = useTheme();
   const styles = useStyles();
   return (
@@ -22,6 +24,7 @@ export function CheckRow({ label, checked, onPress, accessibilityLabel, divided 
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ checked }}
       android_ripple={{ color: c.track }}
       style={({ pressed }) => [styles.row, divided && styles.divided, pressed && styles.pressed]}

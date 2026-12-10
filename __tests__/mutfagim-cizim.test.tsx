@@ -9,10 +9,13 @@ jest.mock("@/ui/CheckDot", () => {
   return { CheckDot: jest.fn(a.CheckDot) };
 });
 
+// 2026-12-10: dokununca önce "nereye eklensin?" sorulur; pencere satırları yeniden çizmez.
 test("envanterde işaretleme yalnızca o satırı çizer", async () => {
   setDeviceLanguage("tr");
   await renderRouter("./app", { initialUrl: "/mutfagim" });
   (CheckDot as unknown as jest.Mock).mockClear();
   await fireEvent.press(screen.getByRole("checkbox", { name: "Süt" }));
+  expect((CheckDot as unknown as jest.Mock).mock.calls).toEqual([]);
+  await fireEvent.press(screen.getByRole("button", { name: "Mutfağıma ekle" }));
   expect((CheckDot as unknown as jest.Mock).mock.calls).toEqual([[{ checked: true }, undefined]]);
 });

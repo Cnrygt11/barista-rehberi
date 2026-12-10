@@ -12,11 +12,15 @@ interface Props {
   onConfirm(): void;
   /** Vazgeç, karartmaya dokunma ve geri tuşu. */
   onCancel(): void;
+  /** İkinci seçenek (ör. "Alışveriş listesine ekle"); verilirse düğmeler alt alta dizilir. */
+  alt?: { label: string; onPress(): void };
 }
 
 /** Temaya uygun onay penceresi (Android'in varsayılan uyarı kutusu yerine). */
-export function ConfirmDialog({ visible, title, confirmLabel, cancelLabel, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ visible, title, confirmLabel, cancelLabel, onConfirm, onCancel, alt }: Props) {
   const styles = useStyles();
+  const cancel = <Button label={cancelLabel} variant="secondary" on="surface" onPress={onCancel} fullWidth minHeight={48} />;
+  const confirm = <Button label={confirmLabel} onPress={onConfirm} fullWidth minHeight={48} />;
   return (
     // Modal Android'de ayrı bir pencere açar; iki çubuk da saydam olmazsa sistem çubuklarının arkası beyaz kalır.
     <Modal
@@ -33,14 +37,19 @@ export function ConfirmDialog({ visible, title, confirmLabel, cancelLabel, onCon
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
-          <View style={styles.actions}>
-            <View style={styles.action}>
-              <Button label={cancelLabel} variant="secondary" on="surface" onPress={onCancel} fullWidth minHeight={48} />
+          {alt ? (
+            // Üç düğme yan yana sığmaz: önce ana seçenek, sonra ikincisi, en altta Vazgeç.
+            <View style={styles.stack}>
+              {confirm}
+              <Button label={alt.label} variant="secondary" on="surface" onPress={alt.onPress} fullWidth minHeight={48} />
+              {cancel}
             </View>
-            <View style={styles.action}>
-              <Button label={confirmLabel} onPress={onConfirm} fullWidth minHeight={48} />
+          ) : (
+            <View style={styles.actions}>
+              <View style={styles.action}>{cancel}</View>
+              <View style={styles.action}>{confirm}</View>
             </View>
-          </View>
+          )}
         </View>
       </View>
     </Modal>
@@ -54,4 +63,5 @@ const useStyles = makeStyles(({ c, type }) => ({
   title: { ...type.bodyLarge, fontFamily: type.cardTitle.fontFamily, color: c.text },
   actions: { flexDirection: "row", gap: spacing.sm },
   action: { flex: 1 },
+  stack: { gap: spacing.sm },
 }));

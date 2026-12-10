@@ -35,6 +35,9 @@ export const en: Strings = {
     mostMadeTitle: "Your most made",
     madeCount: "×{n}",
     madeCountA11y: { one: "made once", other: "made {n} times" },
+    searchPlaceholder: "Search drinks or flavors",
+    searchClear: "Clear search",
+    noResults: "Nothing found for “{query}”.",
   },
   detay: {
     equipment: "Equipment",
@@ -181,5 +184,16 @@ export const en: Strings = {
     confirmCancel: "Cancel",
     confirmRemoveYes: "Remove",
     confirmSendYes: "Send",
+    addWhere: "Where should {name} go?",
+    addToKitchen: "Add to my kitchen",
+    addToShopping: "Add to shopping list",
+    removeItem: "Remove {name} from your kitchen?",
+    removeItemYes: "Remove",
+    addHint: "Adds it to your kitchen or shopping list",
+    ownedHint: "Asks before removing it from your kitchen",
+  },
+  alisveris: {
+    title: "Shopping list",
+    back: "Go back",
   },
 };

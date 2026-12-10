@@ -10,6 +10,7 @@ import { BADGES } from "../badges";
 import { TITLES } from "../titles";
 import { validateBadges, validateCatalog } from "../validate";
 import { resolveMethod, sweetnessOf } from "../../domain/aroma";
+import { foldText } from "../../domain/search";
 import { methodVariants } from "../../test-utils/variants";
 
 const PATH_CHAPTERS = PATHS.flatMap((p) => p.chapters);
@@ -450,6 +451,14 @@ describe("kahve aromaları", () => {
       ["havan", "equipment", { tr: "Havan", en: "Mortar and pestle" }],
     ]);
   });
+});
+
+// İnceleme (arama): katalog adlarındaki her harf düz harfe iner; eşleme tablosunda olmayan bir aksan
+// ("à", "ä") gelirse arama onu aksansız yazınca bulamaz, bu test uyarır.
+test("arama: katalog ve aroma adları düz harflere iner", () => {
+  const texts = RECIPES.flatMap((r) => [r.name.tr, r.name.en, ...(r.aromas ?? []).flatMap((a) => [a.label.tr, a.label.en])]);
+  const odd = texts.filter((text) => !/^[a-z0-9 &'().,\-–]*$/.test(foldText(text)));
+  expect(odd).toEqual([]);
 });
 
 test("AeroPress yazımı iki dilde aynı", () =>

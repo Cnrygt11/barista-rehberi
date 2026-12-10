@@ -52,23 +52,39 @@ test("alışveriş butonu üç durum", async () => {
   expect(screen.queryByRole("button", { name: "Eksikleri listeye ekle" })).toBeNull();
 
   await fireEvent.press(screen.getByRole("button", { name: "Alışveriş listesini aç" }));
-  await waitFor(() => expect(screen).toHavePathname("/mutfagim"));
+  await waitFor(() => expect(screen).toHavePathname("/alisveris"));
+  expect(screen.getByRole("header", { name: "Alışveriş listesi" })).toBeTruthy();
   expect(screen.getByRole("checkbox", { name: "Süt" })).toBeTruthy();
-  expect(
-    screen.getByRole("radio", { name: /^Alışveriş/ }).props.accessibilityState,
-  ).toMatchObject({ checked: true });
 });
 
-test("listeyi açmak mevcut sekmelere döner, yığına yeni sekme eklemez", async () => {
+// Telefon (2026-12-10, kullanıcı kararı): liste Detay'ın üstünde açılır; geri dönünce Detay açık kalır.
+test("liste Detay'ın üstünde açılır, geri Detay'a döner", async () => {
   const app = await renderRouter("./app");
   await fireEvent.press(screen.getAllByText("Latte")[0]);
   await waitFor(() => expect(screen).toHavePathname("/kahve/latte"));
   await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
   await fireEvent.press(screen.getByRole("button", { name: "Alışveriş listesini aç" }));
 
-  await waitFor(() => expect(screen).toHavePathname("/mutfagim"));
-  const root = app.getRouterState()!.routes[0].state!;
-  expect(root.routes.map((r) => r.name)).toEqual(["(tabs)"]);
+  await waitFor(() => expect(screen).toHavePathname("/alisveris"));
+  const stack = app.getRouterState()!.routes[0].state!;
+  expect(stack.routes.map((r) => r.name)).toEqual(["(tabs)", "kahve/[id]/index", "alisveris"]);
+
+  await fireEvent.press(screen.getByRole("button", { name: "Geri dön" }));
+  await waitFor(() => expect(screen).toHavePathname("/kahve/latte"));
+  expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
+});
+
+// İnceleme: hızlı çift dokunma iki liste ekranı açmaz (geri tek basışta Detay'a döner).
+test("listeyi açmak çift dokunmada bir kez açar", async () => {
+  const app = await renderRouter("./app");
+  await fireEvent.press(screen.getAllByText("Latte")[0]);
+  await waitFor(() => expect(screen).toHavePathname("/kahve/latte"));
+  await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
+  const open = screen.getByRole("button", { name: "Alışveriş listesini aç" });
+  await fireEvent.press(open);
+  await fireEvent.press(open);
+  await waitFor(() => expect(screen).toHavePathname("/alisveris"));
+  expect(app.getRouterState()!.routes[0].state!.routes.map((r) => r.name)).toEqual(["(tabs)", "kahve/[id]/index", "alisveris"]);
 });
 
 test("eksik yoksa alışveriş butonu yok", async () => {

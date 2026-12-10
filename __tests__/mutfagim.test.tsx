@@ -1,5 +1,4 @@
-import { router } from "expo-router";
-import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 
 import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
@@ -10,8 +9,10 @@ afterEach(() => jest.restoreAllMocks());
 
 const checkbox = (name: string) => screen.getByRole("checkbox", { name });
 
+// Detay'daki "Alışveriş listesini aç" artık kendi ekranını açar (2026-12-10); sekmede görünüm anahtarla seçilir.
 async function openShopping() {
-  await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=alisveris" });
+  await renderRouter("./app", { initialUrl: "/mutfagim" });
+  await fireEvent.press(screen.getByRole("radio", { name: /^(Alışveriş|Shopping)/ }));
 }
 
 // Onay penceresi uygulamanın kendi temalı penceresidir (Android'in varsayılan uyarı kutusu değil).
@@ -19,16 +20,123 @@ async function pressDialogButton(text: string) {
   await fireEvent.press(screen.getByRole("button", { name: text }));
 }
 
+/** Envanterde bir öğeyi mutfağa ekler: dokun, "Mutfağıma ekle" (2026-12-10'dan beri önce sorulur). */
+async function addToKitchen(name: string, yes = "Mutfağıma ekle") {
+  await fireEvent.press(checkbox(name));
+  await fireEvent.press(screen.getByRole("button", { name: yes }));
+}
+
 test("işaretleme yapılabilir sayısını değiştirir", async () => {
   await renderRouter("./app", { initialUrl: "/mutfagim" });
   expect(screen.getByLabelText("0 içecek yapabilirsin")).toBeTruthy();
 
   for (const name of ["French press", "Kahve değirmeni", "Kahve çekirdeği", "Su ısıtıcısı"]) {
-    await fireEvent.press(checkbox(name));
+    await addToKitchen(name);
   }
 
   expect(screen.getByLabelText("1 içecek yapabilirsin")).toBeTruthy();
   expect(checkbox("French press").props.accessibilityState).toMatchObject({ checked: true });
+});
+
+// Telefon notu (2026-12-10, kullanıcı kararı): envanterde mutfakta olmayan öğeye dokununca nereye
+// ekleneceği sorulur; mutfakta olana dokununca çıkarma onayı istenir.
+describe("envanterde dokunma", () => {
+  const owned = () => useUserStore.getState().inventory.ids;
+  const listed = () => useUserStore.getState().shoppingList.items.map((i) => i.itemId);
+
+  test("mutfakta olmayan öğe: nereye eklensin diye sorar", async () => {
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await fireEvent.press(checkbox("Süt"));
+    expect(screen.getByText("Süt nereye eklensin?")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Mutfağıma ekle" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Alışveriş listesine ekle" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Vazgeç" })).toBeTruthy();
+    expect(owned()).not.toContain("sut");
+  });
+
+  test("Mutfağıma ekle: mutfağa girer, listeye girmez", async () => {
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await addToKitchen("Süt");
+    expect(owned()).toContain("sut");
+    expect(listed()).not.toContain("sut");
+    expect(checkbox("Süt").props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.queryByText("Süt nereye eklensin?")).toBeNull();
+  });
+
+  test("Alışveriş listesine ekle: listeye girer, mutfağa girmez", async () => {
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await addToKitchen("Süt", "Alışveriş listesine ekle");
+    expect(listed()).toEqual(["sut"]);
+    expect(owned()).not.toContain("sut");
+    expect(checkbox("Süt").props.accessibilityState).toMatchObject({ checked: false });
+    expect(screen.getByRole("radio", { name: "Alışveriş 1" })).toBeTruthy();
+  });
+
+  test("Vazgeç hiçbir şeyi değiştirmez", async () => {
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await addToKitchen("Süt", "Vazgeç");
+    expect(owned()).not.toContain("sut");
+    expect(listed()).toEqual([]);
+    expect(screen.queryByText("Süt nereye eklensin?")).toBeNull();
+  });
+
+  test.each([false, true])("zaten listedeyse (işaretli: %s) listeye ekle seçeneği yok", async (checked) => {
+    useUserStore.getState().addMissing(["sut"]);
+    if (checked) useUserStore.getState().toggleChecked("sut");
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await fireEvent.press(checkbox("Süt"));
+    expect(screen.getByRole("button", { name: "Mutfağıma ekle" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Alışveriş listesine ekle" })).toBeNull();
+  });
+
+  // İnceleme: listede olan öğe mutfağa eklenince alınmış sayılır, listeden düşer.
+  test("listedeki öğe mutfağa eklenince listeden çıkar", async () => {
+    useUserStore.getState().addMissing(["sut", "buz"]);
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await addToKitchen("Süt");
+    expect(owned()).toContain("sut");
+    expect(listed()).toEqual(["buz"]);
+  });
+
+  // İnceleme: ekran okuyucu, dokununca ne olacağını duyar (satır işaret kutusu ama pencere açar).
+  test("satırın ekran okuyucu ipucu dokununca ne olacağını söyler", async () => {
+    useUserStore.getState().toggleInventory("sut");
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    expect(checkbox("Buz").props.accessibilityHint).toBe("Mutfağına ya da alışveriş listene ekler");
+    expect(checkbox("Süt").props.accessibilityHint).toBe("Mutfağından çıkarmadan önce sorar");
+  });
+
+  test("mutfakta olan öğe: çıkarma onayı; Çıkar mutfaktan çıkarır", async () => {
+    useUserStore.getState().toggleInventory("sut");
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await fireEvent.press(checkbox("Süt"));
+    expect(screen.getByText("Süt mutfaktan çıkarılsın mı?")).toBeTruthy();
+    expect(owned()).toContain("sut");
+    await fireEvent.press(screen.getByRole("button", { name: "Çıkar" }));
+    expect(owned()).not.toContain("sut");
+    expect(checkbox("Süt").props.accessibilityState).toMatchObject({ checked: false });
+  });
+
+  test("çıkarmada Vazgeç öğeyi mutfakta bırakır", async () => {
+    useUserStore.getState().toggleInventory("sut");
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await fireEvent.press(checkbox("Süt"));
+    await fireEvent.press(screen.getByRole("button", { name: "Vazgeç" }));
+    expect(owned()).toContain("sut");
+  });
+
+  test("İngilizce metinler", async () => {
+    setDeviceLanguage("en");
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await fireEvent.press(checkbox("Milk"));
+    expect(screen.getByText("Where should Milk go?")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add to my kitchen" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add to shopping list" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Add to my kitchen" }));
+    await fireEvent.press(checkbox("Milk"));
+    expect(screen.getByText("Remove Milk from your kitchen?")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove" })).toBeTruthy();
+  });
 });
 
 test("temel öğeler listede yok", async () => {
@@ -36,16 +144,6 @@ test("temel öğeler listede yok", async () => {
   expect(screen.queryByRole("checkbox", { name: "Su" })).toBeNull();
   expect(screen.queryByRole("checkbox", { name: "Fincan" })).toBeNull();
   expect(screen.queryByRole("checkbox", { name: "Bardak" })).toBeNull();
-});
-
-test("gorunum parametresi", async () => {
-  await openShopping();
-  expect(screen.getByText("Listen boş")).toBeTruthy();
-});
-
-test("tanınmayan gorunum Envanter açar", async () => {
-  await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=x" });
-  expect(screen.getByLabelText("0 içecek yapabilirsin")).toBeTruthy();
 });
 
 test("görünüm geçişi", async () => {
@@ -151,7 +249,7 @@ test("alışveriş: Vazgeç hiçbir şeyi değiştirmez", async () => {
 test("alışveriş: İngilizce tekil onay", async () => {
   setDeviceLanguage("en");
   useUserStore.getState().addMissing(["sut"]);
-  await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=alisveris" });
+  await openShopping();
   await fireEvent.press(checkbox("Milk"));
   await fireEvent.press(screen.getByRole("button", { name: "Send selected to kitchen" }));
   expect(screen.getByText("Add 1 selected item to your kitchen?")).toBeTruthy();
@@ -159,7 +257,7 @@ test("alışveriş: İngilizce tekil onay", async () => {
 
 test("dil değişince gruplar ve işaretler korunur", async () => {
   await renderRouter("./app", { initialUrl: "/mutfagim" });
-  await fireEvent.press(checkbox("French press"));
+  await addToKitchen("French press");
 
   await fireEvent.press(screen.getAllByText("Profil")[0]);
   await fireEvent.press(screen.getByRole("radio", { name: "English" }));
@@ -168,16 +266,6 @@ test("dil değişince gruplar ve işaretler korunur", async () => {
 
   expect(checkbox("French press").props.accessibilityState).toMatchObject({ checked: true });
   expect(screen.getByText("Brewing gear")).toBeTruthy();
-});
-
-test("sekme açıkken aynı parametreyle tekrar gelince Alışveriş açılır", async () => {
-  await openShopping();
-  await fireEvent.press(screen.getByRole("radio", { name: "Envanter" }));
-  expect(screen.getByLabelText("0 içecek yapabilirsin")).toBeTruthy();
-
-  await act(async () => router.push("/mutfagim?gorunum=alisveris"));
-
-  expect(screen.getByText("Listen boş")).toBeTruthy();
 });
 
 test("İngilizcede tek kahve tekil yazılır", async () => {

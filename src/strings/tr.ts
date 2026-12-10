@@ -33,6 +33,9 @@ export const tr = {
     mostMadeTitle: "En sık yaptıkların",
     madeCount: "×{n}",
     madeCountA11y: { one: "{n} kez yapıldı", other: "{n} kez yapıldı" },
+    searchPlaceholder: "İçecek ya da aroma ara",
+    searchClear: "Aramayı temizle",
+    noResults: "“{query}” için bir şey bulamadık.",
   },
   detay: {
     equipment: "Ekipman",
@@ -179,5 +182,16 @@ export const tr = {
     confirmCancel: "Vazgeç",
     confirmRemoveYes: "Kaldır",
     confirmSendYes: "Gönder",
+    addWhere: "{name} nereye eklensin?",
+    addToKitchen: "Mutfağıma ekle",
+    addToShopping: "Alışveriş listesine ekle",
+    removeItem: "{name} mutfaktan çıkarılsın mı?",
+    removeItemYes: "Çıkar",
+    addHint: "Mutfağına ya da alışveriş listene ekler",
+    ownedHint: "Mutfağından çıkarmadan önce sorar",
+  },
+  alisveris: {
+    title: "Alışveriş listesi",
+    back: "Geri dön",
   },
 } as const;
