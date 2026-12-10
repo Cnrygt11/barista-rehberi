@@ -25,7 +25,6 @@ import { lungo } from "./lungo";
 import { mocha } from "./mocha";
 import { mokaPot } from "./moka-pot";
 import { v60 } from "./v60";
-import { vanillaLatte } from "./vanilla-latte";
 import { ristretto } from "./ristretto";
 import { turkKahvesi } from "./turk-kahvesi";
 
@@ -48,7 +47,6 @@ export const RECIPES: readonly Recipe[] = [
   // Tatlı
   mocha,
   caramelMacchiato,
-  vanillaLatte,
   affogato,
   espressoConPanna,
   dalgona,

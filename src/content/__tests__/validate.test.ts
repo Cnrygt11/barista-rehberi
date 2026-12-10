@@ -103,6 +103,12 @@ describe("validateCatalog", () => {
       expectError(input, "recipe latte/makine/aroma sade step 1: missing tr text at text");
     });
 
+    test("override'ın ekipmanı denetlenir: bilinmeyen öğe ve malzeme olan öğe", () => {
+      const input = withAromas([{ ...sade, methods: { makine: { equipment: [{ itemId: "yok" }, { itemId: "sut" }] } } }]);
+      expectError(input, 'recipe latte/makine/aroma sade: unknown item "yok"');
+      expectError(input, 'recipe latte/makine/aroma sade: "sut" is not equipment');
+    });
+
     test("override'da adım listesi boş olamaz", () =>
       expectError(withAromas([{ ...sade, methods: { makine: { steps: [] } } }]), "recipe latte/makine/aroma sade: no steps"));
 

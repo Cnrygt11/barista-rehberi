@@ -4,6 +4,7 @@ jest.unmock("../../content/recipes");
 import { getRecipe, RECIPES } from "../../content/recipes";
 import type { Step } from "../../content/types";
 import { methodVariants } from "../../test-utils/variants";
+import { resolveMethod } from "../../domain/aroma";
 import { getPart, idleLoops, sceneAt } from "../timelines";
 import type { AnimationSpec } from "../types";
 
@@ -189,6 +190,37 @@ test("döngüsüz adım boşta değişmez ve buharsızdır", () => {
     for (const t of [0.5, 1.6, 5.1]) expect([where, t, at(t)]).toEqual([where, t, a]);
     expect([where, a.steam ?? 0]).toEqual([where, 0]);
   }
+});
+
+// İçerik 1. grup: oda sıcaklığındaki şurup, bal, tarçın, sos ve yoğunlaştırılmış süt buharsız konur
+// (aromalı tariflerin tabanı dahil: Bitter Mocha'nın sosu da).
+test("aromalı tariflerin koyma adımları buharsız", () => {
+  const added = RECIPES.filter((r) => r.aromas).flatMap((r) =>
+    r.aromas!.flatMap((a) =>
+      r.methods.flatMap((m) =>
+        resolveMethod(r, m.id, a.id)!.steps.map((step, i) => ({ where: `${r.id}/${m.id}/${a.id} #${i + 1}`, step })),
+      ),
+    ),
+  ).filter(({ step }) => step.animation.type === "pour" && / koy\.$/.test(step.text.tr));
+  expect(added.length).toBeGreaterThan(20);
+  for (const { where, step } of added) expect([where, steamAt(step.animation)]).toEqual([where, 0]);
+});
+
+// İnceleme: iki malzemenin birlikte konduğu adımda sayaç yalnızca birini saymaz.
+test("nane aromasında sos ve şurup koyma adımı sayaçsız", () => {
+  for (const id of ["mocha", "iced-mocha"]) {
+    for (const methodId of ["makine", "moka"]) {
+      const put = resolveMethod(getRecipe(id)!, methodId, "nane")!.steps.find((s) => /nane şurubu koy\.$/.test(s.text.tr))!;
+      expect([id, methodId, sceneAt(put.animation, 1).counter]).toEqual([id, methodId, undefined]);
+    }
+  }
+});
+
+// İnceleme: tarçın fincanda kalır, moka kahvesi onun üstüne dökülür.
+test("tarçınlı latte moka: kahve tarçının üstüne dökülür", () => {
+  const steps = resolveMethod(getRecipe("latte")!, "moka", "tarcin")!.steps;
+  const pour = steps.find((s) => s.text.tr.startsWith("Tarçının üstüne"))!;
+  expect((pour.animation.params as { base?: string[] }).base).toEqual(["grounds"]);
 });
 
 // Katalog genişlemesi §8: çırpmayı anlatan adımlar çırpma sahnesiyle gösterilir.

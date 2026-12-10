@@ -9,6 +9,8 @@ import { getRecipe, RECIPES } from "../recipes";
 import { BADGES } from "../badges";
 import { TITLES } from "../titles";
 import { validateBadges, validateCatalog } from "../validate";
+import { resolveMethod, sweetnessOf } from "../../domain/aroma";
+import { methodVariants } from "../../test-utils/variants";
 
 const PATH_CHAPTERS = PATHS.flatMap((p) => p.chapters);
 const BARISTA_PATH = PATHS.find((p) => p.id === "kahve")!.chapters.flatMap((c) => c.stops.map((s) => s.recipeId));
@@ -29,12 +31,13 @@ test("Kahve Yolu rozetleri Kahve Yolu'nu anlatır", () => {
 test("katalog altyapı dalında yalnızca kahve kategorisinde", () =>
   expect(RECIPES.filter((r) => r.category !== "kahve").map((r) => r.id)).toEqual([]));
 
-test("katalog spec §3'teki 29 tarif", () =>
+// İçerik 1. grup (2026-12-10): Vanilla Latte ayrı tarif olmaktan çıktı, Latte'nin vanilya aroması.
+test("katalog: spec §3'teki 29 tarif, Vanilla Latte hariç 28", () =>
   expect(RECIPES.map((r) => r.id).sort()).toEqual(
     [
       "espresso", "ristretto", "doppio", "lungo", "americano", "turk-kahvesi",
       "latte", "cappuccino", "flat-white", "cortado", "espresso-macchiato", "latte-macchiato",
-      "mocha", "caramel-macchiato", "vanilla-latte", "affogato", "espresso-con-panna", "dalgona",
+      "mocha", "caramel-macchiato", "affogato", "espresso-con-panna", "dalgona",
       "iced-americano", "iced-latte", "iced-mocha", "cold-brew", "frappe", "espresso-tonic",
       "v60", "chemex", "french-press", "aeropress", "moka-pot",
     ].sort(),
@@ -112,10 +115,13 @@ const PRESERVED_IDS: [string, string][] = [
 test.each(PRESERVED_IDS)("kimlik korunur: %s/%s", (recipeId, methodId) =>
   expect(getRecipe(recipeId)?.methods.map((m) => m.id)).toContain(methodId));
 
-const allMethods = () => RECIPES.flatMap((r) => r.methods.map((m) => ({ recipe: r.id, method: m })));
+// Kural denetimleri aromalı yöntemleri de tarar (aroma ekipmanı da değiştirebilir).
+const allMethods = () =>
+  RECIPES.flatMap((r) => methodVariants(r).map(({ method }) => ({ recipe: r.id, method })));
+// Adım denetimleri aromalı yöntemleri de tarar.
 const allSteps = () =>
-  allMethods().flatMap(({ recipe, method }) =>
-    method.steps.map((step, i) => ({ where: `${recipe}/${method.id}#${i + 1}`, step })));
+  RECIPES.flatMap((r) => methodVariants(r)).flatMap(({ where, method }) =>
+    method.steps.map((step, i) => ({ where: `${where}#${i + 1}`, step })));
 
 test("hiçbir yöntem kahve çekirdeği istemez (öğütülmüş kahve kuralı)", () => {
   const offenders = allMethods()
@@ -184,7 +190,6 @@ const GROUPS: Record<string, Record<string, string[]>> = {
   tatli: {
     mocha: ["makine", "moka"],
     "caramel-macchiato": ["makine", "moka"],
-    "vanilla-latte": ["makine", "moka"],
     affogato: ["makine", "moka"],
     "espresso-con-panna": ["makine", "moka"],
     dalgona: ["mikser"],
@@ -255,6 +260,195 @@ describe("fotoğraflar", () => {
 
   test("yer tutucu kalmadı", () => {
     expect(fs.existsSync("assets/photos/_yer-tutucu.webp")).toBe(false);
+  });
+});
+
+// Katalog genişlemesi, içerik 1. grup: kahve aromaları. Değerler tarif-kaynaklari.md §13'ten (kullanıcı onaylı, 2026-12-10).
+describe("kahve aromaları", () => {
+  const AROMAS: Record<string, [string, string, string][]> = {
+    latte: [["sade", "Sade", "Plain"], ["vanilya", "Vanilya", "Vanilla"], ["karamel", "Karamel", "Caramel"], ["findik", "Fındık", "Hazelnut"], ["bal", "Bal", "Honey"], ["tarcin", "Tarçın", "Cinnamon"]],
+    "iced-latte": [["sade", "Sade", "Plain"], ["vanilya", "Vanilya", "Vanilla"], ["karamel", "Karamel", "Caramel"], ["findik", "Fındık", "Hazelnut"], ["spanish", "Spanish Latte", "Spanish Latte"]],
+    cappuccino: [["sade", "Sade", "Plain"], ["vanilya", "Vanilya", "Vanilla"], ["karamel", "Karamel", "Caramel"], ["findik", "Fındık", "Hazelnut"]],
+    mocha: [["bitter", "Bitter", "Dark"], ["beyaz-cikolata", "Beyaz çikolata", "White chocolate"], ["nane", "Nane", "Mint"]],
+    "iced-mocha": [["bitter", "Bitter", "Dark"], ["beyaz-cikolata", "Beyaz çikolata", "White chocolate"], ["nane", "Nane", "Mint"]],
+    "turk-kahvesi": [["sade", "Sade", "Plain"], ["damla-sakizi", "Damla sakızlı", "With mastic"]],
+  };
+
+  test("aromalı tarifler ve aromaları, bu sırayla", () => {
+    expect(RECIPES.filter((r) => r.aromas).map((r) => r.id).sort()).toEqual(Object.keys(AROMAS).sort());
+    for (const [id, aromas] of Object.entries(AROMAS)) {
+      expect([id, getRecipe(id)!.aromas!.map((a) => [a.id, a.label.tr, a.label.en])]).toEqual([id, aromas]);
+    }
+  });
+
+  // Override'ı olmayan yöntem tabanı kullanır (kararlar belgesi): ilk aroma taban, diğerleri her yöntemde yazılı.
+  test("ilk aroma taban; diğer her aroma her yöntem için yazılı", () => {
+    for (const id of Object.keys(AROMAS)) {
+      const recipe = getRecipe(id)!;
+      const [first, ...rest] = recipe.aromas!;
+      expect([id, first.methods]).toEqual([id, undefined]);
+      for (const aroma of rest) {
+        expect([id, aroma.id, Object.keys(aroma.methods ?? {}).sort()]).toEqual([id, aroma.id, recipe.methods.map((m) => m.id).sort()]);
+      }
+    }
+  });
+
+  const amountOf = (recipeId: string, aromaId: string, methodId: string, itemId: string) =>
+    resolveMethod(getRecipe(recipeId)!, methodId, aromaId)!.ingredients.find((i) => i.itemId === itemId)?.amount.tr;
+
+  // [tarif, aroma, öğe, miktar (tr), süt (tr)] — her iki yöntemde aynı (§13: moka'da miktarlar makineyle aynı).
+  const SYRUPS: [string, string, string, string, string | undefined][] = [
+    ["latte", "vanilya", "vanilya-surubu", "15–20 ml", "yaklaşık 180 ml"],
+    ["latte", "karamel", "karamel-siropu", "15–20 ml", "yaklaşık 180 ml"],
+    ["latte", "findik", "findik-surubu", "15–20 ml", "yaklaşık 180 ml"],
+    ["latte", "bal", "bal", "1 yemek kaşığı (yaklaşık 15 ml)", "yaklaşık 180 ml"],
+    ["latte", "tarcin", "tarcin", "¼ çay kaşığı", "200 ml"],
+    ["iced-latte", "vanilya", "vanilya-surubu", "15–20 ml", "150 ml (soğuk)"],
+    ["iced-latte", "karamel", "karamel-siropu", "15–20 ml", "150 ml (soğuk)"],
+    ["iced-latte", "findik", "findik-surubu", "15–20 ml", "150 ml (soğuk)"],
+    ["iced-latte", "spanish", "yogunlastirilmis-sut", "2 yemek kaşığı (yaklaşık 30 ml)", "yaklaşık 120 ml (soğuk)"],
+    ["cappuccino", "vanilya", "vanilya-surubu", "15 ml", "yaklaşık 120 ml"],
+    ["cappuccino", "karamel", "karamel-siropu", "15 ml", "yaklaşık 120 ml"],
+    ["cappuccino", "findik", "findik-surubu", "15 ml", "yaklaşık 120 ml"],
+    ["mocha", "beyaz-cikolata", "beyaz-cikolata-sosu", "30 ml (2 yemek kaşığı)", "180–200 ml"],
+    ["mocha", "nane", "nane-surubu", "15 ml", "180–200 ml"],
+    ["iced-mocha", "beyaz-cikolata", "beyaz-cikolata-sosu", "30 ml", "150 ml (soğuk)"],
+    ["iced-mocha", "nane", "nane-surubu", "15 ml", "150 ml (soğuk)"],
+  ];
+
+  test.each(SYRUPS)("%s/%s: %s %s, süt %s (makine ve moka)", (recipeId, aromaId, itemId, amount, milk) => {
+    for (const methodId of ["makine", "moka"]) {
+      expect([methodId, amountOf(recipeId, aromaId, methodId, itemId)]).toEqual([methodId, amount]);
+      expect([methodId, amountOf(recipeId, aromaId, methodId, "sut")]).toEqual([methodId, milk]);
+    }
+  });
+
+  test("beyaz çikolata sosu çikolata sosunun yerine geçer; nanede çikolata sosu kalır", () => {
+    for (const id of ["mocha", "iced-mocha"]) {
+      for (const methodId of ["makine", "moka"]) {
+        expect(amountOf(id, "beyaz-cikolata", methodId, "cikolata-sosu")).toBeUndefined();
+        expect(amountOf(id, "nane", methodId, "cikolata-sosu")).toBe(amountOf(id, "bitter", methodId, "cikolata-sosu"));
+      }
+    }
+  });
+
+  test("bal aromasında tarçın isteğe bağlı; tarçında şeker isteğe bağlı", () => {
+    for (const methodId of ["makine", "moka"]) {
+      const bal = resolveMethod(getRecipe("latte")!, methodId, "bal")!;
+      expect(bal.ingredients.find((i) => i.itemId === "tarcin")).toMatchObject({ optional: true });
+      const tarcin = resolveMethod(getRecipe("latte")!, methodId, "tarcin")!;
+      expect(tarcin.ingredients.find((i) => i.itemId === "seker")).toMatchObject({ optional: true });
+    }
+  });
+
+  test("tatlılık: tat katan aromalar 2, tarçın ve damla sakızı değiştirmez", () => {
+    const sweet = Object.entries(AROMAS).flatMap(([id, aromas]) =>
+      aromas.map(([aromaId]) => [`${id}/${aromaId}`, getRecipe(id)!.aromas!.find((a) => a.id === aromaId)!.sweetness]));
+    const expected = Object.fromEntries(sweet.map(([where]) => [where, undefined]));
+    for (const where of [
+      "latte/vanilya", "latte/karamel", "latte/findik", "latte/bal",
+      "iced-latte/vanilya", "iced-latte/karamel", "iced-latte/findik", "iced-latte/spanish",
+      "cappuccino/vanilya", "cappuccino/karamel", "cappuccino/findik",
+      "mocha/beyaz-cikolata", "mocha/nane", "iced-mocha/beyaz-cikolata", "iced-mocha/nane",
+    ]) expected[where as string] = 2;
+    expect(Object.fromEntries(sweet)).toEqual(expected);
+    expect(sweetnessOf(getRecipe("latte")!, "tarcin")).toBe(1);
+  });
+
+  // Eski vanilla-latte.ts'teki adımlar ve malzemeler (main 01c80cf), iki yöntemde.
+  test("Vanilla Latte'nin metni ve miktarları Latte'nin vanilya aromasında aynı kaldı", () => {
+    const latte = getRecipe("latte")!;
+    const syrup = "Fincanın dibine 15–20 ml vanilya şurubu koy.";
+    const makine = resolveMethod(latte, "makine", "vanilya")!;
+    expect(makine.steps.map((s) => s.text.tr)).toEqual([
+      syrup,
+      "18 g ince öğütülmüş kahve tart.",
+      "Kahveyi çift shot sepetine koy, yüzeyi düzleştirip dümdüz bastır (tamp).",
+      "Şurubun üstüne, fincana 25–30 saniyede yaklaşık 36 g espresso al.",
+      "Yaklaşık 180 ml sütü 60–65°C'ye ısıt ve ince bir köpük oluştur.",
+      "Sütü espressonun ortasından yavaşça dök, köpüğü en sona bırak.",
+    ]);
+    expect(makine.ingredients.map((i) => [i.itemId, i.amount.tr])).toEqual([["filtre-kahve", "18 g"], ["vanilya-surubu", "15–20 ml"], ["sut", "yaklaşık 180 ml"]]);
+    const moka = resolveMethod(latte, "moka", "vanilya")!;
+    expect(moka.steps.map((s) => s.text.tr)).toEqual([
+      "Alt hazneye valf hizasına kadar (yaklaşık 150 ml) oda sıcaklığında su koy.",
+      "Huniyi alt hazneye yerleştir ve 15 g kahveyle bastırmadan, düz bir şekilde doldur.",
+      "Üst parçayı alt hazneye sıkıca vidala.",
+      "Kısık-orta ateşte, fokurdama sesi gelene kadar demle.",
+      "Yaklaşık 180 ml sütü 60–65°C'ye ısıtıp köpürt.",
+      syrup,
+      "Şurubun üstüne, fincana yaklaşık 60 ml moka kahvesi dök.",
+      "Sütü kahvenin ortasından yavaşça dök, köpüğü en sona bırak.",
+    ]);
+    expect(moka.ingredients.map((i) => [i.itemId, i.amount.tr])).toEqual([["filtre-kahve", "15 g"], ["su", "yaklaşık 150 ml"], ["vanilya-surubu", "15–20 ml"], ["sut", "yaklaşık 180 ml"]]);
+    expect(makine.steps[0].tip).toEqual({ tr: "Daha tatlı seversen şurubu 30 ml'ye kadar artırabilirsin.", en: "If you like it sweeter, you can go up to 30 ml of syrup." });
+  });
+
+  test("aromalı yöntemlerde malzeme miktarları TR ve EN'de aynı sayıları taşır", () => {
+    const mismatches = RECIPES.flatMap((r) => methodVariants(r)).flatMap(({ where, method }) =>
+      method.ingredients
+        .filter((i) => numbers(i.amount.tr).join("|") !== numbers(i.amount.en).join("|"))
+        .map((i) => `${where}/${i.itemId}: "${i.amount.tr}" ↔ "${i.amount.en}"`));
+    expect(mismatches).toEqual([]);
+  });
+
+  // İnceleme: aromalı Iced Latte'de bardak ilk adımda seçilir; buz adımı aynı bardağı anlatır.
+  test("aromalı Iced Latte: bardak ilk adımda, buz adımı aynı bardağa", () => {
+    for (const aromaId of ["vanilya", "karamel", "findik", "spanish"]) {
+      for (const methodId of ["makine", "moka"]) {
+        const steps = resolveMethod(getRecipe("iced-latte")!, methodId, aromaId)!.steps;
+        expect([aromaId, methodId, steps.find((s) => s.text.tr.includes("bardağın dibine"))?.text.tr]).toEqual([aromaId, methodId, expect.stringMatching(/^350–400 ml'lik bir bardağın dibine /)]);
+        expect([aromaId, methodId, steps.find((s) => s.animation.type === "ice")?.text]).toEqual([
+          aromaId,
+          methodId,
+          { tr: "Bardağı yarısı ile üçte ikisi arasında buzla doldur.", en: "Fill the glass between half and two-thirds full with ice." },
+        ]);
+      }
+    }
+  });
+
+  test("Spanish Latte ve şuruplu Iced Latte: dipteki tatlandırıcı, içmeden önce karıştırma ipucu", () => {
+    for (const aromaId of ["vanilya", "karamel", "findik", "spanish"]) {
+      for (const methodId of ["makine", "moka"]) {
+        const steps = resolveMethod(getRecipe("iced-latte")!, methodId, aromaId)!.steps;
+        const put = steps.findIndex((s) => s.text.tr.includes("bardağın dibine "));
+        const ice = steps.findIndex((s) => s.animation.type === "ice");
+        expect([aromaId, methodId, put >= 0 && put < ice]).toEqual([aromaId, methodId, true]);
+        expect([aromaId, methodId, steps[steps.length - 1].tip?.tr]).toEqual([aromaId, methodId, expect.stringMatching(/^İçmeden önce karıştır;/)]);
+      }
+    }
+  });
+
+  test("damla sakızlı Türk kahvesi: havan, '1 tane (2 fincan için)', 'yarım tane' tabiri yok", () => {
+    const method = resolveMethod(getRecipe("turk-kahvesi")!, "cezve", "damla-sakizi")!;
+    expect(method.equipment.map((e) => e.itemId)).toEqual(["cezve", "havan", "fincan"]);
+    expect(method.ingredients.find((i) => i.itemId === "damla-sakizi")?.amount).toEqual({ tr: "1 tane (2 fincan için)", en: "1 piece (for 2 cups)" });
+    expect(method.steps[0].text.tr).toBe("1 tane damla sakızını havanda dövüp toz et.");
+    expect(method.steps[0].tip?.tr).toMatch(/2 fincana yeter; tek fincan yapıyorsan tozun yarısını kullan/);
+    // İnceleme: kahveye eklenen adım da tek fincanlık miktarı söyler (ipucuyla çelişmez).
+    expect(method.steps[2].text).toEqual({
+      tr: "Dövülmüş sakızın yarısını (1 fincan için), 1 tepeleme tatlı kaşığı (yaklaşık 7 g) çok ince öğütülmüş Türk kahvesini ve isteğe göre şekeri ekle.",
+      en: "Add half the ground mastic (for 1 cup), 1 heaped dessert spoon (about 7 g) of very finely ground Turkish coffee and sugar if you like.",
+    });
+    const texts = method.steps.flatMap((s) => [s.text.tr, s.tip?.tr ?? ""]).join(" ");
+    expect(texts).not.toMatch(/yarım tane/i);
+    // Sade Türk kahvesi havan istemez.
+    expect(resolveMethod(getRecipe("turk-kahvesi")!, "cezve", "sade")!.equipment.map((e) => e.itemId)).toEqual(["cezve", "fincan"]);
+  });
+
+  test("yeni Mutfağım öğeleri", () => {
+    const names = (ids: string[]) => ids.map((id) => [id, getItem(id)?.kind, getItem(id)?.name]);
+    expect(names(["karamel-siropu", "findik-surubu", "nane-surubu", "beyaz-cikolata-sosu", "bal", "tarcin", "yogunlastirilmis-sut", "damla-sakizi", "havan"])).toEqual([
+      ["karamel-siropu", "ingredient", { tr: "Karamel şurubu", en: "Caramel syrup" }],
+      ["findik-surubu", "ingredient", { tr: "Fındık şurubu", en: "Hazelnut syrup" }],
+      ["nane-surubu", "ingredient", { tr: "Nane şurubu", en: "Mint syrup" }],
+      ["beyaz-cikolata-sosu", "ingredient", { tr: "Beyaz çikolata sosu", en: "White chocolate sauce" }],
+      ["bal", "ingredient", { tr: "Bal", en: "Honey" }],
+      ["tarcin", "ingredient", { tr: "Tarçın", en: "Cinnamon" }],
+      ["yogunlastirilmis-sut", "ingredient", { tr: "Şekerli yoğunlaştırılmış süt", en: "Sweetened condensed milk" }],
+      ["damla-sakizi", "ingredient", { tr: "Damla sakızı", en: "Mastic" }],
+      ["havan", "equipment", { tr: "Havan", en: "Mortar and pestle" }],
+    ]);
   });
 });
 

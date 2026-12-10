@@ -122,7 +122,8 @@ const useStyles = makeStyles(({ c, type }) => ({
   },
   name: { ...type.body, color: c.text, flexShrink: 1 },
   grow: { flex: 1 },
-  amount: { ...type.label, fontFamily: FONTS.semibold, color: c.text, textAlign: "right" },
+  // Uzun miktar ("7 g (1 tepeleme tatlı kaşığı)") ada yer bırakır ve alt satıra geçer; yoksa ad harf harf bölünür.
+  amount: { ...type.label, fontFamily: FONTS.semibold, color: c.text, textAlign: "right", flexShrink: 1, maxWidth: "45%" },
   muted: { color: c.textMuted },
   hint: { ...type.label, color: c.textMuted },
   listButton: {

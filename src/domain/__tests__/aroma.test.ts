@@ -28,6 +28,22 @@ describe("resolveMethod", () => {
     expect(method.equipment).toBe(base.equipment);
   });
 
+  // İçerik 1. grup: damla sakızlı Türk kahvesi havan ister; aroma ekipmanı da değiştirebilir.
+  test("aroma ekipman listesi verirse tabanınkinin yerine geçer", () => {
+    const withMortar: Recipe = {
+      ...latte,
+      aromas: [
+        { id: "sade", label: { tr: "Sade", en: "Plain" } },
+        { id: "havanli", label: { tr: "Havanlı", en: "With mortar" }, methods: { makine: { equipment: [{ itemId: "havan" }] } } },
+      ],
+    };
+    const base = latte.methods.find((m) => m.id === "makine")!;
+    const method = resolveMethod(withMortar, "makine", "havanli")!;
+    expect(method.equipment).toEqual([{ itemId: "havan" }]);
+    expect(method.steps).toBe(base.steps);
+    expect(method.ingredients).toBe(base.ingredients);
+  });
+
   test("aynı girdi için aynı nesne", () => {
     expect(resolveMethod(latte, "moka", "vanilya")).toBe(resolveMethod(latte, "moka", "vanilya"));
     expect(resolveMethod(latte, "makine")).toBe(resolveMethod(latte, "makine", "sade"));
