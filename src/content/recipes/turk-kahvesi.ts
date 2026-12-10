@@ -8,7 +8,21 @@ const WATER_STEP: Step = {
 };
 
 const GROUNDS_ANIMATION: Step["animation"] = { type: "pour", vessel: "cezve", params: { liquid: "grounds", base: ["water"] } };
-const SUGAR_TIP = { tr: "Şeker: sade 0, az 1/2, orta 1, şekerli 2 çay kaşığı.", en: "Sugar: plain 0, light 1/2, medium 1, sweet 2 teaspoons." };
+export const SUGAR_TIP = { tr: "Şeker: sade 0, az 1/2, orta 1, şekerli 2 çay kaşığı.", en: "Sugar: plain 0, light 1/2, medium 1, sweet 2 teaspoons." };
+
+/** Ocaktan alındıktan sonra: köpüğü fincana al, kahveyi dök (Sütlü Türk Kahvesi de kullanır). */
+export const SERVE_STEPS: Step[] = [
+  {
+    text: { tr: "Köpüğü kaşıkla fincana al.", en: "Spoon the foam into the cup." },
+    animation: { type: "pour", vessel: "demitasse", params: { liquid: "foam" } },
+    tip: { tr: "Birden çok fincan yapıyorsan köpüğü fincanlara eşit paylaştır.", en: "Making several cups? Share the foam evenly between them." },
+  },
+  {
+    text: { tr: "Kahveyi köpüğü bozmadan, fincanın kenarından yavaşça dök.", en: "Pour the coffee slowly down the side of the cup without breaking the foam." },
+    animation: { type: "pour", vessel: "demitasse", params: { liquid: "brewedCoffee", amount: 70, base: ["foam"], under: true } },
+    tip: { tr: "Telve dibe çöksün diye içmeden önce biraz beklet.", en: "Let it rest briefly before drinking so the grounds settle." },
+  },
+];
 
 /** Kahve eklendikten sonraki adımlar: karıştır, pişir, köpüğü al, dök. */
 const BREW_STEPS: Step[] = [
@@ -26,16 +40,7 @@ const BREW_STEPS: Step[] = [
     animation: { type: "steam", vessel: "cezve", params: { base: ["brewedCoffee", "foam"] } },
     tip: { tr: "Kaynarsa köpük söner.", en: "If it boils, the foam collapses." },
   },
-  {
-    text: { tr: "Köpüğü kaşıkla fincana al.", en: "Spoon the foam into the cup." },
-    animation: { type: "pour", vessel: "demitasse", params: { liquid: "foam" } },
-    tip: { tr: "Birden çok fincan yapıyorsan köpüğü fincanlara eşit paylaştır.", en: "Making several cups? Share the foam evenly between them." },
-  },
-  {
-    text: { tr: "Kahveyi köpüğü bozmadan, fincanın kenarından yavaşça dök.", en: "Pour the coffee slowly down the side of the cup without breaking the foam." },
-    animation: { type: "pour", vessel: "demitasse", params: { liquid: "brewedCoffee", amount: 70, base: ["foam"], under: true } },
-    tip: { tr: "Telve dibe çöksün diye içmeden önce biraz beklet.", en: "Let it rest briefly before drinking so the grounds settle." },
-  },
+  ...SERVE_STEPS,
 ];
 
 const COFFEE = { itemId: "turk-kahvesi", amount: { tr: "7 g (1 tepeleme tatlı kaşığı)", en: "7 g (1 heaped dessert spoon)" } };

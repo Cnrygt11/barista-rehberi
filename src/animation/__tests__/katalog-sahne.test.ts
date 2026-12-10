@@ -223,6 +223,18 @@ test("tarçınlı latte moka: kahve tarçının üstüne dökülür", () => {
   expect((pour.animation.params as { base?: string[] }).base).toEqual(["grounds"]);
 });
 
+// İçerik 2. grup: çalkalama, blender ve soğuk köpük kendi sahneleriyle; süt köpüğün altına iner.
+test("yeni kahveler: shake, blend ve buharsız soğuk köpük", () => {
+  for (const methodId of ["makine", "moka"]) {
+    const shaken = stepsOf("shaken-espresso", methodId);
+    expect([methodId, shaken.find((s) => s.text.tr.startsWith("Kapağı kapat"))?.animation.type]).toEqual([methodId, "shake"]);
+    expect([methodId, endLayers(shaken[shaken.length - 1]).slice(-2)]).toEqual([methodId, ["milk", "foam"]]);
+    expect([methodId, stepsOf("blended-iced-coffee", methodId).filter((s) => s.animation.type === "blend").length]).toEqual([methodId, 1]);
+    const foam = stepsOf("iced-cappuccino", methodId).find((s) => s.text.tr.startsWith("120 ml soğuk sütü"))!;
+    expect([methodId, steamAt(foam.animation)]).toEqual([methodId, 0]);
+  }
+});
+
 // Katalog genişlemesi §8: çırpmayı anlatan adımlar çırpma sahnesiyle gösterilir.
 test("Frappé ve Dalgona'nın mikserle çırpma adımı whisk", () => {
   for (const recipeId of ["frappe", "dalgona"]) {
