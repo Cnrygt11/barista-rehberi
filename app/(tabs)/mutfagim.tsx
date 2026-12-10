@@ -1,8 +1,8 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { inventorySections } from "@/content/items";
+import { getItem, inventorySections } from "@/content/items";
 import { RECIPES } from "@/content/recipes";
 import { isMakeable } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -11,6 +11,7 @@ import { useVisibleShoppingItems } from "@/store/visible";
 import { format } from "@/strings/format";
 import { makeStyles } from "@/theme/ThemeProvider";
 import { CheckRow } from "@/ui/CheckRow";
+import { ConfirmDialog } from "@/ui/ConfirmDialog";
 import { Segmented } from "@/ui/Segmented";
 import { ShoppingList } from "@/ui/ShoppingList";
 import { spacing } from "@/ui/theme";
@@ -57,7 +58,22 @@ function InventoryView() {
   const styles = useStyles();
   const inventory = useUserStore((s) => s.inventory);
   const toggle = useUserStore((s) => s.toggleInventory);
+  const addMissing = useUserStore((s) => s.addMissing);
+  const listedIds = useUserStore((s) => s.shoppingList.items);
   const makeable = useMemo(() => RECIPES.filter((r) => isMakeable(r, inventory)).length, [inventory]);
+  // Dokunulan öğe (kullanıcı kararı, 2026-12-10): mutfakta yoksa "nereye eklensin?", varsa çıkarma onayı.
+  // Sabit geri çağrı: pencere açılınca memo'lu satırlar yeniden çizilmez.
+  const [picked, setPicked] = useState<string | null>(null);
+  const pick = useCallback((id: string) => setPicked(id), []);
+  const close = () => setPicked(null);
+  const pickedItem = picked !== null ? getItem(picked) : undefined;
+  const pickedName = pickedItem ? loc(pickedItem.name) : "";
+  const pickedOwned = picked !== null && inventory.ids.includes(picked);
+  const pickedListed = picked !== null && listedIds.some((i) => i.itemId === picked);
+  const run = (action: () => void) => () => {
+    close();
+    action();
+  };
 
   return (
     <>
@@ -84,13 +100,26 @@ function InventoryView() {
                 id={item.id}
                 label={loc(item.name)}
                 checked={inventory.ids.includes(item.id)}
-                onToggle={toggle}
+                onToggle={pick}
                 divided={i > 0}
               />
             ))}
           </View>
         </View>
       ))}
+      <ConfirmDialog
+        visible={picked !== null}
+        title={format(pickedOwned ? t.mutfagim.removeItem : t.mutfagim.addWhere, { name: pickedName })}
+        confirmLabel={pickedOwned ? t.mutfagim.removeItemYes : t.mutfagim.addToKitchen}
+        cancelLabel={t.mutfagim.confirmCancel}
+        onConfirm={run(() => picked !== null && toggle(picked))}
+        onCancel={close}
+        alt={
+          !pickedOwned && !pickedListed
+            ? { label: t.mutfagim.addToShopping, onPress: run(() => picked !== null && addMissing([picked])) }
+            : undefined
+        }
+      />
     </>
   );
 }

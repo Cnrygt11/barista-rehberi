@@ -179,6 +179,11 @@ export const tr = {
     confirmCancel: "Vazgeç",
     confirmRemoveYes: "Kaldır",
     confirmSendYes: "Gönder",
+    addWhere: "{name} nereye eklensin?",
+    addToKitchen: "Mutfağıma ekle",
+    addToShopping: "Alışveriş listesine ekle",
+    removeItem: "{name} mutfağından çıkarılsın mı?",
+    removeItemYes: "Çıkar",
   },
   alisveris: {
     title: "Alışveriş listesi",

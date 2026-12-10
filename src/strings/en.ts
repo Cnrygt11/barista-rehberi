@@ -181,6 +181,11 @@ export const en: Strings = {
     confirmCancel: "Cancel",
     confirmRemoveYes: "Remove",
     confirmSendYes: "Send",
+    addWhere: "Where should {name} go?",
+    addToKitchen: "Add to my kitchen",
+    addToShopping: "Add to shopping list",
+    removeItem: "Remove {name} from your kitchen?",
+    removeItemYes: "Remove",
   },
   alisveris: {
     title: "Shopping list",
