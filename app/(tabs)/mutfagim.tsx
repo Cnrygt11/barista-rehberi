@@ -59,6 +59,7 @@ function InventoryView() {
   const inventory = useUserStore((s) => s.inventory);
   const toggle = useUserStore((s) => s.toggleInventory);
   const addMissing = useUserStore((s) => s.addMissing);
+  const removeFromList = useUserStore((s) => s.removeFromList);
   const listedIds = useUserStore((s) => s.shoppingList.items);
   const makeable = useMemo(() => RECIPES.filter((r) => isMakeable(r, inventory)).length, [inventory]);
   // Dokunulan öğe (kullanıcı kararı, 2026-12-10): mutfakta yoksa "nereye eklensin?", varsa çıkarma onayı.
@@ -100,6 +101,7 @@ function InventoryView() {
                 id={item.id}
                 label={loc(item.name)}
                 checked={inventory.ids.includes(item.id)}
+                hint={inventory.ids.includes(item.id) ? t.mutfagim.ownedHint : t.mutfagim.addHint}
                 onToggle={pick}
                 divided={i > 0}
               />
@@ -112,7 +114,13 @@ function InventoryView() {
         title={format(pickedOwned ? t.mutfagim.removeItem : t.mutfagim.addWhere, { name: pickedName })}
         confirmLabel={pickedOwned ? t.mutfagim.removeItemYes : t.mutfagim.addToKitchen}
         cancelLabel={t.mutfagim.confirmCancel}
-        onConfirm={run(() => picked !== null && toggle(picked))}
+        onConfirm={run(() => {
+          if (picked === null) return;
+          // Pencere açıkken mutfak değiştiyse (geç yükleme) düğmenin söylemediği şey yapılmaz.
+          if (useUserStore.getState().inventory.ids.includes(picked) === pickedOwned) toggle(picked);
+          // Listedeki öğe mutfağa eklenince alınmış sayılır, listeden düşer (inceleme, Claude'un kararı).
+          if (!pickedOwned && pickedListed) removeFromList(picked);
+        })}
         onCancel={close}
         alt={
           !pickedOwned && !pickedListed
@@ -129,16 +137,18 @@ const InventoryRow = memo(function InventoryRow({
   id,
   label,
   checked,
+  hint,
   onToggle,
   divided,
 }: {
   id: string;
   label: string;
   checked: boolean;
+  hint: string;
   onToggle(id: string): void;
   divided: boolean;
 }) {
-  return <CheckRow label={label} checked={checked} onPress={() => onToggle(id)} divided={divided} />;
+  return <CheckRow label={label} checked={checked} accessibilityHint={hint} onPress={() => onToggle(id)} divided={divided} />;
 });
 
 const useStyles = makeStyles(({ c, type }) => ({

@@ -185,8 +185,10 @@ export const tr = {
     addWhere: "{name} nereye eklensin?",
     addToKitchen: "Mutfağıma ekle",
     addToShopping: "Alışveriş listesine ekle",
-    removeItem: "{name} mutfağından çıkarılsın mı?",
+    removeItem: "{name} mutfaktan çıkarılsın mı?",
     removeItemYes: "Çıkar",
+    addHint: "Mutfağına ya da alışveriş listene ekler",
+    ownedHint: "Mutfağından çıkarmadan önce sorar",
   },
   alisveris: {
     title: "Alışveriş listesi",

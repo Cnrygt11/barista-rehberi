@@ -74,6 +74,19 @@ test("liste Detay'ın üstünde açılır, geri Detay'a döner", async () => {
   expect(screen.getByRole("button", { name: "Alışveriş listesini aç" })).toBeTruthy();
 });
 
+// İnceleme: hızlı çift dokunma iki liste ekranı açmaz (geri tek basışta Detay'a döner).
+test("listeyi açmak çift dokunmada bir kez açar", async () => {
+  const app = await renderRouter("./app");
+  await fireEvent.press(screen.getAllByText("Latte")[0]);
+  await waitFor(() => expect(screen).toHavePathname("/kahve/latte"));
+  await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
+  const open = screen.getByRole("button", { name: "Alışveriş listesini aç" });
+  await fireEvent.press(open);
+  await fireEvent.press(open);
+  await waitFor(() => expect(screen).toHavePathname("/alisveris"));
+  expect(app.getRouterState()!.routes[0].state!.routes.map((r) => r.name)).toEqual(["(tabs)", "kahve/[id]/index", "alisveris"]);
+});
+
 test("eksik yoksa alışveriş butonu yok", async () => {
   own("french-press", "su-isiticisi", "kahve-degirmeni", "kahve-cekirdegi");
   await renderRouter("./app", { initialUrl: "/kahve/french-press" });

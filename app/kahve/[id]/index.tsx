@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Image } from "expo-image";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,6 +22,7 @@ import { ProfileMeter } from "@/ui/ProfileMeter";
 import { RequirementList } from "@/ui/RequirementList";
 import { stepsUnit } from "@/ui/stepsText";
 import { spacing } from "@/ui/theme";
+import { useOpenOnce } from "@/ui/useOpenOnce";
 
 export default function DetayScreen() {
   const { t, loc } = useLang();
@@ -42,6 +43,7 @@ export default function DetayScreen() {
   // Varsayılan aroma ve yöntem açılışta envantere göre seçilir; ekran açıkken kullanıcının seçimi korunur.
   const [aromaId, setAromaId] = useState(() => (recipe ? defaultAroma(recipe, inventory) : undefined));
   const [methodId, setMethodId] = useState(() => (recipe ? bestMethod(recipe, inventory, aromaId).id : ""));
+  const openList = useOpenOnce(useCallback(() => router.push("/alisveris"), [router]));
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
@@ -140,7 +142,8 @@ export default function DetayScreen() {
               label={t.detay.openList}
               variant="secondary"
               // Liste Detay'ın üstünde açılır; geri tuşu Detay'a döner (kullanıcı kararı, 2026-12-10).
-              onPress={() => router.push("/alisveris")}
+              // Çift dokunma iki liste ekranı açmaz.
+              onPress={() => openList("")}
               fullWidth
             />
           ) : (

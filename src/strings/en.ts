@@ -189,6 +189,8 @@ export const en: Strings = {
     addToShopping: "Add to shopping list",
     removeItem: "Remove {name} from your kitchen?",
     removeItemYes: "Remove",
+    addHint: "Adds it to your kitchen or shopping list",
+    ownedHint: "Asks before removing it from your kitchen",
   },
   alisveris: {
     title: "Shopping list",

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { FlatList, Keyboard, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getItem } from "@/content/items";
@@ -92,7 +92,16 @@ export default function KesfetScreen() {
   );
   // Sabit geri çağrılar: memo'lu kartlar yalnızca kendi verisi (ör. adım sayısı) değişince yeniden çizilir.
   // Hızlı çift dokunma Detay'ı iki kez açmaz.
-  const openRecipe = useOpenOnce(useCallback((id: string) => router.push(`/kahve/${id}`), [router]));
+  // Arama klavyesi Detay'a taşınmaz.
+  const openRecipe = useOpenOnce(
+    useCallback(
+      (id: string) => {
+        Keyboard.dismiss();
+        router.push(`/kahve/${id}`);
+      },
+      [router],
+    ),
+  );
   const renderItem = useCallback(
     ({ item }: { item: Recipe | null }) =>
       item ? (
@@ -173,14 +182,17 @@ export default function KesfetScreen() {
           <SearchBox value={query} onChange={setQuery} placeholder={t.kesfet.searchPlaceholder} clearLabel={t.kesfet.searchClear} />
           {searching
             ? recipes.length === 0 && (
-                <Text style={styles.noResults}>{format(t.kesfet.noResults, { query: query.trim() })}</Text>
+                <Text accessibilityLiveRegion="polite" style={styles.noResults}>
+                  {format(t.kesfet.noResults, { query: query.trim() })}
+                </Text>
               )
             : browseHeader}
         </View>
       }
       // Aramadan başka boş liste olmaz: çipler yalnızca sekmedeki tariflerde geçen etiketler, filtre VEYA ile çalışır.
-      // Klavye açıkken karta dokunmak ilk dokunuşta kartı açar.
+      // Klavye açıkken karta dokunmak ilk dokunuşta kartı açar; kaydırınca klavye kapanır, sonuçlar görünür.
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       renderItem={renderItem}
     />
   );

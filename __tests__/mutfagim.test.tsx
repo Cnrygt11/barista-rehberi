@@ -80,19 +80,37 @@ describe("envanterde dokunma", () => {
     expect(screen.queryByText("Süt nereye eklensin?")).toBeNull();
   });
 
-  test("zaten listedeyse listeye ekle seçeneği yok", async () => {
+  test.each([false, true])("zaten listedeyse (işaretli: %s) listeye ekle seçeneği yok", async (checked) => {
     useUserStore.getState().addMissing(["sut"]);
+    if (checked) useUserStore.getState().toggleChecked("sut");
     await renderRouter("./app", { initialUrl: "/mutfagim" });
     await fireEvent.press(checkbox("Süt"));
     expect(screen.getByRole("button", { name: "Mutfağıma ekle" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Alışveriş listesine ekle" })).toBeNull();
   });
 
+  // İnceleme: listede olan öğe mutfağa eklenince alınmış sayılır, listeden düşer.
+  test("listedeki öğe mutfağa eklenince listeden çıkar", async () => {
+    useUserStore.getState().addMissing(["sut", "buz"]);
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    await addToKitchen("Süt");
+    expect(owned()).toContain("sut");
+    expect(listed()).toEqual(["buz"]);
+  });
+
+  // İnceleme: ekran okuyucu, dokununca ne olacağını duyar (satır işaret kutusu ama pencere açar).
+  test("satırın ekran okuyucu ipucu dokununca ne olacağını söyler", async () => {
+    useUserStore.getState().toggleInventory("sut");
+    await renderRouter("./app", { initialUrl: "/mutfagim" });
+    expect(checkbox("Buz").props.accessibilityHint).toBe("Mutfağına ya da alışveriş listene ekler");
+    expect(checkbox("Süt").props.accessibilityHint).toBe("Mutfağından çıkarmadan önce sorar");
+  });
+
   test("mutfakta olan öğe: çıkarma onayı; Çıkar mutfaktan çıkarır", async () => {
     useUserStore.getState().toggleInventory("sut");
     await renderRouter("./app", { initialUrl: "/mutfagim" });
     await fireEvent.press(checkbox("Süt"));
-    expect(screen.getByText("Süt mutfağından çıkarılsın mı?")).toBeTruthy();
+    expect(screen.getByText("Süt mutfaktan çıkarılsın mı?")).toBeTruthy();
     expect(owned()).toContain("sut");
     await fireEvent.press(screen.getByRole("button", { name: "Çıkar" }));
     expect(owned()).not.toContain("sut");

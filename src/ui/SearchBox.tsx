@@ -24,6 +24,8 @@ export function SearchBox({ value, onChange, placeholder, clearLabel }: Props) {
         onChangeText={onChange}
         placeholder={placeholder}
         placeholderTextColor={c.textMuted}
+        cursorColor={c.text}
+        selectionColor={c.track}
         accessibilityLabel={placeholder}
         autoCorrect={false}
         autoCapitalize="none"

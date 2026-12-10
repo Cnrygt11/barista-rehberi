@@ -1,4 +1,5 @@
 import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { Keyboard } from "react-native";
 
 import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
@@ -63,6 +64,32 @@ test("temizle düğmesi aramayı siler", async () => {
   await fireEvent.press(screen.getByRole("button", { name: "Clear search" }));
   expect(search().props.value).toBe("");
   expect(cardNames()).toEqual(["Espresso", "Latte", "French Press"]);
+});
+
+// İnceleme: klavye sonuçları örtmesin, Detay'a açık taşınmasın; sonuç yoksa ekran okuyucu duyar.
+test("sonuç açılınca klavye kapanır; kaydırınca kapanır", async () => {
+  const dismiss = jest.spyOn(Keyboard, "dismiss");
+  await renderRouter("./app");
+  expect(screen.getByTestId("kesfet-liste").props.keyboardDismissMode).toBe("on-drag");
+  await type("latte");
+  await fireEvent.press(screen.getByRole("button", { name: /^Latte, / }));
+  expect(dismiss).toHaveBeenCalled();
+  dismiss.mockRestore();
+});
+
+test("sonuç yok mesajı ekran okuyucuya duyurulur", async () => {
+  await renderRouter("./app");
+  await type("xyz");
+  expect(screen.getByText("Nothing found for “xyz”.").props.accessibilityLiveRegion).toBe("polite");
+});
+
+test("arama silinince önceki etiket seçimi geri gelir", async () => {
+  await renderRouter("./app");
+  await fireEvent.press(screen.getByText("Strong & Bold"));
+  const filtered = cardNames();
+  await type("latte");
+  await fireEvent.press(screen.getByRole("button", { name: "Clear search" }));
+  expect(cardNames()).toEqual(filtered);
 });
 
 test("Türkçe: Türkçe karakter yazmadan bulur", async () => {
