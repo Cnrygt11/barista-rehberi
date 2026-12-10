@@ -13,6 +13,10 @@ import { drizzlePart } from "./drizzle";
 import { pressPart } from "./press";
 import { grindPart } from "./grind";
 import { timerPart } from "./timer";
+import { blendPart } from "./blend";
+import { shakePart } from "./shake";
+import { squeezePart } from "./squeeze";
+import { whiskPart } from "./whisk";
 
 export type { Part, SceneContext } from "./helpers";
 export * from "./helpers";
@@ -30,6 +34,10 @@ export const PARTS: { [K in AnimationType]: Part<Extract<AnimationSpec, { type: 
   press: pressPart,
   grind: grindPart,
   timer: timerPart,
+  blend: blendPart,
+  shake: shakePart,
+  whisk: whiskPart,
+  squeeze: squeezePart,
 };
 
 export function getPart(type: string): Part<AnimationSpec> | null {
@@ -76,6 +84,14 @@ export function sceneAt(spec: AnimationSpec, progress: number, ctx: SceneContext
   const part = getPart(spec.type);
   if (!part) return { vessel, layers: [] };
   return iceAsCubes({ ...part.timeline({ ...spec, vessel } as AnimationSpec, clamp01(progress), ctx), vessel });
+}
+
+/**
+ * Sahne oynatmanın herhangi bir anında buz küpü çiziyor mu. Son karede buz olmayabilir
+ * (blender buzu karıştırıp tek katman bırakır); küpler yine de çizilmeli.
+ */
+export function hasCubes(spec: AnimationSpec, ctx: SceneContext = {}): boolean {
+  return [0, 0.25, 0.5, 0.75, 1].some((p) => sceneAt(spec, p, ctx).cubes !== undefined);
 }
 
 /** `idle`'ın 0. saniyeyle karşılaştırıldığı anlar (sn): birkaç an, tek bir tesadüfi eşitlik döngüyü durdurmasın. */

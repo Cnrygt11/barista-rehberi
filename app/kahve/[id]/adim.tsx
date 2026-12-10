@@ -11,6 +11,7 @@ import { SceneCanvas } from "@/animation/SceneCanvas";
 import { useReduceMotion } from "@/animation/reducedMotion";
 import { SceneFontsProvider } from "@/animation/SceneFonts";
 import { getRecipe } from "@/content/recipes";
+import { resolveMethod } from "@/domain/aroma";
 import type { Method, Recipe } from "@/content/types";
 import { gains, type Gains } from "@/domain/gains";
 import type { TimerState } from "@/domain/timer";
@@ -30,13 +31,14 @@ import { XpGain } from "@/ui/XpGain";
 /** Adresteki tarifi ve yöntemi bulur; bulunamazsa "bulunamadı", bulunursa Adım Modu. */
 export default function AdimScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id: string; yontem?: string }>();
+  const params = useLocalSearchParams<{ id: string; yontem?: string; aroma?: string }>();
   const id = String(params.id);
   const recipe = getRecipe(id);
-  const method =
-    params.yontem === undefined
-      ? recipe?.methods[0]
-      : recipe?.methods.find((m) => m.id === String(params.yontem));
+  const aromaId = params.aroma === undefined ? undefined : String(params.aroma);
+  // Yöntem ya da aroma verilmezse ilki; bilinmeyen yöntem ya da aroma "bulunamadı".
+  const method = recipe
+    ? resolveMethod(recipe, params.yontem === undefined ? recipe.methods[0].id : String(params.yontem), aromaId)
+    : undefined;
 
   // Detay'a döner; derin linkle açıldıysa Detay'ı (kahve yoksa Keşfet'i) açar.
   const goBack = () => {
@@ -48,10 +50,20 @@ export default function AdimScreen() {
   if (!recipe || !method) {
     return <NotFound onBack={goBack} minHeight={48} />;
   }
-  return <StepMode recipe={recipe} method={method} onBack={goBack} />;
+  return <StepMode recipe={recipe} method={method} aromaId={aromaId} onBack={goBack} />;
 }
 
-function StepMode({ recipe, method, onBack: goBack }: { recipe: Recipe; method: Method; onBack(): void }) {
+function StepMode({
+  recipe,
+  method,
+  aromaId,
+  onBack: goBack,
+}: {
+  recipe: Recipe;
+  method: Method;
+  aromaId: string | undefined;
+  onBack(): void;
+}) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -110,7 +122,7 @@ function StepMode({ recipe, method, onBack: goBack }: { recipe: Recipe; method: 
     if (recorded.current) return;
     recorded.current = true;
     const stored = useUserStore.getState().completions;
-    const record = useUserStore.getState().complete(recipe.id, method.id);
+    const record = useUserStore.getState().complete(recipe.id, method.id, aromaId);
     // "Önce", yeni kayıt dışındaki her şeydir: complete okuma hatasından kurtulup kayıtlı geçmişi
     // de eklemiş olabilir; o geçmiş bu kahvenin kazancı sayılmaz. Kurtarma olmadıysa deponun önceki
     // dizisi kullanılır: ilerlemesi ortak önbellekte (progressOf), yeniden hesaplanmaz.

@@ -4,8 +4,9 @@ import { useCallback, useRef } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PATH_CHAPTERS } from "@/content/path";
+import { PATHS } from "@/content/path";
 import { getRecipe } from "@/content/recipes";
+import { pathIdOf } from "@/domain/path";
 import { useLang } from "@/i18n/LanguageProvider";
 import { usePath } from "@/store/useProgress";
 import { useUserStore } from "@/store/userStore";
@@ -24,7 +25,9 @@ export default function DersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { stops } = usePath();
+  // Ders kartı kendi yolundan hesaplanır (numara, kilit, atlama); bilinmeyen durakta Kahve Yolu okunur ve "bulunamadı".
+  const pathId = pathIdOf(String(id)) ?? "kahve";
+  const { stops } = usePath(pathId);
   const setSkipped = useUserStore((s) => s.setSkipped);
   const openRecipe = useOpenOnce(useCallback((recipeId: string) => router.push(`/kahve/${recipeId}`), [router]));
 
@@ -37,6 +40,7 @@ export default function DersScreen() {
     else router.replace("/yol");
   };
 
+  const PATH_CHAPTERS = PATHS.find((p) => p.id === pathId)?.chapters ?? [];
   const chapterIndex = PATH_CHAPTERS.findIndex((ch) => ch.stops.some((s) => s.recipeId === String(id)));
   const chapter = PATH_CHAPTERS[chapterIndex];
   const lesson = chapter?.stops.find((s) => s.recipeId === String(id))?.lesson;

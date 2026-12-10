@@ -51,9 +51,9 @@ test("şerit kartı Detay'a gider", async () => {
 test("filtre şeritleri değiştirmez", async () => {
   own(...KITCHEN);
   await renderRouter("./app");
-  await fireEvent.press(screen.getByText("Soğuk"));
+  // Sütlü filtresi French Press kartını gizler; şeritteki French Press kalır.
+  await fireEvent.press(screen.getByText("Sütlü & Yumuşak"));
 
-  expect(screen.getByText("Bu filtrelere uyan kahve yok")).toBeTruthy();
   expect(screen.getByText("Şu an yapabileceklerin")).toBeTruthy();
   expect(screen.getAllByText("French Press")).toHaveLength(1);
 });

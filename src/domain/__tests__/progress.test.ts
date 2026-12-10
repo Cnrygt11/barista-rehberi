@@ -22,6 +22,11 @@ describe("stampCompletion (kayıt anında dondurulan kazanımlar)", () => {
     });
   });
 
+  test("Tezgâh Yolu'nun sıradaki içeceği kendi yolunda durak ve bonus alır", () => {
+    const stamped = stampCompletion([], c("sicak-cikolata", 1), []);
+    expect(stamped).toMatchObject({ stop: true, bonus: true });
+  });
+
   test("sıradaki olmayan kahvede bonus alanı yok", () => {
     const stamped = stampCompletion([], c("latte", 1), []);
     expect(stamped.bonus).toBeUndefined();

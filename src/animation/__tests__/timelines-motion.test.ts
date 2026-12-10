@@ -1,6 +1,6 @@
 import { ANIMATION_TYPES } from "../types";
 import type { AnimationSpec, SceneState } from "../types";
-import { getPart, sceneAt } from "../timelines";
+import { getPart, hasCubes, idleLoops, sceneAt } from "../timelines";
 import { expectValidScene } from "./timeline-invariants";
 
 const PROGRESS = [0, 0.25, 0.5, 0.75, 1];
@@ -12,6 +12,10 @@ const MOTION: Record<string, AnimationSpec> = {
   press: { type: "press", vessel: "frenchPress", params: { base: ["brewedCoffee"] } },
   grind: { type: "grind", vessel: "grinder", params: { amount: 18 } },
   timer: { type: "timer", vessel: "v60", params: { base: ["brewedCoffee"] } },
+  blend: { type: "blend", vessel: "blender", params: { base: ["milk", "ice"], result: "fruit", amount: 300 } },
+  shake: { type: "shake", vessel: "shaker", params: { base: ["espresso", "milk", "ice"] } },
+  whisk: { type: "whisk", vessel: "cup", params: { base: ["matcha"], foam: true } },
+  squeeze: { type: "squeeze", vessel: "glass", params: { liquid: "lemonade", amount: 60, base: ["ice"] } },
 };
 
 const ALL: Record<string, AnimationSpec> = {
@@ -51,8 +55,88 @@ describe.each(Object.keys(MOTION))("%s geçerli sahne", (type) => {
   });
 });
 
-test("11 tipin hepsi kayıtlı", () => {
+test("bütün tipler kayıtlı", () => {
   ANIMATION_TYPES.forEach((t) => expect(getPart(t)).not.toBeNull());
+});
+
+describe("blend", () => {
+  const spec = MOTION.blend;
+  test("başta taban katmanları, sonda tek sonuç katmanı ve sayaç ml", () => {
+    expect(sceneAt(spec, 0).layers.map((l) => l.liquid)).toEqual(["milk"]); // buz katman değil küp
+    const end = sceneAt(spec, 1);
+    expect(end.layers.map((l) => l.liquid)).toEqual(["fruit"]);
+    expect(end.counter).toEqual({ value: 300, unit: "ml" });
+  });
+  test("bıçak döner: spin artar", () => {
+    expect(sceneAt(spec, 0).spin ?? 0).toBe(0);
+    expect(sceneAt(spec, 0.5).spin!).toBeGreaterThan(sceneAt(spec, 0.25).spin!);
+  });
+  test("ortada katmanlar karışır", () => {
+    expect(sceneAt(spec, 0.4).blend!).toBeGreaterThan(0);
+  });
+  test("boşta durağan", () => expect(idleLoops(spec)).toBe(false));
+  // Sahne incelemesi: buz karışırken küp olarak görünür; sonda yok olsa da sahne küp çizer.
+  test("tabanında buz olan blend küp çizer", () => {
+    expect(sceneAt(spec, 0.3).cubes).toBeDefined();
+    expect(hasCubes(spec)).toBe(true);
+    expect(hasCubes(MOTION.whisk)).toBe(false);
+  });
+  // Sahne incelemesi: karışım bitince seviye bir anda zıplamaz.
+  test("sonuç katmanına geçişte seviye zıplamaz, sonra tam seviyeye yükselir", () => {
+    const top = (p: number) => {
+      const layers = sceneAt(spec, p).layers;
+      return layers[layers.length - 1].to;
+    };
+    expect(Math.abs(top(0.71) - top(0.69))).toBeLessThan(0.03);
+    expect(top(1)).toBeCloseTo(0.6, 5);
+  });
+  test("sonucu verilmeyen blend çökmez (doğrulayıcı reddeder)", () => {
+    const odd = { type: "blend", vessel: "blender", params: { base: ["milk"] } } as unknown as AnimationSpec;
+    expect(sceneAt(odd, 1).layers).toHaveLength(1);
+  });
+});
+
+describe("shake", () => {
+  const spec = MOTION.shake;
+  test("kap salınır: ortada tilt var, uçlarda yok", () => {
+    expect(Math.abs(sceneAt(spec, 0.3).tilt!)).toBeGreaterThan(0.05);
+    expect(sceneAt(spec, 0).tilt).toBeCloseTo(0, 5);
+    expect(sceneAt(spec, 1).tilt).toBeCloseTo(0, 5);
+  });
+  test("sonda katmanlar karışık ve üstte köpük", () => {
+    const end = sceneAt(spec, 1);
+    expect(end.blend).toBe(1);
+    expect(end.layers[end.layers.length - 1].liquid).toBe("foam");
+  });
+  test("boşta durağan", () => expect(idleLoops(spec)).toBe(false));
+});
+
+describe("whisk", () => {
+  const spec = MOTION.whisk;
+  test("tel döner, katmanlar karışır, foam'la üstte köpük kabarır", () => {
+    expect(sceneAt(spec, 0.5).spin!).toBeGreaterThan(sceneAt(spec, 0.25).spin!);
+    const end = sceneAt(spec, 1);
+    expect(end.blend).toBe(1);
+    expect(end.layers.map((l) => l.liquid)).toEqual(["matcha", "foam"]);
+  });
+  test("foam verilmezse köpük eklenmez", () => {
+    const plain: AnimationSpec = { type: "whisk", vessel: "glass", params: { base: ["brewedCoffee", "foam"] } };
+    expect(sceneAt(plain, 1).layers.map((l) => l.liquid)).toEqual(["brewedCoffee", "foam"]);
+  });
+  test("boşta durağan", () => expect(idleLoops(spec)).toBe(false));
+});
+
+describe("squeeze", () => {
+  const spec = MOTION.squeeze;
+  test("sıkacak iner kalkar; sıvı katmanı büyür, sayaç ml", () => {
+    expect(sceneAt(spec, 0).piston ?? 0).toBeCloseTo(0, 5);
+    expect(Math.max(...[0.1, 0.2, 0.3].map((p) => sceneAt(spec, p).piston!))).toBeGreaterThan(0.5);
+    expect(sceneAt(spec, 1).piston).toBeCloseTo(0, 5);
+    const end = sceneAt(spec, 1);
+    expect(end.layers.map((l) => l.liquid)).toEqual(["lemonade"]); // buz küp olarak
+    expect(end.counter).toEqual({ value: 60, unit: "ml" });
+  });
+  test("boşta durağan", () => expect(idleLoops(spec)).toBe(false));
 });
 
 describe("grind", () => {
@@ -140,7 +224,7 @@ describe("timer", () => {
 });
 
 describe("timeline(1) ile idle(0) süreklidir", () => {
-  const KEYS = ["steam", "bubbles", "spoon", "spin", "drizzle", "piston", "ring", "blend"] as const;
+  const KEYS = ["steam", "bubbles", "spoon", "spin", "drizzle", "piston", "ring", "blend", "tilt"] as const;
   test.each(Object.keys(ALL))("%s: sürekli", (type) => {
     const part = getPart(type)!;
     const end: SceneState = sceneAt(ALL[type], 1, { timerSec: 240 });

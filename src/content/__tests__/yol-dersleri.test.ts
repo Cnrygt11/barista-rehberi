@@ -1,7 +1,14 @@
 // Ders kartları onaylı metinle birebir aynı (docs/superpowers/yol-ders-kartlari.json; kullanıcı onayı 2026-11-15).
 jest.unmock("../path");
 
-import { BARISTA_PATH, PATH_CHAPTERS } from "../path";
+import { PATHS } from "../path";
+
+// Bu dalda tek yol Kahve Yolu'dur (Tezgâh Yolu ders kartları içerik aşamasında).
+const PATH_CHAPTERS = PATHS[0].chapters;
+const BARISTA_PATH = PATH_CHAPTERS.flatMap((c) => c.stops.map((s) => s.recipeId));
+
+test("tek yol: Kahve Yolu", () =>
+  expect(PATHS.map((p) => [p.id, p.title])).toEqual([["kahve", { tr: "Kahve Yolu", en: "Coffee Path" }]]));
 
 type Side = { skill: string; why: string; how: string[]; avoid: string };
 type Approved = { no: number; tr: string; en: string; stops: { id: string; tr: Side; en: Side }[] }[];
@@ -13,9 +20,6 @@ test("5 bölüm, 18 durak, onaylı sırayla", () => {
   expect(PATH_CHAPTERS.map((c) => c.stops.map((s) => s.recipeId))).toEqual(APPROVED.map((c) => c.stops.map((s) => s.id)));
   expect(BARISTA_PATH).toHaveLength(18);
 });
-
-test("BARISTA_PATH bölümlerin düz sırası", () =>
-  expect(BARISTA_PATH).toEqual(PATH_CHAPTERS.flatMap((c) => c.stops.map((s) => s.recipeId))));
 
 test("her ders kartı onaylı metinle birebir aynı", () => {
   APPROVED.forEach((chapter, i) =>

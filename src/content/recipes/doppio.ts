@@ -6,6 +6,7 @@ export const doppio: Recipe = {
   name: { tr: "Doppio", en: "Doppio" },
   description: { tr: "Çift shot espresso: aynı yoğunluk, iki kat hacim.", en: "A double shot of espresso: the same intensity, twice the volume." },
   photo: require("../../../assets/photos/doppio.webp"),
+  category: "kahve",
   tags: ["sert"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
   servingMl: 36,

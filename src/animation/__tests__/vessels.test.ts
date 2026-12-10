@@ -1,7 +1,31 @@
-import { VESSEL_IDS } from "../types";
+import { LIQUID_IDS, VESSEL_IDS } from "../types";
 import { MACHINE_SPOUT_Y, RING_R, SCENE_H, SCENE_W, VESSELS, blendBand, streamSource } from "../vessels";
 
 const FRACTIONS = [0, 0.25, 0.5, 0.75, 1];
+
+test("katalog genişlemesinin kapları ve sıvıları tanımlı", () => {
+  for (const id of ["blender", "shaker", "pot", "dripper"]) expect(VESSEL_IDS).toContain(id);
+  for (const id of ["matcha", "tea", "fruit", "lemonade"]) expect(LIQUID_IDS).toContain(id);
+});
+
+// Sahne incelemesi: çalkalanan shaker kapalıdır; kapak ağzın üstünde, tezgâhta kapak yok.
+test("shaker'ın kapağı ağzın üstünde", () => {
+  const v = VESSELS.shaker;
+  expect(v.lid).toBeDefined();
+  const lid = bbox(v.lid!);
+  expect(lid.bottom).toBeLessThanOrEqual(v.inlet.y + 1);
+  expect(lid.left).toBeGreaterThanOrEqual(v.inner.left - 12);
+  expect(lid.right).toBeLessThanOrEqual(v.inner.right + 12);
+  expect(bbox(v.body).right).toBeLessThanOrEqual(v.inner.right + 12);
+});
+
+// code-review: dökme gibi başka adımlarda da blender'ın bıçağı görünür (kaba bağlı, tipe değil).
+test("blender bıçağı kabın parçası", () => expect(VESSELS.blender.accessory).toBe("blades"));
+
+// Sahne incelemesi: ölçek çizgileri filtre makinesinin gövdesine binmez.
+test("filtre makinesinde ölçek gövdenin solunda", () => {
+  expect(VESSELS.dripper.scaleX).toBeLessThan(bbox(VESSELS.dripper.body).left);
+});
 
 test("her kap için tanım var, fazlası yok", () => {
   expect(Object.keys(VESSELS).sort()).toEqual([...VESSEL_IDS].sort());

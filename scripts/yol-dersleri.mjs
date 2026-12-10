@@ -38,6 +38,7 @@ ${stops}
 
 const out = `// Bu dosya scripts/yol-dersleri.mjs ile docs/superpowers/yol-ders-kartlari.json'dan üretildi; elle düzenleme.
 import type { LocalizedText } from "../i18n/lang";
+import type { PathId } from "./types";
 
 /** Ders kartı: yalnızca Barista Yolu'nda görünür (tarifin parçası değil). Kaynaklar: tarif-kaynaklari.md §12. */
 export interface Lesson {
@@ -60,13 +61,26 @@ export interface PathChapter {
   stops: PathStop[];
 }
 
-/** Barista Yolu: 5 bölüm, 18 durak (tasarım: docs/superpowers/specs/2026-11-15-barista-yolu-design.md). */
-export const PATH_CHAPTERS: readonly PathChapter[] = [
-${body}
-];
+/** Barista Yolu'nun bir yolu: Kahve Yolu ya da Tezgâh Yolu (spec 2026-11-16 §7). */
+export interface Path {
+  id: PathId;
+  title: LocalizedText;
+  chapters: PathChapter[];
+}
 
-/** Yol'un kahveleri, sırayla (rozet ve bonus hesapları bu düz listeyi kullanır). */
-export const BARISTA_PATH: readonly string[] = PATH_CHAPTERS.flatMap((c) => c.stops.map((s) => s.recipeId));
+/**
+ * Barista Yolu'nun yolları. Kahve Yolu: 5 bölüm, 18 durak (tasarım:
+ * docs/superpowers/specs/2026-11-15-barista-yolu-design.md). Tezgâh Yolu içerik aşamasında eklenir.
+ */
+export const PATHS: readonly Path[] = [
+  {
+    id: "kahve",
+    title: { tr: "Kahve Yolu", en: "Coffee Path" },
+    chapters: [
+${body.replace(/^/gm, "    ")}
+    ],
+  },
+];
 `;
 
 writeFileSync(new URL("../src/content/path.ts", import.meta.url), out);

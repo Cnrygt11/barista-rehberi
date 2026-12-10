@@ -11,6 +11,7 @@ export const latteMacchiato: Recipe = {
   name: { tr: "Latte Macchiato", en: "Latte Macchiato" },
   description: { tr: "Uzun bardakta süt, espresso ve köpükten oluşan katmanlı bir kahve.", en: "A layered drink of milk, espresso and foam in a tall glass." },
   photo: require("../../../assets/photos/latte-macchiato.webp"),
+  category: "kahve",
   tags: ["sutlu"],
   profile: { strength: 1, sweetness: 1, milkiness: 3 },
   servingMl: 240,

@@ -10,6 +10,10 @@ export const ANIMATION_TYPES = [
   "drizzle",
   "press",
   "timer",
+  "blend",
+  "shake",
+  "whisk",
+  "squeeze",
 ] as const;
 
 export const VESSEL_IDS = [
@@ -25,6 +29,11 @@ export const VESSEL_IDS = [
   "cezve",
   "grinder",
   "machine",
+  // Katalog genişlemesi: blender haznesi, shaker (kavanoz da), tencere/sütlük, filtre kahve makinesi.
+  "blender",
+  "shaker",
+  "pot",
+  "dripper",
 ] as const;
 
 export type AnimationType = (typeof ANIMATION_TYPES)[number];
@@ -41,6 +50,10 @@ export const LIQUID_IDS = [
   "chocolate",
   "brewedCoffee",
   "grounds",
+  "matcha",
+  "tea",
+  "fruit",
+  "lemonade",
 ] as const;
 
 export type LiquidId = (typeof LIQUID_IDS)[number];
@@ -73,7 +86,15 @@ export type AnimationSpec =
       vessel: VesselId;
       /** `still`: sayaçsız, durağan sahne (süzülme, saatlik bekleme, boş kap); adımda timerSec olmaz. */
       params?: { base?: LiquidId[]; still?: true };
-    };
+    }
+  /** Blender: `base` karışır, sonunda tek `result` katmanı kalır. */
+  | { type: "blend"; vessel: VesselId; params: { base: LiquidId[]; result: LiquidId; amount?: number } }
+  /** Çalkalama: kap salınır, katmanlar karışır, üstte ince köpük. */
+  | { type: "shake"; vessel: VesselId; params?: { base?: LiquidId[] } }
+  /** Çırpma (mikser ya da tel): katmanlar karışır; `foam` ile üstte köpük kabarır. */
+  | { type: "whisk"; vessel: VesselId; params?: { base?: LiquidId[]; foam?: true } }
+  /** Sıkma ya da ezme: alet iner kalkar, `liquid` katmanı büyür (limon, nane). */
+  | { type: "squeeze"; vessel: VesselId; params: { liquid: LiquidId; amount?: number; base?: LiquidId[] } };
 
 export type CounterUnit = "ml" | "g" | "s";
 
@@ -84,6 +105,8 @@ export const COUNTER_UNIT: Partial<Record<AnimationType, CounterUnit>> = {
   extract: "g",
   grind: "g",
   timer: "s",
+  blend: "ml",
+  squeeze: "ml",
 };
 
 export interface SceneState {
@@ -99,5 +122,6 @@ export interface SceneState {
   spin?: number; // değirmen dönüş açısı
   bubbles?: number; // 0..1
   blend?: number; // 0..1 katman sınırlarının yumuşaması (stir)
+  tilt?: number; // radyan, kabın tamamının salınımı (shake)
   counter?: { value: number; unit: CounterUnit };
 }

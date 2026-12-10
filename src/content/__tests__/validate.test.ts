@@ -1,6 +1,7 @@
 import type { Badge } from "../badges";
 import { validateBadges, validateCatalog } from "../validate";
-import type { Item, Recipe } from "../types";
+import type { Path } from "../path";
+import type { Item, PathId, Recipe } from "../types";
 
 const L = (tr: string, en: string = tr) => ({ tr, en });
 
@@ -19,6 +20,7 @@ function validRecipe(): Recipe {
     name: L("Latte"),
     description: L("Sütlü kahve", "Coffee with milk"),
     photo: 1,
+    category: "kahve",
     // Geçerli katalogda her etikette en az bir tarif olmalı.
     tags: ["sert", "sutlu", "tatli", "soguk", "demleme"],
     profile: { strength: 1, sweetness: 1, milkiness: 3 },
@@ -46,8 +48,12 @@ function chapter(id: string, recipeIds: string[]) {
   return { id, title: L("Bölüm", "Chapter"), badgeId: `bolum-${id}`, stops: recipeIds.map((recipeId) => ({ recipeId, lesson: lesson() })) };
 }
 
+function path(id: PathId, chapters: ReturnType<typeof chapter>[]): Path {
+  return { id, title: L("Yol", "Path"), chapters };
+}
+
 function ok() {
-  return { recipes: [validRecipe()], items: validItems(), chapters: [chapter("sut", ["latte"])] };
+  return { recipes: [validRecipe()], items: validItems(), paths: [path("kahve", [chapter("sut", ["latte"])])] };
 }
 
 function expectError(input: ReturnType<typeof ok>, part: string) {
@@ -56,6 +62,60 @@ function expectError(input: ReturnType<typeof ok>, part: string) {
 }
 
 describe("validateCatalog", () => {
+  describe("aromalar", () => {
+    const withAromas = (aromas: Recipe["aromas"]) => {
+      const input = ok();
+      input.recipes[0].aromas = aromas;
+      return input;
+    };
+    const sade = { id: "sade", label: L("Sade", "Plain") };
+
+    test("geçerli aroma hata vermez", () =>
+      expect(
+        validateCatalog(
+          withAromas([sade, { id: "vanilya", label: L("Vanilya", "Vanilla"), sweetness: 2, methods: { makine: { ingredients: [{ itemId: "sut", amount: L("180 ml") }] } } }]),
+        ),
+      ).toEqual([]));
+
+    test("boş aroma listesi", () => expectError(withAromas([]), "recipe latte: empty aromas"));
+
+    test("tekrar eden aroma id", () => expectError(withAromas([sade, sade]), 'recipe latte: duplicate aroma id "sade"'));
+
+    test("aroma etiketi iki dilde dolu", () =>
+      expectError(withAromas([{ id: "sade", label: { tr: "Sade", en: " " } }]), "recipe latte/aroma sade: missing en text at label"));
+
+    test("bilinmeyen yöntem", () =>
+      expectError(withAromas([{ ...sade, methods: { moka: {} } }]), 'recipe latte/aroma sade: unknown method "moka"'));
+
+    test("override içinde bilinmeyen öğe ve boş adım metni", () => {
+      const input = withAromas([
+        {
+          ...sade,
+          methods: {
+            makine: {
+              ingredients: [{ itemId: "yok", amount: L("1") }],
+              steps: [{ text: L(""), animation: { type: "extract", vessel: "machine" } }],
+            },
+          },
+        },
+      ]);
+      expectError(input, 'recipe latte/makine/aroma sade: unknown item "yok"');
+      expectError(input, "recipe latte/makine/aroma sade step 1: missing tr text at text");
+    });
+
+    test("override'da adım listesi boş olamaz", () =>
+      expectError(withAromas([{ ...sade, methods: { makine: { steps: [] } } }]), "recipe latte/makine/aroma sade: no steps"));
+
+    test("aroma tatlılığı aralıkta", () =>
+      expectError(withAromas([{ ...sade, sweetness: 5 as never }]), "recipe latte/aroma sade: sweetness out of range"));
+  });
+
+  test("bilinmeyen kategori hata verir", () => {
+    const input = ok();
+    (input.recipes[0] as { category: string }).category = "çay";
+    expectError(input, 'recipe latte: unknown category "çay"');
+  });
+
   test("geçerli katalog hata vermez", () => {
     expect(validateCatalog(ok())).toEqual([]);
   });
@@ -169,13 +229,13 @@ describe("validateCatalog", () => {
 
   test("yolda olmayan tarif id", () => {
     const input = ok();
-    input.chapters = [chapter("sut", ["yok"])];
+    input.paths[0].chapters = [chapter("sut", ["yok"])];
     expectError(input, 'chapter sut: unknown recipe "yok"');
   });
 
   test("yolda tekrar", () => {
     const input = ok();
-    input.chapters = [chapter("sut", ["latte"]), chapter("elle", ["latte"])];
+    input.paths[0].chapters = [chapter("sut", ["latte"]), chapter("elle", ["latte"])];
     expectError(input, 'chapter elle: duplicate stop "latte"');
   });
 
@@ -255,6 +315,19 @@ describe("validateCatalog", () => {
       expectOnly(withStep({ type: "pour", vessel: "cup" }), "pour needs params.liquid");
     });
 
+    test("squeeze sıvı ister", () => {
+      expectOnly(withStep({ type: "squeeze", vessel: "glass" } as never), "squeeze needs params.liquid");
+      expect(validateCatalog(withStep({ type: "squeeze", vessel: "glass", params: { liquid: "lemonade", amount: 60 } }))).toEqual([]);
+    });
+
+    test("blend taban ve sonuç ister", () => {
+      expectOnly(withStep({ type: "blend", vessel: "blender", params: { result: "milk" } } as never), "blend needs params.base");
+      expectOnly(withStep({ type: "blend", vessel: "blender", params: { base: [], result: "milk" } } as never), "blend needs params.base");
+      expectOnly(withStep({ type: "blend", vessel: "blender", params: { base: ["milk"] } } as never), "blend needs params.result");
+      expectOnly(withStep({ type: "blend", vessel: "blender", params: { base: ["milk"], result: "ayran" } } as never), 'unknown liquid "ayran"');
+      expect(validateCatalog(withStep({ type: "blend", vessel: "blender", params: { base: ["milk", "ice"], result: "fruit", amount: 300 } }))).toEqual([]);
+    });
+
     test("pour bilinmeyen sıvı", () => {
       expectOnly(withStep({ type: "pour", vessel: "cup", params: { liquid: "cola" } }), 'unknown liquid "cola"');
     });
@@ -268,8 +341,8 @@ describe("validateCatalog", () => {
 
     test("base içinde bilinmeyen sıvı", () => {
       expectOnly(
-        withStep({ type: "stir", vessel: "cup", params: { base: ["milk", "tea"] } }),
-        'unknown liquid "tea"',
+        withStep({ type: "stir", vessel: "cup", params: { base: ["milk", "ayran"] } }),
+        'unknown liquid "ayran"',
       );
     });
 
@@ -316,25 +389,66 @@ describe("validateCatalog", () => {
 describe("Barista Yolu bölümleri", () => {
   test("boş ders metni", () => {
     const input = ok();
-    input.chapters[0].stops[0].lesson.why = L("Neden", " ");
+    input.paths[0].chapters[0].stops[0].lesson.why = L("Neden", " ");
     expectError(input, "chapter sut/latte: missing en text at why");
   });
 
   test("Nasıl maddesi yok", () => {
     const input = ok();
-    input.chapters[0].stops[0].lesson = lesson([]);
+    input.paths[0].chapters[0].stops[0].lesson = lesson([]);
     expectError(input, "chapter sut/latte: no how");
   });
 
   test("boş bölüm başlığı", () => {
     const input = ok();
-    input.chapters[0].title = L("", "Chapter");
+    input.paths[0].chapters[0].title = L("", "Chapter");
     expectError(input, "chapter sut: missing tr text at title");
+  });
+
+  describe("iki yol", () => {
+    const withCocoa = () => {
+      const input = ok();
+      input.recipes.push({ ...validRecipe(), id: "sicak-cikolata", category: "diger" });
+      return input;
+    };
+
+    test("Tezgâh Yolu'nda diğer içecek hata vermez", () => {
+      const input = withCocoa();
+      input.paths.push(path("tezgah", [chapter("sicaklar", ["sicak-cikolata"])]));
+      expect(validateCatalog(input)).toEqual([]);
+    });
+
+    test("iki yolda aynı bölüm id'si", () => {
+      const input = withCocoa();
+      input.paths.push(path("tezgah", [chapter("sut", ["sicak-cikolata"])]));
+      expectError(input, 'duplicate chapter id "sut"');
+    });
+
+    test("iki yolda aynı tarif", () => {
+      const input = ok();
+      input.paths.push(path("tezgah", [chapter("sicaklar", ["latte"])]));
+      expectError(input, 'chapter sicaklar: duplicate stop "latte"');
+    });
+
+    test("yolun kategorisine uymayan durak", () => {
+      const input = ok();
+      input.paths.push(path("tezgah", [chapter("sicaklar", ["latte"])]));
+      expectError(input, 'path tezgah/chapter sicaklar: "latte" is not a diger recipe');
+      const coffee = withCocoa();
+      coffee.paths[0].chapters[0].stops.push(...chapter("x", ["sicak-cikolata"]).stops);
+      expectError(coffee, 'path kahve/chapter sut: "sicak-cikolata" is not a kahve recipe');
+    });
+
+    test("tekrar eden yol id'si", () => {
+      const input = ok();
+      input.paths.push(path("kahve", []));
+      expectError(input, 'duplicate path id "kahve"');
+    });
   });
 
   test("tekrarlanan bölüm id", () => {
     const input = ok();
-    input.chapters = [chapter("sut", ["latte"]), chapter("sut", [])];
+    input.paths[0].chapters = [chapter("sut", ["latte"]), chapter("sut", [])];
     expectError(input, 'duplicate chapter id "sut"');
   });
 });
@@ -345,18 +459,23 @@ describe("validateBadges", () => {
     name: L("X"),
     description: L("Y"),
     icon: "cafe-outline",
-    rule: { kind: "first" },
+    rule: { kind: "first", category: "kahve" },
     ...patch,
   });
   const titles = [{ name: L("Çırak", "Apprentice") }];
 
   test("bilinmeyen bölüm", () =>
-    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "yok" } })], titles, ["sut"])).toContain(
+    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "yok" } })], titles, [path("kahve", [chapter("sut", [])])])).toContain(
       'badge x: unknown chapter "yok"',
     ));
 
   test("bilinen bölüm hata vermez", () =>
-    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "sut" } })], titles, ["sut"])).toEqual([]));
+    expect(validateBadges([badge({ rule: { kind: "chapter", chapterId: "sut" } })], titles, [path("kahve", [chapter("sut", [])])])).toEqual([]));
+
+  test("bilinmeyen yol", () =>
+    expect(
+      validateBadges([badge({ rule: { kind: "path", pathId: "tezgah", fraction: 1 } })], titles, [path("kahve", [])]),
+    ).toContain('badge x: unknown path "tezgah"'));
 
   test("geçerli rozet ve unvan hata vermez", () => expect(validateBadges([badge()], titles, [])).toEqual([]));
 
@@ -368,8 +487,13 @@ describe("validateBadges", () => {
 
   test("bilinmeyen etiket", () =>
     expect(
-      validateBadges([badge({ rule: { kind: "tag", tag: "y" as never } })], titles, []),
+      validateBadges([badge({ rule: { kind: "tag", category: "kahve", tag: "y" as never } })], titles, []),
     ).toContain('badge x: unknown tag "y"'));
+
+  test("bilinmeyen kategori", () =>
+    expect(
+      validateBadges([badge({ rule: { kind: "all", category: "çay" as never } })], titles, []),
+    ).toContain('badge x: unknown category "çay"'));
 
   test("boş unvan", () =>
     expect(validateBadges([badge()], [{ name: { tr: "", en: "A" } }], [])).toContain("title 0: missing tr text at name"));

@@ -25,7 +25,7 @@ test("Keşfet kartları ve şeritleri expo-image ile, kapla kırpılmış ve ön
   }
   await renderRouter("./app");
   const shown = photos();
-  // 3 kart + 2 yapılabilir + 1 bir eksik
+  // Kahveler sekmesi: 3 kart + 2 yapılabilir + 1 bir eksik
   expect(shown).toHaveLength(6);
   for (const p of shown) {
     expect(p).toEqual({ contentFit: "cover", cachePolicy: "memory-disk", recyclingKey: expect.any(String) });

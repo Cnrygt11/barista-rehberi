@@ -22,8 +22,7 @@ test("boş durum: LV 1, çağrı Yol'a götürür", async () => {
   expect(screen.getByText("Çırak")).toBeTruthy();
   expect(screen.getByText("0 / 100 XP")).toBeTruthy();
   expect(screen.getByText("İlk kahveni yap, XP kazanmaya başla.")).toBeTruthy();
-  expect(screen.getByText("Rozetler")).toBeTruthy();
-  expect(screen.getByText("0 / 15")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Rozetler 0 / 15" })).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "Barista Yolu'na git" }));
   expect(screen).toHavePathname("/yol");
   expect(screen.getByText("SIRADAKİ")).toBeTruthy();
@@ -36,12 +35,17 @@ test("kayıtlardan level, XP ve rozetler", async () => {
   await open();
   expect(screen.getByText("LV 2")).toBeTruthy();
   expect(screen.getByText("105 / 300 XP")).toBeTruthy();
-  expect(screen.getByText("Toplam 2 kahve")).toBeTruthy();
+  expect(screen.getByText("Toplam 2 içecek")).toBeTruthy();
   expect(screen.queryByText("İlk kahveni yap, XP kazanmaya başla.")).toBeNull();
-  expect(screen.getByLabelText("İlk Fincan, kazanıldı")).toBeTruthy();
-  expect(screen.getByLabelText("Gezgin, kazanılmadı. 15 farklı kahve yap")).toBeTruthy();
-  // Latte sırası gelmeden yapıldı: Yolun Yarısı kazanılmaz.
-  expect(screen.getByText("4 / 15")).toBeTruthy();
+  // Rozetler Profil'de listelenmez; düğme sayıyı gösterir. Latte sırası gelmeden yapıldı: Yolun Yarısı yok.
+  expect(screen.queryByLabelText("İlk Fincan, kazanıldı")).toBeNull();
+  expect(screen.getByRole("button", { name: "Rozetler 4 / 15" })).toBeTruthy();
+});
+
+test("Rozetler düğmesi Rozetler ekranını açar", async () => {
+  await open();
+  await fireEvent.press(screen.getByRole("button", { name: "Rozetler 0 / 15" }));
+  expect(screen).toHavePathname("/rozetler");
 });
 
 test("tam 100 XP: level 2 başında", async () => {
@@ -59,7 +63,7 @@ test("İngilizce tekil", async () => {
   setDeviceLanguage("en");
   useUserStore.setState({ completions: [c("latte", "makine", 1)] });
   await open();
-  expect(screen.getByText("1 coffee in total")).toBeTruthy();
+  expect(screen.getByText("1 drink in total")).toBeTruthy();
   expect(screen.getByText("Apprentice")).toBeTruthy();
 });
 
@@ -67,7 +71,7 @@ test("İngilizce çoğul", async () => {
   setDeviceLanguage("en");
   useUserStore.setState({ completions: [c("latte", "makine", 1), c("latte", "makine", 2)] });
   await open();
-  expect(screen.getByText("2 coffees in total")).toBeTruthy();
+  expect(screen.getByText("2 drinks in total")).toBeTruthy();
 });
 
 test("dil ve tema ayarları hâlâ var", async () => {

@@ -30,6 +30,7 @@ const recipe: Recipe = {
   name: L("Deneme"),
   description: L("Deneme"),
   photo: 0,
+  category: "kahve",
   tags: ["sert"],
   profile: { strength: 0, sweetness: 0, milkiness: 0 },
   servingMl: 100,

@@ -21,13 +21,13 @@ async function pressDialogButton(text: string) {
 
 test("işaretleme yapılabilir sayısını değiştirir", async () => {
   await renderRouter("./app", { initialUrl: "/mutfagim" });
-  expect(screen.getByLabelText("0 kahve yapabilirsin")).toBeTruthy();
+  expect(screen.getByLabelText("0 içecek yapabilirsin")).toBeTruthy();
 
   for (const name of ["French press", "Kahve değirmeni", "Kahve çekirdeği", "Su ısıtıcısı"]) {
     await fireEvent.press(checkbox(name));
   }
 
-  expect(screen.getByLabelText("1 kahve yapabilirsin")).toBeTruthy();
+  expect(screen.getByLabelText("1 içecek yapabilirsin")).toBeTruthy();
   expect(checkbox("French press").props.accessibilityState).toMatchObject({ checked: true });
 });
 
@@ -45,7 +45,7 @@ test("gorunum parametresi", async () => {
 
 test("tanınmayan gorunum Envanter açar", async () => {
   await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=x" });
-  expect(screen.getByLabelText("0 kahve yapabilirsin")).toBeTruthy();
+  expect(screen.getByLabelText("0 içecek yapabilirsin")).toBeTruthy();
 });
 
 test("görünüm geçişi", async () => {
@@ -53,7 +53,7 @@ test("görünüm geçişi", async () => {
   await fireEvent.press(screen.getByRole("radio", { name: "Alışveriş" }));
   expect(screen.getByText("Listen boş")).toBeTruthy();
   await fireEvent.press(screen.getByRole("radio", { name: "Envanter" }));
-  expect(screen.getByLabelText("0 kahve yapabilirsin")).toBeTruthy();
+  expect(screen.getByLabelText("0 içecek yapabilirsin")).toBeTruthy();
 });
 
 test("alışveriş sekmesinde işaretsiz öğe sayısı", async () => {
@@ -173,7 +173,7 @@ test("dil değişince gruplar ve işaretler korunur", async () => {
 test("sekme açıkken aynı parametreyle tekrar gelince Alışveriş açılır", async () => {
   await openShopping();
   await fireEvent.press(screen.getByRole("radio", { name: "Envanter" }));
-  expect(screen.getByLabelText("0 kahve yapabilirsin")).toBeTruthy();
+  expect(screen.getByLabelText("0 içecek yapabilirsin")).toBeTruthy();
 
   await act(async () => router.push("/mutfagim?gorunum=alisveris"));
 
@@ -186,6 +186,6 @@ test("İngilizcede tek kahve tekil yazılır", async () => {
     useUserStore.getState().toggleInventory(id);
   }
   await renderRouter("./app", { initialUrl: "/mutfagim" });
-  expect(screen.getByLabelText("You can make 1 coffee")).toBeTruthy();
-  expect(screen.getByText("coffee you can make")).toBeTruthy();
+  expect(screen.getByLabelText("You can make 1 drink")).toBeTruthy();
+  expect(screen.getByText("drink you can make")).toBeTruthy();
 });

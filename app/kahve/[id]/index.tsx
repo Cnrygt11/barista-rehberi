@@ -7,12 +7,14 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getRecipe } from "@/content/recipes";
+import { aromaMakeable, defaultAroma, resolveMethod, sweetnessOf } from "@/domain/aroma";
 import { bestMethod, listedFor, missingEntries, missingFor } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useUserStore } from "@/store/userStore";
 import { useVisibleShoppingItems } from "@/store/visible";
 import { format } from "@/strings/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { AromaSelector } from "@/ui/AromaSelector";
 import { Button } from "@/ui/Button";
 import { MethodSelector } from "@/ui/MethodSelector";
 import { NotFound } from "@/ui/NotFound";
@@ -37,8 +39,9 @@ export default function DetayScreen() {
   const favorite = useUserStore((s) => s.favorites.ids.includes(String(id)));
   const toggleFavorite = useUserStore((s) => s.toggleFavorite);
   // Hook'lar, bilinmeyen id için yapılan erken return'den önce çağrılır.
-  // Varsayılan yöntem açılışta envantere göre seçilir; ekran açıkken kullanıcının seçimi korunur.
-  const [methodId, setMethodId] = useState(() => (recipe ? bestMethod(recipe, inventory).id : ""));
+  // Varsayılan aroma ve yöntem açılışta envantere göre seçilir; ekran açıkken kullanıcının seçimi korunur.
+  const [aromaId, setAromaId] = useState(() => (recipe ? defaultAroma(recipe, inventory) : undefined));
+  const [methodId, setMethodId] = useState(() => (recipe ? bestMethod(recipe, inventory, aromaId).id : ""));
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
@@ -46,8 +49,10 @@ export default function DetayScreen() {
     return <NotFound testID="detay-bulunamadi" onBack={goBack} />;
   }
 
-  const method = recipe.methods.find((m) => m.id === methodId) ?? recipe.methods[0];
+  // Seçili yöntem, seçili aromayla (malzeme, adımlar ve alışveriş listesi buna göre).
+  const method = resolveMethod(recipe, methodId, aromaId) ?? recipe.methods[0];
   const { profile } = recipe;
+  const makeableAromas = new Set((recipe.aromas ?? []).filter((a) => aromaMakeable(recipe, a.id, inventory)).map((a) => a.id));
   const missing = missingFor(method, inventory);
   const listedIds = shoppingItems.map((i) => i.itemId);
   // Her eksik, listede ya kendisiyle ya da alınması gereken öğeyle karşılanmışsa liste tamam.
@@ -114,11 +119,15 @@ export default function DetayScreen() {
           </View>
         </View>
         <View style={styles.profile}>
-          <ProfileMeter label={t.profile.strength} value={profile.strength} />
-          <ProfileMeter label={t.profile.sweetness} value={profile.sweetness} />
+          {/* Sertlik kahve sertliğidir: kahvesiz içecekte gösterilmez. */}
+          {recipe.category === "kahve" && <ProfileMeter label={t.profile.strength} value={profile.strength} />}
+          <ProfileMeter label={t.profile.sweetness} value={sweetnessOf(recipe, aromaId)} />
           <ProfileMeter label={t.profile.milkiness} value={profile.milkiness} />
         </View>
         <MethodSelector methods={recipe.methods} selectedId={method.id} onSelect={setMethodId} />
+        {recipe.aromas && aromaId !== undefined && (
+          <AromaSelector aromas={recipe.aromas} selectedId={aromaId} makeable={makeableAromas} onSelect={setAromaId} />
+        )}
         <RequirementList
           method={method}
           inventory={inventory}
@@ -145,7 +154,10 @@ export default function DetayScreen() {
         <Button
           label={t.detay.start}
           onPress={() =>
-            router.push({ pathname: "/kahve/[id]/adim", params: { id: recipe.id, yontem: method.id } })
+            router.push({
+              pathname: "/kahve/[id]/adim",
+              params: { id: recipe.id, yontem: method.id, ...(aromaId !== undefined ? { aroma: aromaId } : {}) },
+            })
           }
           minHeight={52}
           fullWidth

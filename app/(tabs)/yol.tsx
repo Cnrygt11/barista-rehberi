@@ -5,8 +5,10 @@ import { type LayoutChangeEvent, ScrollView, Text, useWindowDimensions, View } f
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BADGES } from "@/content/badges";
-import { PATH_CHAPTERS } from "@/content/path";
+import { PATHS } from "@/content/path";
 import { getRecipe } from "@/content/recipes";
+import type { PathId } from "@/content/types";
+import { pathStops } from "@/domain/path";
 import type { LocalizedText } from "@/i18n/lang";
 import { useLang } from "@/i18n/LanguageProvider";
 import { usePath, useProgress } from "@/store/useProgress";
@@ -15,22 +17,38 @@ import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { PathLine } from "@/ui/PathLine";
 import { HEADER_H, initialScrollY, inPathWindow, LABEL_ABOVE, LABEL_BELOW, pathLayout, pathWindow } from "@/ui/pathLayout";
 import { PathStopNode } from "@/ui/PathStopNode";
+import { Segmented } from "@/ui/Segmented";
 import { spacing } from "@/ui/theme";
 import { useOpenOnce } from "@/ui/useOpenOnce";
 
-// İçerik sabit: düğüm ve başlık bilgileri bir kez hazırlanır.
-const LESSON_SKILL = new Map(PATH_CHAPTERS.flatMap((ch) => ch.stops.map((s) => [s.recipeId, s.lesson.skill] as const)));
-const CHAPTER_INFO = new Map(
-  PATH_CHAPTERS.map((ch, i) => [ch.id, { no: i + 1, title: ch.title, badgeId: ch.badgeId, icon: BADGES.find((b) => b.id === ch.badgeId)?.icon ?? "ribbon-outline" }] as const),
+// İçerik sabit: düğüm ve başlık bilgileri bir kez hazırlanır. Tarif ve bölüm id'leri bütün yollarda
+// tekil (doğrulayıcı); bölüm numarası kendi yolunda 1'den başlar.
+const LESSON_SKILL = new Map(
+  PATHS.flatMap((p) => p.chapters.flatMap((ch) => ch.stops.map((s) => [s.recipeId, s.lesson.skill] as const))),
 );
+const CHAPTER_INFO = new Map(
+  PATHS.flatMap((p) =>
+    p.chapters.map((ch, i) => [ch.id, { no: i + 1, title: ch.title, badgeId: ch.badgeId, icon: BADGES.find((b) => b.id === ch.badgeId)?.icon ?? "ribbon-outline" }] as const),
+  ),
+);
+// Katalogda durağı olan yollar: yalnızca ikisi de doluysa anahtar görünür.
+const SHOWN_PATHS = PATHS.filter((p) => pathStops(p.id).length > 0);
 
-/** Barista Yolu: duraklar yukarıdan aşağıya, bir sağa bir sola; dokununca ders kartı açılır. Mutfaktan bağımsız. */
+/** Barista Yolu: Kahve Yolu | Tezgâh Yolu; açılışta ilk yol. */
 export default function YolScreen() {
-  const { t } = useLang();
+  const [pathId, setPathId] = useState<PathId>(SHOWN_PATHS[0]?.id ?? "kahve");
+  // Yol değişince gövde baştan kurulur: pencere, ölçümler ve "sıradakine kaydır" o yol için çalışır.
+  return <PathBody key={pathId} pathId={pathId} onSelectPath={setPathId} />;
+}
+
+/** Bir yol: duraklar yukarıdan aşağıya, bir sağa bir sola; dokununca ders kartı açılır. Mutfaktan bağımsız. */
+function PathBody({ pathId, onSelectPath }: { pathId: PathId; onSelectPath(id: PathId): void }) {
+  const { t, loc } = useLang();
   const styles = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const path = usePath();
+  const path = usePath(pathId);
+  const pathInfo = PATHS.find((p) => p.id === pathId)!;
   const { badges } = useProgress();
   const [width, setWidth] = useState(0);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -39,8 +57,8 @@ export default function YolScreen() {
   const openLesson = useOpenOnce(useCallback((id: string) => router.push({ pathname: "/yol/[id]", params: { id } }), [router]));
 
   const layout = useMemo(
-    () => pathLayout(width, path.stops, PATH_CHAPTERS.map((ch) => ch.id)),
-    [width, path.stops],
+    () => pathLayout(width, path.stops, pathInfo.chapters.map((ch) => ch.id)),
+    [width, path.stops, pathInfo],
   );
   const passedNumbers = useMemo(
     () => new Set(path.stops.filter((s) => s.status === "done" || s.status === "skipped").map((s) => s.number)),
@@ -107,9 +125,17 @@ export default function YolScreen() {
       <Text accessibilityRole="header" style={styles.title}>
         {t.yol.title}
       </Text>
+      {SHOWN_PATHS.length > 1 && (
+        <Segmented
+          label={t.yol.pathLabel}
+          options={SHOWN_PATHS.map((p) => ({ value: p.id, text: loc(p.title) }))}
+          value={pathId}
+          onChange={onSelectPath}
+        />
+      )}
       <View style={styles.progress}>
         <Text style={styles.count}>{format(t.yol.count, { done: path.passed, total: path.total })}</Text>
-        {path.next === null && <Text style={styles.complete}>{t.yol.complete}</Text>}
+        {path.next === null && <Text style={styles.complete}>{format(t.yol.complete, { name: loc(pathInfo.title) })}</Text>}
         <View
           accessible
           accessibilityRole="progressbar"

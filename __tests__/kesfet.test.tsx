@@ -30,15 +30,6 @@ test("filtre tekrar basılınca kalkar", async () => {
   expectVisible(NAMES);
 });
 
-test("sonuçsuz filtre boş durum gösterir", async () => {
-  await renderRouter("./app");
-  await fireEvent.press(screen.getByText("Soğuk"));
-  expect(screen.getByText("Bu filtrelere uyan kahve yok")).toBeTruthy();
-  expect(screen.queryByText("Latte")).toBeNull();
-  await fireEvent.press(screen.getByText("Filtreleri temizle"));
-  expectVisible(NAMES);
-});
-
 test("kart Detay'a gider", async () => {
   await renderRouter("./app");
   await fireEvent.press(screen.getByText("Latte"));

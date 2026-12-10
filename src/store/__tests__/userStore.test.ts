@@ -1,6 +1,7 @@
 import kv from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 
+import { progressOf } from "@/domain/progress";
 import { EMPTY_USER_STATE, serializeUserState } from "@/domain/userState";
 import { parseStoredUserState } from "@/test-utils/storedState";
 import { getStoredValue, setKvReadThrows, setKvWriteThrows, setStoredValue } from "@/test-utils/i18nMocks";
@@ -92,6 +93,8 @@ test("complete kaydı ekler, döner ve kaydeder", () => {
     recipeId: "latte",
     methodId: "makine",
     at: expect.any(Number),
+    // Aromalı tarifte aroma verilmezse ilk aroma kaydedilir.
+    aroma: "sade",
     steps: 3,
     badges: ["ilk-fincan", "sutlu-severler"],
   });
@@ -206,6 +209,21 @@ test("complete yöntemin adım sayısını kayda yazar", () => {
   expect(useUserStore.getState().complete("latte", "moka").steps).toBe(5);
 });
 
+test("complete seçilen aromayı ve aromalı yöntemin adım sayısını yazar", () => {
+  const record = useUserStore.getState().complete("latte", "makine", "vanilya");
+  expect(record).toMatchObject({ aroma: "vanilya", steps: 4 });
+  expect(stored().completions[0]).toMatchObject({ aroma: "vanilya", steps: 4 });
+  // İlk yapış: adım × 10.
+  expect(progressOf(useUserStore.getState().completions).totalXp).toBe(40);
+});
+
+test("aromasız tarifin kaydında aroma alanı yok", () => {
+  expect(useUserStore.getState().complete("espresso", "makine")).not.toHaveProperty("aroma");
+  // code-review: tarifte olmayan aroma kayda yazılmaz.
+  expect(useUserStore.getState().complete("espresso", "makine", "vanilya")).not.toHaveProperty("aroma");
+  expect(useUserStore.getState().complete("latte", "makine", "yok")).not.toHaveProperty("aroma");
+});
+
 test("katalogda olmayan tarifin kaydında steps yok", () => {
   expect(useUserStore.getState().complete("yok", "x").steps).toBeUndefined();
 });
@@ -260,7 +278,7 @@ test("okuma hatasında boş durum, kayıt ezilmez", () => {
 describe("tanınmayan kayıt", () => {
   test.each([
     ["bozuk JSON", '{"v":3,"completions":[{"id"'],
-    ["bilinmeyen sürüm", JSON.stringify({ v: 8, completions: [{ id: "a" }] })],
+    ["bilinmeyen sürüm", JSON.stringify({ v: 9, completions: [{ id: "a" }] })],
   ])("%s: yedeğe alınır, uygulama boş durumla devam eder", (_name, raw) => {
     setStoredValue("user-state", raw);
     hydrateUserStore();

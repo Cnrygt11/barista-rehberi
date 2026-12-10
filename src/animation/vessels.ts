@@ -29,13 +29,15 @@ export interface VesselGeometry {
   levelY(f: number): number;
   /** Akışın girdiği nokta (ağzın ortası). */
   inlet: { x: number; y: number };
-  accessory?: "machineHead" | "pitcherSpout" | "plunger" | "grinderCrank" | "filterCone";
+  accessory?: "machineHead" | "pitcherSpout" | "plunger" | "grinderCrank" | "filterCone" | "blades";
   /** İç alanın kutusu: x oranları ve worklet içindeki y hesabı için. */
   inner: InnerBox;
   /** Ölçek çentiklerinin sağ ucu. */
   scaleX: number;
   /** Sıvıların önünde, aynı tonda çizilen sabit parçalar (kapak, başlık, bilezik). */
   cover?: string;
+  /** Kabın kapağı: yalnızca çalkalama sahnesinde ağzın üstüne çizilir (shaker, kavanoz). */
+  lid?: string;
   /** Zamanlayıcı halkasının merkezi: kabın üstü, yer yoksa sayacın üstü. */
   ring: { x: number; y: number };
 }
@@ -292,6 +294,54 @@ const machine = fromTub(
   },
 );
 
+// Blender: yukarı açılan hazne, yakası ve motor gövdesi; sap sağda.
+const blender = fromTub(
+  { top: 64, bottom: 168, wTop: 46, wBot: 32, r: 6, wall: 5, base: 4 },
+  {
+    body: [
+      handle(CX + 54, 104, 20, 11),
+      rect(CX - 40, 172, 80, 10),
+      poly([[CX - 56, 184], [CX + 56, 184], [CX + 50, 218], [CX - 50, 218]]),
+    ],
+    accessory: "blades",
+  },
+);
+
+// Shaker (ya da kapaklı kavanoz): uzun gövde; kapak çalkalarken ağzın üstünde.
+const shaker: VesselGeometry = {
+  ...fromTub({ top: 76, bottom: 200, wTop: 34, wBot: 30, r: 8, wall: 5, base: 6 }),
+  lid: [poly([[CX - 41, 76], [CX - 36, 62], [CX + 36, 62], [CX + 41, 76]]), rect(CX - 14, 54, 28, 8)].join(" "),
+};
+
+// Tencere/sütlük: geniş, alçak gövde, uzun sap ve altında ocak.
+const pot = fromTub(
+  { top: 138, bottom: 198, wTop: 66, wBot: 62, r: 8, wall: 6, base: 6 },
+  {
+    body: [
+      poly([[CX - 76, 132], [CX + 76, 132], [CX + 72, 140], [CX - 72, 140]]),
+      rect(CX + 72, 144, 66, 9),
+      rect(CX - 74, 212, 148, 6),
+    ],
+  },
+);
+
+// Filtre kahve makinesi: arkada gövde ve üst kol, kolun altında filtre haznesi; katmanlar cam sürahide.
+const dripper = fromTub(
+  { top: 140, bottom: 204, wTop: 46, wBot: 52, r: 12, wall: 5, base: 6 },
+  {
+    body: [
+      rect(CX - 88, 36, 18, 182),
+      rect(CX - 88, 36, 150, 24),
+      rect(CX - 88, 210, 166, 8),
+      handle(CX + 58, 168, 18, 10),
+    ],
+    cover: [poly([[CX - 30, 60], [CX + 30, 60], [CX + 16, 88], [CX - 16, 88]])],
+    ring: RING_SIDE,
+    // ölçek arka gövdenin solunda
+    scaleX: CX - 88 - 8,
+  },
+);
+
 /** Makinede tamp: portafiltrenin içindeki kahve tozu (sahne koordinatları). */
 export const PORTAFILTER_GROUNDS = poly([[CX - 30, 45], [CX + 30, 45], [CX + 27, 57], [CX - 27, 57]]);
 
@@ -376,6 +426,10 @@ export const VESSELS: Record<VesselId, VesselGeometry> = {
   cezve,
   grinder,
   machine,
+  blender,
+  shaker,
+  pot,
+  dripper,
 };
 
 /** Bilinmeyen kap `cup`a düşer. */

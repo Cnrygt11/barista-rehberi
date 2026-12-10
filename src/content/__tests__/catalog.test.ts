@@ -4,16 +4,30 @@ jest.unmock("../path");
 
 import { getItem, inventorySections, isBasic, ITEMS } from "../items";
 import type { Item, Recipe } from "../types";
-import { BARISTA_PATH, PATH_CHAPTERS } from "../path";
+import { PATHS } from "../path";
 import { getRecipe, RECIPES } from "../recipes";
 import { BADGES } from "../badges";
 import { TITLES } from "../titles";
 import { validateBadges, validateCatalog } from "../validate";
 
-test("gerçek katalog geçerli", () =>
-  expect(validateCatalog({ recipes: RECIPES, items: ITEMS, chapters: PATH_CHAPTERS })).toEqual([]));
+const PATH_CHAPTERS = PATHS.flatMap((p) => p.chapters);
+const BARISTA_PATH = PATHS.find((p) => p.id === "kahve")!.chapters.flatMap((c) => c.stops.map((s) => s.recipeId));
 
-test("gerçek rozetler ve unvanlar geçerli", () => expect(validateBadges(BADGES, TITLES, PATH_CHAPTERS.map((c) => c.id))).toEqual([]));
+test("gerçek katalog geçerli", () =>
+  expect(validateCatalog({ recipes: RECIPES, items: ITEMS, paths: PATHS })).toEqual([]));
+
+test("gerçek rozetler ve unvanlar geçerli", () => expect(validateBadges(BADGES, TITLES, PATHS)).toEqual([]));
+
+test("Kahve Yolu rozetleri Kahve Yolu'nu anlatır", () => {
+  const texts = BADGES.filter((b) => b.rule.kind === "path").map((b) => [b.id, b.rule, b.name, b.description]);
+  expect(texts).toEqual([
+    ["yolun-yarisi", { kind: "path", pathId: "kahve", fraction: 0.5 }, { tr: "Yolun Yarısı", en: "Halfway There" }, { tr: "Kahve Yolu'nun yarısını tamamla", en: "Finish half of the Coffee Path" }],
+    ["yol-tamam", { kind: "path", pathId: "kahve", fraction: 1 }, { tr: "Kahve Yolu Tamam", en: "Coffee Path Complete" }, { tr: "Kahve Yolu'nu tamamla", en: "Finish the Coffee Path" }],
+  ]);
+});
+
+test("katalog altyapı dalında yalnızca kahve kategorisinde", () =>
+  expect(RECIPES.filter((r) => r.category !== "kahve").map((r) => r.id)).toEqual([]));
 
 test("katalog spec §3'teki 29 tarif", () =>
   expect(RECIPES.map((r) => r.id).sort()).toEqual(

@@ -2,6 +2,7 @@
 jest.unmock("../../content/recipes");
 
 import { RECIPES } from "../../content/recipes";
+import { methodVariants } from "../../test-utils/variants";
 import { ANIMATION_TYPES, COUNTER_UNIT, VESSEL_IDS } from "../types";
 import type { AnimationSpec, SceneState } from "../types";
 import { clamp01, counterAt, easeInOut, segment, stack } from "../timelines/helpers";
@@ -241,7 +242,7 @@ describe("gerçek tarifler", () => {
   test("tariflerdeki hacim parçası adımları her ilerlemede geçerli", () => {
     let seen = 0;
     for (const recipe of RECIPES)
-      for (const method of recipe.methods)
+      for (const { method } of methodVariants(recipe))
         for (const step of method.steps) {
           const a = step.animation as AnimationSpec | undefined;
           if (!a || !(a.type in SPECS)) continue;

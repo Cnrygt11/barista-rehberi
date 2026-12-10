@@ -11,6 +11,7 @@ export const espressoConPanna: Recipe = {
   name: { tr: "Espresso Con Panna", en: "Espresso Con Panna" },
   description: { tr: "Üstüne bir kaşık çırpılmış krema konmuş espresso.", en: "Espresso topped with a spoonful of whipped cream." },
   photo: require("../../../assets/photos/espresso-con-panna.webp"),
+  category: "kahve",
   tags: ["tatli"],
   profile: { strength: 3, sweetness: 1, milkiness: 1 },
   servingMl: 60,

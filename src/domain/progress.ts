@@ -1,7 +1,7 @@
 import { getRecipe } from "../content/recipes";
 import { type BadgeStatus, earnedBadges, earnedOf } from "./badges";
 import { mostMade } from "./favorites";
-import { pathOf } from "./path";
+import { pathIdOf, pathOf } from "./path";
 import { levelFor, type LevelInfo, replay, type XpEntry } from "./progression";
 import type { Completion } from "./userState";
 
@@ -54,7 +54,9 @@ export function stampCompletion(
 ): Completion {
   if (getRecipe(draft.recipeId) === undefined) return draft;
   const prior = progressOf(before);
-  const stop = pathOf(before, skipped).next === draft.recipeId;
+  // Durak, tarifin kendi yolunda sıradaki ise tamamlanır (yollar birbirinden bağımsız).
+  const pathId = pathIdOf(draft.recipeId);
+  const stop = pathId !== undefined && pathOf(pathId, before, skipped).next === draft.recipeId;
   const record: Completion = { ...draft, ...(stop ? { stop: true as const } : {}) };
   const had = new Set(earnedOf(prior.badges).map((b) => b.id));
   const fresh = earnedOf(earnedBadges([...before, record]))

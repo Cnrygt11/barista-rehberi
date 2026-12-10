@@ -21,6 +21,7 @@ export const espressoTonic: Recipe = {
   name: { tr: "Espresso Tonic", en: "Espresso Tonic" },
   description: { tr: "Buzlu toniğin üstünde espresso: acımsı, gazlı ve ferah.", en: "Espresso floated over iced tonic: bittersweet, fizzy and refreshing." },
   photo: require("../../../assets/photos/espresso-tonic.webp"),
+  category: "kahve",
   tags: ["soguk"],
   profile: { strength: 2, sweetness: 1, milkiness: 0 },
   servingMl: 200,

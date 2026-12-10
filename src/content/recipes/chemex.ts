@@ -6,6 +6,7 @@ export const chemex: Recipe = {
   name: { tr: "Chemex", en: "Chemex" },
   description: { tr: "Kalın kâğıt filtresi sayesinde çok berrak, hafif gövdeli bir filtre kahve; iki kişilik.", en: "A very clean, light-bodied filter coffee thanks to its thick paper filter; serves two." },
   photo: require("../../../assets/photos/chemex.webp"),
+  category: "kahve",
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   servingMl: 500,

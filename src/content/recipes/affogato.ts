@@ -18,6 +18,7 @@ export const affogato: Recipe = {
   name: { tr: "Affogato", en: "Affogato" },
   description: { tr: "Vanilyalı dondurmanın üstüne dökülen sıcak espresso: hem tatlı hem kahve.", en: "Hot espresso poured over vanilla ice cream: dessert and coffee in one." },
   photo: require("../../../assets/photos/affogato.webp"),
+  category: "kahve",
   tags: ["tatli"],
   profile: { strength: 2, sweetness: 3, milkiness: 1 },
   servingMl: 120,

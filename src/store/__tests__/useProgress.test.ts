@@ -44,6 +44,6 @@ test("usePath kayıtları ve atlamaları birlikte okur", async () => {
     completions: [{ id: "a", recipeId: "french-press", methodId: "press", at: 1, stop: true }],
     skipped: { ids: ["espresso"], updatedAt: 1 },
   });
-  const { result } = await renderHook(() => usePath());
+  const { result } = await renderHook(() => usePath("kahve"));
   expect(result.current).toMatchObject({ passed: 2, total: 3, next: "latte" });
 });

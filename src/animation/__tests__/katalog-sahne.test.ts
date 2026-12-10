@@ -3,12 +3,14 @@ jest.unmock("../../content/recipes");
 
 import { getRecipe, RECIPES } from "../../content/recipes";
 import type { Step } from "../../content/types";
+import { methodVariants } from "../../test-utils/variants";
 import { getPart, idleLoops, sceneAt } from "../timelines";
 import type { AnimationSpec } from "../types";
 
 const PROGRESS = [0, 0.25, 0.5, 0.75, 1];
+// Aromalı tariflerde her yöntem her aromasıyla taranır.
 const ALL = RECIPES.flatMap((r) =>
-  r.methods.flatMap((m) => m.steps.map((step, i) => ({ where: `${r.id}/${m.id} #${i + 1}`, method: m, step }))),
+  methodVariants(r).flatMap(({ where, method: m }) => m.steps.map((step, i) => ({ where: `${where} #${i + 1}`, method: m, step }))),
 );
 const steamAt = (spec: AnimationSpec, timerSec?: number) =>
   Math.max(...PROGRESS.map((p) => sceneAt(spec, p, { timerSec }).steam ?? 0), getPart(spec.type)!.idle(spec, 0).steam ?? 0);
@@ -62,14 +64,14 @@ test("sayacın birimi metindeki birimle aynı", () => {
 test("sayacın değeri metinde ya da yöntemin önceki adımlarında geçer", () => {
   const missing: string[] = [];
   for (const r of RECIPES) {
-    for (const m of r.methods) {
+    for (const { where, method: m } of methodVariants(r)) {
       const ingredients = m.ingredients.map((i) => i.amount.tr).join(" ");
       m.steps.forEach((step, i) => {
         const counter = sceneAt(step.animation, 1, { timerSec: step.timerSec }).counter;
         if (!counter || counter.unit === "s") return;
         const known = [ingredients, step.tip?.tr ?? "", ...m.steps.slice(0, i + 1).map((s) => s.text.tr)].join(" ");
         if (!new RegExp(`(?:^|[^\\d])${counter.value}(?!\\d)`).test(known)) {
-          missing.push(`${r.id}/${m.id} #${i + 1}: ${counter.value} ${counter.unit}`);
+          missing.push(`${where} #${i + 1}: ${counter.value} ${counter.unit}`);
         }
       });
     }
@@ -186,5 +188,19 @@ test("döngüsüz adım boşta değişmez ve buharsızdır", () => {
     const a = at(0);
     for (const t of [0.5, 1.6, 5.1]) expect([where, t, at(t)]).toEqual([where, t, a]);
     expect([where, a.steam ?? 0]).toEqual([where, 0]);
+  }
+});
+
+// Katalog genişlemesi §8: çırpmayı anlatan adımlar çırpma sahnesiyle gösterilir.
+test("Frappé ve Dalgona'nın mikserle çırpma adımı whisk", () => {
+  for (const recipeId of ["frappe", "dalgona"]) {
+    const whip = getRecipe(recipeId)!.methods.flatMap((m) => m.steps).filter((s) => s.text.tr.startsWith("Mikserle"));
+    expect(whip.length).toBeGreaterThan(0);
+    for (const step of whip) {
+      expect([recipeId, step.animation.type]).toEqual([recipeId, "whisk"]);
+      // Köpük çırpılırken oluşur (sahne incelemesi): başta köpük yok, sonda var.
+      expect([recipeId, sceneAt(step.animation, 0).layers.map((l) => l.liquid)]).toEqual([recipeId, ["brewedCoffee"]]);
+      expect([recipeId, endLayers(step)]).toEqual([recipeId, ["brewedCoffee", "foam"]]);
+    }
   }
 });

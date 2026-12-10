@@ -1,6 +1,6 @@
 import type { Badge } from "../../content/badges";
 import { BADGES } from "../../content/badges";
-import { earnedBadges } from "../badges";
+import { BADGE_GROUPS, badgeGroup, earnedBadges } from "../badges";
 import type { Completion } from "../userState";
 
 const c = (recipeId: string, at: number): Completion => ({ id: `${recipeId}-${at}`, recipeId, methodId: "x", at });
@@ -36,8 +36,8 @@ test("first: ilk kaydın zamanı, boşta null", () => {
 });
 
 test("distinct: farklı kahve sayısına ulaşılan an", () => {
-  const two: Badge = { id: "iki", name: L, description: L, icon: "cafe-outline", rule: { kind: "distinct", count: 2 } };
-  const [status] = earnedBadges([c("latte", 1), c("latte", 2), c("espresso", 3)], undefined, [two]);
+  const two: Badge = { id: "iki", name: L, description: L, icon: "cafe-outline", rule: { kind: "distinct", category: "kahve", count: 2 } };
+  const [status] = earnedBadges([c("latte", 1), c("latte", 2), c("espresso", 3)], [two]);
   expect(status.earnedAt).toBe(3);
 });
 
@@ -48,6 +48,25 @@ test("gezgin şimdilik kazanılamaz", () => {
 test("all: tüm katalog", () => {
   expect(at([c("french-press", 1), c("espresso", 2), c("latte", 3)], "koleksiyoncu")).toBe(3);
   expect(at([c("french-press", 1), c("latte", 3)], "koleksiyoncu")).toBeNull();
+});
+
+test("kahve rozetleri kahve dışı içeceği saymaz", () => {
+  expect(at([c("sicak-cikolata", 1)], "ilk-fincan")).toBeNull();
+  expect(at([c("sicak-cikolata", 1), c("latte", 2)], "ilk-fincan")).toBe(2);
+  // Koleksiyoncu fixture'ın 3 kahvesiyle kazanılır; sıcak çikolata gerekmez.
+  expect(at([c("french-press", 1), c("espresso", 2), c("latte", 3)], "koleksiyoncu")).toBe(3);
+  const fiveCocoa = [1, 2, 3, 4, 5].map((n) => c("sicak-cikolata", n));
+  expect(at(fiveCocoa, "sabah-rutini")).toBeNull();
+});
+
+test("diğer kategorisinin kuralı yalnızca diğer içecekleri sayar", () => {
+  const first: Badge = { id: "ilk-diger", name: L, description: L, icon: "cafe-outline", rule: { kind: "first", category: "diger" } };
+  const [status] = earnedBadges([c("latte", 1), c("sicak-cikolata", 2)], [first]);
+  expect(status.earnedAt).toBe(2);
+});
+
+test("kayda dondurulmuş kahve rozeti kahve dışı kayıtta da kazanılmış kalır", () => {
+  expect(at([{ ...c("sicak-cikolata", 4), badges: ["ilk-fincan"] }], "ilk-fincan")).toBe(4);
 });
 
 test("tag: etiketli tümü", () => {
@@ -68,6 +87,15 @@ test("path: yarısı yukarı yuvarlanır, tamamı", () => {
   expect(at([s("latte", 1), s("french-press", 2)], "yolun-yarisi")).toBe(2);
   expect(at([s("latte", 1)], "yolun-yarisi")).toBeNull();
   expect(at([s("latte", 1), s("french-press", 2), s("espresso", 3)], "yol-tamam")).toBe(3);
+});
+
+test("path: kural kendi yolunun duraklarını sayar", () => {
+  const counter: Badge = { id: "tezgah-tamam", name: L, description: L, icon: "trophy-outline", rule: { kind: "path", pathId: "tezgah", fraction: 1 } };
+  const done = [s("french-press", 1), s("espresso", 2), s("latte", 3)];
+  expect(earnedBadges(done, [counter])[0].earnedAt).toBeNull();
+  expect(earnedBadges([...done, s("sicak-cikolata", 4)], [counter])[0].earnedAt).toBe(4);
+  // Kahve Yolu'nun "tamam" rozeti Tezgâh durağını saymaz.
+  expect(at([s("sicak-cikolata", 1)], "yol-tamam")).toBeNull();
 });
 
 test("path: sırası gelmeden yapılan kahve Yol rozetine sayılmaz", () => {
@@ -98,4 +126,16 @@ describe("chapter", () => {
 test("atlanan duraktan rozet gelmez: hiçbir kahve yapılmadan Yol ve bölüm rozeti yok", () => {
   const earned = earnedBadges([]).filter((s) => s.earnedAt !== null);
   expect(earned).toEqual([]);
+});
+
+test("rozet grupları: kategori, yol ve bölüm", () => {
+  const find = (id: string) => BADGES.find((b) => b.id === id)!;
+  expect(BADGE_GROUPS).toEqual(["kahve", "diger", "yol-kahve", "yol-tezgah"]);
+  expect(badgeGroup(find("ilk-fincan"))).toBe("kahve");
+  expect(badgeGroup(find("yol-tamam"))).toBe("yol-kahve");
+  expect(badgeGroup(find("bolum-demleme"))).toBe("yol-kahve");
+  const other: Badge = { id: "d", name: L, description: L, icon: "cafe-outline", rule: { kind: "all", category: "diger" } };
+  const counter: Badge = { id: "t", name: L, description: L, icon: "cafe-outline", rule: { kind: "chapter", chapterId: "sutlu-sicaklar" } };
+  expect(badgeGroup(other)).toBe("diger");
+  expect(badgeGroup(counter)).toBe("yol-tezgah");
 });

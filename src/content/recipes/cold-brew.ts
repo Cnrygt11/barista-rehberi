@@ -6,6 +6,7 @@ export const coldBrew: Recipe = {
   name: { tr: "Cold Brew", en: "Cold Brew" },
   description: { tr: "İri öğütülmüş kahvenin soğuk suda saatlerce demlenmesiyle yapılan yumuşak bir soğuk kahve.", en: "A smooth iced coffee made by steeping coarse grounds in cold water for hours." },
   photo: require("../../../assets/photos/cold-brew.webp"),
+  category: "kahve",
   tags: ["soguk"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
   servingMl: 250,

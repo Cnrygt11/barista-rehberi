@@ -5,6 +5,7 @@ export const dalgona: Recipe = {
   name: { tr: "Dalgona", en: "Dalgona" },
   description: { tr: "Hazır kahve, şeker ve sıcak suyun çırpılmasıyla oluşan koyu köpük, soğuk sütün üstünde.", en: "A thick whipped foam of instant coffee, sugar and hot water, spooned over cold milk." },
   photo: require("../../../assets/photos/dalgona.webp"),
+  category: "kahve",
   tags: ["tatli", "soguk", "sutlu"],
   profile: { strength: 2, sweetness: 3, milkiness: 3 },
   servingMl: 300,
@@ -32,7 +33,7 @@ export const dalgona: Recipe = {
         },
         {
           text: { tr: "Mikserle 2–3 dakika, koyu ve parlak bir köpük olana kadar çırp.", en: "Whip with a hand mixer for 2–3 minutes until thick and glossy." },
-          animation: { type: "stir", vessel: "cup", params: { base: ["brewedCoffee", "foam"] } },
+          animation: { type: "whisk", vessel: "cup", params: { base: ["brewedCoffee"], foam: true } },
           timerSec: 180,
           tip: { tr: "Mikserin yoksa çırpma teliyle de olur; çok daha uzun sürer.", en: "No mixer? A whisk works too; it just takes much longer." },
         },

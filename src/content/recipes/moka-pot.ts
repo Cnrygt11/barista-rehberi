@@ -6,6 +6,7 @@ export const mokaPot: Recipe = {
   name: { tr: "Moka Pot", en: "Moka Pot" },
   description: { tr: "Ocakta, buhar basıncıyla demlenen yoğun ve sert bir İtalyan kahvesi.", en: "A strong, intense Italian coffee brewed on the stove with steam pressure." },
   photo: require("../../../assets/photos/moka-pot.webp"),
+  category: "kahve",
   tags: ["demleme"],
   profile: { strength: 3, sweetness: 0, milkiness: 0 },
   servingMl: 120,
