@@ -230,6 +230,9 @@ test("yeni kahveler: shake, blend ve buharsız soğuk köpük", () => {
     expect([methodId, shaken.find((s) => s.text.tr.startsWith("Kapağı kapat"))?.animation.type]).toEqual([methodId, "shake"]);
     expect([methodId, endLayers(shaken[shaken.length - 1]).slice(-2)]).toEqual([methodId, ["milk", "foam"]]);
     expect([methodId, stepsOf("blended-iced-coffee", methodId).filter((s) => s.animation.type === "blend").length]).toEqual([methodId, 1]);
+    // Birkaç malzeme birlikte konur: sayaç yalnızca sütü saymaz (nane adımı gibi, inceleme).
+    const putAll = stepsOf("blended-iced-coffee", methodId).find((s) => s.text.tr.startsWith("Blendere"))!;
+    expect([methodId, sceneAt(putAll.animation, 1).counter]).toEqual([methodId, undefined]);
     const foam = stepsOf("iced-cappuccino", methodId).find((s) => s.text.tr.startsWith("120 ml soğuk sütü"))!;
     expect([methodId, steamAt(foam.animation)]).toEqual([methodId, 0]);
   }

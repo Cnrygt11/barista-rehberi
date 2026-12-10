@@ -476,17 +476,18 @@ describe("yeni kahveler", () => {
     Object.fromEntries(method(recipeId, methodId, aromaId).ingredients.map((i) => [i.itemId, i.amount.tr]));
   const texts = (recipeId: string, methodId: string, aromaId?: string) => method(recipeId, methodId, aromaId).steps.map((s) => s.text.tr);
 
-  test("adlar ve etiketler", () => {
+  // Porsiyon §14 "Porsiyon" notu; profil §14 "Tatlılık ve etiketler".
+  test("adlar, etiketler, porsiyon ve profil", () => {
     const rows = ["shaken-espresso", "blended-iced-coffee", "drip-coffee", "iced-cappuccino", "sutlu-turk-kahvesi"].map((id) => {
       const r = getRecipe(id)!;
-      return [id, r.name.tr, r.name.en, r.tags, r.category];
+      return [id, r.name.tr, r.name.en, r.tags, r.category, r.servingMl, r.profile];
     });
     expect(rows).toEqual([
-      ["shaken-espresso", "Çalkalanmış Buzlu Espresso", "Iced Shaken Espresso", ["soguk", "tatli"], "kahve"],
-      ["blended-iced-coffee", "Buzlu Blend Kahve", "Blended Iced Coffee", ["soguk", "sutlu", "tatli"], "kahve"],
-      ["drip-coffee", "Filtre Kahve", "Drip Coffee", ["demleme"], "kahve"],
-      ["iced-cappuccino", "Buzlu Cappuccino", "Iced Cappuccino", ["soguk", "sutlu"], "kahve"],
-      ["sutlu-turk-kahvesi", "Sütlü Türk Kahvesi", "Turkish Coffee with Milk", ["sutlu"], "kahve"],
+      ["shaken-espresso", "Çalkalanmış Buzlu Espresso", "Iced Shaken Espresso", ["soguk", "tatli"], "kahve", 200, { strength: 2, sweetness: 2, milkiness: 1 }],
+      ["blended-iced-coffee", "Buzlu Blend Kahve", "Blended Iced Coffee", ["soguk", "sutlu", "tatli"], "kahve", 200, { strength: 1, sweetness: 1, milkiness: 2 }],
+      ["drip-coffee", "Filtre Kahve", "Drip Coffee", ["demleme"], "kahve", 600, { strength: 2, sweetness: 0, milkiness: 0 }],
+      ["iced-cappuccino", "Buzlu Cappuccino", "Iced Cappuccino", ["soguk", "sutlu"], "kahve", 300, { strength: 2, sweetness: 0, milkiness: 2 }],
+      ["sutlu-turk-kahvesi", "Sütlü Türk Kahvesi", "Turkish Coffee with Milk", ["sutlu"], "kahve", 70, { strength: 2, sweetness: 0, milkiness: 2 }],
     ]);
   });
 
@@ -513,6 +514,12 @@ describe("yeni kahveler", () => {
     expect(sweet).toBeGreaterThanOrEqual(0);
     expect(sweet).toBeLessThan(m.steps.indexOf(shake));
     expect(m.steps[m.steps.length - 1].text.tr).toBe("Üstüne yaklaşık 80 ml soğuk süt dök.");
+    const all = texts("shaken-espresso", methodId);
+    expect(all).toContain("Köpüğü ve buzuyla birlikte 350 ml'lik bir bardağa dök.");
+    if (methodId === "moka") expect(all).toContain("Bir fincana yaklaşık 60 ml moka kahvesi dök.");
+    expect(texts("shaken-espresso", methodId, "vanilya")).toContain(
+      methodId === "makine" ? "Sıcak espressoya 15–20 ml vanilya şurubu ekle ve karıştır." : "Sıcak kahveye 15–20 ml vanilya şurubu ekle ve karıştır.",
+    );
   });
 
   test.each(["makine", "moka"])("Buzlu Blend Kahve/%s: kahve soğur, ~75 ml süt, 6–8 buz, blender; aromalarda sos blendere", (methodId) => {
@@ -526,7 +533,11 @@ describe("yeni kahveler", () => {
       const a = amounts("blended-iced-coffee", methodId, aromaId);
       expect([aromaId, a[itemId], a.seker]).toEqual([aromaId, amount, undefined]);
       expect(texts("blended-iced-coffee", methodId, aromaId).some((t) => t.startsWith("Blendere") && t.includes(amount.split(" (")[0]))).toBe(true);
+      // Aromada tatlandırıcı sos ya da şuruptur; şeker adımı düşer.
+      expect([aromaId, texts("blended-iced-coffee", methodId, aromaId).some((t) => t.startsWith("İstersen"))]).toEqual([aromaId, false]);
     }
+    expect(steps.some((t) => /^İstersen sıcak (espressoya|kahveye) 1–2 çay kaşığı şeker/.test(t))).toBe(true);
+    if (methodId === "moka") expect(steps).toContain("Bir fincana yaklaşık 60 ml moka kahvesi dök.");
   });
 
   test("Filtre Kahve: 40 g orta öğütme, 600 ml soğuk su, 2 fincanlık", () => {
@@ -536,6 +547,15 @@ describe("yeni kahveler", () => {
       { itemId: "filtre-kahve-makinesi" }, { itemId: "terazi", optional: true }, { itemId: "fincan" },
     ]);
     expect(getRecipe("drip-coffee")!.description.tr).toMatch(/2 fincan/);
+    const steps = method("drip-coffee", "filtre-makinesi").steps;
+    expect(steps.map((s) => s.text.tr)).toEqual([
+      "Makinenin haznesine 600 ml soğuk su koy.",
+      "Kâğıt filtreyi yerleştir.",
+      "40 g orta öğütülmüş kahveyi filtreye koy, sepeti hafifçe sallayarak yüzeyi düzleştir.",
+      "Makineyi çalıştır ve demleme bitene kadar bekle (yaklaşık 4 dakika).",
+      "Sürahiyi hafifçe çevirip kahveyi fincanlara paylaştır.",
+    ]);
+    expect(steps[3].timerSec).toBe(240);
   });
 
   test.each(["makine", "moka"])("Buzlu Cappuccino/%s: 120 ml soğuk süt buharsız çırpılır, köpürtücü isteğe bağlı; şurup 15 ml", (methodId) => {

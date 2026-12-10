@@ -342,6 +342,13 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 | K6 · moka | ~60 ml moka kahvesi buzun üstüne; süt ve köpük aynı. | §3 Moka satırı. | §3 |
 | K7 Sütlü Türk Kahvesi | Su yerine **1 Türk kahvesi fincanı (~65–70 ml) soğuk süt** + **1 tepeleme tatlı kaşığı (~7 g)** Türk kahvesi + isteğe göre şeker (§2 şeker dereceleri). Ocaktan önce bir kez karıştırılır; **en kısık ateşte**, karıştırmadan; kenarlarda köpük kabarınca kaynatmadan alınır; köpük fincana, sonra kahve. | yemek.com: 1 tatlı kaşığı kahve + 1 kahve fincanı süt, kısık ateş, ocakta kaşık sokma, köpük kenarlarda kabarınca dök; şeker isteğe bağlı. listelist: 1 fincan süt + 1 tatlı kaşığı kahve; şekerli 1, orta ½ tatlı kaşığı; bir kez karıştır, kısık ateş. yemek.com (makine yazısı): süt sudan çabuk taşar ve yanar; şekeri biraz azalt. Kahve miktarı Türk kahvesi tabanıyla aynı tutuldu (7 g, §2). | yemek.com (sütlü kahve; kahve makinesinde Türk kahvesi), listelist.com (Türk kahvesi nasıl yapılır) |
 
+**Porsiyon (kartta görünen `servingMl`; bağımsız inceleme, Claude'un kararı, kullanıcıya bildirildi):** kaynaklarda doğrudan yok, yukarıdaki seçilen değerlerden hesaplandı, mevcut tariflerin ölçüsüyle. Buzlu içeceklerde Iced Latte gibi bardaktaki içecek (buz dahil) yuvarlanır. Demlemede Chemex gibi demleme suyu yazılır.
+- K1: ~36 g espresso + ~80 ml süt + çalkalanmış buz ve köpük → **200 ml**.
+- K2: ~36 g espresso + ~75 ml süt + ~100 g buz, hepsi içeceğe karışır → **200 ml**.
+- K3: 600 ml su, 2 fincan (Chemex'in 500'ü gibi toplam) → **600 ml**.
+- K6: Iced Latte (300) ile aynı ölçek: espresso + 120 ml süt (köpükle hacmi artar) + buz → **300 ml**.
+- K7: Türk kahvesi gibi 1 fincan → **70 ml**.
+
 **Tatlılık ve etiketler (öneri):** K1 tatlılık 2 (her aroma tatlı); K2 Sade 1, diğer aromalar 2; K6 Sade 0, şuruplu 2; diğerleri 0. Etiketler: K1 soğuk + tatlı; K2 soğuk + sütlü + tatlı; K3 demleme; K4 sütlü + demleme; K5 soğuk + demleme; K6 soğuk + sütlü; K7 sütlü.
 
 **Kaynak listesi (§14)**

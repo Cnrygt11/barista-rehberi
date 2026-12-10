@@ -59,7 +59,7 @@ function shakeSteps(c: Coffee): Step[] {
       timerSec: 30,
       tip: {
         tr: "Çalkalamak kahveyi hızla soğutur ve üstte açık renkli bir köpük oluşturur. Shaker'ın yoksa kapaklı bir kavanoz kullan.",
-        en: "Shaking chills the coffee fast and builds a light-coloured foam on top. No shaker? Use a lidded jar.",
+        en: "Shaking chills the coffee fast and builds a light-colored foam on top. No shaker? Use a lidded jar.",
       },
     },
     {
@@ -112,7 +112,7 @@ export const shakenEspresso: Recipe = {
   category: "kahve",
   tags: ["soguk", "tatli"],
   profile: { strength: 2, sweetness: 2, milkiness: 1 },
-  servingMl: 250,
+  servingMl: 200,
   methods: [
     {
       id: "makine",

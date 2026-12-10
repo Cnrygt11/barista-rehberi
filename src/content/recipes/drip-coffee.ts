@@ -14,7 +14,8 @@ export const dripCoffee: Recipe = {
   category: "kahve",
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },
-  servingMl: 250,
+  // Chemex gibi toplam (2 fincan; tarif-kaynaklari §14 Porsiyon).
+  servingMl: 600,
   methods: [
     {
       id: "filtre-makinesi",

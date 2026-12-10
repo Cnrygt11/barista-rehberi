@@ -64,7 +64,8 @@ function blendSteps(c: Coffee, f?: Flavor): Step[] {
         tr: `Blendere ${c.cooled.tr}, ${extra.tr}yaklaşık 75 ml soğuk sütü ve 6–8 buz küpünü koy.`,
         en: `Put ${c.cooled.en}, ${extra.en}about 75 ml of cold milk and 6–8 ice cubes in the blender.`,
       },
-      animation: { type: "pour", vessel: "blender", params: { liquid: "milk", amount: 75, base: [...base, "ice"], cold: true } },
+      // Birkaç malzeme birlikte konur: sayaç yok (nane adımı gibi).
+      animation: { type: "pour", vessel: "blender", params: { liquid: "milk", base: [...base, "ice"], cold: true } },
     },
     {
       text: { tr: "Buz ufalanıp köpüklü, karla karışık bir kıvam alana kadar çek.", en: "Blend until the ice breaks down into a frothy slush." },
@@ -115,7 +116,7 @@ export const blendedIcedCoffee: Recipe = {
   category: "kahve",
   tags: ["soguk", "sutlu", "tatli"],
   profile: { strength: 1, sweetness: 1, milkiness: 2 },
-  servingMl: 300,
+  servingMl: 200,
   methods: [
     {
       id: "makine",
