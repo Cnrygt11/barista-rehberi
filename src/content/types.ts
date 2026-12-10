@@ -29,8 +29,9 @@ export interface Method {
   steps: Step[];
 }
 
-/** Aromanın bir yöntemdeki hâli: verilen liste tabandakinin tamamının yerine geçer. */
+/** Aromanın bir yöntemdeki hâli: verilen liste tabandakinin tamamının yerine geçer (ekipman dahil: damla sakızına havan). */
 export interface AromaOverride {
+  equipment?: Method["equipment"];
   ingredients?: Method["ingredients"];
   steps?: Step[];
 }

@@ -165,9 +165,9 @@ export function validateCatalog(input: {
             errors.push(`${a}: unknown method "${methodId}"`);
             continue;
           }
-          // Aromalı yöntem de bir yöntem gibi denetlenir: tabanın ekipmanı, aromanın listeleri.
+          // Aromalı yöntem de bir yöntem gibi denetlenir: aromanın verdiği listeler, vermediği yerde tabanınki.
           checkMethodBody(errors, `${r}/${methodId}/aroma ${aroma.id}`, itemsById, {
-            equipment: base.equipment,
+            equipment: override.equipment ?? base.equipment,
             ingredients: override.ingredients ?? base.ingredients,
             steps: override.steps ?? base.steps,
           });

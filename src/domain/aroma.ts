@@ -8,8 +8,8 @@ const cache = new WeakMap<Method, Map<string, Method>>();
 
 /**
  * Tarifin yöntemi, seçilen aromayla. Aromalı tarifte aroma verilmezse ilk aroma. Yöntem ya da aroma
- * bilinmiyorsa, ya da aromasız tarifte aroma istenirse undefined. Aroma yöntemde malzeme ve/veya
- * adım listesinin tamamını değiştirir; id, etiket ve ekipman tabandan gelir.
+ * bilinmiyorsa, ya da aromasız tarifte aroma istenirse undefined. Aroma yöntemde ekipman, malzeme
+ * ve/veya adım listesinin tamamını değiştirir; id ve etiket tabandan gelir.
  */
 export function resolveMethod(recipe: Recipe, methodId: string, aromaId?: string): Method | undefined {
   const base = recipe.methods.find((m) => m.id === methodId);
@@ -26,7 +26,12 @@ export function resolveMethod(recipe: Recipe, methodId: string, aromaId?: string
   }
   let method = byAroma.get(aroma.id);
   if (!method) {
-    method = { ...base, ingredients: override.ingredients ?? base.ingredients, steps: override.steps ?? base.steps };
+    method = {
+      ...base,
+      equipment: override.equipment ?? base.equipment,
+      ingredients: override.ingredients ?? base.ingredients,
+      steps: override.steps ?? base.steps,
+    };
     byAroma.set(aroma.id, method);
   }
   return method;
