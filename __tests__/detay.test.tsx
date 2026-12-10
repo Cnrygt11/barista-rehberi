@@ -38,6 +38,13 @@ test("isteğe bağlı malzeme yalnızca ad ve miktar gösterir", async () => {
   expect(screen.getByLabelText("Şeker, isteğe göre, isteğe bağlı, eksik")).toBeTruthy();
 });
 
+// Telefon (2026-12-10): uzun miktar ("7 g (1 tepeleme tatlı kaşığı)") satırı kaplayınca malzeme adı
+// ("Türk kahvesi") harf harf bölünüyordu. Miktar en çok satırın %45'ini alır ve alt satıra geçer.
+test("miktar metni ada yer bırakır: en çok %45 genişlik, sarabilir", async () => {
+  await renderRouter("./app", { initialUrl: "/kahve/latte" });
+  expect(StyleSheet.flatten(screen.getByText("isteğe göre").props.style)).toMatchObject({ maxWidth: "45%", flexShrink: 1 });
+});
+
 test("zorunlu malzemenin ekran okuyucu etiketi ad ve miktar", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/latte" });
   expect(screen.getByLabelText("Süt, 200 ml, eksik")).toBeTruthy();
