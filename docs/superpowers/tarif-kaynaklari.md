@@ -270,3 +270,52 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 - AeroPress: koyu kavrumda 80 °C (help.aeropress.com 80/85 °C).
 - Cortado: süt 54–60 °C (completehomebarista.com cortado vs flat white).
 - Cappuccino: "kalın, kuru köpük" yerine "kalın ama pürüzsüz köpük" ("kuru" kaynaklarda yalnızca "daha çok köpük" demek; iri kabarcıklı sert köpük hata sayılır — breville.com wet vs dry).
+
+## 13. Kahve aromaları (katalog genişlemesi 3. aşama, 1. grup; 2026-12-10)
+
+- **Kapsam:** aday listesi §3 (`katalog-genisleme-adaylar.md`). Aroma yalnızca tat katar; yapım şekli tabandaki tarifle aynıdır. Yöntem başına (makine, moka) aynı miktarlar kullanılır (§3 Moka satırı: şurup ve süt miktarları makine tarifindekiyle aynı kalır).
+- **Durum:** kullanıcı onayladı (2026-12-10; onay sayfası https://claude.ai/artifact/SuLwjyNp5xSDrbDTxd3PGr). Kararlar: Bal ve Tarçın ayrı aroma (Bal'ın ipucu tarçını önerir); yoğunlaştırılmış sütlü aromanın adı iki dilde "Spanish Latte"; damla sakızı "1 tane (2 fincan için)" yazılır, "yarım tane" tabiri kullanılmaz; tek fincanda tozun yarısı kullanılır (ipucu).
+
+| Tarif · aroma | Seçilen değer | Kaynak aralığı ve not | Kaynak |
+|---|---|---|---|
+| Latte · şuruplu (Vanilya, Karamel, Fındık) | Fincanın dibine 15–20 ml şurup, üstüne çift espresso, ~180 ml süt (Vanilla Latte satırı §4 ile aynı yapı) | Karamel: Monin 15 ml (12 oz), Crème Caramel 22 ml; perakende tarifleri 15 ml + çift espresso + 150–180 ml süt. Fındık: Monin bilgi föyü 20 ml + 150 ml süt; Ocado 15 ml; Sainsbury's 15–20 ml. | monin.us (caramel soy latte, crème caramel latte), stiritupmagazine.co.uk (caramel oat latte), Monin hazelnut info sheet (cdn.shopify.com), ocado.com, sainsburys.co.uk |
+| Latte · Bal | Fincana 1 yemek kaşığı (~15 ml) bal, üstüne sıcak çift espresso, bal eriyene dek karıştır, ~180 ml süt. İsteğe göre üstüne bir tutam tarçın (Noto'nun Cafe Miel'i bal + tarçın). | 1–2 yemek kaşığı bal + 1–2 shot + ~180 ml süt; bal sıcak espressoda erir, soğukta dibe çöker. Monin 1 oz bal tatlandırıcısı + 2 shot. | aimeemars.com (honey latte), monin.us (honey latte), thecookierookie.com / champagne-tastes.com (bal–tarçın) |
+| Latte · Tarçın | Fincana ¼ çay kaşığı toz tarçın ve isteğe göre şeker, üstüne sıcak çift espresso, karıştır, ~200 ml süt. İsteğe göre üstüne bir tutam tarçın. | ¼–½ çay kaşığı tarçın; şeker 1 yemek kaşığına kadar, zevke göre. Tarçın şekerle ya da espressoda karıştırılınca dağılır. Süt tabandaki gibi 200 ml (şurup yok). | rachelcooks.com (cinnamon latte), cornercoffeestore.com (cinnamon coffee) |
+| Iced Latte · şuruplu (Vanilya, Karamel, Fındık) | 350–400 ml'lik bardağın dibine 15–20 ml şurup, sonra aynı bardağa buz, 150 ml soğuk süt, üstüne çift espresso. İçmeden önce karıştır. (İnceleme düzeltmesi: bardak ilk adımda anılır, buz adımı "Bardağı … buzla doldur" der.) | Nespresso: buz ve şurup bardağa, sonra kahve ve soğuk süt (10 ml). Monin buzlu latte 15–22 ml. | nespresso.com (iced caramel latte), monin.us (crème caramel iced latte) |
+| Iced Latte · Yoğunlaştırılmış süt (Spanish Latte) | Bardağın dibine 2 yemek kaşığı (~30 ml) şekerli yoğunlaştırılmış süt, buz, ~120 ml soğuk süt, üstüne çift espresso; karıştır. | 1,5–2 yemek kaşığı (~30 ml) + 90–120 ml süt + çift espresso; aday listesinde Spanish Latte'nin güçlü kaynağı yalnızca buzlu. | gulfnews.com (Spanish latte), mygingergarlickitchen.com (iced Spanish latte), homegrounds.co |
+| Cappuccino · şuruplu (Vanilya, Karamel, Fındık) | Fincana 15 ml şurup, üstüne çift espresso, karıştır; ~120 ml süt ve köpük. | Monin vanilla cappuccino: 15 ml şurup + 120 ml süt, şurup ve espresso fincanda karıştırılır, süt ayrı köpürtülür. Fındıklı cappuccino 15–30 ml; karamel için ayrı kaynak yok, aynı oran. | monin.ca (vanilla cappuccino), grizzly-bob (hazelnut cappuccino) |
+| Mocha · Bitter | Tabandaki tarif (30 ml çikolata sosu, §4 Mocha satırı) | Monin'in çikolata sosu "Dark Chocolate". | §4 |
+| Mocha · Beyaz çikolata (White Mocha) | Çikolata sosu yerine 30 ml (2 yemek kaşığı) beyaz çikolata sosu; yapım aynı. | Monin White Mocha 1 oz (~30 ml) + 2 shot; kopya tarifler 2 yemek kaşığı. | monin.ca (white mocha), copykat.com, berlyskitchen.com |
+| Mocha · Nane | 30 ml çikolata sosu + 15 ml nane şurubu; yapım aynı. | Monin peppermint mocha: 30 ml koyu çikolata sosu + 15 ml nane şurubu + 2 shot. | monin.ca (peppermint mocha) |
+| Iced Mocha · Bitter / Beyaz çikolata / Nane | Tabandaki gibi; beyaz çikolatada sos 30 ml, nanede 20–30 ml çikolata sosu + 15 ml nane şurubu. | Torani iced white mocha 2 yemek kaşığı sos + çift espresso; Iced Mocha zaten iki tariften türetilmişti (§9). | torani (iced white chocolate mocha), §5 Iced Mocha satırı |
+| Türk kahvesi · Damla sakızlı | 1 tane damla sakızı (2 fincan için) havanda toz edilir; tek fincanda tozun yarısı kahve ve şekerle cezveye katılır, tabandaki gibi pişirilir. Adım metni: "Dövülmüş sakızın yarısını (1 fincan için), …" (inceleme düzeltmesi: ipucuyla çelişmesin). | Tek kaynak: 2 fincan için 1 parça dövülmüş damla sakızı. Sakız havana yapışırsa bir tutam şekerle dövülür (yemek.com muhallebi). | yemek.com (damla sakızlı Türk kahvesi, damla sakızlı muhallebi) |
+
+**Tatlılık:** şuruplu, ballı, yoğunlaştırılmış sütlü ve beyaz çikolatalı aromalar kartta/Detay'da tatlılık 2 (Vanilla Latte ile aynı). Tarçın ve damla sakızı tatlılığı değiştirmez.
+
+**Kaynak listesi (§13)**
+- https://monin.us/products/caramel-soy-latte
+- https://monin.us/products/creme-caramel-latte
+- https://stiritupmagazine.co.uk/recipes/caramel-oat-latte/
+- https://cdn.shopify.com/s/files/1/0275/8934/5379/files/HAZELNUT-SYRUP-INFO_SHEET-EXP-Screen.pdf
+- https://www.ocado.com/products/monin-hazelnut-syrup/336598011
+- https://sainsburys.co.uk/groceries/product/monin-hazelnut-syrup-250ml
+- https://www.aimeemars.com/honey-latte/
+- https://monin.us/products/honey-latte
+- https://www.thecookierookie.com/iced-honey-cinnamon-lattes/
+- https://champagne-tastes.com/honey-cinnamon-latte/
+- https://www.rachelcooks.com/wprm_print/cinnamon-dolce-latte
+- https://cornercoffeestore.com/how-to-make-cinnamon-coffee
+- https://www.nespresso.com/pro/au/en/recipes/iced-coffee/iced-caramel-latte
+- https://monin.us/products/creme-caramel-iced-latte
+- https://gulfnews.com/food/cooking-cuisines/drink-it-like-the-spaniards---spanish-latte-1.1636634435802
+- https://mygingergarlickitchen.com/iced-spanish-latte
+- https://www.homegrounds.co/spanish-latte-recipe/
+- https://monin.ca/products/vanilla-cappuccino
+- https://grizzly-bob-manufacturing.odoo.com/en_GB/hazelnut-cappuccino
+- https://monin.ca/products/white-mocha
+- https://copykat.com/wprm_print/starbucks-iced-white-chocolate-mocha-copycat-recipe
+- https://www.berlyskitchen.com/iced-white-chocolate-mocha/
+- https://monin.ca/products/peppermint-mocha
+- https://argo.webstaurantstore.com/documents/pdf/iced_white_chocolate_mocha___torani.pdf
+- https://yemek.com/tarif/damla-sakizli-turk-kahvesi/
+- https://yemek.com/tarif/damla-sakizli-muhallebi/

@@ -81,7 +81,6 @@ Porsiyon ve katmanlar `tarif-kaynaklari.md`'deki seçilen değerlerle tutarlıd�
 | `latte-macchiato` | a latte macchiato | in a tall clear glass of about 300 ml on a saucer with a long spoon, three distinct layers: white milk at the bottom, a light-brown espresso band in the middle, thick white foam on top |
 | `mocha` | a caffè mocha | in a white ceramic cup of about 280 ml with saucer, chocolate-brown coffee with a smooth milk foam top and a thin drizzle of chocolate sauce |
 | `caramel-macchiato` | a caramel macchiato | in a clear glass mug of about 300 ml, white steamed milk with espresso marks showing through the foam, a crosshatch drizzle of golden caramel sauce on top |
-| `vanilla-latte` | a vanilla latte | in a wide white ceramic cup of about 280 ml with saucer, smooth microfoam with a rosetta latte art, a vanilla pod lying on the saucer |
 | `affogato` | an affogato | in a small clear glass bowl, a round scoop of vanilla ice cream with a shot of espresso poured over it, the espresso pooling around the base and starting to melt the ice cream |
 | `espresso-con-panna` | an espresso con panna | in a small clear glass espresso cup with saucer, dark espresso topped with a generous swirl of white whipped cream |
 | `dalgona` | a dalgona whipped coffee | in a clear glass tumbler of about 300 ml, cold white milk with ice cubes, topped with a thick, glossy, caramel-colored whipped coffee cloud |
