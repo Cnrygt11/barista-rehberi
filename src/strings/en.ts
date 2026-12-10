@@ -35,6 +35,9 @@ export const en: Strings = {
     mostMadeTitle: "Your most made",
     madeCount: "×{n}",
     madeCountA11y: { one: "made once", other: "made {n} times" },
+    searchPlaceholder: "Search drinks or flavors",
+    searchClear: "Clear search",
+    noResults: "Nothing found for “{query}”.",
   },
   detay: {
     equipment: "Equipment",

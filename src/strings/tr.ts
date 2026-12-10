@@ -33,6 +33,9 @@ export const tr = {
     mostMadeTitle: "En sık yaptıkların",
     madeCount: "×{n}",
     madeCountA11y: { one: "{n} kez yapıldı", other: "{n} kez yapıldı" },
+    searchPlaceholder: "İçecek ya da aroma ara",
+    searchClear: "Aramayı temizle",
+    noResults: "“{query}” için bir şey bulamadık.",
   },
   detay: {
     equipment: "Ekipman",
