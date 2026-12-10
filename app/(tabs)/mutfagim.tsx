@@ -1,9 +1,8 @@
-import { useLocalSearchParams, useNavigation } from "expo-router";
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { getItem, inventorySections } from "@/content/items";
+import { inventorySections } from "@/content/items";
 import { RECIPES } from "@/content/recipes";
 import { isMakeable } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -11,10 +10,9 @@ import { useUserStore } from "@/store/userStore";
 import { useVisibleShoppingItems } from "@/store/visible";
 import { format } from "@/strings/format";
 import { makeStyles } from "@/theme/ThemeProvider";
-import { Button } from "@/ui/Button";
 import { CheckRow } from "@/ui/CheckRow";
-import { ConfirmDialog } from "@/ui/ConfirmDialog";
 import { Segmented } from "@/ui/Segmented";
+import { ShoppingList } from "@/ui/ShoppingList";
 import { spacing } from "@/ui/theme";
 
 type Mode = "envanter" | "alisveris";
@@ -25,17 +23,7 @@ export default function MutfagimScreen() {
   const { t } = useLang();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation<{ setParams(params: { gorunum?: string }): void }>();
-  const { gorunum } = useLocalSearchParams<{ gorunum?: string }>();
-  const [view, setView] = useState<Mode>(gorunum === "alisveris" ? "alisveris" : "envanter");
-  // Sekme açıkken "Alışveriş listesini aç" ile gelinirse de doğru görünüm açılır. Parametre
-  // uygulanınca temizlenir: aynı parametreyle tekrar gelmek de görünümü değiştirsin.
-  useEffect(() => {
-    if (gorunum !== "alisveris") return;
-    setView("alisveris");
-    // Ekranın kendi navigation nesnesi: kök yönlendirici ilk karede henüz hazır değil.
-    navigation.setParams({ gorunum: undefined });
-  }, [gorunum, navigation]);
+  const [view, setView] = useState<Mode>("envanter");
 
   const unchecked = useVisibleShoppingItems().filter((i) => !i.checked).length;
 
@@ -59,7 +47,7 @@ export default function MutfagimScreen() {
         value={view}
         onChange={setView}
       />
-      {view === "envanter" ? <InventoryView /> : <ShoppingView />}
+      {view === "envanter" ? <InventoryView /> : <ShoppingList />}
     </ScrollView>
   );
 }
@@ -124,79 +112,6 @@ const InventoryRow = memo(function InventoryRow({
   return <CheckRow label={label} checked={checked} onPress={() => onToggle(id)} divided={divided} />;
 });
 
-function ShoppingView() {
-  const { t, loc } = useLang();
-  const styles = useStyles();
-  const items = useVisibleShoppingItems();
-  const toggleChecked = useUserStore((s) => s.toggleChecked);
-  const moveCheckedToInventory = useUserStore((s) => s.moveCheckedToInventory);
-  const clearChecked = useUserStore((s) => s.clearChecked);
-  const [pending, setPending] = useState<"send" | "remove" | null>(null);
-
-  if (items.length === 0) {
-    return (
-      <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>{t.mutfagim.emptyTitle}</Text>
-        <Text style={styles.emptyBody}>{t.mutfagim.emptyBody}</Text>
-      </View>
-    );
-  }
-
-  const checkedCount = items.filter((i) => i.checked).length;
-  // Yanlışlıkla basmaya karşı iki toplu işlem de önce onay ister; "Vazgeç", karartma ya da geri tuşu hiçbir şeyi
-  // değiştirmez.
-  const dialog =
-    pending === "send"
-      ? { title: t.mutfagim.confirmSend, yes: t.mutfagim.confirmSendYes, run: moveCheckedToInventory }
-      : { title: t.mutfagim.confirmRemove, yes: t.mutfagim.confirmRemoveYes, run: clearChecked };
-
-  return (
-    <>
-      <View style={styles.surface}>
-        {items.map(({ itemId, checked }, i) => {
-          const item = getItem(itemId);
-          const name = item ? loc(item.name) : itemId;
-          return (
-            <CheckRow
-              key={itemId}
-              label={name}
-              checked={checked}
-              onPress={() => toggleChecked(itemId)}
-              divided={i > 0}
-            />
-          );
-        })}
-      </View>
-      {checkedCount > 0 && (
-        <View style={styles.actions}>
-          <Button
-            label={t.mutfagim.sendChecked}
-            onPress={() => setPending("send")}
-            fullWidth
-          />
-          <Button
-            label={t.mutfagim.removeChecked}
-            variant="secondary"
-            onPress={() => setPending("remove")}
-            fullWidth
-          />
-        </View>
-      )}
-      <ConfirmDialog
-        visible={pending !== null}
-        title={format(checkedCount === 1 ? dialog.title.one : dialog.title.other, { n: checkedCount })}
-        confirmLabel={dialog.yes}
-        cancelLabel={t.mutfagim.confirmCancel}
-        onConfirm={() => {
-          setPending(null);
-          dialog.run();
-        }}
-        onCancel={() => setPending(null)}
-      />
-    </>
-  );
-}
-
 const useStyles = makeStyles(({ c, type }) => ({
   screen: { flex: 1, backgroundColor: c.bg },
   content: { padding: spacing.md, gap: spacing.lg },
@@ -207,8 +122,4 @@ const useStyles = makeStyles(({ c, type }) => ({
   group: { gap: spacing.sm },
   heading: { ...type.cardTitle, color: c.text },
   surface: { borderRadius: 16, paddingHorizontal: spacing.md, backgroundColor: c.surface },
-  actions: { gap: spacing.sm },
-  empty: { gap: spacing.sm },
-  emptyTitle: { ...type.displaySmall, color: c.text },
-  emptyBody: { ...type.body, color: c.textMuted },
 }));

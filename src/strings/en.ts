@@ -182,4 +182,8 @@ export const en: Strings = {
     confirmRemoveYes: "Remove",
     confirmSendYes: "Send",
   },
+  alisveris: {
+    title: "Shopping list",
+    back: "Go back",
+  },
 };

@@ -1,5 +1,4 @@
-import { router } from "expo-router";
-import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 
 import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
@@ -10,8 +9,10 @@ afterEach(() => jest.restoreAllMocks());
 
 const checkbox = (name: string) => screen.getByRole("checkbox", { name });
 
+// Detay'daki "Alışveriş listesini aç" artık kendi ekranını açar (2026-12-10); sekmede görünüm anahtarla seçilir.
 async function openShopping() {
-  await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=alisveris" });
+  await renderRouter("./app", { initialUrl: "/mutfagim" });
+  await fireEvent.press(screen.getByRole("radio", { name: /^(Alışveriş|Shopping)/ }));
 }
 
 // Onay penceresi uygulamanın kendi temalı penceresidir (Android'in varsayılan uyarı kutusu değil).
@@ -36,16 +37,6 @@ test("temel öğeler listede yok", async () => {
   expect(screen.queryByRole("checkbox", { name: "Su" })).toBeNull();
   expect(screen.queryByRole("checkbox", { name: "Fincan" })).toBeNull();
   expect(screen.queryByRole("checkbox", { name: "Bardak" })).toBeNull();
-});
-
-test("gorunum parametresi", async () => {
-  await openShopping();
-  expect(screen.getByText("Listen boş")).toBeTruthy();
-});
-
-test("tanınmayan gorunum Envanter açar", async () => {
-  await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=x" });
-  expect(screen.getByLabelText("0 içecek yapabilirsin")).toBeTruthy();
 });
 
 test("görünüm geçişi", async () => {
@@ -151,7 +142,7 @@ test("alışveriş: Vazgeç hiçbir şeyi değiştirmez", async () => {
 test("alışveriş: İngilizce tekil onay", async () => {
   setDeviceLanguage("en");
   useUserStore.getState().addMissing(["sut"]);
-  await renderRouter("./app", { initialUrl: "/mutfagim?gorunum=alisveris" });
+  await openShopping();
   await fireEvent.press(checkbox("Milk"));
   await fireEvent.press(screen.getByRole("button", { name: "Send selected to kitchen" }));
   expect(screen.getByText("Add 1 selected item to your kitchen?")).toBeTruthy();
@@ -168,16 +159,6 @@ test("dil değişince gruplar ve işaretler korunur", async () => {
 
   expect(checkbox("French press").props.accessibilityState).toMatchObject({ checked: true });
   expect(screen.getByText("Brewing gear")).toBeTruthy();
-});
-
-test("sekme açıkken aynı parametreyle tekrar gelince Alışveriş açılır", async () => {
-  await openShopping();
-  await fireEvent.press(screen.getByRole("radio", { name: "Envanter" }));
-  expect(screen.getByLabelText("0 içecek yapabilirsin")).toBeTruthy();
-
-  await act(async () => router.push("/mutfagim?gorunum=alisveris"));
-
-  expect(screen.getByText("Listen boş")).toBeTruthy();
 });
 
 test("İngilizcede tek kahve tekil yazılır", async () => {

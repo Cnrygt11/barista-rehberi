@@ -180,4 +180,8 @@ export const tr = {
     confirmRemoveYes: "Kaldır",
     confirmSendYes: "Gönder",
   },
+  alisveris: {
+    title: "Alışveriş listesi",
+    back: "Geri dön",
+  },
 } as const;
