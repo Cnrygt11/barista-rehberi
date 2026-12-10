@@ -11,6 +11,8 @@ Sonuç: 19 yeni tarif (7 kahve + 12 diğer). Vanilla Latte aroma olur. Katalog 2
 
 ## 1. Yeni kahveler (7)
 
+**Güncelleme (2026-12-10, kullanıcı kararı):** K4 ve K5 çıkarıldı (Türkiye'de az bilinir). Yeni kahve sayısı 5, katalog hedefi 45.
+
 | # | TR / EN | Yapım (kaba) | Beceri | Aromalar | Kaynak |
 |---|---|---|---|---|---|
 | K1 | Çalkalanmış Buzlu Espresso / Iced Shaken Espresso | Sıcak espressoda şekeri erit; espresso, süt ve buzu 20 sn çalkala; uzun bardağa dök. Yöntemler: makine, moka. | Çalkalayarak soğutma ve köpürtme | Klasik (şeker), Esmer şeker, Vanilya | athome.starbucks.com (brown sugar oatmilk shaken espresso) |
