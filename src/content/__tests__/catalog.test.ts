@@ -540,13 +540,15 @@ describe("yeni kahveler", () => {
     if (methodId === "moka") expect(steps).toContain("Bir fincana yaklaşık 60 ml moka kahvesi dök.");
   });
 
-  test("Filtre Kahve: 40 g orta öğütme, 600 ml soğuk su, 2 fincanlık", () => {
+  test("Filtre Kahve: 40 g orta öğütme, 600 ml soğuk su, 2 kupalık", () => {
     expect(getRecipe("drip-coffee")!.methods.map((m) => [m.id, m.label.tr])).toEqual([["filtre-makinesi", "Filtre kahve makinesiyle"]]);
     expect(amounts("drip-coffee", "filtre-makinesi")).toEqual({ "filtre-kahve": "40 g (orta)", su: "600 ml (soğuk)" });
     expect(method("drip-coffee", "filtre-makinesi").equipment).toEqual([
       { itemId: "filtre-kahve-makinesi" }, { itemId: "terazi", optional: true }, { itemId: "fincan" },
     ]);
-    expect(getRecipe("drip-coffee")!.description.tr).toMatch(/2 fincan/);
+    // Kullanıcı kararı: makinenin fincan çizgisiyle karışmasın diye "kupa".
+    expect(getRecipe("drip-coffee")!.description.tr).toMatch(/Tarif 2 kupalık\./);
+    expect(getRecipe("drip-coffee")!.description.en).toMatch(/Makes 2 mugs\./);
     const steps = method("drip-coffee", "filtre-makinesi").steps;
     expect(steps.map((s) => s.text.tr)).toEqual([
       "Makinenin haznesine 600 ml soğuk su koy.",

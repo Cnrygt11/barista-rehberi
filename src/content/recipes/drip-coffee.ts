@@ -2,13 +2,13 @@ import type { Recipe } from "../types";
 import { TABLESPOON_TIP } from "./steps";
 
 // Filtre Kahve (içerik 2. grup). Değerler tarif-kaynaklari.md §14 K3'ten (kullanıcı onaylı, 2026-12-10):
-// 40 g orta öğütülmüş kahve + 600 ml soğuk su (~1:15), 2 fincanlık; ~4 dk.
+// 40 g orta öğütülmüş kahve + 600 ml soğuk su (~1:15), 2 kupalık; ~4 dk.
 export const dripCoffee: Recipe = {
   id: "drip-coffee",
   name: { tr: "Filtre Kahve", en: "Drip Coffee" },
   description: {
-    tr: "Filtre kahve makinesinde, tartılmış oranla demlenen günlük kahve. Tarif 2 fincanlık.",
-    en: "Everyday coffee brewed in a drip machine with a weighed ratio. Makes 2 cups.",
+    tr: "Filtre kahve makinesinde, tartılmış oranla demlenen günlük kahve. Tarif 2 kupalık.",
+    en: "Everyday coffee brewed in a drip machine with a weighed ratio. Makes 2 mugs.",
   },
   photo: require("../../../assets/photos/_yer-tutucu.webp"),
   category: "kahve",
