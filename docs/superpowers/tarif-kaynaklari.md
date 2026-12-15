@@ -349,6 +349,13 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 - K6: Iced Latte (300) ile aynı ölçek: espresso + 120 ml süt (köpükle hacmi artar) + buz → **300 ml**.
 - K7: Türk kahvesi gibi 1 fincan → **70 ml**.
 
+**Porsiyon araştırması (2026-12-16, kullanıcı isteği):** İncelenen kaynakların hiçbiri bitmiş içeceğin hacmini ml olarak vermiyor. Malzeme miktarları yukarıdaki hesaplarla uyumlu, değerler değişmedi.
+- K1: Starbucks at Home'da 2 shot + 60 ml süt + 6–8 buz küpü. Bardak hacmi verilmiyor; Breville "uzun, büyük bardak" diyor. Bizim tarif 80 ml süt kullanıyor ve 350 ml'lik bardağa dökülüyor; 200 ml aralıkta. (athome.starbucks.com shaken espresso with milk, breville.com shaken espresso vs latte)
+- K2: Williams-Sonoma frappé'si 2 kişilik: 140 ml espresso + 60 ml süt + 125 g buz. Bu, kişi başı ~160 ml eder. Bizim tarif daha sütlü (~36 g + 75 ml + ~100 g buz), 200 ml uygun. (williams-sonoma.com frappe)
+- K3: Makinedeki "fincan" çizgisi genelde ~150 ml (bazı kaynaklar 180 ml diyor; SCA birincil belgesinde doğrulanamadı). 600 ml su makine çizgisiyle 4 "fincan" eder, kupa ölçüsüyle 2 fincan. Tarifin "2 fincanlık" ifadesi kupa ölçüsünü kastediyor. (homegrounds.co coffee cup sizes, drinktrade.com what is a cup of coffee)
+- K6: Nespresso'nun Iced Cappuccino tarifi ~350 ml'lik uzun bardak ve 100–250 ml süt kullanıyor. Bizim 120 ml süt + espresso + buz, 350 ml bardakta 300 ml. (nespresso.com recipes 055ICE iced cappuccino)
+- K7: Thermomix'in Sütlü Türk Kahvesi tarifi 2 porsiyona 130 g süt koyuyor, yani porsiyon başı ~65 g. Bu, bizim 65–70 ml ve 70 ml porsiyonumuzla örtüşüyor. (cookidoo.thermomix.com r814743, yemek.com sütlü kahve)
+
 **Tatlılık ve etiketler (öneri):** K1 tatlılık 2 (her aroma tatlı); K2 Sade 1, diğer aromalar 2; K6 Sade 0, şuruplu 2; diğerleri 0. Etiketler: K1 soğuk + tatlı; K2 soğuk + sütlü + tatlı; K3 demleme; K4 sütlü + demleme; K5 soğuk + demleme; K6 soğuk + sütlü; K7 sütlü.
 
 **Kaynak listesi (§14)**
