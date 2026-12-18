@@ -205,7 +205,7 @@ export const BADGES: readonly Badge[] = [
   },
   {
     id: "tezgah-yarisi",
-    name: { tr: "Tezgâh Yolunun Yarısı", en: "Halfway Down the Counter Path" },
+    name: { tr: "Tezgâh Yolu'nun Yarısı", en: "Halfway Down the Counter Path" },
     description: { tr: "Tezgâh Yolu'nun yarısını tamamla", en: "Finish half of the Counter Path" },
     icon: "flag-outline",
     rule: { kind: "path", pathId: "tezgah", fraction: 0.5 },

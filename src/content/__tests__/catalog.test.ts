@@ -27,7 +27,7 @@ test("Yol rozetleri kendi yolunu anlatır", () => {
     ["yolun-yarisi", { kind: "path", pathId: "kahve", fraction: 0.5 }, { tr: "Yolun Yarısı", en: "Halfway There" }, { tr: "Kahve Yolu'nun yarısını tamamla", en: "Finish half of the Coffee Path" }],
     ["yol-tamam", { kind: "path", pathId: "kahve", fraction: 1 }, { tr: "Kahve Yolu Tamam", en: "Coffee Path Complete" }, { tr: "Kahve Yolu'nu tamamla", en: "Finish the Coffee Path" }],
     // Aday listesi §8.
-    ["tezgah-yarisi", { kind: "path", pathId: "tezgah", fraction: 0.5 }, { tr: "Tezgâh Yolunun Yarısı", en: "Halfway Down the Counter Path" }, { tr: "Tezgâh Yolu'nun yarısını tamamla", en: "Finish half of the Counter Path" }],
+    ["tezgah-yarisi", { kind: "path", pathId: "tezgah", fraction: 0.5 }, { tr: "Tezgâh Yolu'nun Yarısı", en: "Halfway Down the Counter Path" }, { tr: "Tezgâh Yolu'nun yarısını tamamla", en: "Finish half of the Counter Path" }],
     ["tezgah-tamam", { kind: "path", pathId: "tezgah", fraction: 1 }, { tr: "Tezgâh Yolu Tamam", en: "Counter Path Complete" }, { tr: "Tezgâh Yolu'nu tamamla", en: "Finish the Counter Path" }],
   ]);
 });

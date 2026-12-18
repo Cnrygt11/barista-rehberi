@@ -10,13 +10,13 @@
         "name": "Sıcak Çikolata",
         "tr": {
           "skill": "Çikolatayı sütte eritmek",
-          "why": "Sıcak çikolatanın pürüzsüz olması çikolatanın nasıl eridiğine bağlıdır. Süt kaynarsa çikolata ayrışır ve içecek taneli olur.",
+          "why": "Sıcak çikolatanın pürüzsüzlüğü çikolatanın nasıl eridiğine bağlıdır. Süt kaynarsa çikolata ayrışır ve içecek taneli olur.",
           "how": [
             "Tablet çikolatayı ince doğra. Küçük parçalar eşit erir.",
             "Sütü kenarlarda küçük kabarcıklar görünene dek ısıt, kaynatma.",
             "Ocaktan al, çikolatayı ekle ve eriyene dek çırp."
           ],
-          "avoid": "Damla çikolata kullanma. Zor erir ve parça bırakır. Tablet çikolata seç."
+          "avoid": "Damla çikolata. Zor erir ve parça bırakır. Tablet çikolata seç."
         },
         "en": {
           "skill": "Melting chocolate into milk",
@@ -26,7 +26,7 @@
             "Heat the milk until small bubbles appear at the edges; don't let it boil.",
             "Take it off the heat, add the chocolate and whisk until it melts."
           ],
-          "avoid": "Don't use chocolate chips. They melt poorly and leave lumps. Choose bar chocolate."
+          "avoid": "Chocolate chips. They melt poorly and leave lumps. Choose bar chocolate."
         }
       },
       {
@@ -40,7 +40,7 @@
             "Baharatı ve çayı suyla kısık ateşte çok hafif kaynat.",
             "Sütü ekle, kaynatmadan ısıt, ocaktan alıp 2 dakika demle ve süz."
           ],
-          "avoid": "Çayı uzun demleme. Uzun demlenen çay acılaşır. Daha güçlü chai için süreyi değil çayı artır."
+          "avoid": "Çayı uzun demlemek. Uzun demlenen çay acılaşır. Daha güçlü chai için süreyi değil çayı artır."
         },
         "en": {
           "skill": "Steeping spices",
@@ -50,7 +50,7 @@
             "Bring the spices and tea to a very gentle simmer with the water over low heat.",
             "Add the milk, heat it without boiling, take it off the heat, steep for 2 minutes and strain."
           ],
-          "avoid": "Don't steep the tea too long. Over-steeped tea turns bitter. For a stronger chai, add more tea, not more time."
+          "avoid": "Steeping the tea too long. Over-steeped tea turns bitter. For a stronger chai, add more tea, not more time."
         }
       }
     ]
@@ -66,23 +66,23 @@
         "name": "Matcha Latte",
         "tr": {
           "skill": "Topaksız çırpma, doğru ısı",
-          "why": "Matcha suda erimez, çırpılarak dağılır. Topaklanması normaldir; elemek topakları dağıtır ve çırpmayı kolaylaştırır.",
+          "why": "Matchanın topaklanması normaldir, bozulduğunu göstermez. Elemek topakları dağıtır ve çırpmayı kolaylaştırır.",
           "how": [
             "3 g matchayı süzgeçten ele.",
             "Kaynar suyu önce bir fincana dök; böylece yaklaşık 80 °C'ye iner.",
             "M çizerek 15 saniye kuvvetle çırp, daire çizme."
           ],
-          "avoid": "Kaynar suyu doğrudan matchaya dökme, uzun da çırpma. İkisi de matchayı acılaştırır."
+          "avoid": "Kaynar suyu doğrudan matchaya dökmek ya da uzun çırpmak. İkisi de matchayı acılaştırır."
         },
         "en": {
           "skill": "Lump-free whisking at the right heat",
-          "why": "Matcha doesn't dissolve in water; it disperses as you whisk. Clumping is normal; sifting breaks up the lumps and makes whisking easier.",
+          "why": "Clumping is normal for matcha and doesn't mean it has gone off. Sifting breaks up the lumps and makes whisking easier.",
           "how": [
             "Sift 3 g of matcha through a strainer.",
             "Pour boiling water into a cup first; this brings it down to about 80 °C.",
             "Whisk briskly in an M shape for 15 seconds; don't stir in circles."
           ],
-          "avoid": "Don't pour boiling water straight onto the matcha or whisk it for long. Both make it bitter."
+          "avoid": "Pouring boiling water straight onto the matcha, or whisking it too long. Both make it bitter."
         }
       },
       {
@@ -90,23 +90,23 @@
         "name": "Buzlu Matcha Latte",
         "tr": {
           "skill": "Katmanlı servis",
-          "why": "Buzlu matcha lattede süt ve buz önce bardağa girer, matcha en üste dökülür. Sıra böyle olunca yeşil katman sütün üstünde kalır.",
+          "why": "Buzlu matcha lattede süt ve buz önce bardağa konur, matcha en üste yavaşça dökülür. Böylece yeşil katman sütün üstünde kalır.",
           "how": [
             "Bardağı yarısına kadar buzla doldur, 100 ml soğuk süt ekle.",
             "Matchayı sıcak lattedeki gibi ele ve çırp.",
             "Sütün üstüne yavaşça dök. İçmeden önce karıştır."
           ],
-          "avoid": "Sırayı ters çevirme. Süt matchanın üstüne dökülürse katman oluşmaz. Önce süt ve buz, en son matcha."
+          "avoid": "Matchayı hızlı dökmek. Süte karışır, katman kalmaz. Yavaşça dök."
         },
         "en": {
           "skill": "Layered serving",
-          "why": "In an iced matcha latte the milk and ice go into the glass first and the matcha is poured on top. In this order the green layer sits above the milk.",
+          "why": "In an iced matcha latte the milk and ice go into the glass first and the matcha is poured slowly on top. That way the green layer sits above the milk.",
           "how": [
             "Fill the glass halfway with ice and add 100 ml of cold milk.",
             "Sift and whisk the matcha as for the hot latte.",
             "Pour it slowly over the milk. Stir before drinking."
           ],
-          "avoid": "Don't reverse the order. Milk poured over the matcha won't layer. Milk and ice first, matcha last."
+          "avoid": "Pouring the matcha fast. It mixes into the milk and the layer is lost. Pour slowly."
         }
       }
     ]
@@ -128,7 +128,7 @@
             "Blendere önce sütü, sonra dondurmayı koy.",
             "Yalnızca pürüzsüz olana dek çek."
           ],
-          "avoid": "Buz ekleme, fazla da çekme. İkisi de shake'i sulandırır."
+          "avoid": "Buz eklemek ya da fazla çekmek. İkisi de shake'i sulandırır."
         },
         "en": {
           "skill": "Ice cream to milk ratio",
@@ -138,7 +138,7 @@
             "Put the milk in the blender first, then the ice cream.",
             "Blend just until smooth."
           ],
-          "avoid": "Don't add ice or blend too long. Both thin the shake."
+          "avoid": "Adding ice or blending too long. Both thin the shake."
         }
       },
       {
@@ -152,7 +152,7 @@
             "Kısık hızda başla, yüksek hıza geç ve yaklaşık 45 saniye çek.",
             "Koyuysa bir yudum su ekleyip kısa çek."
           ],
-          "avoid": "Buz ekleme. Tadı sulandırır. Soğuk olsun istersen donmuş meyve kullan."
+          "avoid": "Buz eklemek. Tadı sulandırır. Soğuk olsun istersen donmuş meyve kullan."
         },
         "en": {
           "skill": "Setting the texture with liquid",
@@ -162,7 +162,7 @@
             "Start on low, switch to high and blend for about 45 seconds.",
             "If it's too thick, add a splash of water and blend briefly."
           ],
-          "avoid": "Don't add ice. It waters down the taste. For a cold smoothie, use frozen fruit."
+          "avoid": "Adding ice. It waters down the taste. For a cold smoothie, use frozen fruit."
         }
       },
       {
@@ -176,17 +176,17 @@
             "Blendere limon suyunu, sonra taze ve donmuş meyveyi koy.",
             "Kısa kısa çek; karla karışık kıvama gelince dur."
           ],
-          "avoid": "Fazla çekme. Kıvam bozulur, içecek sulanır."
+          "avoid": "Fazla çekmek. Kıvam bozulur, içecek sulanır."
         },
         "en": {
           "skill": "Frozen fruit instead of ice",
-          "why": "A slush gets its icy texture from frozen fruit, not ice. That way the taste isn't watered down and the texture turns creamy.",
+          "why": "A slush gets its slushy texture from frozen fruit, not ice. That way the taste isn't watered down and the texture turns creamy.",
           "how": [
             "At least half the fruit should be frozen; if it's fresh, spread it in a single layer on a tray and freeze for 4–6 hours.",
             "Put the lemon juice in the blender, then the fresh and frozen fruit.",
             "Blend in short pulses; stop once it turns slushy."
           ],
-          "avoid": "Don't overblend. The texture breaks down and the drink turns watery."
+          "avoid": "Overblending. The texture breaks down and the drink turns watery."
         }
       }
     ]
@@ -205,20 +205,20 @@
           "why": "Şeker soğuk suda zor erir. Önce şurup yapılırsa limonataya kolayca karışır; tadı limon ve şurupla ayarlanır.",
           "how": [
             "Şekeri suyla, eriyene dek 2–3 dakika ısıt ve soğut.",
-            "1 limonun suyunu, 60 ml şurubu ve 150 ml soğuk suyu karıştır.",
+            "1 limonun suyunu (yaklaşık 40 ml), 60 ml şurubu ve 150 ml soğuk suyu karıştır.",
             "Tadına bak; daha ekşi seversen limon ekle."
           ],
-          "avoid": "Buzu erken koyma. Beklerken limonatayı sulandırır. Buzu servis anında koy."
+          "avoid": "Buzu erken koymak. Beklerken limonatayı sulandırır. Buzu servis anında koy."
         },
         "en": {
           "skill": "Simple syrup; sweet–sour balance",
           "why": "Sugar dissolves poorly in cold water. Made into syrup first, it mixes straight into the lemonade; lemon and syrup set the taste.",
           "how": [
             "Heat the sugar with the water for 2–3 minutes, until it dissolves, and let it cool.",
-            "Mix the juice of 1 lemon, 60 ml of syrup and 150 ml of cold water.",
+            "Mix the juice of 1 lemon (about 40 ml), 60 ml of syrup and 150 ml of cold water.",
             "Taste it; if you like it more sour, add lemon."
           ],
-          "avoid": "Don't add the ice too early. Left to sit, it waters the lemonade down. Add the ice just before serving."
+          "avoid": "Adding the ice too early. Left to sit, it waters the lemonade down. Add the ice just before serving."
         }
       },
       {
@@ -229,20 +229,20 @@
           "why": "Naneyi ezmenin amacı yağını çıkarmaktır. Fazla ezilen yaprak acı bir tat verir.",
           "how": [
             "Misket limonu suyunu, naneyi ve şekeri bardağa koy.",
-            "Kaşık sapıyla hafifçe bastırıp çevir; yaprakları yırtma.",
+            "Havan tokmağıyla ya da kaşık sapıyla hafifçe bastırıp çevir; yaprakları yırtma.",
             "Kırık buzla doldur, naneyi dipten yukarı taşıyarak karıştır ve sodayla tamamla."
           ],
-          "avoid": "Naneyi öğütür gibi ezme. Yaprak yırtılır, içecek acılaşır."
+          "avoid": "Naneyi öğütür gibi ezmek. Yaprak yırtılır, içecek acılaşır."
         },
         "en": {
           "skill": "Muddling mint",
           "why": "Muddling mint is about releasing its oils. Overworked leaves taste bitter.",
           "how": [
             "Put the lime juice, mint and sugar in the glass.",
-            "Press and twist gently with a spoon handle; don't tear the leaves.",
+            "Press and twist gently with a pestle or a spoon handle; don't tear the leaves.",
             "Fill with crushed ice, stir while lifting the mint from the bottom, and top up with soda."
           ],
-          "avoid": "Don't grind the mint. Torn leaves make the drink bitter."
+          "avoid": "Grinding the mint. Torn leaves make the drink bitter."
         }
       },
       {
@@ -256,7 +256,7 @@
             "Shaker'ın yarısını buzla doldur, sıcak çayı ve şurubu dök.",
             "Kapağı kapat, 30 saniye kuvvetle çalkala ve köpüğüyle bardağa dök."
           ],
-          "avoid": "Çayı uzun demleme. Acılaşır. Daha güçlü çay için süreyi değil çayı artır."
+          "avoid": "Çayı normal güçte demlemek. Buz eriyince çay sulanır. Suyu yarıya indir, çayı koyu tut."
         },
         "en": {
           "skill": "Brew strong, shake",
@@ -266,7 +266,7 @@
             "Fill the shaker halfway with ice and pour in the hot tea and the syrup.",
             "Close the lid, shake hard for 30 seconds and pour into a glass with the foam."
           ],
-          "avoid": "Don't steep the tea too long. It turns bitter. For stronger tea, add more tea, not more time."
+          "avoid": "Brewing the tea at normal strength. Once the ice melts, it turns watery. Halve the water and keep it strong."
         }
       }
     ]
