@@ -555,7 +555,7 @@ describe("yeni kahveler", () => {
       "Kâğıt filtreyi yerleştir.",
       "40 g orta öğütülmüş kahveyi filtreye koy, sepeti hafifçe sallayarak yüzeyi düzleştir.",
       "Makineyi çalıştır ve demleme bitene kadar bekle (yaklaşık 4 dakika).",
-      "Sürahiyi hafifçe çevirip kahveyi fincanlara paylaştır.",
+      "Sürahiyi hafifçe çevirip kahveyi kupalara paylaştır.",
     ]);
     expect(steps[3].timerSec).toBe(240);
   });
@@ -567,7 +567,11 @@ describe("yeni kahveler", () => {
     const froth = m.steps.find((s) => s.text.tr.startsWith("120 ml soğuk sütü"))!;
     expect(froth.animation).toEqual({ type: "whisk", vessel: "pitcher", params: { base: ["milk"], foam: true } });
     expect(froth.tip?.tr).toMatch(/kapaklı bir kavanozda 30–60 saniye çalkala/);
+    // Code-review: buhar çubuğu uyarısı yalnızca espresso makinesi olan yöntemde.
+    expect([methodId, /buhar çubuğu/.test(froth.tip!.tr), /steam wand/.test(froth.tip!.en)]).toEqual([methodId, methodId === "makine", methodId === "makine"]);
     for (const aromaId of ["vanilya", "karamel"]) {
+      const aromaFroth = method("iced-cappuccino", methodId, aromaId).steps.find((s) => s.text.tr.startsWith("120 ml soğuk sütü"))!;
+      expect([aromaId, aromaFroth.tip]).toEqual([aromaId, froth.tip]);
       const steps = method("iced-cappuccino", methodId, aromaId).steps;
       expect([aromaId, steps[0].text.tr]).toEqual([aromaId, expect.stringMatching(/^350 ml'lik bir bardağın dibine 15 ml /)]);
       expect([aromaId, steps[steps.length - 1].tip?.tr]).toEqual([aromaId, expect.stringMatching(/^İçmeden önce karıştır;/)]);

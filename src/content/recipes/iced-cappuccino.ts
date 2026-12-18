@@ -17,12 +17,15 @@ interface Coffee {
   /** Köpüğün döküldüğü: "espressonun". */
   of: LocalizedText;
   tip?: LocalizedText;
+  /** Köpük ipucunun başındaki uyarı; buhar çubuğu yalnızca espresso makinesinde var. */
+  noHeat: LocalizedText;
 }
 const ESPRESSO: Coffee = {
   liquid: "espresso",
   pour: { tr: "espressoyu", en: "the espresso" },
   amount: 36,
   of: { tr: "espressonun", en: "the espresso" },
+  noHeat: { tr: "Sütü ısıtma; espresso makinesinin buhar çubuğu soğuk köpük yapmaz.", en: "Don't heat the milk; an espresso machine's steam wand can't make cold foam." },
 };
 const MOKA: Coffee = {
   liquid: "brewedCoffee",
@@ -30,9 +33,10 @@ const MOKA: Coffee = {
   amount: 60,
   of: { tr: "kahvenin", en: "the coffee" },
   tip: { tr: "3 fincanlık moka pot 2 içeceğe yeter.", en: "A 3-cup moka pot makes enough for 2 drinks." },
+  noHeat: { tr: "Sütü ısıtma.", en: "Don't heat the milk." },
 };
 
-const FROTH: Step = {
+const froth = (c: Coffee): Step => ({
   text: {
     tr: "120 ml soğuk sütü köpürtücüyle, koyulaşıp hacmi artana kadar 30–60 saniye köpürt.",
     en: "Froth 120 ml of cold milk with a frother for 30–60 seconds, until it thickens and grows in volume.",
@@ -41,10 +45,10 @@ const FROTH: Step = {
   animation: { type: "whisk", vessel: "pitcher", params: { base: ["milk"], foam: true } },
   timerSec: 60,
   tip: {
-    tr: "Sütü ısıtma; espresso makinesinin buhar çubuğu soğuk köpük yapmaz. Yağsız ya da yarım yağlı süt daha sıkı köpürür. Köpürtücün yoksa sütü kapaklı bir kavanozda 30–60 saniye çalkala.",
-    en: "Don't heat the milk; an espresso machine's steam wand can't make cold foam. Skimmed or semi-skimmed milk foams stiffer. No frother? Shake the milk in a lidded jar for 30–60 seconds.",
+    tr: `${c.noHeat.tr} Yağsız ya da yarım yağlı süt daha sıkı köpürür. Köpürtücün yoksa sütü kapaklı bir kavanozda 30–60 saniye çalkala.`,
+    en: `${c.noHeat.en} Skimmed or semi-skimmed milk foams stiffer. No frother? Shake the milk in a lidded jar for 30–60 seconds.`,
   },
-};
+});
 
 /** Buz, kahve, köpük ve döküm. `bottom`: bardağın dibindeki şurup (aromalarda). */
 function icedSteps(c: Coffee, bottom?: LiquidId): Step[] {
@@ -62,7 +66,7 @@ function icedSteps(c: Coffee, bottom?: LiquidId): Step[] {
       animation: { type: "pour", vessel: "glass", params: { liquid: c.liquid, amount: c.amount, base: [...below, "ice"] } },
       ...(c.tip ? { tip: c.tip } : {}),
     },
-    FROTH,
+    froth(c),
     bottom ? { ...last, tip: stirBeforeDrinkingTip({ tr: "şurup", en: "syrup" }) } : last,
   ];
 }

@@ -54,7 +54,7 @@ export const dripCoffee: Recipe = {
           timerSec: 240,
         },
         {
-          text: { tr: "Sürahiyi hafifçe çevirip kahveyi fincanlara paylaştır.", en: "Give the carafe a gentle swirl and share the coffee between the cups." },
+          text: { tr: "Sürahiyi hafifçe çevirip kahveyi kupalara paylaştır.", en: "Give the carafe a gentle swirl and share the coffee between the mugs." },
           animation: { type: "pour", vessel: "cup", params: { liquid: "brewedCoffee" } },
           tip: {
             tr: "Isıtıcı plakada yarım saatten uzun bekleyen kahve acılaşır; hemen iç ya da termosa al.",
