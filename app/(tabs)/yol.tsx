@@ -37,8 +37,9 @@ const SHOWN_PATHS = PATHS.filter((p) => pathStops(p.id).length > 0);
 /** Barista Yolu: Kahve Yolu | Tezgâh Yolu; açılışta ilk yol. */
 export default function YolScreen() {
   const [pathId, setPathId] = useState<PathId>(SHOWN_PATHS[0]?.id ?? "kahve");
-  // Yol değişince gövde baştan kurulur: pencere, ölçümler ve "sıradakine kaydır" o yol için çalışır.
-  return <PathBody key={pathId} pathId={pathId} onSelectPath={setPathId} />;
+  // Yol değişince gövde yeniden kurulmaz (kurulsaydı kaydırma alanı, çizgi ve ölçümler sıfırlanır, ekran
+  // bir an bozulurdu; telefonda görüldü). Pencere ve "sıradakine kaydır" PathBody içinde yeni yola göre yenilenir.
+  return <PathBody pathId={pathId} onSelectPath={setPathId} />;
 }
 
 /** Bir yol: duraklar yukarıdan aşağıya, bir sağa bir sola; dokununca ders kartı açılır. Mutfaktan bağımsız. */
@@ -71,9 +72,14 @@ function PathBody({ pathId, onSelectPath }: { pathId: PathId; onSelectPath(id: P
   // Yalnızca ekrana yakın duraklar ve çizgi parçaları kurulur. İlk pencere, açılışta kaydırılacak yerin
   // (sıradaki durak; yoksa yolun başı) çevresidir; ölçümler gelince ve kaydırdıkça güncellenir.
   const screenH = useWindowDimensions().height;
-  const [win, setWin] = useState(() =>
-    pathWindow(layout.nodes.find((n) => n.recipeId === path.next)?.y ?? screenH / 2, screenH),
-  );
+  const windowAtNext = () => pathWindow(layout.nodes.find((n) => n.recipeId === path.next)?.y ?? screenH / 2, screenH);
+  const [win, setWin] = useState(windowAtNext);
+  // Yol değişince pencere aynı çizimde yeni yolun sıradaki durağına taşınır (eski yolun penceresi boş kalabilir).
+  const [shownPath, setShownPath] = useState(pathId);
+  if (shownPath !== pathId) {
+    setShownPath(pathId);
+    setWin(windowAtNext());
+  }
   const updateWindow = useCallback((scrollY: number) => {
     if (pathTop.current === null || viewport.current === 0) return;
     const next = pathWindow(scrollY - pathTop.current + viewport.current / 2, viewport.current);
@@ -104,6 +110,13 @@ function PathBody({ pathId, onSelectPath }: { pathId: PathId; onSelectPath(id: P
       scrollToNext();
     }, [scrollToNext]),
   );
+  // Yol değişince yeni yolun sıradaki durağına kaydırılır (açılıştaki kaydırma tryScroll'da).
+  const scrolledPath = useRef(pathId);
+  useLayoutEffect(() => {
+    if (pathId === scrolledPath.current) return;
+    scrolledPath.current = pathId;
+    scrollToNext();
+  }, [pathId, scrollToNext]);
   const onPathLayout = (e: LayoutChangeEvent) => {
     setWidth(e.nativeEvent.layout.width);
     pathTop.current = e.nativeEvent.layout.y;
@@ -112,6 +125,7 @@ function PathBody({ pathId, onSelectPath }: { pathId: PathId; onSelectPath(id: P
 
   return (
     <ScrollView
+      testID="yol-kaydirma"
       ref={scroll}
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}
@@ -146,7 +160,7 @@ function PathBody({ pathId, onSelectPath }: { pathId: PathId; onSelectPath(id: P
           <View style={[styles.fill, { width: `${fraction * 100}%` }]} />
         </View>
       </View>
-      <View onLayout={onPathLayout} style={{ height: layout.height }}>
+      <View testID="yol-alani" onLayout={onPathLayout} style={{ height: layout.height }}>
         {width > 0 && <PathLine layout={layout} width={width} passed={passedNumbers} window={win} />}
         {layout.headers.filter(({ y }) => inPathWindow(win, y, y + HEADER_H)).map(({ chapterId, y }) => {
           const info = CHAPTER_INFO.get(chapterId)!;
