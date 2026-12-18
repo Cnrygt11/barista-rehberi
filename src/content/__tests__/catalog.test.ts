@@ -712,7 +712,38 @@ describe("diğer içecekler", () => {
   });
 
   test("Frozen buz kullanmaz; buz yerine donmuş meyve", () => {
-    for (const aroma of getRecipe("fruit-slush")!.aromas!) expect([aroma.id, amounts("fruit-slush", aroma.id).buz]).toEqual([aroma.id, undefined]);
+    for (const aroma of getRecipe("fruit-slush")!.aromas!) {
+      expect([aroma.id, amounts("fruit-slush", aroma.id).buz]).toEqual([aroma.id, undefined]);
+      // code-review: sahnede de buz küpü yok.
+      const iced = steps("fruit-slush", aroma.id).filter((s) => "base" in (s.animation.params ?? {}) && (s.animation.params as { base?: string[] }).base?.includes("ice"));
+      expect([aroma.id, iced.map((s) => s.text.tr)]).toEqual([aroma.id, []]);
+    }
+  });
+
+  // code-review: buz bardağa girdikten sonra bardaktaki sonraki adımlarda da görünür.
+  test.each([["virgin-mojito", undefined], ["lemonade", "nane"], ["lemonade", "sade"], ["lemonade", "cilek"]])(
+    "%s/%s: buz adımından sonra bardakta buz kalır",
+    (id, aroma) => {
+      const all = steps(id, aroma);
+      const iceAt = all.findIndex((s) => s.animation.type === "ice");
+      const base = (s: (typeof all)[number]) => (s.animation.params as { base?: string[] } | undefined)?.base ?? [];
+      const lost = all.slice(iceAt + 1).filter((s) => s.animation.vessel === "glass" && !base(s).includes("ice")).map((s) => s.text.tr);
+      expect([iceAt >= 0, lost]).toEqual([true, []]);
+    },
+  );
+
+  // code-review: Nane'de buz adımı önceki katmanları (şurup, limon, su) korur.
+  test("Limonata/Nane: buz adımı şurup, limon ve su katmanlarını korur", () => {
+    const ice = steps("lemonade", "nane").find((s) => s.animation.type === "ice")!;
+    expect((ice.animation.params as { base: string[] }).base).toEqual(expect.arrayContaining(["syrup", "lemonade", "water"]));
+  });
+
+  // Bağımsız inceleme: sayaçlı adım süreyi metinde söyler.
+  test("Sıcak Çikolata: 60 sn'lik çırpma adımı süreyi söyler", () => {
+    for (const aroma of getRecipe("hot-chocolate")!.aromas!) {
+      const timed = steps("hot-chocolate", aroma.id).filter((s) => s.timerSec === 60);
+      expect([aroma.id, timed.length, timed.every((s) => /1 dakika/.test(s.text.tr) && /1 minute/.test(s.text.en))]).toEqual([aroma.id, 1, true]);
+    }
   });
 
   test("yeni Mutfağım öğeleri", () => {

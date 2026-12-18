@@ -25,8 +25,8 @@ export const MATCHA_WATER_STEP: Step = {
   text: { tr: "100 ml suyu kaynat ve bir fincana dök; böylece yaklaşık 80 °C'ye iner.", en: "Boil 100 ml of water and pour it into a cup; this brings it down to about 80 °C." },
   animation: { type: "pour", vessel: "cup", params: { liquid: "water", amount: 100 } },
   tip: {
-    tr: "Kaynar su kullanma; su ne kadar sıcaksa matcha o kadar acı olur.",
-    en: "Don't use boiling water; the hotter the water, the more bitter the matcha.",
+    tr: "Kaynar suyu doğrudan matchaya dökme; su ne kadar sıcaksa matcha o kadar acı olur.",
+    en: "Don't pour boiling water straight onto the matcha; the hotter the water, the more bitter the matcha.",
   },
 };
 

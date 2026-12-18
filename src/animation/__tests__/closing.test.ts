@@ -42,6 +42,18 @@ test.each([
   expect(sceneAt(s.spec, 0, {})).toEqual(sceneAt(s.spec, 1, {}));
 });
 
+// code-review: buzsuz soğuk içecekler (blenderdan soğuk döküm) buharsız ve durağan.
+test.each([
+  ["milkshake", "blender"],
+  ["smoothie", "blender"],
+  ["fruit-slush", "blender"],
+])("%s/%s: buzsuz soğuk içecek bardakta, buharsız ve durağan", (recipeId, methodId) => {
+  const s = scene(recipeId, methodId);
+  expect(s.spec.vessel).toBe("glass");
+  expect(s.steam).toBe(0);
+  expect(sceneAt(s.spec, 0, {})).toEqual(sceneAt(s.spec, 1, {}));
+});
+
 test("her yöntemin kapanış sahnesi geçerli ve servis kabında", () => {
   for (const r of RECIPES) {
     for (const m of r.methods) {

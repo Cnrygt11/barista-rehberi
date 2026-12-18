@@ -22,12 +22,12 @@ const FROZEN_TIP: LocalizedText = {
 
 const BLEND: Step = {
   text: { tr: "Kısa kısa çek; karla karışık bir kıvama gelince dur.", en: "Blend in short pulses; stop once it turns into a slush." },
-  animation: { type: "blend", vessel: "blender", params: { base: ["lemonade", "fruit", "ice"], result: "fruit" } },
+  animation: { type: "blend", vessel: "blender", params: { base: ["lemonade", "fruit"], result: "fruit" } },
   tip: { tr: "Fazla çekersen kıvam bozulur.", en: "Blend too long and you lose the texture." },
 };
 
 const ADD_WATER: Step = {
-  text: { tr: "Dönmüyorsa 1–2 yemek kaşığı soğuk su ekleyip yeniden kısa çek.", en: "If it won't turn, add 1–2 tablespoons of cold water and pulse again." },
+  text: { tr: "Bıçak dönmüyorsa 1–2 yemek kaşığı soğuk su ekleyip yeniden kısa çek.", en: "If the blade won't turn, add 1–2 tablespoons of cold water and pulse again." },
   animation: { type: "pour", vessel: "blender", params: { liquid: "water", base: ["fruit"], cold: true } },
 };
 
@@ -51,7 +51,7 @@ const STRAWBERRY: Required<Pick<Method, "ingredients" | "steps">> = {
   ],
   steps: [
     freezeStep(
-      { tr: "Bir gün önceden: 125 g çileğin sapını al, tepside tek kat yayıp 4–6 saat dondur.", en: "The day before: hull 125 g of strawberries, spread them in a single layer on a tray and freeze for 4–6 hours." },
+      { tr: "En az 4–6 saat önceden: 125 g çileğin sapını al, tepside tek kat yayıp dondur.", en: "At least 4–6 hours ahead: hull 125 g of strawberries, spread them in a single layer on a tray and freeze." },
       FROZEN_TIP,
     ),
     fill({
@@ -73,7 +73,7 @@ const MANGO: Aroma = {
       ingredients: [{ itemId: "mango", amount: { tr: "250 g (donmuş olabilir)", en: "250 g (can be frozen)" } }, LEMON, WATER],
       steps: [
         freezeStep(
-          { tr: "Bir gün önceden: mangonun yarısını küp küp doğrayıp tepside tek kat yay ve 4–6 saat dondur.", en: "The day before: cube half of the mango, spread it in a single layer on a tray and freeze for 4–6 hours." },
+          { tr: "En az 4–6 saat önceden: mangonun yarısını küp küp doğrayıp tepside tek kat yay ve dondur.", en: "At least 4–6 hours ahead: cube half of the mango, spread it in a single layer on a tray and freeze." },
           { tr: "Donmuş mango aldıysan bu adımı atla; hepsi donmuş olabilir.", en: "If you bought frozen mango, skip this step; it can all be frozen." },
         ),
         fill({ tr: "Blendere 2 çay kaşığı limon suyunu, sonra mangoyu koy.", en: "Put 2 teaspoons of lemon juice in the blender, then the mango." }),
@@ -121,7 +121,7 @@ const WATERMELON: Aroma = {
       ],
       steps: [
         freezeStep(
-          { tr: "Bir gün önceden: 125 g karpuzu küp küp doğrayıp tepside tek kat yay ve 4–6 saat dondur.", en: "The day before: cube 125 g of watermelon, spread it in a single layer on a tray and freeze for 4–6 hours." },
+          { tr: "En az 4–6 saat önceden: 125 g karpuzu küp küp doğrayıp tepside tek kat yay ve dondur.", en: "At least 4–6 hours ahead: cube 125 g of watermelon, spread it in a single layer on a tray and freeze." },
           { tr: "Karpuz donmuş satılmaz; bu aroma yaz aylarında yapılır.", en: "Watermelon isn't sold frozen; this flavor is a summer one." },
         ),
         fill({

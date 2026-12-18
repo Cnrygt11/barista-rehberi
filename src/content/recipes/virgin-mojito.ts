@@ -31,13 +31,13 @@ export const virginMojito: Recipe = {
         },
         {
           text: {
-            tr: "8–10 nane yaprağını ve 2 çay kaşığı şekeri ekle; kaşık sapıyla hafifçe bastırıp çevirerek ez, yaprakları yırtma.",
-            en: "Add 8–10 mint leaves and 2 teaspoons of sugar; press and twist gently with the handle of a spoon, without tearing the leaves.",
+            tr: "8–10 nane yaprağını ve 2 çay kaşığı şekeri ekle; havan tokmağıyla ya da kaşık sapıyla hafifçe bastırıp çevirerek ez, yaprakları yırtma.",
+            en: "Add 8–10 mint leaves and 2 teaspoons of sugar; press and twist gently with a pestle or the handle of a spoon, without tearing the leaves.",
           },
           animation: { type: "squeeze", vessel: "glass", params: { liquid: "syrup", base: ["lemonade"] } },
           tip: {
-            tr: "Naneyi ez ama öğütme; fazla ezilirse acı bir tat verir. Havanın yoksa kaşık sapı ya da merdanenin ucu iş görür.",
-            en: "Muddle the mint, don't grind it; overworked leaves taste bitter. No muddler? A spoon handle or the end of a rolling pin does the job.",
+            tr: "Naneyi ez ama öğütme; fazla ezilirse acı bir tat verir.",
+            en: "Muddle the mint, don't grind it; overworked leaves taste bitter.",
           },
         },
         {
@@ -50,7 +50,7 @@ export const virginMojito: Recipe = {
         },
         {
           text: { tr: "Naneyi dipten yukarı taşıyarak karıştır.", en: "Stir, lifting the mint up from the bottom." },
-          animation: { type: "stir", vessel: "glass", params: { base: ["lemonade", "syrup"] } },
+          animation: { type: "stir", vessel: "glass", params: { base: ["lemonade", "syrup", "ice"] } },
         },
         {
           text: { tr: "Bardağı sade sodayla tamamla.", en: "Top up the glass with sparkling water." },

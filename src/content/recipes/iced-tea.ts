@@ -100,8 +100,8 @@ const LEMON: Aroma = {
         ...SYRUP_STEPS,
         BLACK_TEA_STEP,
         {
-          text: { tr: "Yarım limonun suyunu sık (yaklaşık 30 ml).", en: "Squeeze the juice of half a lemon (about 30 ml)." },
-          animation: { type: "squeeze", vessel: "cup", params: { liquid: "lemonade", amount: 30 } },
+          text: { tr: "Yarım limonun suyunu çayın üstüne sık (yaklaşık 30 ml).", en: "Squeeze the juice of half a lemon into the tea (about 30 ml)." },
+          animation: { type: "squeeze", vessel: "cup", params: { liquid: "lemonade", amount: 30, base: ["tea"] } },
         },
         ...shakeSteps("tea", { tr: "sıcak çayı, limon suyunu ve 30 ml şurubu", en: "the hot tea, the lemon juice and 30 ml of syrup" }),
       ],

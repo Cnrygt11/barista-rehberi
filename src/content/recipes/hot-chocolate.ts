@@ -18,8 +18,8 @@ const WHITE: Chocolate = { itemId: "beyaz-cikolata", grams: 60, it: { tr: "beyaz
 
 function body(c: Chocolate): Required<Pick<Method, "ingredients" | "steps">> {
   const melt: LocalizedText = c.sugar
-    ? { tr: "Ocaktan al, çikolatayı ve istersen 2 çay kaşığı şekeri ekle; eriyip pürüzsüz olana kadar çırp.", en: "Take it off the heat, add the chocolate and, if you like, 2 teaspoons of sugar; whisk until melted and smooth." }
-    : { tr: "Ocaktan al, çikolatayı ekle ve eriyip pürüzsüz olana kadar çırp.", en: "Take it off the heat, add the chocolate and whisk until melted and smooth." };
+    ? { tr: "Ocaktan al, çikolatayı ve istersen 2 çay kaşığı şekeri ekle; yaklaşık 1 dakika, eriyip pürüzsüz olana kadar çırp.", en: "Take it off the heat, add the chocolate and, if you like, 2 teaspoons of sugar; whisk for about 1 minute, until melted and smooth." }
+    : { tr: "Ocaktan al, çikolatayı ekle ve yaklaşık 1 dakika, eriyip pürüzsüz olana kadar çırp.", en: "Take it off the heat, add the chocolate and whisk for about 1 minute, until melted and smooth." };
   const meltTip: LocalizedText =
     c === WHITE
       ? { tr: "Beyaz çikolata kolay yanar; ateşe geri koyma, yalnızca sıcak sütte erit.", en: "White chocolate burns easily; don't put it back on the heat, melt it only in the hot milk." }

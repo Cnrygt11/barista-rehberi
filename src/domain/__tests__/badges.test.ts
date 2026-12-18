@@ -82,8 +82,14 @@ describe("diğer içecek rozetleri", () => {
   test("Tezgâh Ustası: bütün diğer içecekler", () => expect(at([c("sicak-cikolata", 3)], "tezgah-ustasi")).toBe(3));
 
   test("Meraklı: 5 farklı diğer içecek (test kataloğunda yalnızca bir tane)", () => {
-    const fiveCoffees = [c("latte", 1), c("espresso", 2), c("french-press", 3), c("sicak-cikolata", 4)];
-    expect(at(fiveCoffees, "merakli")).toBeNull();
+    const threeCoffeesAndCocoa = [c("latte", 1), c("espresso", 2), c("french-press", 3), c("sicak-cikolata", 4)];
+    expect(at(threeCoffeesAndCocoa, "merakli")).toBeNull();
+    // code-review: aynı kural tek diğer içecekle kazanılır, kahveler sayılmaz.
+    const merakli = BADGES.find((b) => b.id === "merakli")!;
+    const one: Badge = { ...merakli, rule: { kind: "distinct", category: "diger", count: 1 } };
+    expect(earnedBadges(threeCoffeesAndCocoa, [one])[0].earnedAt).toBe(4);
+    const two: Badge = { ...merakli, rule: { kind: "distinct", category: "diger", count: 2 } };
+    expect(earnedBadges(threeCoffeesAndCocoa, [two])[0].earnedAt).toBeNull();
   });
 
   test("Vazgeçilmez: aynı diğer içeceğin 5. kaydı; kahve sayılmaz", () => {

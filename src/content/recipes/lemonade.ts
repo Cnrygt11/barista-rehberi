@@ -103,7 +103,7 @@ const MINT: Aroma = {
           text: { tr: "Üstüne 150 ml soğuk su ekleyip karıştır.", en: "Add 150 ml of cold water and stir." },
           animation: { type: "pour", vessel: "glass", params: { liquid: "water", amount: 150, base: ["syrup", "lemonade"], cold: true } },
         },
-        ICE_STEP,
+        { ...ICE_STEP, animation: { type: "ice", vessel: "glass", params: { base: ["syrup", "lemonade", "water"] } } },
       ],
     },
   },
