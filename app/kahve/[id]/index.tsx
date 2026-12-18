@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getRecipe } from "@/content/recipes";
 import { aromaMakeable, defaultAroma, resolveMethod, sweetnessOf } from "@/domain/aroma";
-import { bestMethod, listedFor, missingEntries, missingFor } from "@/domain/availability";
+import { bestMethod, listedFor, missingEntries, neededFor } from "@/domain/availability";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useUserStore } from "@/store/userStore";
 import { useVisibleShoppingItems } from "@/store/visible";
@@ -31,7 +31,7 @@ export default function DetayScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, aroma } = useLocalSearchParams<{ id: string; aroma?: string }>();
   const recipe = getRecipe(String(id));
   const inventory = useUserStore((s) => s.inventory);
   const shoppingItems = useVisibleShoppingItems();
@@ -40,10 +40,19 @@ export default function DetayScreen() {
   const favorite = useUserStore((s) => s.favorites.ids.includes(String(id)));
   const toggleFavorite = useUserStore((s) => s.toggleFavorite);
   // Hook'lar, bilinmeyen id için yapılan erken return'den önce çağrılır.
-  // Varsayılan aroma ve yöntem açılışta envantere göre seçilir; ekran açıkken kullanıcının seçimi korunur.
-  const [aromaId, setAromaId] = useState(() => (recipe ? defaultAroma(recipe, inventory) : undefined));
+  // Bir eksikle kartının önerdiği aroma geçerliyse onunla açılır. Diğer girişlerde mutfak belirler.
+  const [aromaId, setAromaId] = useState(() => {
+    if (!recipe) return undefined;
+    return recipe.aromas?.find((a) => a.id === aroma)?.id ?? defaultAroma(recipe, inventory);
+  });
   const [methodId, setMethodId] = useState(() => (recipe ? bestMethod(recipe, inventory, aromaId).id : ""));
   const openList = useOpenOnce(useCallback(() => router.push("/alisveris"), [router]));
+  const openSteps = useOpenOnce(() => {
+    router.push({
+      pathname: "/kahve/[id]/adim",
+      params: { id, yontem: methodId, ...(aromaId !== undefined ? { aroma: aromaId } : {}) },
+    });
+  });
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
@@ -55,12 +64,12 @@ export default function DetayScreen() {
   const method = resolveMethod(recipe, methodId, aromaId) ?? recipe.methods[0];
   const { profile } = recipe;
   const makeableAromas = new Set((recipe.aromas ?? []).filter((a) => aromaMakeable(recipe, a.id, inventory)).map((a) => a.id));
-  const missing = missingFor(method, inventory);
+  const missing = missingEntries(method, inventory);
   const listedIds = shoppingItems.map((i) => i.itemId);
-  // Her eksik, listede ya kendisiyle ya da alınması gereken öğeyle karşılanmışsa liste tamam.
-  const allListed = missingEntries(method, inventory).every(
-    (itemId) => listedFor(inventory, itemId, listedIds) !== undefined,
-  );
+  // Listedeki öğütülmüş kahve ihtiyacı karşılıyorsa ayrıca değirmen eklenmez.
+  const toAdd = missing
+    .filter((itemId) => listedFor(inventory, itemId, listedIds) === undefined)
+    .map((itemId) => neededFor(inventory, itemId));
   const toggleListed = (itemId: string) =>
     listedIds.includes(itemId) ? removeFromList(itemId) : addMissing([itemId]);
 
@@ -137,31 +146,26 @@ export default function DetayScreen() {
           onToggleListed={toggleListed}
         />
         {missing.length > 0 &&
-          (allListed ? (
+          (toAdd.length === 0 ? (
             <Button
               label={t.detay.openList}
               variant="secondary"
               // Liste Detay'ın üstünde açılır; geri tuşu Detay'a döner (kullanıcı kararı, 2026-12-10).
               // Çift dokunma iki liste ekranı açmaz.
-              onPress={() => openList("")}
+              onPress={openList}
               fullWidth
             />
           ) : (
             <Button
               label={t.detay.addMissing}
               variant="secondary"
-              onPress={() => addMissing(missing)}
+              onPress={() => addMissing([...new Set(toAdd)])}
               fullWidth
             />
           ))}
         <Button
           label={t.detay.start}
-          onPress={() =>
-            router.push({
-              pathname: "/kahve/[id]/adim",
-              params: { id: recipe.id, yontem: method.id, ...(aromaId !== undefined ? { aroma: aromaId } : {}) },
-            })
-          }
+          onPress={openSteps}
           minHeight={52}
           fullWidth
         />

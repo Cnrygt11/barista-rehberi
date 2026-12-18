@@ -291,7 +291,7 @@ describe("v4 dondurulmuş adım sayısı", () => {
     expect(parseStoredUserState(v3).completions).toEqual([row]);
   });
 
-  test.each([0, -2, 2.5, "5", null])("bozuk steps (%p) düşer, kayıt kalır", (steps) => {
+  test.each([0, -2, 2.5, 1001, 1e308, "5", null])("bozuk steps (%p) düşer, kayıt kalır", (steps) => {
     const v4 = raw({ v: 4, inventory: VALID.inventory, shoppingList: VALID.shoppingList, completions: [{ ...row, steps }] });
     expect(parseStoredUserState(v4).completions).toEqual([row]);
   });

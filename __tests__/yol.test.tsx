@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import type { Completion } from "@/domain/userState";
 import { useUserStore } from "@/store/userStore";
 import { setDeviceLanguage } from "@/test-utils/i18nMocks";
+import { PALETTES } from "@/theme/palette";
 
 // Test kataloğu: 1. bölüm Demlemenin temeli [french-press], 2. bölüm Espresso [espresso, latte].
 const c = (recipeId: string, methodId: string, at: number): Completion => ({
@@ -33,7 +34,7 @@ test("boş durumda ilk durak sıradaki", async () => {
   await open();
   expect(screen.getByText("0 / 3")).toBeTruthy();
   const nextStop = screen.getByTestId("yol-durak-french-press");
-  expect(within(nextStop).getByText("SIRADAKİ")).toBeTruthy();
+  expect(within(nextStop).getByText("SIRADAKİ")).toHaveStyle({ color: PALETTES.light.text });
   expect(within(nextStop).getByText("Bu durakta +%50 XP")).toBeTruthy();
   expect(screen.getByRole("button", { name: "1. French Press, Oran ve süre, sıradaki, Bu durakta +%50 XP" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "2. Espresso, Shot'ı ayarlamak" })).toBeTruthy();

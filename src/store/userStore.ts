@@ -63,7 +63,9 @@ export const useUserStore = create<UserStore>()((set, get) => ({
     const before = get().completions;
     // Yol bonusu ve yeni rozetler kayıt anında kayda dondurulur (katalog büyüse de kaybolmaz).
     // Kayıt hâlâ okunamıyorsa geçmiş bilinmiyor: kazanım damgalanmaz (sonra yanlış bonus kalıcılaşmasın).
-    const draft: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at: Date.now() };
+    // Saat geri alınsa veya iki kayıt aynı milisaniyeye denk gelse de ilk yapış ve tekrar sırası korunur.
+    const at = Math.max(Date.now(), (before[before.length - 1]?.at ?? 0) + 1);
+    const draft: Completion = { id: Crypto.randomUUID(), recipeId, methodId, at };
     // Adım sayısı geçmişe bağlı değil: okuma hatasında da yazılır (XP'yi bu dondurulmuş sayı belirler).
     const recipe = getRecipe(recipeId);
     if (recipe) {
@@ -85,26 +87,30 @@ let readFailed = false;
 /** Envanter ve liste değişiklikleri bu süre içinde toplanıp tek yazımla kaydedilir. */
 export const WRITE_DELAY_MS = 500;
 let pending: ReturnType<typeof setTimeout> | null = null;
+let writeFailed = false;
 
 /**
  * Deponun o anki son durumunu kv-store'a yazar. Yazımlar senkron: zaman uyumsuz bir yazım
  * sonradan bitip yeni durumun üstüne eski durumu yazamaz.
  */
-function write(): void {
+function write(retry = true): void {
   if (pending !== null) {
     clearTimeout(pending);
     pending = null;
   }
   try {
     kv.setItemSync(KEY, serializeUserState(useUserStore.getState()));
+    writeFailed = false;
   } catch {
-    // Yazma hatası yutulur; uygulama bellekteki durumla devam eder.
+    // Geçici hata için bir kez daha dene. Kalıcı hatada sonraki değişiklik veya arka plana geçişi bekle.
+    writeFailed = true;
+    if (retry) pending = setTimeout(() => write(false), WRITE_DELAY_MS);
   }
 }
 
 /** Bekleyen yazımı hemen yapar (arka plana geçiş, kapanış). */
 export function flushUserStore(): void {
-  if (pending !== null) write();
+  if (pending !== null || writeFailed) write();
 }
 
 /**
@@ -114,6 +120,7 @@ export function flushUserStore(): void {
  */
 export function hydrateUserStore(): void {
   flushUserStore();
+  if (writeFailed) return;
   let raw: string | null = null;
   readFailed = false;
   try {

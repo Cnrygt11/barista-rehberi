@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import type { Step } from "@/content/types";
 import {
   createTimer,
+  DONE_CHIP_MS,
   earliestOtherTimer,
   tick,
   type TimerState,
@@ -56,10 +57,12 @@ export function useStepTimers(steps: readonly Step[], visibleIndex: number) {
       let finished = 0;
       for (const key of Object.keys(timers)) {
         const i = Number(key);
-        const result = tick(timers[i], now);
+        const timer = timers[i];
+        if (timer.status !== "running") continue;
+        const result = tick(timer, now);
         if (result.justFinished) {
           timers[i] = result.state;
-          doneAt[i] = now;
+          doneAt[i] = timer.endsAt;
           finished++;
         }
       }
@@ -90,7 +93,8 @@ export function useStepTimers(steps: readonly Step[], visibleIndex: number) {
 
   const chip = earliestOtherTimer(clock.timers, visibleIndex, clock.now, clock.doneAt);
   const running = Object.values(clock.timers).some((s) => s.status === "running");
-  const ticking = running || chip !== null;
+  // Görünen sayfada bitse de 3 sn dolana kadar saat ilerler, eski hap sayfa değişiminde geri gelmez.
+  const ticking = running || Object.values(clock.doneAt).some((at) => clock.now - at <= DONE_CHIP_MS);
 
   useEffect(() => {
     if (!ticking) return;

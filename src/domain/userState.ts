@@ -112,7 +112,10 @@ function parseCompletions(value: unknown): Completion[] {
     if (row.stop === true) completion.stop = true;
     const badges = parseBadgeIds(row.badges);
     if (badges.length > 0) completion.badges = badges;
-    if (typeof row.steps === "number" && Number.isInteger(row.steps) && row.steps > 0) completion.steps = row.steps;
+    // Bozuk bir adım sayısı XP hesabını taşırmasın. Alan düşünce katalogdaki adım sayısı kullanılır.
+    if (typeof row.steps === "number" && Number.isInteger(row.steps) && row.steps > 0 && row.steps <= 1000) {
+      completion.steps = row.steps;
+    }
     if (typeof row.aroma === "string" && row.aroma !== "") completion.aroma = row.aroma;
     rows.push(completion);
   }

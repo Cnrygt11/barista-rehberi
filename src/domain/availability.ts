@@ -73,17 +73,17 @@ export function isMakeable(recipe: Recipe, inv: Inventory): boolean {
 
 /**
  * Yapılamayan ve bir aromasında (aroma sırasıyla; aromasız tarifte tarifin kendisinde) en iyi
- * yönteminde tam 1 eksiği olan tarif için o yöntem ve eksik öğe.
+ * yönteminde tam 1 eksiği olan tarif için o aroma, yöntem ve eksik öğe.
  */
 export function oneMissing(
   recipe: Recipe,
   inv: Inventory,
-): { methodId: string; itemId: string } | null {
+): { methodId: string; aromaId?: string; itemId: string } | null {
   if (isMakeable(recipe, inv)) return null;
   for (const aromaId of recipe.aromas?.map((a) => a.id) ?? [undefined]) {
     const method = bestMethod(recipe, inv, aromaId);
     const missing = missingFor(method, inv);
-    if (missing.length === 1) return { methodId: method.id, itemId: missing[0] };
+    if (missing.length === 1) return { methodId: method.id, aromaId, itemId: missing[0] };
   }
   return null;
 }
