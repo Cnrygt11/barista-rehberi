@@ -1,7 +1,5 @@
-import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
-import { AppState } from "react-native";
+import { act, fireEvent, renderRouter, screen, within } from "expo-router/testing-library";
 
-import * as closing from "@/animation/closing";
 import * as badges from "@/domain/badges";
 import type { Completion } from "@/domain/userState";
 import { celebrate } from "@/feedback/celebrate";
@@ -79,28 +77,15 @@ test("Yaptım!'da rozet hesabı önceki durum için tekrarlanmaz", async () => {
   spy.mockRestore();
 });
 
-// Kapanış sahnesi sabit bir latte değil, yapılan kahvenin kendi yönteminden üretilir.
-test("kapanış sahnesi yapılan kahvenin yönteminden gelir", async () => {
-  const spy = jest.spyOn(closing, "closingScene");
+// Kapanışta animasyon sahnesi değil, yapılan tarifin kartlardaki fotoğrafı görünür (kullanıcı kararı, 2026-12-19).
+test("kapanış yapılan tarifin fotoğrafını gösterir, sahne çizilmez", async () => {
   await renderRouter("./app", { initialUrl: "/kahve/french-press/adim" });
   for (let i = 0; i < 4; i++) await next();
   await done();
-  expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id: "press" }));
-  expect(spy.mock.results[0].value).toMatchObject({ type: "steam", vessel: "cup", params: { base: ["brewedCoffee"] } });
-  spy.mockRestore();
-});
-
-// Temizlik turu: kapanış sahnesi bir kez kurulur; ekran yeniden çizilince (ör. ön plana dönüş)
-// yeni spec üretilmez, memo'lu SceneCanvas yeniden hesaplanmaz.
-test("kapanış sahnesi yeniden çizimde tekrar kurulmaz", async () => {
-  const spy = jest.spyOn(closing, "closingScene");
-  await toLastStep();
-  await done();
-  expect(spy).toHaveBeenCalledTimes(1);
-  const calls = (AppState.addEventListener as jest.Mock).mock.calls.filter(([type]) => type === "change");
-  await act(async () => calls.forEach(([, handler]) => handler("active")));
-  expect(spy).toHaveBeenCalledTimes(1);
-  spy.mockRestore();
+  const bitis = screen.getByTestId("adim-bitis");
+  expect(within(bitis).getByTestId("bitis-foto")).toBeTruthy();
+  expect(within(bitis).queryByTestId("scene")).toBeNull();
+  expect(within(bitis).queryByTestId("scene-static")).toBeNull();
 });
 
 test("Yaptım kayıt ekler ve kazanımı gösterir", async () => {
