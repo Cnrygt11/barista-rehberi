@@ -106,6 +106,23 @@ Porsiyon ve katmanlar `tarif-kaynaklari.md`'deki seçilen değerlerle tutarlıd�
 | `iced-cappuccino` | an iced cappuccino | in a clear glass of about 350 ml, ice cubes and espresso at the bottom, a thick white layer of cold milk foam on top filling the upper third, condensation droplets on the glass |
 | `sutlu-turk-kahvesi` | a Turkish coffee made with milk | in a small traditional Turkish coffee cup with a patterned saucer, a thick, velvety, pale milky-beige foam covering the entire surface, lighter in color than a classic Turkish coffee, a small glass of water beside it |
 
+**Diğer içecekler (katalog genişlemesi, 3. içerik grubu, 2026-12-18).** Zemin aynı (lacivert duvar, gri taş masa); referans görsel olarak setten bir fotoğraf eklenir. Aromalı tariflerde fotoğraf ilk (taban) aromayı gösterir. Prompt'ta `{KAHVE}` yerine içeceğin adı yazılır.
+
+| id | {KAHVE} | {SUNUM} |
+|---|---|---|
+| `hot-chocolate` | a hot chocolate | in a white ceramic mug of about 250 ml, thick, glossy, dark-brown hot chocolate with a light froth on top, a few wisps of steam |
+| `iced-chocolate` | an iced chocolate | in a tall clear glass of about 350 ml with ice cubes, cold milky chocolate-brown drink with a thin frothy top, condensation droplets on the glass |
+| `chai-latte` | a chai latte | in a white ceramic mug of about 300 ml, warm caramel-beige spiced milk tea with a light froth and a pinch of ground cinnamon on top, a cinnamon stick and two green cardamom pods beside the mug |
+| `iced-chai-latte` | an iced chai latte | in a tall clear glass of about 350 ml with ice cubes, cold white milk at the bottom and amber-brown spiced tea swirling down into it from the top, condensation droplets on the glass |
+| `matcha-latte` | a matcha latte | in a wide white ceramic cup of about 250 ml with saucer, smooth bright jade-green matcha with a pale green milk foam top, a small bamboo matcha whisk beside it |
+| `iced-matcha-latte` | an iced matcha latte | in a clear glass of about 350 ml with ice cubes, white cold milk at the bottom and a vivid green matcha layer on top, the two colors softly blending at the border, condensation droplets on the glass |
+| `milkshake` | a vanilla milkshake | in a tall clear glass of about 400 ml, a thick, smooth, creamy off-white milkshake filled to the rim, a striped paper straw, no ice, condensation droplets on the glass |
+| `smoothie` | a strawberry-banana smoothie | in a tall clear glass of about 350 ml, a thick, creamy, soft pink smoothie, a halved fresh strawberry and two banana slices beside the glass |
+| `fruit-slush` | a strawberry slush | in a tall clear glass of about 350 ml, a bright red, icy, finely crushed fruit slush with a domed top, a straw, a lemon wedge on the rim, condensation droplets on the glass |
+| `lemonade` | a homemade lemonade | in a tall clear glass of about 350 ml with ice cubes, cloudy pale-yellow lemonade, a thin lemon wheel inside the glass and a sprig of fresh mint on top, condensation droplets on the glass |
+| `virgin-mojito` | a virgin mojito (non-alcoholic) | in a tall clear highball glass with crushed ice, sparkling soda with bubbles, muddled fresh mint leaves and lime wedges visible inside, a mint sprig on top, condensation droplets on the glass |
+| `iced-tea` | a shaken iced tea | in a tall clear glass of about 350 ml with ice cubes, clear amber-red black tea with a thin layer of fine foam on top, a lemon wedge on the rim, condensation droplets on the glass |
+
 **Not:** Chemex, AeroPress ve V60 marka adı prompt'a görsel olarak çizdirilmez; yalnızca biçimleri tarif edilir (logo ve marka yazısı istenmez).
 
 ## Dönüştürme hattı
