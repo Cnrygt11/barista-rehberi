@@ -10,7 +10,7 @@ export const dripCoffee: Recipe = {
     tr: "Filtre kahve makinesinde, tartılmış oranla demlenen günlük kahve. Tarif 2 kupalık.",
     en: "Everyday coffee brewed in a drip machine with a weighed ratio. Makes 2 mugs.",
   },
-  photo: require("../../../assets/photos/_yer-tutucu.webp"),
+  photo: require("../../../assets/photos/drip-coffee.webp"),
   category: "kahve",
   tags: ["demleme"],
   profile: { strength: 2, sweetness: 0, milkiness: 0 },

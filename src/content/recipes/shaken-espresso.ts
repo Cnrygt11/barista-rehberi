@@ -108,7 +108,7 @@ export const shakenEspresso: Recipe = {
   id: "shaken-espresso",
   name: { tr: "Çalkalanmış Buzlu Espresso", en: "Iced Shaken Espresso" },
   description: { tr: "Sıcakken tatlandırılan espresso buzla çalkalanır; hem soğur hem köpürür.", en: "Sweetened hot espresso shaken with ice until cold and foamy." },
-  photo: require("../../../assets/photos/_yer-tutucu.webp"),
+  photo: require("../../../assets/photos/shaken-espresso.webp"),
   category: "kahve",
   tags: ["soguk", "tatli"],
   profile: { strength: 2, sweetness: 2, milkiness: 1 },

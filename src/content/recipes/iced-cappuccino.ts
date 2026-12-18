@@ -94,7 +94,7 @@ export const icedCappuccino: Recipe = {
   id: "iced-cappuccino",
   name: { tr: "Buzlu Cappuccino", en: "Iced Cappuccino" },
   description: { tr: "Buzun üstünde espresso, en üstte soğuk süt köpüğü.", en: "Espresso over ice, topped with cold milk foam." },
-  photo: require("../../../assets/photos/_yer-tutucu.webp"),
+  photo: require("../../../assets/photos/iced-cappuccino.webp"),
   category: "kahve",
   tags: ["soguk", "sutlu"],
   profile: { strength: 2, sweetness: 0, milkiness: 2 },

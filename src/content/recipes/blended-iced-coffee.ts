@@ -112,7 +112,7 @@ export const blendedIcedCoffee: Recipe = {
   id: "blended-iced-coffee",
   name: { tr: "Buzlu Blend Kahve", en: "Blended Iced Coffee" },
   description: { tr: "Soğuk espresso, süt ve buz blenderda köpüklü, karla karışık bir kıvama gelir.", en: "Cold espresso, milk and ice blended into a frothy slush." },
-  photo: require("../../../assets/photos/_yer-tutucu.webp"),
+  photo: require("../../../assets/photos/blended-iced-coffee.webp"),
   category: "kahve",
   tags: ["soguk", "sutlu", "tatli"],
   profile: { strength: 1, sweetness: 1, milkiness: 2 },

@@ -11,7 +11,7 @@ export const sutluTurkKahvesi: Recipe = {
     tr: "Cezvede su yerine sütle, kısık ateşte köpürtülerek pişen Türk kahvesi.",
     en: "Turkish coffee cooked in a cezve with milk instead of water, slowly, for a thick foam.",
   },
-  photo: require("../../../assets/photos/_yer-tutucu.webp"),
+  photo: require("../../../assets/photos/sutlu-turk-kahvesi.webp"),
   category: "kahve",
   tags: ["sutlu"],
   profile: { strength: 2, sweetness: 0, milkiness: 2 },
