@@ -39,6 +39,10 @@ test("girdi dizisini değiştirmez ve yeni dizi döndürür", () => {
 test("tagsOf tariflerde geçen etiketleri TAG_IDS sırasıyla döndürür", () =>
   expect(tagsOf([C, makeRecipe("d", ["sutlu", "sert", "tatli"])])).toEqual(["sert", "sutlu", "tatli", "soguk"]));
 
+// Katalog genişlemesi (aday listesi §5): meyveli içecekler için yeni etiket, en sonda.
+test("meyveli etiketi TAG_IDS'in sonunda", () =>
+  expect(tagsOf([makeRecipe("e", ["meyveli", "soguk"], "diger"), A])).toEqual(["sert", "soguk", "meyveli"]));
+
 test("shownCategories: tarifi olan kategoriler, CATEGORIES sırasıyla", () => {
   expect(shownCategories([A, B])).toEqual(["kahve"]);
   expect(shownCategories([makeRecipe("d", ["tatli"], "diger"), A])).toEqual(["kahve", "diger"]);

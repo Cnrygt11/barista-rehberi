@@ -22,7 +22,7 @@ function validRecipe(): Recipe {
     photo: 1,
     category: "kahve",
     // Geçerli katalogda her etikette en az bir tarif olmalı.
-    tags: ["sert", "sutlu", "tatli", "soguk", "demleme"],
+    tags: ["sert", "sutlu", "tatli", "soguk", "demleme", "meyveli"],
     profile: { strength: 1, sweetness: 1, milkiness: 3 },
     servingMl: 240,
     methods: [
@@ -128,7 +128,7 @@ describe("validateCatalog", () => {
 
   test("tarifi olmayan etiket", () => {
     const input = ok();
-    input.recipes[0].tags = ["sert", "sutlu", "tatli", "demleme"];
+    input.recipes[0].tags = ["sert", "sutlu", "tatli", "demleme", "meyveli"];
     expect(validateCatalog(input)).toEqual(["tag soguk: no recipe"]);
   });
 

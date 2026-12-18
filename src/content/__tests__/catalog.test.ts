@@ -29,12 +29,18 @@ test("Kahve Yolu rozetleri Kahve Yolu'nu anlatır", () => {
   ]);
 });
 
-test("katalog altyapı dalında yalnızca kahve kategorisinde", () =>
-  expect(RECIPES.filter((r) => r.category !== "kahve").map((r) => r.id)).toEqual([]));
+// İçerik 3. grup (2026-12-18): 12 diğer içecek (tarif-kaynaklari §15).
+const DIGER = [
+  "hot-chocolate", "iced-chocolate", "chai-latte", "iced-chai-latte", "matcha-latte", "iced-matcha-latte",
+  "milkshake", "smoothie", "fruit-slush", "lemonade", "virgin-mojito", "iced-tea",
+];
+
+test("kahve dışındaki tarifler yalnızca 12 diğer içecek", () =>
+  expect(RECIPES.filter((r) => r.category !== "kahve").map((r) => r.id)).toEqual(DIGER));
 
 // İçerik 1. grup (2026-12-10): Vanilla Latte ayrı tarif olmaktan çıktı, Latte'nin vanilya aroması.
 // İçerik 2. grup (2026-12-10): beş yeni kahve (tarif-kaynaklari §14; K4 ve K5 kullanıcı kararıyla çıktı).
-test("katalog: spec §3'teki 28 tarif ve beş yeni kahve", () =>
+test("katalog: spec §3'teki 28 tarif, beş yeni kahve ve 12 diğer içecek", () =>
   expect(RECIPES.map((r) => r.id).sort()).toEqual(
     [
       "espresso", "ristretto", "doppio", "lungo", "americano", "turk-kahvesi",
@@ -43,6 +49,7 @@ test("katalog: spec §3'teki 28 tarif ve beş yeni kahve", () =>
       "iced-americano", "iced-latte", "iced-mocha", "cold-brew", "frappe", "espresso-tonic",
       "v60", "chemex", "french-press", "aeropress", "moka-pot",
       "shaken-espresso", "blended-iced-coffee", "drip-coffee", "iced-cappuccino", "sutlu-turk-kahvesi",
+      ...DIGER,
     ].sort(),
   ));
 
@@ -239,11 +246,12 @@ test("saatlik bekleme sayaca konmaz (sayaç dakika:saniye gösterir, Adım Modu 
 });
 
 // Buzlu Cappuccino'da soğuk köpük kavanozda da olur, köpürtücü iki yöntemde isteğe bağlı (kullanıcı kararı, §14).
+// Diğer içeceklerde köpürtücü yalnızca kolaylık (çırpma teli yeter, §15): hep isteğe bağlı.
 test("süt köpürtücü: makine yönteminde zorunlu, moka yönteminde isteğe bağlı (spec §2)", () => {
   const wrong = allMethods().flatMap(({ recipe, method }) => {
     const frother = method.equipment.find((e) => e.itemId === "sut-kopurtucu");
     if (!frother) return [];
-    const expectOptional = method.id === "moka" || recipe === "iced-cappuccino";
+    const expectOptional = method.id === "moka" || recipe === "iced-cappuccino" || DIGER.includes(recipe);
     return Boolean(frother.optional) === expectOptional ? [] : [`${recipe}/${method.id}`];
   });
   expect(wrong).toEqual([]);
@@ -284,6 +292,17 @@ describe("kahve aromaları", () => {
     "shaken-espresso": [["klasik", "Klasik", "Classic"], ["esmer-seker", "Esmer şeker", "Brown sugar"], ["vanilya", "Vanilya", "Vanilla"]],
     "blended-iced-coffee": [["sade", "Sade", "Plain"], ["mocha", "Mocha", "Mocha"], ["karamel", "Karamel", "Caramel"], ["beyaz-cikolata", "Beyaz çikolata", "White chocolate"]],
     "iced-cappuccino": [["sade", "Sade", "Plain"], ["vanilya", "Vanilya", "Vanilla"], ["karamel", "Karamel", "Caramel"]],
+    // Diğer içecekler (§15).
+    "hot-chocolate": [["bitter", "Bitter", "Dark"], ["sutlu", "Sütlü", "Milk chocolate"], ["beyaz-cikolata", "Beyaz çikolata", "White chocolate"]],
+    "iced-chocolate": [["bitter", "Bitter", "Dark"], ["beyaz-cikolata", "Beyaz çikolata", "White chocolate"]],
+    "iced-chai-latte": [["sade", "Sade", "Plain"], ["vanilya", "Vanilya", "Vanilla"]],
+    "matcha-latte": [["sade", "Sade", "Plain"], ["vanilya", "Vanilya", "Vanilla"], ["bal", "Bal", "Honey"]],
+    "iced-matcha-latte": [["sade", "Sade", "Plain"], ["vanilya", "Vanilya", "Vanilla"], ["cilek", "Çilek", "Strawberry"], ["mango", "Mango", "Mango"]],
+    milkshake: [["vanilya", "Vanilya", "Vanilla"], ["cikolata", "Çikolata", "Chocolate"], ["cilek", "Çilek", "Strawberry"], ["muz", "Muz", "Banana"]],
+    smoothie: [["cilek-muz", "Çilek-muz", "Strawberry-banana"], ["orman-meyvesi", "Orman meyvesi", "Mixed berries"], ["mango", "Mango", "Mango"]],
+    "fruit-slush": [["cilek", "Çilek", "Strawberry"], ["mango", "Mango", "Mango"], ["orman-meyvesi", "Orman meyvesi", "Mixed berries"], ["karpuz", "Karpuz", "Watermelon"]],
+    lemonade: [["sade", "Sade", "Plain"], ["cilek", "Çilek", "Strawberry"], ["nane", "Nane", "Mint"]],
+    "iced-tea": [["sade", "Sade", "Plain"], ["seftali", "Şeftali", "Peach"], ["limon", "Limon", "Lemon"], ["hibiskus", "Hibiskus", "Hibiscus"]],
   };
 
   test("aromalı tarifler ve aromaları, bu sırayla", () => {
@@ -364,7 +383,12 @@ describe("kahve aromaları", () => {
       "mocha/beyaz-cikolata", "mocha/nane", "iced-mocha/beyaz-cikolata", "iced-mocha/nane",
       "blended-iced-coffee/mocha", "blended-iced-coffee/karamel", "blended-iced-coffee/beyaz-cikolata",
       "iced-cappuccino/vanilya", "iced-cappuccino/karamel",
+      // Diğer içecekler (§15): tatlandırıcısız tabanlara tat katan aromalar.
+      "matcha-latte/vanilya", "matcha-latte/bal", "iced-matcha-latte/vanilya", "iced-matcha-latte/cilek",
+      "iced-tea/seftali", "fruit-slush/mango",
     ]) expected[where as string] = 2;
+    // §15: mango püresi şekersiz, yalnızca meyvenin tadı.
+    expected["iced-matcha-latte/mango"] = 1;
     expect(Object.fromEntries(sweet)).toEqual(expected);
     expect(sweetnessOf(getRecipe("latte")!, "tarcin")).toBe(1);
     // §14 öneri: Çalkalanmış Buzlu Espresso'nun her aroması tatlı (tarifin kendisi 2); Blend Sade 1; Buzlu Cappuccino Sade 0.
@@ -613,6 +637,10 @@ describe("inventorySections", () => {
       "Coffee",
       "Dairy",
       "Sweeteners",
+      "Chocolate",
+      "Tea",
+      "Spices",
+      "Fruit",
       "Other",
     ]));
 
@@ -620,5 +648,111 @@ describe("inventorySections", () => {
     const ids = inventorySections().flatMap((s) => s.items.map((i) => i.id));
     for (const id of ["su", "fincan", "bardak"]) expect(ids).not.toContain(id);
     expect(ids).toHaveLength(ITEMS.length - 3);
+  });
+});
+
+// Katalog genişlemesi, içerik 3. grup: diğer içecekler. Değerler tarif-kaynaklari.md §15'ten (kullanıcı onaylı, 2026-12-18).
+describe("diğer içecekler", () => {
+  const amounts = (recipeId: string, aromaId?: string) => {
+    const r = getRecipe(recipeId)!;
+    const m = resolveMethod(r, r.methods[0].id, aromaId ?? r.aromas?.[0].id)!;
+    return Object.fromEntries(m.ingredients.map((i) => [i.itemId, i.amount.tr]));
+  };
+  const steps = (recipeId: string, aromaId?: string) => {
+    const r = getRecipe(recipeId)!;
+    return resolveMethod(r, r.methods[0].id, aromaId ?? r.aromas?.[0].id)!.steps;
+  };
+
+  test("adlar, etiketler, yöntem, porsiyon ve profil", () => {
+    const rows = DIGER.map((id) => {
+      const r = getRecipe(id)!;
+      return [id, r.name.tr, r.name.en, r.tags, r.methods.map((m) => m.id), r.servingMl, r.profile];
+    });
+    const p = (sweetness: number, milkiness: number) => ({ strength: 0, sweetness, milkiness });
+    expect(rows).toEqual([
+      ["hot-chocolate", "Sıcak Çikolata", "Hot Chocolate", ["sutlu", "tatli"], ["tencere"], 270, p(2, 3)],
+      ["iced-chocolate", "Buzlu Çikolata", "Iced Chocolate", ["sutlu", "tatli", "soguk"], ["shaker"], 300, p(2, 3)],
+      ["chai-latte", "Chai Latte", "Chai Latte", ["sutlu", "tatli"], ["tencere"], 300, p(2, 2)],
+      ["iced-chai-latte", "Buzlu Chai Latte", "Iced Chai Latte", ["sutlu", "tatli", "soguk"], ["tencere"], 300, p(2, 2)],
+      ["matcha-latte", "Matcha Latte", "Matcha Latte", ["sutlu"], ["kase"], 200, p(0, 2)],
+      ["iced-matcha-latte", "Buzlu Matcha Latte", "Iced Matcha Latte", ["sutlu", "soguk"], ["kase"], 300, p(0, 2)],
+      ["milkshake", "Milkshake", "Milkshake", ["sutlu", "tatli", "soguk"], ["blender"], 250, p(3, 3)],
+      ["smoothie", "Smoothie", "Smoothie", ["soguk", "meyveli"], ["blender"], 300, p(1, 1)],
+      ["fruit-slush", "Frozen", "Fruit Slush", ["soguk", "meyveli"], ["blender"], 250, p(1, 0)],
+      ["lemonade", "Limonata", "Lemonade", ["soguk", "tatli", "meyveli"], ["bardak"], 350, p(2, 0)],
+      ["virgin-mojito", "Alkolsüz Mojito", "Virgin Mojito", ["soguk", "meyveli"], ["bardak"], 300, p(1, 0)],
+      ["iced-tea", "Buzlu Çay", "Shaken Iced Tea", ["soguk"], ["shaker"], 300, p(1, 0)],
+    ]);
+  });
+
+  test("kahve kullanmaz (kahve öğesi ve kahve animasyonu yok)", () => {
+    const coffee = ["kahve-cekirdegi", "filtre-kahve", "turk-kahvesi", "hazir-kahve", "espresso-makinesi", "moka-pot"];
+    const wrong = allMethods()
+      .filter(({ recipe }) => DIGER.includes(recipe))
+      .flatMap(({ recipe, method }) => [
+        ...[...method.ingredients, ...method.equipment].filter((i) => coffee.includes(i.itemId)).map((i) => `${recipe}: ${i.itemId}`),
+        ...method.steps.filter((s) => s.animation.type === "extract" || s.animation.type === "grind").map(() => `${recipe}: kahve adımı`),
+      ]);
+    expect(wrong).toEqual([]);
+  });
+
+  test("seçilen ana ölçüler", () => {
+    expect(amounts("matcha-latte")).toMatchObject({ matcha: "3 g (1,5 silme çay kaşığı)", su: "100 ml (yaklaşık 80 °C)" });
+    expect(amounts("milkshake")).toMatchObject({ dondurma: "240 ml (1 su bardağı, yaklaşık 135 g)", sut: "60 ml (soğuk)" });
+    expect(amounts("smoothie")).toMatchObject({ cilek: "130 g (yaklaşık 7 tane)", yogurt: "100 g" });
+    expect(amounts("fruit-slush")).toMatchObject({ cilek: "250 g", limon: "2 çay kaşığı suyu" });
+    expect(amounts("fruit-slush", "karpuz").su).toBeUndefined();
+  });
+
+  test("sayaçlı adımlar: matcha 15 sn çırpma, smoothie 45 sn, chai 2 dk demleme", () => {
+    const timers = (id: string) => steps(id).flatMap((s) => (s.timerSec ? [s.timerSec] : []));
+    expect(timers("matcha-latte")).toContain(15);
+    expect(timers("smoothie")).toEqual([45]);
+    expect(timers("chai-latte")).toContain(120);
+  });
+
+  test("Frozen buz kullanmaz; buz yerine donmuş meyve", () => {
+    for (const aroma of getRecipe("fruit-slush")!.aromas!) {
+      expect([aroma.id, amounts("fruit-slush", aroma.id).buz]).toEqual([aroma.id, undefined]);
+      // code-review: sahnede de buz küpü yok.
+      const iced = steps("fruit-slush", aroma.id).filter((s) => "base" in (s.animation.params ?? {}) && (s.animation.params as { base?: string[] }).base?.includes("ice"));
+      expect([aroma.id, iced.map((s) => s.text.tr)]).toEqual([aroma.id, []]);
+    }
+  });
+
+  // code-review: buz bardağa girdikten sonra bardaktaki sonraki adımlarda da görünür.
+  test.each([["virgin-mojito", undefined], ["lemonade", "nane"], ["lemonade", "sade"], ["lemonade", "cilek"]])(
+    "%s/%s: buz adımından sonra bardakta buz kalır",
+    (id, aroma) => {
+      const all = steps(id, aroma);
+      const iceAt = all.findIndex((s) => s.animation.type === "ice");
+      const base = (s: (typeof all)[number]) => (s.animation.params as { base?: string[] } | undefined)?.base ?? [];
+      const lost = all.slice(iceAt + 1).filter((s) => s.animation.vessel === "glass" && !base(s).includes("ice")).map((s) => s.text.tr);
+      expect([iceAt >= 0, lost]).toEqual([true, []]);
+    },
+  );
+
+  // code-review: Nane'de buz adımı önceki katmanları (şurup, limon, su) korur.
+  test("Limonata/Nane: buz adımı şurup, limon ve su katmanlarını korur", () => {
+    const ice = steps("lemonade", "nane").find((s) => s.animation.type === "ice")!;
+    expect((ice.animation.params as { base: string[] }).base).toEqual(expect.arrayContaining(["syrup", "lemonade", "water"]));
+  });
+
+  // Bağımsız inceleme: sayaçlı adım süreyi metinde söyler.
+  test("Sıcak Çikolata: 60 sn'lik çırpma adımı süreyi söyler", () => {
+    for (const aroma of getRecipe("hot-chocolate")!.aromas!) {
+      const timed = steps("hot-chocolate", aroma.id).filter((s) => s.timerSec === 60);
+      expect([aroma.id, timed.length, timed.every((s) => /1 dakika/.test(s.text.tr) && /1 minute/.test(s.text.en))]).toEqual([aroma.id, 1, true]);
+    }
+  });
+
+  test("yeni Mutfağım öğeleri", () => {
+    const ids = [
+      "yogurt", "bitter-cikolata", "sutlu-cikolata", "beyaz-cikolata", "matcha", "siyah-cay", "hibiskus",
+      "kakule", "karanfil", "karabiber", "zencefil", "cilek", "muz", "mango", "orman-meyvesi", "karpuz", "limon",
+      "misket-limonu", "meyve-suyu", "seftali-nektari", "maden-suyu", "taze-nane",
+    ];
+    for (const id of ids) expect([id, getItem(id)?.kind]).toEqual([id, "ingredient"]);
+    for (const id of ["matcha-cirpicisi", "narenciye-sikacagi"]) expect([id, getItem(id)?.kind]).toEqual([id, "equipment"]);
   });
 });

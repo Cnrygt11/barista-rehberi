@@ -10,7 +10,7 @@ const SERVING: readonly VesselId[] = ["cup", "glass", "demitasse"];
  * - Makinede biten espresso: espresso fincanında; önce fincana bir şey konduysa (Americano'da su)
  *   o fincanda, onun üstünde.
  * - Servis kabına dökmeyen demlemeler (French Press, V60, Chemex, AeroPress): fincanda demlenmiş kahve.
- * Sıcak içecek buharlı; buzlu içecek buharsız ve durağan.
+ * Sıcak içecek buharlı; buzlu ya da soğuk dökülen (blenderdan) içecek buharsız ve durağan.
  */
 export function closingScene(method: Method): AnimationSpec {
   const steps = method.steps;
@@ -23,11 +23,13 @@ export function closingScene(method: Method): AnimationSpec {
 
   let vessel: VesselId = "cup";
   let layers: LiquidId[] = ["brewedCoffee"];
+  let cold = false;
   for (let i = steps.length - 1; i >= 0; i--) {
     const animation = steps[i].animation;
     if (SERVING.includes(animation.vessel)) {
       vessel = animation.vessel;
       layers = endLayers(i);
+      cold = animation.type === "pour" && animation.params.cold === true;
       break;
     }
     if (animation.type === "extract") {
@@ -42,7 +44,7 @@ export function closingScene(method: Method): AnimationSpec {
     }
   }
 
-  return layers.includes("ice")
+  return cold || layers.includes("ice")
     ? { type: "timer", vessel, params: { base: layers, still: true } }
     : { type: "steam", vessel, params: { base: layers } };
 }

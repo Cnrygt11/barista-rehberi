@@ -32,6 +32,18 @@ import { mokaPot } from "./moka-pot";
 import { v60 } from "./v60";
 import { ristretto } from "./ristretto";
 import { turkKahvesi } from "./turk-kahvesi";
+import { hotChocolate } from "./hot-chocolate";
+import { icedChocolate } from "./iced-chocolate";
+import { chaiLatte } from "./chai-latte";
+import { icedChaiLatte } from "./iced-chai-latte";
+import { matchaLatte } from "./matcha-latte";
+import { icedMatchaLatte } from "./iced-matcha-latte";
+import { milkshake } from "./milkshake";
+import { smoothie } from "./smoothie";
+import { fruitSlush } from "./fruit-slush";
+import { lemonade } from "./lemonade";
+import { virginMojito } from "./virgin-mojito";
+import { icedTea } from "./iced-tea";
 
 export const RECIPES: readonly Recipe[] = [
   espresso,
@@ -72,6 +84,19 @@ export const RECIPES: readonly Recipe[] = [
   chemex,
   aeropress,
   mokaPot,
+  // Diğer içecekler: sütlü sıcaklar, matcha, blender, ferahlatıcılar
+  hotChocolate,
+  icedChocolate,
+  chaiLatte,
+  icedChaiLatte,
+  matchaLatte,
+  icedMatchaLatte,
+  milkshake,
+  smoothie,
+  fruitSlush,
+  lemonade,
+  virginMojito,
+  icedTea,
 ];
 
 const BY_ID: ReadonlyMap<string, Recipe> = new Map(RECIPES.map((recipe) => [recipe.id, recipe]));
