@@ -1,7 +1,7 @@
 import type { AnimationSpec } from "../animation/types";
 import type { LocalizedText } from "../i18n/lang";
 
-export const TAG_IDS = ["sert", "sutlu", "tatli", "soguk", "demleme"] as const;
+export const TAG_IDS = ["sert", "sutlu", "tatli", "soguk", "demleme", "meyveli"] as const;
 export type TagId = (typeof TAG_IDS)[number];
 
 export type Level = 0 | 1 | 2 | 3;

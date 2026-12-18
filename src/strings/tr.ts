@@ -11,6 +11,7 @@ export const tr = {
     tatli: "Tatlı",
     soguk: "Soğuk",
     demleme: "Demleme",
+    meyveli: "Meyveli",
   },
   profile: {
     strength: "Sertlik",

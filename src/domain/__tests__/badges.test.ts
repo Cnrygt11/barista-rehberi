@@ -10,7 +10,7 @@ const L = { tr: "x", en: "x" };
 const at = (completions: Completion[], id: string) =>
   earnedBadges(completions).find((s) => s.badge.id === id)!.earnedAt;
 
-test("on beş rozet, spec sırasıyla (bölüm rozetleri Yol rozetlerinden önce)", () => {
+test("yirmi bir rozet, spec sırasıyla (diğer içecek rozetleri kahvelerden sonra, bölüm rozetleri Yol rozetlerinden önce)", () => {
   expect(BADGES.map((b) => b.id)).toEqual([
     "ilk-fincan",
     "kasif",
@@ -20,6 +20,12 @@ test("on beş rozet, spec sırasıyla (bölüm rozetleri Yol rozetlerinden önce
     "demleme-kasifi",
     "sutlu-severler",
     "sabah-rutini",
+    "tezgaha-merhaba",
+    "merakli",
+    "tezgah-ustasi",
+    "serinletici",
+    "meyve-bahcesi",
+    "vazgecilmez",
     "bolum-demleme",
     "bolum-elle",
     "bolum-espresso",
@@ -63,6 +69,43 @@ test("diğer kategorisinin kuralı yalnızca diğer içecekleri sayar", () => {
   const first: Badge = { id: "ilk-diger", name: L, description: L, icon: "cafe-outline", rule: { kind: "first", category: "diger" } };
   const [status] = earnedBadges([c("latte", 1), c("sicak-cikolata", 2)], [first]);
   expect(status.earnedAt).toBe(2);
+});
+
+// Katalog genişlemesi (aday listesi §8): diğer içecek rozetleri yalnızca diğer içecekleri sayar
+// (test kataloğunda tek diğer içecek sıcak çikolata; soğuk ve meyveli diğer içecek yok).
+describe("diğer içecek rozetleri", () => {
+  test("Tezgâha Merhaba: ilk diğer içecek, kahve sayılmaz", () => {
+    expect(at([c("latte", 1)], "tezgaha-merhaba")).toBeNull();
+    expect(at([c("latte", 1), c("sicak-cikolata", 2)], "tezgaha-merhaba")).toBe(2);
+  });
+
+  test("Tezgâh Ustası: bütün diğer içecekler", () => expect(at([c("sicak-cikolata", 3)], "tezgah-ustasi")).toBe(3));
+
+  test("Meraklı: 5 farklı diğer içecek (test kataloğunda yalnızca bir tane)", () => {
+    const fiveCoffees = [c("latte", 1), c("espresso", 2), c("french-press", 3), c("sicak-cikolata", 4)];
+    expect(at(fiveCoffees, "merakli")).toBeNull();
+  });
+
+  test("Vazgeçilmez: aynı diğer içeceğin 5. kaydı; kahve sayılmaz", () => {
+    expect(at([1, 2, 3, 4, 5].map((n) => c("sicak-cikolata", n)), "vazgecilmez")).toBe(5);
+    expect(at([1, 2, 3, 4, 5].map((n) => c("latte", n)), "vazgecilmez")).toBeNull();
+  });
+
+  test("Serinletici ve Meyve Bahçesi: etiketli diğer içecek yoksa kazanılmaz", () => {
+    expect(at([c("sicak-cikolata", 1)], "serinletici")).toBeNull();
+    expect(at([c("sicak-cikolata", 1)], "meyve-bahcesi")).toBeNull();
+  });
+
+  test("hepsi diğer içecekler grubunda, kuralları diğer kategorisinde", () => {
+    for (const id of ["tezgaha-merhaba", "merakli", "tezgah-ustasi", "serinletici", "meyve-bahcesi", "vazgecilmez"]) {
+      const badge = BADGES.find((b) => b.id === id)!;
+      expect([id, badgeGroup(badge), "category" in badge.rule && badge.rule.category]).toEqual([id, "diger", "diger"]);
+    }
+    expect(BADGES.find((b) => b.id === "serinletici")!.rule).toEqual({ kind: "tag", category: "diger", tag: "soguk" });
+    expect(BADGES.find((b) => b.id === "meyve-bahcesi")!.rule).toEqual({ kind: "tag", category: "diger", tag: "meyveli" });
+    expect(BADGES.find((b) => b.id === "merakli")!.rule).toEqual({ kind: "distinct", category: "diger", count: 5 });
+    expect(BADGES.find((b) => b.id === "vazgecilmez")!.rule).toEqual({ kind: "same", category: "diger", count: 5 });
+  });
 });
 
 test("kayda dondurulmuş kahve rozeti kahve dışı kayıtta da kazanılmış kalır", () => {

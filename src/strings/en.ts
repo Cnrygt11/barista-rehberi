@@ -13,6 +13,7 @@ export const en: Strings = {
     tatli: "Sweet",
     soguk: "Iced",
     demleme: "Brewed",
+    meyveli: "Fruity",
   },
   profile: {
     strength: "Strength",
