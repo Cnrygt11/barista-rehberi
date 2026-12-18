@@ -32,7 +32,8 @@ export interface Path {
 
 /**
  * Barista Yolu'nun yolları. Kahve Yolu: 5 bölüm, 18 durak (tasarım:
- * docs/superpowers/specs/2026-11-15-barista-yolu-design.md). Tezgâh Yolu içerik aşamasında eklenir.
+ * docs/superpowers/specs/2026-11-15-barista-yolu-design.md). Tezgâh Yolu: 4 bölüm, 10 durak
+ * (katalog-genisleme-adaylar.md §7; kaynaklar tarif-kaynaklari.md §16).
  */
 export const PATHS: readonly Path[] = [
   {
@@ -304,6 +305,170 @@ export const PATHS: readonly Path[] = [
                 { tr: "Espressoyu yavaşça dök, istersen bir kaşığın sırtından.", en: "Pour the espresso slowly, over the back of a spoon if you like." },
               ],
               avoid: { tr: "Espressoyu hızlı dökmek. Tonik köpürüp taşar. Yavaş dök; biraz soğumuş espresso daha az köpürtür.", en: "Pouring the espresso fast. The tonic foams and overflows. Pour slowly; slightly cooled espresso foams less." },
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "tezgah",
+    title: { tr: "Tezgâh Yolu", en: "Counter Path" },
+    chapters: [
+      {
+        id: "sutlu-sicak",
+        title: { tr: "Sütlü sıcaklar", en: "Warm & milky" },
+        badgeId: "bolum-sutlu-sicak",
+        stops: [
+          {
+            recipeId: "hot-chocolate",
+            lesson: {
+              skill: { tr: "Çikolatayı sütte eritmek", en: "Melting chocolate into milk" },
+              why: { tr: "Sıcak çikolatanın pürüzsüz olması çikolatanın nasıl eridiğine bağlıdır. Süt kaynarsa çikolata ayrışır ve içecek taneli olur.", en: "Smooth hot chocolate depends on how the chocolate melts. If the milk boils, the chocolate separates and the drink turns grainy." },
+              how: [
+                { tr: "Tablet çikolatayı ince doğra. Küçük parçalar eşit erir.", en: "Finely chop bar chocolate. Small pieces melt evenly." },
+                { tr: "Sütü kenarlarda küçük kabarcıklar görünene dek ısıt, kaynatma.", en: "Heat the milk until small bubbles appear at the edges; don't let it boil." },
+                { tr: "Ocaktan al, çikolatayı ekle ve eriyene dek çırp.", en: "Take it off the heat, add the chocolate and whisk until it melts." },
+              ],
+              avoid: { tr: "Damla çikolata kullanma. Zor erir ve parça bırakır. Tablet çikolata seç.", en: "Don't use chocolate chips. They melt poorly and leave lumps. Choose bar chocolate." },
+            },
+          },
+          {
+            recipeId: "chai-latte",
+            lesson: {
+              skill: { tr: "Baharatı demlemek", en: "Steeping spices" },
+              why: { tr: "Chai'nin kokusu baharatın yağlarından gelir. Hafifçe ezilen baharat bu yağları sıcak suya bırakır.", en: "The scent of chai comes from the oils in the spices. Lightly crushed spices release these oils into the hot water." },
+              how: [
+                { tr: "Kakule, tarçın, karanfil ve karabiberi havanda hafifçe ez, toz etme.", en: "Lightly crush the cardamom, cinnamon, cloves and peppercorns in a mortar; don't grind them to powder." },
+                { tr: "Baharatı ve çayı suyla kısık ateşte çok hafif kaynat.", en: "Bring the spices and tea to a very gentle simmer with the water over low heat." },
+                { tr: "Sütü ekle, kaynatmadan ısıt, ocaktan alıp 2 dakika demle ve süz.", en: "Add the milk, heat it without boiling, take it off the heat, steep for 2 minutes and strain." },
+              ],
+              avoid: { tr: "Çayı uzun demleme. Uzun demlenen çay acılaşır. Daha güçlü chai için süreyi değil çayı artır.", en: "Don't steep the tea too long. Over-steeped tea turns bitter. For a stronger chai, add more tea, not more time." },
+            },
+          },
+        ],
+      },
+      {
+        id: "matcha",
+        title: { tr: "Matcha", en: "Matcha" },
+        badgeId: "bolum-matcha",
+        stops: [
+          {
+            recipeId: "matcha-latte",
+            lesson: {
+              skill: { tr: "Topaksız çırpma, doğru ısı", en: "Lump-free whisking at the right heat" },
+              why: { tr: "Matcha suda erimez, çırpılarak dağılır. Topaklanması normaldir; elemek topakları dağıtır ve çırpmayı kolaylaştırır.", en: "Matcha doesn't dissolve in water; it disperses as you whisk. Clumping is normal; sifting breaks up the lumps and makes whisking easier." },
+              how: [
+                { tr: "3 g matchayı süzgeçten ele.", en: "Sift 3 g of matcha through a strainer." },
+                { tr: "Kaynar suyu önce bir fincana dök; böylece yaklaşık 80 °C'ye iner.", en: "Pour boiling water into a cup first; this brings it down to about 80 °C." },
+                { tr: "M çizerek 15 saniye kuvvetle çırp, daire çizme.", en: "Whisk briskly in an M shape for 15 seconds; don't stir in circles." },
+              ],
+              avoid: { tr: "Kaynar suyu doğrudan matchaya dökme, uzun da çırpma. İkisi de matchayı acılaştırır.", en: "Don't pour boiling water straight onto the matcha or whisk it for long. Both make it bitter." },
+            },
+          },
+          {
+            recipeId: "iced-matcha-latte",
+            lesson: {
+              skill: { tr: "Katmanlı servis", en: "Layered serving" },
+              why: { tr: "Buzlu matcha lattede süt ve buz önce bardağa girer, matcha en üste dökülür. Sıra böyle olunca yeşil katman sütün üstünde kalır.", en: "In an iced matcha latte the milk and ice go into the glass first and the matcha is poured on top. In this order the green layer sits above the milk." },
+              how: [
+                { tr: "Bardağı yarısına kadar buzla doldur, 100 ml soğuk süt ekle.", en: "Fill the glass halfway with ice and add 100 ml of cold milk." },
+                { tr: "Matchayı sıcak lattedeki gibi ele ve çırp.", en: "Sift and whisk the matcha as for the hot latte." },
+                { tr: "Sütün üstüne yavaşça dök. İçmeden önce karıştır.", en: "Pour it slowly over the milk. Stir before drinking." },
+              ],
+              avoid: { tr: "Sırayı ters çevirme. Süt matchanın üstüne dökülürse katman oluşmaz. Önce süt ve buz, en son matcha.", en: "Don't reverse the order. Milk poured over the matcha won't layer. Milk and ice first, matcha last." },
+            },
+          },
+        ],
+      },
+      {
+        id: "blender",
+        title: { tr: "Blender", en: "Blender" },
+        badgeId: "bolum-blender",
+        stops: [
+          {
+            recipeId: "milkshake",
+            lesson: {
+              skill: { tr: "Dondurma–süt oranı", en: "Ice cream to milk ratio" },
+              why: { tr: "Milkshake'in kıvamını dondurma ile sütün oranı belirler. Hacimce 4 ölçü dondurmaya 1 ölçü süt koyu bir shake verir.", en: "The ratio of ice cream to milk sets a milkshake's texture. Four parts ice cream to one part milk by volume makes a thick shake." },
+              how: [
+                { tr: "Dondurmayı 10–15 dakika tezgâhta yumuşat, akışkan olmasın.", en: "Let the ice cream soften on the counter for 10–15 minutes; it shouldn't turn runny." },
+                { tr: "Blendere önce sütü, sonra dondurmayı koy.", en: "Put the milk in the blender first, then the ice cream." },
+                { tr: "Yalnızca pürüzsüz olana dek çek.", en: "Blend just until smooth." },
+              ],
+              avoid: { tr: "Buz ekleme, fazla da çekme. İkisi de shake'i sulandırır.", en: "Don't add ice or blend too long. Both thin the shake." },
+            },
+          },
+          {
+            recipeId: "smoothie",
+            lesson: {
+              skill: { tr: "Kıvamı sıvıyla ayarlamak", en: "Setting the texture with liquid" },
+              why: { tr: "Smoothie'nin kıvamını sıvı ayarlar. Koyu gelirse bir yudum su yeter; sıvıyı önce koymak da bıçağın rahat dönmesini sağlar.", en: "Liquid sets a smoothie's texture. If it's too thick, a splash of water is enough; putting the liquid in first also lets the blade turn freely." },
+              how: [
+                { tr: "Blendere önce sıvıyı, sonra yoğurdu ve meyveyi koy; donmuş meyve en üste.", en: "Put the liquid in the blender first, then the yogurt and fruit; frozen fruit on top." },
+                { tr: "Kısık hızda başla, yüksek hıza geç ve yaklaşık 45 saniye çek.", en: "Start on low, switch to high and blend for about 45 seconds." },
+                { tr: "Koyuysa bir yudum su ekleyip kısa çek.", en: "If it's too thick, add a splash of water and blend briefly." },
+              ],
+              avoid: { tr: "Buz ekleme. Tadı sulandırır. Soğuk olsun istersen donmuş meyve kullan.", en: "Don't add ice. It waters down the taste. For a cold smoothie, use frozen fruit." },
+            },
+          },
+          {
+            recipeId: "fruit-slush",
+            lesson: {
+              skill: { tr: "Buz yerine donmuş meyve", en: "Frozen fruit instead of ice" },
+              why: { tr: "Frozen'ın karla karışık kıvamı buzdan değil donmuş meyveden gelir. Böylece tadı sulanmaz, kıvamı kremamsı olur.", en: "A slush gets its icy texture from frozen fruit, not ice. That way the taste isn't watered down and the texture turns creamy." },
+              how: [
+                { tr: "Meyvenin yarısını tepside tek kat yayıp 4–6 saat dondur.", en: "Spread half the fruit in a single layer on a tray and freeze for 4–6 hours." },
+                { tr: "Blendere limon suyunu, sonra taze ve donmuş meyveyi koy.", en: "Put the lemon juice in the blender, then the fresh and frozen fruit." },
+                { tr: "Kısa kısa çek; karla karışık kıvama gelince dur.", en: "Blend in short pulses; stop once it turns slushy." },
+              ],
+              avoid: { tr: "Fazla çekme. Kıvam bozulur, içecek sulanır.", en: "Don't overblend. The texture breaks down and the drink turns watery." },
+            },
+          },
+        ],
+      },
+      {
+        id: "ferahlatici",
+        title: { tr: "Ferahlatıcılar", en: "Refreshers" },
+        badgeId: "bolum-ferahlatici",
+        stops: [
+          {
+            recipeId: "lemonade",
+            lesson: {
+              skill: { tr: "Şeker şurubu, ekşi–tatlı denge", en: "Simple syrup; sweet–sour balance" },
+              why: { tr: "Şeker soğuk suda zor erir. Önce şurup yapılırsa limonataya kolayca karışır; tadı limon ve şurupla ayarlanır.", en: "Sugar dissolves poorly in cold water. Made into syrup first, it mixes straight into the lemonade; lemon and syrup set the taste." },
+              how: [
+                { tr: "Şekeri suyla, eriyene dek 2–3 dakika ısıt ve soğut.", en: "Heat the sugar with the water for 2–3 minutes, until it dissolves, and let it cool." },
+                { tr: "1 limonun suyunu, 60 ml şurubu ve 150 ml soğuk suyu karıştır.", en: "Mix the juice of 1 lemon, 60 ml of syrup and 150 ml of cold water." },
+                { tr: "Tadına bak; daha ekşi seversen limon ekle.", en: "Taste it; if you like it more sour, add lemon." },
+              ],
+              avoid: { tr: "Buzu erken koyma. Beklerken limonatayı sulandırır. Buzu servis anında koy.", en: "Don't add the ice too early. Left to sit, it waters the lemonade down. Add the ice just before serving." },
+            },
+          },
+          {
+            recipeId: "virgin-mojito",
+            lesson: {
+              skill: { tr: "Naneyi ezmek", en: "Muddling mint" },
+              why: { tr: "Naneyi ezmenin amacı yağını çıkarmaktır. Fazla ezilen yaprak acı bir tat verir.", en: "Muddling mint is about releasing its oils. Overworked leaves taste bitter." },
+              how: [
+                { tr: "Misket limonu suyunu, naneyi ve şekeri bardağa koy.", en: "Put the lime juice, mint and sugar in the glass." },
+                { tr: "Kaşık sapıyla hafifçe bastırıp çevir; yaprakları yırtma.", en: "Press and twist gently with a spoon handle; don't tear the leaves." },
+                { tr: "Kırık buzla doldur, naneyi dipten yukarı taşıyarak karıştır ve sodayla tamamla.", en: "Fill with crushed ice, stir while lifting the mint from the bottom, and top up with soda." },
+              ],
+              avoid: { tr: "Naneyi öğütür gibi ezme. Yaprak yırtılır, içecek acılaşır.", en: "Don't grind the mint. Torn leaves make the drink bitter." },
+            },
+          },
+          {
+            recipeId: "iced-tea",
+            lesson: {
+              skill: { tr: "Koyu demle, çalkala", en: "Brew strong, shake" },
+              why: { tr: "Buz eridikçe çayı sulandırır; bu yüzden buzlu çay normalden koyu demlenir. Buzla çalkalamak çayı hızla soğutur ve köpürtür.", en: "Melting ice waters tea down, so iced tea is brewed stronger than usual. Shaking it with ice chills it fast and gives it a foam." },
+              how: [
+                { tr: "2 poşet çayı 150 ml sıcak suda 3 dakika demle.", en: "Steep 2 tea bags in 150 ml of hot water for 3 minutes." },
+                { tr: "Shaker'ın yarısını buzla doldur, sıcak çayı ve şurubu dök.", en: "Fill the shaker halfway with ice and pour in the hot tea and the syrup." },
+                { tr: "Kapağı kapat, 30 saniye kuvvetle çalkala ve köpüğüyle bardağa dök.", en: "Close the lid, shake hard for 30 seconds and pour into a glass with the foam." },
+              ],
+              avoid: { tr: "Çayı uzun demleme. Acılaşır. Daha güçlü çay için süreyi değil çayı artır.", en: "Don't steep the tea too long. It turns bitter. For stronger tea, add more tea, not more time." },
             },
           },
         ],
