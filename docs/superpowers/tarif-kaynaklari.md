@@ -386,3 +386,128 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 - https://yemek.com/tarif/sutlu-kahve/
 - https://yemek.com/kahve-makinesinde-turk-kahvesi-nasil-yapilir/
 - https://listelist.com/turk-kahvesi-nasil-yapilir
+
+## 15. Diğer içecekler (katalog genişlemesi 3. aşama, 3. grup; 2026-12-18)
+
+- **Kapsam:** aday listesi D1–D12 (`katalog-genisleme-adaylar.md`), kategori `diger`. Kahve yok.
+- **Durum:** kullanıcı onayladı (2026-12-18; onay sayfası istenmedi, değerler doğrudan onaylandı). Ayrıntılı araştırma notları dört rapordan özetlendi: sütlü sıcaklar, matcha, blender, ferahlatıcılar.
+- **Ortak kararlar (Claude, kullanıcıya bildirildi):** tencere, süzgeç, kase ve çırpma teli Mutfağım öğesi değil (her mutfakta var sayılır, §14 tencere kararı). Matcha çırpıcısı, narenciye sıkacağı, shaker, havan ve süt köpürtücü isteğe bağlı. Chai baharatlarının her biri ayrı öğe; tarçın çubuğu için mevcut `tarcin` öğesi kullanılır. Her meyve ayrı öğe (aroma eksiği doğru görünsün); orman meyvesi donmuş öğe. Süt kaynatılmaz (genel süt kuralı).
+- **Etiket kararları (Claude, kullanıcıya bildirildi):** Buzlu Çay `meyveli` değil (taban siyah çay; aday listesinden sapma). Smoothie `sutlu` değil (süt yok, yoğurt az). Milkshake `meyveli` değil (özü dondurma; etiket tarif düzeyinde).
+- **Yeni öğeler:** malzeme `yogurt`, `bitter-cikolata`, `sutlu-cikolata`, `beyaz-cikolata`, `matcha`, `siyah-cay`, `hibiskus` (Kurutulmuş hibiskus), `kakule`, `karanfil`, `karabiber`, `zencefil` (toz), `cilek`, `muz`, `mango`, `orman-meyvesi` (Donmuş orman meyvesi), `karpuz`, `limon`, `misket-limonu`, `meyve-suyu`, `seftali-nektari`, `maden-suyu` (Sade soda (maden suyu) / Sparkling water), `taze-nane`; ekipman `matcha-cirpicisi`, `narenciye-sikacagi`.
+
+| Tarif | Seçilen değer | Kaynak aralığı ve not | Kaynak |
+|---|---|---|---|
+| D1 Sıcak Çikolata · Bitter (taban) | **250 ml süt + 50 g ince doğranmış bitter çikolata (%54–70)**, isteğe göre **2 çay kaşığı şeker**. Süt tencerede kenarlarda küçük kabarcıklar çıkana dek ısıtılır, kaynatılmaz; ocaktan alınır, çikolata **~60 sn** çırpılarak eritilir (Claude'un seçimi); parça kalırsa kısık ateşte çırparak; çırpma teli ya da süt köpürtücüyle köpürtülür, kupaya. | Süt 180–250 ml/kupa. Yalnız çikolatalı tariflerde 50–60 g/250 ml (Countryfile 200 g/1 L = 50 g; Wellplated ≈59 g; yemek.com 100 g/500 ml). Kaynatmama ve çırpma bütün kaynaklarda ortak. | countryfile.com, yemek.com, loveandlemons.com, tastingtable.com, wellplated.com, hotelchocolat.com, foodnetwork.com |
+| D1 · Sütlü | **50 g sütlü çikolata**, şeker yok. | yemek.com doğrudan değişim. **Zayıf:** yalnız yemek.com. | yemek.com |
+| D1 · Beyaz çikolata | **60 g beyaz çikolata**, şeker yok; yalnız ocak dışında eritilir, ateşe geri konmaz. | Joy of Baking 90 g/360 ml → ~62 g/250 ml (hesap); beyaz çikolata kolay yanar. | joyofbaking.com (Hot White Chocolate), bbcgoodfoodme.com |
+| D2 Buzlu Çikolata · Bitter (taban) | **40 g rendelenmiş bitter çikolata + 100 ml sıcak süt** (kaynatmadan) + isteğe göre 2 çay kaşığı şeker; eriyene dek çırpılır, **2 dk** dinlenir. Shaker'a buz, **100 ml soğuk süt** ve çikolatalı süt; **~10 sn** çalkalanır (Claude'un seçimi), buzlu bardağa. | Toplam süt 150–240 ml; çikolata 40–50 g (Chocolate University). Sıcak kısım Knoops 100 ml. "Çok sıcakken buza dökme, birkaç dk beklet" (Chocolate University). | knoops.com, chocolateuniversityonline.com, choc-affair.com, cadbury.co.uk |
+| D2 · Beyaz çikolata | **40 g beyaz çikolata**, şeker yok. | **Zayıf:** ayrı tarif yok, ağırlıkça değişim. | choc-affair.com, joyofbaking.com |
+| D3 Chai Latte | **200 ml su, 125 ml süt, 1 çay kaşığı siyah çay (ya da 1 poşet), 2 kakule, ¼ tarçın çubuğu, 1 karanfil, 2 tane karabiber, ¼ çay kaşığı toz zencefil, 2 çay kaşığı şeker.** Baharat havanda toz etmeden ezilir; çay ve suyla kısık ateşte çok hafif kaynatılır; süt ve şeker eklenip kaynatmadan ısıtılır; ocaktan alınıp **2 dk** demlenir, süzülür. | BBC Good Food ME 2 kişilik tarifin yarısı. Su:süt 2:1–1:2 arası. Uzun demleme acılaştırır, 5 dk'yı geçme (Food Network). | bbcgoodfoodme.com (masala chai), foodnetwork.com, olivemagazine.com, yemek.com, americastestkitchen.com |
+| D4 Buzlu Chai Latte · Sade (taban) | Konsantre: D3 baharatları **150 ml suyla** kaynatılır, ocaktan alınır, **2 çay kaşığı çay** eklenip **5 dk** demlenir, süzülür, sıcakken 2 çay kaşığı şeker eritilir, soğutulur (buzdolabında ~20 dk). Buzlu bardağa **~120 ml konsantre + 120 ml soğuk süt** (1:1). | Smith Teamaker 2 poşet/120 ml, 5 dk, ~20 dk soğutma. Oran 1:2–2:1; ortadaki 1:1 (Oh How Civilized, Amoretti). Güçlü çay için süre değil çay artırılır. | smithtea.com, ohhowcivilized.com, amoretti.com, americastestkitchen.com, senchateabar.com |
+| D4 · Vanilya | Şeker yerine bardağın dibine **15 ml vanilya şurubu**. | **Zayıf:** ml için doğrudan kaynak yok; §13 şurup aralığının alt ucu. | amoretti.com, twochimpscoffee.com, §13 |
+| D5 Matcha Latte · Sade | **3 g (1,5 silme çay kaşığı) matcha** elenir; kaynar su bir fincana dökülerek **~80 °C**'ye indirilir, **100 ml** matchaya eklenir, **15 sn** M çizerek çırpılır; üstüne **100 ml ılık ya da köpürtülmüş süt** (60–65 °C). | Ippodo: 3 g / 100 ml 80 °C / 15 sn / 100 ml süt; uzun çırpma ve sıcak su acılaştırır. Süt ısısı Tezumi (65 °C). Ippodo oranı diğer tariflerden az sütlü; aday listesine uygun olarak korundu. | ippodotea.com, global.ippodo-tea.co.jp, tezumi.com, ohhowcivilized.com |
+| D5 · Vanilya / Bal | Fincana **10 ml vanilya şurubu** ya da **2 çay kaşığı bal**, üstüne matcha, karıştır, sonra süt. | Torani 2 çay kaşığı/1 su bardağı süt; bal 1 çay kaşığı–1 yemek kaşığı. | torani.com, monin.us, acozykitchen.com, ohhowcivilized.com |
+| D6 Buzlu Matcha Latte · Sade | Bardağa buz + **100 ml soğuk süt**; D5'teki gibi çırpılan matcha sütün üstüne yavaşça dökülür (katman); içmeden önce karıştırılır. | Ippodo buzlu tarif; sıra bütün kaynaklarda aynı. | ippodotea.com, tastingtable.com, loveandlemons.com, koro.com |
+| D6 · Vanilya | Bardağın dibine **15 ml vanilya şurubu**. | Monin 15 ml. | monin.us |
+| D6 · Çilek | Bardağın dibinde **4–5 çilek + 1 çay kaşığı şeker** çatalla ezilir; donmuş çilek çözülerek. | Love & Lemons 5 çilek + 1 çay kaşığı şeker. | loveandlemons.com, tastingtable.com |
+| D6 · Mango | Yarım mango blenderda püre yapılır, bardağın dibine **3 yemek kaşığı (~45 ml)**; püre buzdolabında 4 gün durur. Tatlılık 1 (yalnız meyve şekeri; Claude'un yargısı). | Koro 2–3 yemek kaşığı; The Default Cook ½ mango, 4 gün. | koro.com, teakandthyme.com, thedefaultcook.com |
+| D7 Milkshake · Vanilya (taban) | **240 ml (1 su bardağı, ~135 g) vanilyalı dondurma + 60 ml soğuk süt** (4:1). Dondurma **10–15 dk** yumuşatılır, bardak dondurucuda soğutulur; önce süt, sonra dondurma; yalnızca pürüzsüz olana dek çekilir; buz yok. | Food Network 4:1; Spend With Pennies 3:1, "fazla çekme". 1 cup dondurma = 135 g. | foodnetwork.com, spendwithpennies.com, nutritionvalue.org |
+| D7 · Çikolata / Çilek / Muz | **20 ml çikolata sosu** / **~100 g çilek** / **1 küçük olgun muz**. | Spend With Pennies ~22 ml sos/porsiyon; çilek 70–115 g (Emeril, SWP); muz için SWP oranı (BBC ve HHH çok sütlü). | spendwithpennies.com, foodnetwork.com, bbcgoodfoodme.com, hungryhealthyhappy.com |
+| D8 Smoothie · Çilek-muz (taban) | **130 g çilek (~7) + 1 küçük muz + 100 g yoğurt + 100 ml portakal ya da elma suyu.** Önce sıvı, sonra yoğurt ve meyve, donmuş meyve en üste; kısıktan yükseğe **~45 sn**; koyuysa bir yudum su. | BBC ME 1 küçük muz + 7 çilek; Vitamix 40–50 sn, önce sıvı (ATK aksini söyler; üretici ve çoğunluk seçildi). Yağsız yoğurt kumlu doku verir (ATK). | bbcgoodfoodme.com, vitamix.com, foodnetwork.com, jessicagavin.com, americastestkitchen.com, food.unl.edu |
+| D8 · Orman meyvesi | **150 g donmuş orman meyvesi + 1 küçük muz + 100 g yoğurt + 100 ml elma suyu**, isteğe göre 1 çay kaşığı bal. | BBC ME 175 g; ATK porsiyon başı ~1 çay kaşığı bal. | bbcgoodfoodme.com, americastestkitchen.com |
+| D8 · Mango | **130 g mango + 100 g yoğurt + 100 ml portakal suyu.** | UNL 1 cup mango (130 g). | food.unl.edu, jessicagavin.com, vitamix.com |
+| D9 Frozen · Çilek (taban) | **250 g çilek** (yarısı tepside tek kat **4–6 sa** dondurulur) + **2 çay kaşığı limon suyu**, isteğe göre 1 çay kaşığı şeker; kısa kısa çekilir, karla karışık kıvamda durulur; dönmezse 1–2 yemek kaşığı su; buz yok. | USU 4–6 sa tepside; BBC ME yarısı donmuş; Food Faith Fitness 2 çay kaşığı limon; "fazla çekme" (3boysandadog). 250 g Claude'un seçimi (aralık ~145–290 g). | bbcgoodfoodme.com, extension.usu.edu, foodfaithfitness.com, 3boysandadog.com, jessicagavin.com |
+| D9 · Mango / Orman meyvesi / Karpuz | Mango 250 g (tamamı donmuş olabilir), tatlılık 2. Orman meyvesi 250 g donmuş + 1 çay kaşığı bal (**zayıf, tek kaynak**). Karpuz 250 g çekirdeksiz, yarısı donmuş, **su eklenmez**, tatlı değilse 1 çay kaşığı bal; karpuz donmuş satılmaz, yaz aroması. | 3boysandadog, Vitamix (mango); Food Faith Fitness (berry); USU, BBC ME (karpuz). | 3boysandadog.com, vitamix.com, foodfaithfitness.com, extension.usu.edu |
+| D10 Limonata · Sade | Şurup: **~100 g şeker + 120 ml su**, şeker eriyene dek **2–3 dk**, soğutulur; buzdolabında 1 hafta. Bardağa **40 ml limon suyu + 60 ml şurup + 150 ml soğuk su**, buz servis anında. | Once Upon a Chef sürahisinin bardak payı; Food Network 45 ml limon + 67 ml şurup. Saklama Love & Lemons 1 hafta. | onceuponachef.com, loveandlemons.com, foodnetwork.com |
+| D10 · Çilek / Nane | **~60 g çilek** 150 ml suyla blenderda çekilip süzülür / **6 nane yaprağı** şurupla yırtmadan hafifçe ezilir. | Çilek 23–115 g/bardak (Love & Lemons, Smitten Kitchen), süzmek şart. Nane Food Network 4 yaprak; Williams-Sonoma ezilen nane acılaştırır. | loveandlemons.com, smittenkitchen.com, foodnetwork.com, williams-sonoma.com |
+| D11 Alkolsüz Mojito | **1 misket limonunun suyu (~20 ml) + 8–10 nane yaprağı + 2 çay kaşığı şeker** bardakta hafifçe ezilir; kırık buz; naneyi yukarı taşıyarak karıştır; sade sodayla tamamla. | IBA Mojito (romsuz) 20 ml lime, 2 çay kaşığı şeker; BBC ME; Barschool 8–12 yaprak, fazla ezme acılaştırır. Soda miktarı kaynaklarda yok. | iba-world.com, bbcgoodfoodme.com, barschool.net, food.com |
+| D12 Buzlu Çay · Sade (taban) | **2 poşet siyah çay + 150 ml ~90 °C su, 3 dk**; shaker'ın yarısı buz, üstüne sıcak çay ve **20 ml şeker şurubu** (D10 şurubu); **30 sn** çalkalanır; köpüğüyle bardağa. Ayrı soğutma adımı yok (çoğu kaynak sıcak çayı doğrudan buza döker). | Rare Tea 5 g/150 ml 85–90 °C; Oh How Civilized 2 poşet/120 ml, 3 dk; şurup 10–30 ml; çalkalama 15–30 sn (Stash, Té Company). | tecompanytea.com, rareteacompany.com, ohhowcivilized.com, stashteafoodservice.com, royalcupcoffee.com, arborteas.com |
+| D12 · Şeftali / Limon / Hibiskus | Şeftali: şurup yerine **150 ml şeftali nektarı** (1:1), tatlılık 2. Limon: **30 ml limon suyu + 30 ml şurup**. Hibiskus: **2 çay kaşığı kurutulmuş hibiskus, kaynar su, 5 dk**, süzülür; hamilelikte doktora danışılır. | Oh How Civilized (peach 1:1, lemon ½ limon, hibiscus 5 dk). Rare Tea bitki çayında çift ölçü. **Shaker'lı şeftali ve limon tarifi bulunamadı;** oranlar sürahi tariflerinden. | ohhowcivilized.com, rareteacompany.com, onceuponachef.com |
+
+**Porsiyon (`servingMl`; kaynaklarda bitmiş hacim yok, malzemeden hesap, §14 uygulaması):** D1 270, D2 300, D3 300, D4 300, D5 200, D6 300, D7 250, D8 300, D9 250, D10 350, D11 300, D12 300.
+
+**Profil:** sertlik hepsinde 0. Tatlılık/sütlülük: D1 2/3, D2 2/3, D3 2/2, D4 2/2, D5 0/2, D6 0/2, D7 3/3, D8 1/1, D9 1/0, D10 2/0, D11 1/0, D12 1/0. Aroma tatlılığı: matcha vanilya ve bal 2, buzlu matcha vanilya ve çilek 2, mango 1; Buzlu Çay şeftali 2; Frozen mango 2.
+
+**Etiketler:** D1 sütlü, tatlı; D2 sütlü, tatlı, soğuk; D3 sütlü, tatlı; D4 sütlü, tatlı, soğuk; D5 sütlü; D6 sütlü, soğuk; D7 sütlü, tatlı, soğuk; D8 soğuk, meyveli; D9 soğuk, meyveli; D10 soğuk, tatlı, meyveli; D11 soğuk, meyveli; D12 soğuk.
+
+**Zayıf noktalar:** Sütlü çikolata gramajı (tek kaynak); buzlu beyaz çikolata; D4 ve D6 vanilya ml'si; Frozen orman meyvesi (tek kaynak); misket limonu verimi (IBA ölçüsü); çay poşeti ve hibiskus gramı; D1 çırpma 60 sn ve D2 çalkalama 10 sn Claude'un seçimi. Chai Latte ve Alkolsüz Mojito aromasız (kullanıcı, 2026-12-18: aroma araştırması yapılmadı).
+
+**Kaynak listesi (§15)**
+- https://joyofbaking.com/breakfast/HotWhiteChocolate.html
+- https://www.countryfile.com/how-to/food-recipes/hot-chocolate
+- https://www.loveandlemons.com/hot-chocolate/
+- https://www.tastingtable.com/1456143/ultimate-hot-chocolate-recipe/
+- https://www.wellplated.com/how-to-make-hot-chocolate/
+- https://www.foodnetwork.com/recipes/articles/how-to-make-hot-chocolate
+- https://www.hotelchocolat.com/uk/blog/chocolateknowledge/how-to-make-the-best-hot-chocolate.html
+- https://yemek.com/tarif/sicak-cikolata/
+- https://yemek.com/tarif/gercek-sicak-cikolata/
+- https://yemek.com/tarif/pratik-sicak-cikolata/
+- https://www.bbcgoodfoodme.com/recipes/white-hot-chocolate/
+- https://www.americastestkitchen.com/how-tos/5712-how-to-fix-seized-chocolate
+- https://knoops.com/pages/recipes/iced-chocolate
+- https://www.chocolateuniversityonline.com/how-to-make-the-perfect-iced-chocolate-drink-at-home/
+- https://www.choc-affair.com/news/iced-drinking-chocolate-the-summer-favourite-you-can-make-in-minutes/
+- https://www.cadbury.co.uk/recipes/cadbury-iced-chocolate-430772/
+- https://www.bbcgoodfoodme.com/recipes/masala-chai/
+- https://www.foodnetwork.com/recipes/food-network-kitchen/masala-chai-13702128
+- https://www.olivemagazine.com/recipes/cocktails-and-drinks/masala-chai/
+- https://www.americastestkitchen.com/recipes/12608-masala-chai-concentrate
+- https://yemek.com/tarif/chai-tea-latte/
+- https://www.smithtea.com/blogs/recipes/iced-chai-latte
+- https://www.ohhowcivilized.com/iced-chai-tea-latte/
+- https://senchateabar.com/blogs/blog/iced-chai-tea-latte
+- https://amoretti.com/blogs/recipes/iced-vanilla-chai-latte
+- https://twochimpscoffee.com/recipes/vanilla-chai-latte-recipe/
+- https://www.foodnetwork.com/how-to/articles/how-to-properly-steep-tea
+- https://ippodotea.com/blogs/recipes-to-brew-japanese-tea/matcha-latte-recipe
+- https://ippodotea.com/blogs/recipes-to-brew-japanese-tea/iced-matcha-latte
+- https://ippodotea.com/blogs/ippodo-tea-blog/all-about-the-chasen
+- https://global.ippodo-tea.co.jp/blogs/recipe/matcha-latte-1
+- https://www.tezumi.com/blogs/tezumi-insights/a-better-matcha-latte-our-recipe
+- https://www.ohhowcivilized.com/wprm_print/tea-sommeliers-matcha-latte-recipe
+- https://www.acozykitchen.com/wprm_print/matcha-latte
+- https://torani.com/iced-vanilla-matcha-latte.html
+- https://monin.us/products/iced-vanilla-matcha
+- https://www.loveandlemons.com/iced-strawberry-matcha-latte/
+- https://www.tastingtable.com/2216689/iced-strawberry-matcha-latte-recipe/
+- https://teakandthyme.com/wprm_print/mango-matcha-latte
+- https://www.koro.com/ie/f/make-mango-latte-at-home
+- https://thedefaultcook.com/mango-matcha-latte/
+- https://www.foodnetwork.com/how-to/packages/food-network-essentials/how-to-make-a-milkshake
+- https://www.spendwithpennies.com/how-to-make-a-milkshake/
+- https://www.foodnetwork.com/recipes/fresh-strawberry-milkshakes-3644067
+- https://www.bbcgoodfoodme.com/recipes/banana-milkshake/
+- https://hungryhealthyhappy.com/easy-banana-milkshake/
+- https://www.nutritionvalue.org/public_ingredient_83189.html
+- https://www.bbcgoodfoodme.com/recipes/blueberry-smoothie-recipe/
+- https://www.bbcgoodfoodme.com/recipes/strawberry-banana-almond-smoothie
+- https://www.foodnetwork.com/how-to/packages/food-network-essentials/how-to-make-a-smoothie
+- https://www.americastestkitchen.com/recipes/2298-very-berry-smoothie
+- https://www.americastestkitchen.com/articles/7469-for-the-best-smoothies-the-order-of-ingredients-matters
+- https://www.vitamix.com/ca/en_us/recipes/mango-smoothie-r000004156
+- https://food.unl.edu/recipe/fresh-mango-shake
+- https://www.jessicagavin.com/mango-smoothie/
+- https://bbcgoodfoodme.com/recipes/watermelon-strawberry-slushie
+- https://extension.usu.edu/createbetterhealth/blog/watermelonslushrecipe
+- https://www.foodfaithfitness.com/slushie-recipe/
+- https://3boysandadog.com/wprm_print/frozen-mango-slushy-recipe
+- https://www.vitamix.com/ca/en_us/recipes/mango-lime-slushy-r000003768
+- https://www.onceuponachef.com/recipes/lemonade.html
+- https://loveandlemons.com/strawberry-lemonade/
+- https://smittenkitchen.com/2023/05/easy-strawberry-lemonade/
+- https://www.foodnetwork.com/recipes/julep-style-lemonade-recipe-2013961.amp
+- https://www.williams-sonoma.com/m/recipe/sparkling-mint-lemonade-otg.amp.html
+- https://www.bbcgoodfoodme.com/recipes/mojito-mocktail
+- https://iba-world.com/iba-cocktail/mojito/
+- https://barschool.net/blog/non-alcoholic-mojito-recipe
+- https://tecompanytea.com/blogs/tea-atelier/shaken-tea
+- https://rareteacompany.com/pages/how-to-make-the-perfect-iced-tea
+- https://www.ohhowcivilized.com/starbucks-iced-black-tea-copycat/
+- https://www.ohhowcivilized.com/lemon-iced-tea/
+- https://www.ohhowcivilized.com/peach-iced-tea/
+- https://www.ohhowcivilized.com/hibiscus-tea/
+- https://www.stashteafoodservice.com/blogs/recipes/shaken-iced-tea
+- https://royalcupcoffee.com/node/173
+- https://www.arborteas.com/how-to-make-iced-tea/
+- https://www.onceuponachef.com/recipes/hibiscus-iced-tea.html
