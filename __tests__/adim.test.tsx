@@ -144,6 +144,16 @@ test("biten zamanlayıcının hapı 3 sn Bitti yazar, sonra kaybolur", async () 
   expect(screen.queryByLabelText(CHIP)).toBeNull();
 });
 
+test("görünen adımda biten sayaç 3 sn geçince diğer adımda tekrar görünmez", async () => {
+  jest.useFakeTimers();
+  await open();
+  await fireEvent.press(screen.getByRole("button", { name: "Başlat" }));
+  await advance(31000);
+  await advance(4000);
+  await next();
+  expect(screen.queryByLabelText(CHIP)).toBeNull();
+});
+
 test("süre bitince uyarı tam bir kez", async () => {
   jest.useFakeTimers();
   await open();

@@ -108,7 +108,7 @@ describe("aromaya göre yapılabilirlik", () => {
     };
     const kitchen = inv("espresso-makinesi", "sut-kopurtucu", "fincan");
     expect(isMakeable(twoShort, kitchen)).toBe(false);
-    expect(oneMissing(twoShort, kitchen)).toEqual({ methodId: "makine", itemId: "krema" });
+    expect(oneMissing(twoShort, kitchen)).toEqual({ methodId: "makine", aromaId: "b", itemId: "krema" });
   });
 
   test("defaultSteps varsayılan aromanın adım sayısı", () => {

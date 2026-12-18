@@ -21,7 +21,7 @@ describe("çekirdeği var, değirmeni yok", () => {
     const espresso = getRecipe("espresso")!;
     expect(missingFor(espresso.methods[0], beans)).toEqual(["kahve-degirmeni"]);
     expect(oneMissing(espresso, beans)).toEqual({ methodId: "makine", itemId: "kahve-degirmeni" });
-    expect(oneMissing(getRecipe("latte")!, beans)).toEqual({ methodId: "makine", itemId: "kahve-degirmeni" });
+    expect(oneMissing(getRecipe("latte")!, beans)).toEqual({ methodId: "makine", aromaId: "sade", itemId: "kahve-degirmeni" });
   });
 
   test("çekirdek yoksa eksik öğütülmüş kahvedir", () => {

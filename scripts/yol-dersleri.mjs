@@ -1,15 +1,29 @@
-// Onaylı ders kartı metinlerinden (docs/superpowers/yol-ders-kartlari.json) src/content/path.ts'i üretir.
+// Onaylı ders kartı metinlerinden (Kahve Yolu docs/superpowers/yol-ders-kartlari.json,
+// Tezgâh Yolu docs/superpowers/tezgah-ders-kartlari.json) src/content/path.ts'i üretir.
 // Metin değişirse önce JSON güncellenir (kullanıcı onayıyla), sonra: node scripts/yol-dersleri.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 
-const CHAPTER_IDS = { 1: "demleme", 2: "elle", 3: "espresso", 4: "sut", 5: "birlestirme" };
-const chapters = JSON.parse(readFileSync(new URL("../docs/superpowers/yol-ders-kartlari.json", import.meta.url), "utf8"));
+const PATH_SOURCES = [
+  {
+    id: "kahve",
+    title: { tr: "Kahve Yolu", en: "Coffee Path" },
+    file: "yol-ders-kartlari.json",
+    chapterIds: { 1: "demleme", 2: "elle", 3: "espresso", 4: "sut", 5: "birlestirme" },
+  },
+  {
+    id: "tezgah",
+    title: { tr: "Tezgâh Yolu", en: "Counter Path" },
+    file: "tezgah-ders-kartlari.json",
+    chapterIds: { 1: "sutlu-sicak", 2: "matcha", 3: "blender", 4: "ferahlatici" },
+  },
+];
+const read = (file) => JSON.parse(readFileSync(new URL(`../docs/superpowers/${file}`, import.meta.url), "utf8"));
 const q = (s) => JSON.stringify(s);
 const text = (tr, en) => `{ tr: ${q(tr)}, en: ${q(en)} }`;
 
-const body = chapters
+const chaptersBody = (chapters, chapterIds) => chapters
   .map((c) => {
-    const id = CHAPTER_IDS[c.no];
+    const id = chapterIds[c.no];
     const stops = c.stops
       .map(
         (s) => `      {
@@ -36,7 +50,20 @@ ${stops}
   })
   .join("\n");
 
-const out = `// Bu dosya scripts/yol-dersleri.mjs ile docs/superpowers/yol-ders-kartlari.json'dan üretildi; elle düzenleme.
+const sources = PATH_SOURCES.map((p) => ({ ...p, chapters: read(p.file) }));
+const paths = sources
+  .map(
+    (p) => `  {
+    id: ${q(p.id)},
+    title: ${text(p.title.tr, p.title.en)},
+    chapters: [
+${chaptersBody(p.chapters, p.chapterIds).replace(/^/gm, "    ")}
+    ],
+  },`,
+  )
+  .join("\n");
+
+const out = `// Bu dosya scripts/yol-dersleri.mjs ile docs/superpowers/yol-ders-kartlari.json ve tezgah-ders-kartlari.json'dan üretildi; elle düzenleme.
 import type { LocalizedText } from "../i18n/lang";
 import type { PathId } from "./types";
 
@@ -70,18 +97,13 @@ export interface Path {
 
 /**
  * Barista Yolu'nun yolları. Kahve Yolu: 5 bölüm, 18 durak (tasarım:
- * docs/superpowers/specs/2026-11-15-barista-yolu-design.md). Tezgâh Yolu içerik aşamasında eklenir.
+ * docs/superpowers/specs/2026-11-15-barista-yolu-design.md). Tezgâh Yolu: 4 bölüm, 10 durak
+ * (katalog-genisleme-adaylar.md §7; kaynaklar tarif-kaynaklari.md §16).
  */
 export const PATHS: readonly Path[] = [
-  {
-    id: "kahve",
-    title: { tr: "Kahve Yolu", en: "Coffee Path" },
-    chapters: [
-${body.replace(/^/gm, "    ")}
-    ],
-  },
+${paths}
 ];
 `;
 
 writeFileSync(new URL("../src/content/path.ts", import.meta.url), out);
-console.log(`path.ts: ${chapters.length} bölüm, ${chapters.reduce((n, c) => n + c.stops.length, 0)} durak`);
+for (const p of sources) console.log(`${p.id}: ${p.chapters.length} bölüm, ${p.chapters.reduce((n, c) => n + c.stops.length, 0)} durak`);

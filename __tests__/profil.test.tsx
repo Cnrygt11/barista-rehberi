@@ -22,7 +22,7 @@ test("boş durum: LV 1, çağrı Yol'a götürür", async () => {
   expect(screen.getByText("Çırak")).toBeTruthy();
   expect(screen.getByText("0 / 100 XP")).toBeTruthy();
   expect(screen.getByText("İlk kahveni yap, XP kazanmaya başla.")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Rozetler 0 / 21" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Rozetler 0 / 27" })).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "Barista Yolu'na git" }));
   expect(screen).toHavePathname("/yol");
   expect(screen.getByText("SIRADAKİ")).toBeTruthy();
@@ -39,12 +39,12 @@ test("kayıtlardan level, XP ve rozetler", async () => {
   expect(screen.queryByText("İlk kahveni yap, XP kazanmaya başla.")).toBeNull();
   // Rozetler Profil'de listelenmez; düğme sayıyı gösterir. Latte sırası gelmeden yapıldı: Yolun Yarısı yok.
   expect(screen.queryByLabelText("İlk Fincan, kazanıldı")).toBeNull();
-  expect(screen.getByRole("button", { name: "Rozetler 4 / 21" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Rozetler 4 / 27" })).toBeTruthy();
 });
 
 test("Rozetler düğmesi Rozetler ekranını açar", async () => {
   await open();
-  await fireEvent.press(screen.getByRole("button", { name: "Rozetler 0 / 21" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Rozetler 0 / 27" }));
   expect(screen).toHavePathname("/rozetler");
 });
 

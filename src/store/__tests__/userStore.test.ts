@@ -45,9 +45,50 @@ describe("yazım zamanlaması", () => {
     expect(writes).toHaveBeenCalledTimes(1); // ikinci yazım yok
   });
 
+  test("geçici yazma hatasından sonra arka plana geçişte son kayıt korunur", () => {
+    setKvWriteThrows(true);
+    const record = useUserStore.getState().complete("latte", "makine");
+    setKvWriteThrows(false);
+    appStateListener()("background");
+    hydrateUserStore();
+    expect(useUserStore.getState().completions).toEqual([record]);
+  });
+
   test("ön plana dönüş yazım yapmaz", () => {
     appStateListener()("active");
     expect(writes).not.toHaveBeenCalled();
+  });
+
+  test("gecikmeli yazım hata verirse son durum bir kez daha denenir", () => {
+    setKvWriteThrows(true);
+    useUserStore.getState().toggleInventory("sut");
+    jest.advanceTimersByTime(WRITE_DELAY_MS);
+    setKvWriteThrows(false);
+    jest.advanceTimersByTime(WRITE_DELAY_MS);
+    expect(stored().inventory.ids).toEqual(["sut"]);
+    expect(writes).toHaveBeenCalledTimes(2);
+  });
+
+  test("sürekli hatada sonsuz deneme olmaz, arka plana geçişte yeniden yazılır", () => {
+    setKvWriteThrows(true);
+    useUserStore.getState().complete("latte", "makine");
+    jest.advanceTimersByTime(10 * WRITE_DELAY_MS);
+    expect(writes).toHaveBeenCalledTimes(2);
+    setKvWriteThrows(false);
+    appStateListener()("background");
+    expect(stored().completions).toHaveLength(1);
+  });
+
+  test("saat geri alınınca kısa yöntem eski XP'yi düşürmez", () => {
+    jest.setSystemTime(2000);
+    for (let i = 0; i < 6; i++) useUserStore.getState().complete("latte", "moka");
+    const xp = progressOf(stored().completions).totalXp;
+    jest.setSystemTime(1000);
+    const last = useUserStore.getState().complete("latte", "makine");
+    hydrateUserStore();
+    const after = useUserStore.getState().completions;
+    expect(progressOf(after).totalXp).toBe(xp);
+    expect(after.at(-1)).toEqual(last);
   });
 
   test("'Yaptım!' kaydı beklemeden yazılır", () => {
@@ -130,7 +171,9 @@ test("yazma hatası yutulur, durum güncellenir", () => {
   setKvWriteThrows(true);
   expect(() => useUserStore.getState().toggleInventory("sut")).not.toThrow();
   expect(() => flushUserStore()).not.toThrow();
+  hydrateUserStore();
   expect(useUserStore.getState().inventory.ids).toEqual(["sut"]);
+  setKvWriteThrows(false);
 });
 
 test("okuma hatasından sonraki ilk işlem kayıtlı geçmişi silmez, birleştirir", () => {

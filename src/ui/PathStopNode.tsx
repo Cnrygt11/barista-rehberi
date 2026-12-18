@@ -27,7 +27,7 @@ interface Props {
 /** Yol durağı: yuvarlak fotoğraf, altında ad ve beceri. Durum biçimle de ayrılır (işaret, halka, solukluk). */
 export const PathStopNode = memo(function PathStopNode({ recipe, number, skill, status, x, y, onOpen }: Props) {
   const { t, loc } = useLang();
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const styles = useStyles();
   const isNext = status === "next";
   const size = isNext ? PATH_NODE_NEXT : PATH_NODE;
@@ -50,7 +50,7 @@ export const PathStopNode = memo(function PathStopNode({ recipe, number, skill, 
         pressed && styles.pressed,
       ]}
     >
-      {isNext && <Text style={styles.nextLabel}>{t.yol.next}</Text>}
+      {isNext && <Text style={[styles.nextLabel, scheme === "light" && { color: c.text }]}>{t.yol.next}</Text>}
       <View style={[styles.photoRing, { width: size, height: size, borderRadius: size / 2 }, isNext && styles.ringNext]}>
         <Image source={recipe.photo} style={styles.photo} contentFit="cover" cachePolicy="memory-disk" recyclingKey={recipe.id} />
       </View>

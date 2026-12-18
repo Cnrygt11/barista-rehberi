@@ -10,8 +10,8 @@ import { spacing } from "@/ui/theme";
 interface Props {
   title: string;
   /** `note` kartın altında görünür (ör. "Eksik: Süt", "×3"); `noteA11y` ekran okuyucu için (yoksa `note`). */
-  entries: readonly { recipe: Recipe; note?: string; noteA11y?: string }[];
-  onOpen(id: string): void;
+  entries: readonly { recipe: Recipe; aromaId?: string; note?: string; noteA11y?: string }[];
+  onOpen(id: string, aromaId?: string): void;
   /** Başlığın önünde iri rakamla tarif sayısı (varsayılan açık). */
   showCount?: boolean;
 }
@@ -41,12 +41,12 @@ export const RecipeStrip = memo(function RecipeStrip({ title, entries, onOpen, s
         style={styles.bleed}
         contentContainerStyle={styles.row}
       >
-        {entries.map(({ recipe, note, noteA11y }) => {
+        {entries.map(({ recipe, aromaId, note, noteA11y }) => {
           const name = loc(recipe.name);
           return (
             <Pressable
               key={recipe.id}
-              onPress={() => onOpen(recipe.id)}
+              onPress={() => onOpen(recipe.id, aromaId)}
               accessibilityRole="button"
               accessibilityLabel={note ? `${name}, ${noteA11y ?? note}` : name}
               android_ripple={{ color: c.track }}

@@ -11,6 +11,7 @@ import type { ThemeMode } from "@/theme/themeMode";
 import { Button } from "@/ui/Button";
 import { Segmented } from "@/ui/Segmented";
 import { spacing } from "@/ui/theme";
+import { useOpenOnce } from "@/ui/useOpenOnce";
 import { XpBar } from "@/ui/XpBar";
 
 const LANGS: readonly Lang[] = ["tr", "en"];
@@ -22,6 +23,7 @@ export default function ProfilScreen() {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const openBadges = useOpenOnce(() => router.push("/rozetler"));
   const { totalXp, level, count, badges } = useProgress();
   const earned = badges.filter((s) => s.earnedAt !== null).length;
 
@@ -58,7 +60,7 @@ export default function ProfilScreen() {
         label={format(t.ilerleme.badgesButton, { earned, total: badges.length })}
         variant="secondary"
         on="bg"
-        onPress={() => router.push("/rozetler")}
+        onPress={openBadges}
         fullWidth
       />
 

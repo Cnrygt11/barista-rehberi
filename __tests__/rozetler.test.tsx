@@ -11,12 +11,11 @@ const open = () => renderRouter("./app", { initialUrl: "/rozetler" });
 test("başlık, sayı ve dolu gruplar; boş grup gösterilmez", async () => {
   await open();
   expect(screen.getByRole("header", { name: "Badges" })).toBeTruthy();
-  expect(screen.getByText("0 / 21")).toBeTruthy();
+  expect(screen.getByText("0 / 27")).toBeTruthy();
   expect(screen.getByRole("header", { name: "Coffee" })).toBeTruthy();
   expect(screen.getByRole("header", { name: "Coffee Path" })).toBeTruthy();
   expect(screen.getByRole("header", { name: "Other drinks" })).toBeTruthy();
-  // Gerçek rozetlerde henüz Tezgâh Yolu rozeti yok.
-  expect(screen.queryByRole("header", { name: "Counter Path" })).toBeNull();
+  expect(screen.getByRole("header", { name: "Counter Path" })).toBeTruthy();
 });
 
 test("kazanılan ve kazanılmayan rozetler okunur", async () => {
@@ -28,7 +27,7 @@ test("kazanılan ve kazanılmayan rozetler okunur", async () => {
 
 test("geri düğmesi Profil'e döner", async () => {
   await renderRouter("./app", { initialUrl: "/profil" });
-  await fireEvent.press(screen.getByRole("button", { name: "Badges 0 / 21" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Badges 0 / 27" }));
   expect(screen).toHavePathname("/rozetler");
   await fireEvent.press(screen.getByRole("button", { name: "Back to profile" }));
   expect(screen).toHavePathname("/profil");

@@ -73,15 +73,15 @@ export default function KesfetScreen() {
     () =>
       tabRecipes.flatMap((recipe) => {
         const gap = oneMissing(recipe, inventory);
-        return gap ? [{ recipe, itemId: gap.itemId }] : [];
+        return gap ? [{ recipe, itemId: gap.itemId, aromaId: gap.aromaId }] : [];
       }),
     [tabRecipes, inventory],
   );
   const almostEntries = useMemo(
     () =>
-      almost.map(({ recipe, itemId }) => {
+      almost.map(({ recipe, itemId, aromaId }) => {
         const item = getItem(itemId);
-        return { recipe, note: format(t.kesfet.missing, { name: item ? loc(item.name) : itemId }) };
+        return { recipe, aromaId, note: format(t.kesfet.missing, { name: item ? loc(item.name) : itemId }) };
       }),
     [almost, t, loc],
   );
@@ -95,9 +95,9 @@ export default function KesfetScreen() {
   // Arama klavyesi Detay'a taşınmaz.
   const openRecipe = useOpenOnce(
     useCallback(
-      (id: string) => {
+      (id: string, aroma?: string) => {
         Keyboard.dismiss();
-        router.push(`/kahve/${id}`);
+        router.push({ pathname: "/kahve/[id]", params: aroma ? { id, aroma } : { id } });
       },
       [router],
     ),

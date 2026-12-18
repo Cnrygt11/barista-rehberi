@@ -174,4 +174,47 @@ export const BADGES: readonly Badge[] = [
     icon: "trophy-outline",
     rule: { kind: "path", pathId: "kahve", fraction: 1 },
   },
+  // Tezgâh Yolu (aday listesi §8).
+  {
+    id: "bolum-sutlu-sicak",
+    name: { tr: "Sıcak Tezgâh", en: "Warm Counter" },
+    description: { tr: "Sütlü sıcaklar bölümünün bütün içeceklerini yap", en: "Make every drink in Warm & milky" },
+    icon: "thermometer-outline",
+    rule: { kind: "chapter", chapterId: "sutlu-sicak" },
+  },
+  {
+    id: "bolum-matcha",
+    name: { tr: "Matcha Ustası", en: "Matcha Hand" },
+    description: { tr: "Matcha bölümünün bütün içeceklerini yap", en: "Make every drink in Matcha" },
+    icon: "leaf-outline",
+    rule: { kind: "chapter", chapterId: "matcha" },
+  },
+  {
+    id: "bolum-blender",
+    name: { tr: "Blender Ustası", en: "Blender Hand" },
+    description: { tr: "Blender bölümünün bütün içeceklerini yap", en: "Make every drink in Blender" },
+    icon: "sync-outline",
+    rule: { kind: "chapter", chapterId: "blender" },
+  },
+  {
+    id: "bolum-ferahlatici",
+    name: { tr: "Ferahlatıcı", en: "Refresher" },
+    description: { tr: "Ferahlatıcılar bölümünün bütün içeceklerini yap", en: "Make every drink in Refreshers" },
+    icon: "partly-sunny-outline",
+    rule: { kind: "chapter", chapterId: "ferahlatici" },
+  },
+  {
+    id: "tezgah-yarisi",
+    name: { tr: "Tezgâh Yolu'nun Yarısı", en: "Halfway Down the Counter Path" },
+    description: { tr: "Tezgâh Yolu'nun yarısını tamamla", en: "Finish half of the Counter Path" },
+    icon: "flag-outline",
+    rule: { kind: "path", pathId: "tezgah", fraction: 0.5 },
+  },
+  {
+    id: "tezgah-tamam",
+    name: { tr: "Tezgâh Yolu Tamam", en: "Counter Path Complete" },
+    description: { tr: "Tezgâh Yolu'nu tamamla", en: "Finish the Counter Path" },
+    icon: "trophy-outline",
+    rule: { kind: "path", pathId: "tezgah", fraction: 1 },
+  },
 ];

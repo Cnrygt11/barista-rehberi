@@ -511,3 +511,23 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 - https://royalcupcoffee.com/node/173
 - https://www.arborteas.com/how-to-make-iced-tea/
 - https://www.onceuponachef.com/recipes/hibiscus-iced-tea.html
+
+## 16. Tezgâh Yolu ders kartları (2026-12-18)
+
+- **Kapsam:** aday listesi §7 (4 bölüm, 10 durak) ve §8 (4 bölüm rozeti, yarısı, tamamı). Kart metinleri `docs/superpowers/tezgah-ders-kartlari.json`, `scripts/yol-dersleri.mjs` ile `src/content/path.ts`'e üretilir. Buzlu Çikolata ve Buzlu Chai durak değil (yeni beceri öğretmez).
+- **Kural:** kartlardaki her iddia §14–§15'in kaynaklarından gelir; sayılar tariflerle aynıdır. Kartlarda kaynak bağlantısı görünmez.
+
+| Durak | Kart iddiası | Kaynak (§15 listesinde) |
+|---|---|---|
+| Sıcak Çikolata | Süt kaynarsa çikolata ayrışır, taneli olur. Tablet çikolata ince doğranır, küçük parçalar eşit erir; damla çikolata zor erir, parça bırakır. Kenarlarda kabarcık görününce dur, ocaktan alıp çırp. | Love & Lemons; Hotel Chocolat; Tasting Table, Wellplated; yemek.com |
+| Chai Latte | Baharat yağını çıkarmak için ezilir, toz edilmez. Kısık ateşte çok hafif kaynatma, süt kaynatılmadan, 2 dk demleme. Uzun demleme acılaştırır; güçlü chai için süre değil çay artırılır. | BBC Good Food ME (masala chai); Food Network (how to properly steep tea) |
+| Matcha Latte | Matcha topaklanır, bu bozulma değildir; elemek topakları dağıtır ve çırpmayı kolaylaştırır. Kaynar su fincana dökülünce ~80 °C'ye iner. M çizerek 15 sn çırp; sıcak su ve uzun çırpma acılaştırır. | Ippodo (SSS, latte tarifi, All About the Chasen); ohhowcivilized |
+| Buzlu Matcha Latte | Önce buz ve süt, matcha en üste; matcha sütün üstüne yavaşça dökülür (katman), içmeden önce karıştırılır. "Hızlı dökmek katmanı bozar" bu sıradan çıkarımdır (Claude). | Ippodo (iced matcha latte); Tasting Table; Love & Lemons; Koro |
+| Milkshake | Hacimce 4:1 dondurma–süt; dondurma 10–15 dk yumuşatılır, akışkan olmaz; önce süt; yalnızca pürüzsüz olana dek; buz ve fazla çekme sulandırır. | Food Network (how to make a milkshake); Spend With Pennies |
+| Smoothie | Koyuysa bir yudum su; önce sıvı, donmuş meyve üste, bıçak rahat döner; kısıktan yükseğe ~45 sn; buz tadı sulandırır, donmuş meyve kullanılır. | BBC Good Food ME; Vitamix; Food Network; Jessica Gavin; America's Test Kitchen |
+| Frozen | Kıvam donmuş meyveden gelir, tat sulanmaz, kıvam kremamsı olur; meyvenin yarısı tepside 4–6 sa; kısa kısa çek; fazla çekmek kıvamı bozar. | Food Faith Fitness; USU Extension; BBC Good Food ME; 3boysandadog |
+| Limonata | Şurup soğukta kolay karışır; şeker eriyene dek 2–3 dk; 40 ml limon + 60 ml şurup + 150 ml su; daha ekşi için limon; buz servis anında. | Once Upon a Chef (lemonade, hibiscus iced tea); Oh How Civilized (peach); Love & Lemons |
+| Alkolsüz Mojito | Ezmenin amacı nanenin yağını çıkarmak; fazla ezilen yaprak acılaşır; kırık buz; naneyi dipten yukarı taşı; sodayla tamamla. | food.com (muddle herbs); Barschool; Williams-Sonoma; BBC Good Food ME |
+| Buzlu Çay | Buz eriyip sulandırdığı için koyu demlenir, normalin yarısı kadar suyla; çalkalamak köpük verir ve hızla soğutur; 2 poşet / 150 ml / 3 dk; 30 sn çalkala; uzun demleme acılaştırır, süre değil çay artırılır. | Arbor Teas; Rare Tea; Té Company; Oh How Civilized; Breville (çalkalamak hızla soğutur, §14 K1) |
+
+**Rozetler (Claude'un adları, aday listesi §8'deki yapıya göre):** Sıcak Tezgâh / Warm Counter, Matcha Ustası / Matcha Hand, Blender Ustası / Blender Hand, Ferahlatıcı / Refresher, Tezgâh Yolu'nun Yarısı / Halfway Down the Counter Path, Tezgâh Yolu Tamam / Counter Path Complete. Toplam rozet 27.

@@ -168,6 +168,15 @@ describe("tek tek listeye ekleme", () => {
     expect(listedIds()).toEqual([]);
   });
 
+  test("öğütülmüş kahve listedeyse toplu ekleme yalnızca kalan eksiği ekler", async () => {
+    own("moka-pot", "kahve-cekirdegi", "sut-kopurtucu");
+    useUserStore.getState().addMissing(["filtre-kahve"]);
+    await renderRouter("./app", { initialUrl: "/kahve/latte" });
+    await fireEvent.press(screen.getByRole("button", { name: "Moka pot ile" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Eksikleri listeye ekle" }));
+    expect(listedIds()).toEqual(["filtre-kahve", "sut"]);
+  });
+
   test("çekirdek var, değirmen yok: toplu ekleme değirmeni ekler", async () => {
     own("moka-pot", "kahve-cekirdegi", "sut", "sut-kopurtucu");
     await renderRouter("./app", { initialUrl: "/kahve/latte" });

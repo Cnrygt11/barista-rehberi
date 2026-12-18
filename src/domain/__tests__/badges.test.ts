@@ -10,7 +10,7 @@ const L = { tr: "x", en: "x" };
 const at = (completions: Completion[], id: string) =>
   earnedBadges(completions).find((s) => s.badge.id === id)!.earnedAt;
 
-test("yirmi bir rozet, spec sırasıyla (diğer içecek rozetleri kahvelerden sonra, bölüm rozetleri Yol rozetlerinden önce)", () => {
+test("yirmi yedi rozet, spec sırasıyla (diğer içecek rozetleri kahvelerden sonra; her yolda bölüm rozetleri yol rozetlerinden önce, Kahve Yolu önce)", () => {
   expect(BADGES.map((b) => b.id)).toEqual([
     "ilk-fincan",
     "kasif",
@@ -33,6 +33,12 @@ test("yirmi bir rozet, spec sırasıyla (diğer içecek rozetleri kahvelerden so
     "bolum-birlestirme",
     "yolun-yarisi",
     "yol-tamam",
+    "bolum-sutlu-sicak",
+    "bolum-matcha",
+    "bolum-blender",
+    "bolum-ferahlatici",
+    "tezgah-yarisi",
+    "tezgah-tamam",
   ]);
 });
 
