@@ -1,4 +1,4 @@
-// Bu dosya scripts/yol-dersleri.mjs ile docs/superpowers/yol-ders-kartlari.json'dan üretildi; elle düzenleme.
+// Bu dosya scripts/yol-dersleri.mjs ile docs/superpowers/yol-ders-kartlari.json ve tezgah-ders-kartlari.json'dan üretildi; elle düzenleme.
 import type { LocalizedText } from "../i18n/lang";
 import type { PathId } from "./types";
 
@@ -418,7 +418,7 @@ export const PATHS: readonly Path[] = [
               skill: { tr: "Buz yerine donmuş meyve", en: "Frozen fruit instead of ice" },
               why: { tr: "Frozen'ın karla karışık kıvamı buzdan değil donmuş meyveden gelir. Böylece tadı sulanmaz, kıvamı kremamsı olur.", en: "A slush gets its icy texture from frozen fruit, not ice. That way the taste isn't watered down and the texture turns creamy." },
               how: [
-                { tr: "Meyvenin yarısını tepside tek kat yayıp 4–6 saat dondur.", en: "Spread half the fruit in a single layer on a tray and freeze for 4–6 hours." },
+                { tr: "Meyvenin en az yarısı donmuş olsun; tazeyse tepside tek kat yayıp 4–6 saat dondur.", en: "At least half the fruit should be frozen; if it's fresh, spread it in a single layer on a tray and freeze for 4–6 hours." },
                 { tr: "Blendere limon suyunu, sonra taze ve donmuş meyveyi koy.", en: "Put the lemon juice in the blender, then the fresh and frozen fruit." },
                 { tr: "Kısa kısa çek; karla karışık kıvama gelince dur.", en: "Blend in short pulses; stop once it turns slushy." },
               ],
@@ -464,7 +464,7 @@ export const PATHS: readonly Path[] = [
               skill: { tr: "Koyu demle, çalkala", en: "Brew strong, shake" },
               why: { tr: "Buz eridikçe çayı sulandırır; bu yüzden buzlu çay normalden koyu demlenir. Buzla çalkalamak çayı hızla soğutur ve köpürtür.", en: "Melting ice waters tea down, so iced tea is brewed stronger than usual. Shaking it with ice chills it fast and gives it a foam." },
               how: [
-                { tr: "2 poşet çayı 150 ml sıcak suda 3 dakika demle.", en: "Steep 2 tea bags in 150 ml of hot water for 3 minutes." },
+                { tr: "Çayı koyu demle; siyah çayda 2 poşeti 150 ml sıcak suda 3 dakika.", en: "Brew the tea strong; for black tea, 2 bags in 150 ml of hot water for 3 minutes." },
                 { tr: "Shaker'ın yarısını buzla doldur, sıcak çayı ve şurubu dök.", en: "Fill the shaker halfway with ice and pour in the hot tea and the syrup." },
                 { tr: "Kapağı kapat, 30 saniye kuvvetle çalkala ve köpüğüyle bardağa dök.", en: "Close the lid, shake hard for 30 seconds and pour into a glass with the foam." },
               ],

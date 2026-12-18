@@ -200,7 +200,7 @@ export const BADGES: readonly Badge[] = [
     id: "bolum-ferahlatici",
     name: { tr: "Ferahlatıcı", en: "Refresher" },
     description: { tr: "Ferahlatıcılar bölümünün bütün içeceklerini yap", en: "Make every drink in Refreshers" },
-    icon: "sunny-outline",
+    icon: "partly-sunny-outline",
     rule: { kind: "chapter", chapterId: "ferahlatici" },
   },
   {

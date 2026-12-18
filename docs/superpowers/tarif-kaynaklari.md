@@ -515,7 +515,7 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 ## 16. Tezgâh Yolu ders kartları (2026-12-18)
 
 - **Kapsam:** aday listesi §7 (4 bölüm, 10 durak) ve §8 (4 bölüm rozeti, yarısı, tamamı). Kart metinleri `docs/superpowers/tezgah-ders-kartlari.json`, `scripts/yol-dersleri.mjs` ile `src/content/path.ts`'e üretilir. Buzlu Çikolata ve Buzlu Chai durak değil (yeni beceri öğretmez).
-- **Kural:** kartlardaki her iddia §15'in kaynaklarından gelir; sayılar tariflerle aynıdır. Kartlarda kaynak bağlantısı görünmez.
+- **Kural:** kartlardaki her iddia §14–§15'in kaynaklarından gelir; sayılar tariflerle aynıdır. Kartlarda kaynak bağlantısı görünmez.
 
 | Durak | Kart iddiası | Kaynak (§15 listesinde) |
 |---|---|---|

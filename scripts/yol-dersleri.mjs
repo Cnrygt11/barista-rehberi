@@ -63,7 +63,7 @@ ${chaptersBody(p.chapters, p.chapterIds).replace(/^/gm, "    ")}
   )
   .join("\n");
 
-const out = `// Bu dosya scripts/yol-dersleri.mjs ile docs/superpowers/yol-ders-kartlari.json'dan üretildi; elle düzenleme.
+const out = `// Bu dosya scripts/yol-dersleri.mjs ile docs/superpowers/yol-ders-kartlari.json ve tezgah-ders-kartlari.json'dan üretildi; elle düzenleme.
 import type { LocalizedText } from "../i18n/lang";
 import type { PathId } from "./types";
 
