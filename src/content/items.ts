@@ -36,6 +36,8 @@ export const ITEMS: readonly Item[] = [
   ing("beyaz-cikolata-sosu", L("Beyaz çikolata sosu", "White chocolate sauce"), L("Tatlandırıcılar", "Sweeteners")),
   ing("bal", L("Bal", "Honey"), L("Tatlandırıcılar", "Sweeteners")),
   ing("yogunlastirilmis-sut", L("Şekerli yoğunlaştırılmış süt", "Sweetened condensed milk"), L("Süt ürünleri", "Dairy")),
+  // Yeni kahveler (içerik 2. grup): Çalkalanmış Buzlu Espresso'nun esmer şekerli aroması.
+  ing("esmer-seker", L("Esmer şeker", "Brown sugar"), L("Tatlandırıcılar", "Sweeteners")),
   { ...ing("su", L("Su", "Water"), L("Diğer", "Other")), basic: true },
   ing("buz", L("Buz", "Ice"), L("Diğer", "Other")),
   ing("kakao", L("Kakao", "Cocoa"), L("Diğer", "Other")),
@@ -43,6 +45,7 @@ export const ITEMS: readonly Item[] = [
   ing("tarcin", L("Tarçın", "Cinnamon"), L("Diğer", "Other")),
   ing("damla-sakizi", L("Damla sakızı", "Mastic"), L("Diğer", "Other")),
   eq("espresso-makinesi", L("Espresso makinesi", "Espresso machine"), L("Kahve makineleri", "Coffee machines")),
+  eq("filtre-kahve-makinesi", L("Filtre kahve makinesi", "Drip coffee maker"), L("Kahve makineleri", "Coffee machines")),
   eq("moka-pot", L("Moka pot", "Moka pot"), L("Demleme ekipmanı", "Brewing gear")),
   eq("cezve", L("Cezve", "Cezve"), L("Demleme ekipmanı", "Brewing gear")),
   eq("v60", L("V60", "V60"), L("Demleme ekipmanı", "Brewing gear")),
@@ -56,6 +59,7 @@ export const ITEMS: readonly Item[] = [
   eq("blender", L("Blender", "Blender"), L("Aksesuarlar", "Accessories")),
   eq("mikser", L("Mikser", "Hand mixer"), L("Aksesuarlar", "Accessories")),
   eq("havan", L("Havan", "Mortar and pestle"), L("Aksesuarlar", "Accessories")),
+  eq("shaker", L("Shaker", "Shaker"), L("Aksesuarlar", "Accessories")),
   { ...eq("fincan", L("Fincan", "Cup"), L("Aksesuarlar", "Accessories")), basic: true },
   { ...eq("bardak", L("Bardak", "Glass"), L("Aksesuarlar", "Accessories")), basic: true },
 ];

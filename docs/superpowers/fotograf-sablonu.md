@@ -96,6 +96,16 @@ Porsiyon ve katmanlar `tarif-kaynaklari.md`'deki seçilen değerlerle tutarlıd�
 | `aeropress` | an AeroPress coffee | in a white ceramic cup of about 250 ml, dark smooth coffee, a clear plastic cylindrical piston-style coffee press standing beside it |
 | `moka-pot` | a stovetop moka pot coffee | in a small white espresso cup with saucer, dark rich coffee, an eight-sided aluminum stovetop moka pot standing behind it |
 
+**Yeni kahveler (katalog genişlemesi, 2. içerik grubu, 2026-12-10).** Zemin teslim edilen setteki gibi (lacivert duvar, gri taş masa); referans görsel olarak setten bir fotoğraf eklenir.
+
+| id | {KAHVE} | {SUNUM} |
+|---|---|---|
+| `shaken-espresso` | an iced shaken espresso | in a tall clear glass of about 350 ml with ice cubes, dark espresso with a thick light-tan foam layer on top and a pale ribbon of cold milk slowly swirling down through it, condensation droplets on the glass |
+| `blended-iced-coffee` | a blended iced coffee | in a tall clear glass of about 350 ml, a thick, frothy, light-caramel coffee slush with fine crushed ice texture, a domed frothy top, a straw, condensation droplets on the glass |
+| `drip-coffee` | a filter coffee from a drip coffee maker | in a white ceramic mug of about 250 ml, clear dark-brown filter coffee with no crema, a glass carafe of coffee behind it slightly out of focus |
+| `iced-cappuccino` | an iced cappuccino | in a clear glass of about 350 ml, ice cubes and espresso at the bottom, a thick white layer of cold milk foam on top filling the upper third, condensation droplets on the glass |
+| `sutlu-turk-kahvesi` | a Turkish coffee made with milk | in a small traditional Turkish coffee cup with a patterned saucer, a thick, velvety, pale milky-beige foam covering the entire surface, lighter in color than a classic Turkish coffee, a small glass of water beside it |
+
 **Not:** Chemex, AeroPress ve V60 marka adı prompt'a görsel olarak çizdirilmez; yalnızca biçimleri tarif edilir (logo ve marka yazısı istenmez).
 
 ## Dönüştürme hattı

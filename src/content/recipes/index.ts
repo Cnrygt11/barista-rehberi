@@ -2,6 +2,11 @@ import type { Recipe } from "../types";
 import { aeropress } from "./aeropress";
 import { affogato } from "./affogato";
 import { americano } from "./americano";
+import { blendedIcedCoffee } from "./blended-iced-coffee";
+import { dripCoffee } from "./drip-coffee";
+import { icedCappuccino } from "./iced-cappuccino";
+import { shakenEspresso } from "./shaken-espresso";
+import { sutluTurkKahvesi } from "./sutlu-turk-kahvesi";
 import { cappuccino } from "./cappuccino";
 import { caramelMacchiato } from "./caramel-macchiato";
 import { chemex } from "./chemex";
@@ -39,6 +44,7 @@ export const RECIPES: readonly Recipe[] = [
   americano,
   turkKahvesi,
   // Sütlü & Yumuşak
+  sutluTurkKahvesi,
   cappuccino,
   flatWhite,
   cortado,
@@ -57,7 +63,11 @@ export const RECIPES: readonly Recipe[] = [
   coldBrew,
   frappe,
   espressoTonic,
+  shakenEspresso,
+  blendedIcedCoffee,
+  icedCappuccino,
   // Demleme
+  dripCoffee,
   v60,
   chemex,
   aeropress,

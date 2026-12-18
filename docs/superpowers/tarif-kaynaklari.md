@@ -319,3 +319,70 @@ Köpük kalınlığı ve süt miktarı şu sırayla artar: Espresso Macchiato < 
 - https://argo.webstaurantstore.com/documents/pdf/iced_white_chocolate_mocha___torani.pdf
 - https://yemek.com/tarif/damla-sakizli-turk-kahvesi/
 - https://yemek.com/tarif/damla-sakizli-muhallebi/
+
+## 14. Yeni kahveler (katalog genişlemesi 3. aşama, 2. grup; 2026-12-10)
+
+- **Kapsam:** aday listesi §1, K1–K7 (`katalog-genisleme-adaylar.md`). Moka yöntemlerinde §3 Moka kuralı geçerli: çift shot yerine ~60 ml moka kahvesi, süt/şurup/buz miktarları makine tarifindekiyle aynı.
+- **Durum:** kullanıcı onayladı (2026-12-10; onay sayfası https://claude.ai/artifact/4H58KWGhCptpSrePAMtinB). Kararlar: shaker ve (Buzlu Cappuccino'da) süt köpürtücü isteğe bağlı, yoksa kapaklı kavanoz; Filtre Kahve 2 fincanlık; tencere öğe değil. **Kullanıcı kararı (2026-12-10):** K4 Sütlü Filtre Kahve ve K5 Japon Usulü Buzlu Filtre eklenmez (Türkiye'de az bilinir); satırları başvuru için duruyor. Eklenecekler K1, K2, K3, K6, K7.
+- **Yeni öğeler:** ekipman `filtre-kahve-makinesi` (Filtre kahve makinesi / Drip coffee maker), `shaker` (Shaker; isteğe bağlı, yoksa kapaklı kavanoz); malzeme `esmer-seker` (Esmer şeker / Brown sugar). Tencere Mutfağım'a öğe olarak eklenmez (her mutfakta var sayılır; test kataloğundaki sıcak çikolata da böyle).
+
+| Tarif | Seçilen değer | Kaynak aralığı ve not | Kaynak |
+|---|---|---|---|
+| K1 Çalkalanmış Buzlu Espresso · makine | Çift espresso (18 g → ~36 g). Sıcak espressoda tatlandırıcı eritilir. Shaker'ın yarısı buz, üstüne espresso; kapak kapalı **30 sn** kuvvetle çalkalanır. Köpüğü ve buzuyla ~350 ml'lik bardağa dökülür, üstüne **~80 ml soğuk süt**. | Breville: soğutulmuş çift espresso, şeker/şurup, buz, ~45 sn çalkala, buzun üstüne servis, sonra süt. mybakingaddiction: 3 shot + 2 yemek kaşığı esmer şeker şurubu (şurup yoksa sıcak espressoda 1 yemek kaşığı esmer şeker), ~1,5 su bardağı buz, ~30 sn çalkala, uzun bardak, üstüne ⅓ su bardağı (~80 ml) süt. Starbucks grande: 3 shot + 4 pompa klasik şurup. Çalkalamak hızla soğutur ve köpük katmanı yapar. | breville.com (what is shaken espresso), mybakingaddiction.com (iced shaken espresso), tasteofhome.com / ohhowcivilized.com (Starbucks kopya) |
+| K1 · aromalar | Klasik: sıcak espressoda **2 çay kaşığı şeker**. Esmer şeker: **2 çay kaşığı esmer şeker**. Vanilya: **15–20 ml vanilya şurubu** (§13 şurup aralığı). | 3 shota 1 yemek kaşığı (= 3 çay kaşığı) esmer şeker → çift shota 2 çay kaşığı (orantı). Şurup: grande 3 shota ~30 ml → çift shota ~20 ml; §13 aralığıyla aynı. | mybakingaddiction.com, Starbucks kopya tarifleri |
+| K1 · moka | ~60 ml moka kahvesi; gerisi aynı. | §3 Moka satırı. | §3 |
+| K2 Buzlu Blend Kahve · makine | Çift espresso; sıcakken tatlandırıcı eritilir, espresso **soğumaya bırakılır**. Blendere espresso, **~75 ml soğuk süt**, **6–8 buz küpü (~100 g)**; buz ufalanıp köpüklü, karla karışık bir kıvam alana dek çekilir; hemen servis. | Kahve:süt 4:1 (BBC 200 ml kahve + 50 ml süt) ile 1:2 (Ninja 100 ml espresso + 200 ml süt) arası; Williams-Sonoma kişi başı ~70 ml espresso + 30 ml süt + ~62 g buz. Seçilen ~1:2 (Ninja). BBC: "köpüklü, buz kar gibi ufalanana dek". Sıcak kahve buzu eritir (kaynaklar soğutulmuş kahve ister). Daha köpüklü için birkaç buz daha (AHA). | bbcgoodfoodme.com (coffee frappé), ninjakitchen.com.au (iced coffee frappé), williams-sonoma.com (frappé), recipes.heart.org (coffee frappé) |
+| K2 · aromalar | Sade: isteğe göre **1–2 çay kaşığı şeker** (sıcak espressoda). Mocha: **30 ml çikolata sosu** (§4 Mocha). Karamel: **20 ml karamel şurubu**. Beyaz çikolata: **30 ml beyaz çikolata sosu** (§13). Sos/şurup blendere konur. | BBC 1–3 yemek kaşığı şurup, "azdan başla"; Ninja 1–2 yemek kaşığı karamel/akçaağaç şurubu. | bbcgoodfoodme.com, ninjakitchen.com.au, §4, §13 |
+| K2 · moka | ~60 ml moka kahvesi (soğutulur), süt ve buz aynı. | §3 Moka satırı. | §3 |
+| K3 Filtre Kahve | **40 g orta öğütülmüş kahve + 600 ml soğuk su (~1:15)**, 2 fincanlık. Kâğıt filtre isteğe göre sıcak suyla ıslatılır. Kahve filtreye konur, sepet hafifçe sallanarak düzlenir, makine çalıştırılır (~4 dk). Sürahi çalkalanıp servis edilir. | Verve: 600 g su / 40 g kahve, ~4 dk; 900/60; 1200/80 (≈1:15); soğuk su hazneye; filtre ıslatma isteğe bağlı; sepeti sallayıp düzle. Seattle Coffee Gear: ~1:16 (60 g/L), orta öğütme (kum dokusu), sürahiyi çalkala; ısıtıcı plakada ~yarım saatte acılaşır. Makinenin "fincan" çizgileri ~125–150 ml (Toast; Driftaway 4–6 oz) — tartmak daha doğru. | vervecoffee.com (auto drip), seattlecoffeegear.com (dial in drip), pos.toasttab.com, driftaway.coffee |
+| K4 Sütlü Filtre Kahve (Café au Lait) | 2 fincanlık: **20 g orta öğütülmüş kahve + 300 ml su (1:15)** ile sert filtre kahve; **300 ml süt** tencerede kısık-orta ateşte karıştırarak, kenarlarda küçük kabarcıklar çıkana dek (**~80 °C**, kaynatmadan, köpürtmeden) ısıtılır. Her fincana **~150 ml kahve + ~150 ml süt (1:1)**; süt kahvenin üstüne. Yöntemler: filtre makinesi, French press (French press'te iri öğütme, 93–96 °C, 4 dk; §6 French press satırı). | completehomebarista: 1:1; 1:15 (20 g / 300 ml, 92–96 °C, 4 dk; French press, filtre ya da elle döküm; espresso değil); tam yağlı süt kaynatmadan "scald" 80–90 °C, 2–3 dk karıştırarak; köpük yok; geleneksel sıra süt kahvenin üstüne. Wikibooks: kısık-orta ateşte "scald". Başka bir kaynak 65–68 °C buharla ısıtılmış süt der (kaynaklar ayrışıyor; geleneksel yöntem seçildi). **Kullanıcı kararı bekliyor:** ~80 °C mi, uygulamanın genel süt değeri 60–65 °C mi. | completehomebarista.com (café au lait how-to), en.wikibooks.org (Café au lait), coffeegeek.com (café au lait) |
+| K5 Japon Usulü Buzlu Filtre | V60: **20 g orta-ince kahve, 160 g buz (kabın içinde), 160 g 96 °C su (1:16 toplam; buz ve su yarı yarıya)**. Filtre buzlu kabın üstüne konmadan ıslatılır. Ön demleme **40 g suyla 30–45 sn**, sonra yavaş dairesel döküm 2:00–2:30'da biter, toplam ~3:00–3:30. Süzülünce kap çalkalanır, buzlu bardağa servis. | completehomebarista: 300 ml için 20 g / 160 g sıcak su / 160 g buz, 96 °C, V60'ta orta-ince, ön demleme kahvenin 2 katı su 30–45 sn, döküm 2:00–2:30'da biter, toplam 3:00–3:30, sonunda çalkala; ekşi → daha ince öğüt, zayıf → daha az buz. Oranlar 1:12–1:20 arası; buz payı %33–50 (Just One Cookbook ⅓, Balance %40, LAMILL 50 g/225 g buz/450 g su 1:13,5). Sayfa 20 g ve 30 g dozları arasında tutarsız; tek kişilik 20 g satırı seçildi. | completehomebarista.com (japanese iced coffee method), LAMILL brew guide, justonecookbook.com, balancecoffee.co.uk |
+| K6 Buzlu Cappuccino · makine | Çift espresso. ~350 ml bardağın yarısı buz, espresso buzun üstüne. **120 ml soğuk süt** köpürtücüyle soğuk olarak **30–60 sn**, koyulaşıp hacmi artana dek köpürtülür, espressonun üstüne dökülür, köpük en üste. Köpürtücü isteğe bağlı: yoksa kapaklı kavanozda 30–60 sn çalkalanır (§1, ısıtmadan). | Starbucks at Home: shot soğutulur, buz, soğuk süt köpürtücünün soğuk ayarında köpürtülüp üste. Süt: Starbucks ⅓ su bardağı (1 shot), Food Network 90–120 ml (3 oz espresso), Nescafé ½ su bardağı (~120 ml) / 60 ml espresso. Seçilen 120 ml, sıcak Cappuccino ile aynı (§3). Zulay: soğuk (yağsız) süt 30–60 sn; A Couple Cooks: yağsız sütün yüksek proteini sıkı köpük verir. Buhar çubuğu sütü ısıtır, soğuk köpük için kullanılmaz. | athome.starbucks.com (iced cappuccino), foodnetwork.com (Caffe Driade), nescafe.com (iced cappuccino), zulaykitchen.com (cold foam), acouplecooks.com (cold foam) |
+| K6 · aromalar | Sade, Vanilya, Karamel: bardağın dibine **15 ml şurup** (§13 Cappuccino satırı), sonra buz. | §13 şuruplu Cappuccino 15 ml. | §13 |
+| K6 · moka | ~60 ml moka kahvesi buzun üstüne; süt ve köpük aynı. | §3 Moka satırı. | §3 |
+| K7 Sütlü Türk Kahvesi | Su yerine **1 Türk kahvesi fincanı (~65–70 ml) soğuk süt** + **1 tepeleme tatlı kaşığı (~7 g)** Türk kahvesi + isteğe göre şeker (§2 şeker dereceleri). Ocaktan önce bir kez karıştırılır; **en kısık ateşte**, karıştırmadan; kenarlarda köpük kabarınca kaynatmadan alınır; köpük fincana, sonra kahve. | yemek.com: 1 tatlı kaşığı kahve + 1 kahve fincanı süt, kısık ateş, ocakta kaşık sokma, köpük kenarlarda kabarınca dök; şeker isteğe bağlı. listelist: 1 fincan süt + 1 tatlı kaşığı kahve; şekerli 1, orta ½ tatlı kaşığı; bir kez karıştır, kısık ateş. yemek.com (makine yazısı): süt sudan çabuk taşar ve yanar; şekeri biraz azalt. Kahve miktarı Türk kahvesi tabanıyla aynı tutuldu (7 g, §2). | yemek.com (sütlü kahve; kahve makinesinde Türk kahvesi), listelist.com (Türk kahvesi nasıl yapılır) |
+
+**Porsiyon (kartta görünen `servingMl`; bağımsız inceleme, Claude'un kararı, kullanıcıya bildirildi):** kaynaklarda doğrudan yok, yukarıdaki seçilen değerlerden hesaplandı, mevcut tariflerin ölçüsüyle. Buzlu içeceklerde Iced Latte gibi bardaktaki içecek (buz dahil) yuvarlanır. Demlemede Chemex gibi demleme suyu yazılır.
+- K1: ~36 g espresso + ~80 ml süt + çalkalanmış buz ve köpük → **200 ml**.
+- K2: ~36 g espresso + ~75 ml süt + ~100 g buz, hepsi içeceğe karışır → **200 ml**.
+- K3: 600 ml su, 2 fincan (Chemex'in 500'ü gibi toplam) → **600 ml**.
+- K6: Iced Latte (300) ile aynı ölçek: espresso + 120 ml süt (köpükle hacmi artar) + buz → **300 ml**.
+- K7: Türk kahvesi gibi 1 fincan → **70 ml**.
+
+**Porsiyon araştırması (2026-12-16, kullanıcı isteği):** İncelenen kaynakların hiçbiri bitmiş içeceğin hacmini ml olarak vermiyor. Malzeme miktarları yukarıdaki hesaplarla uyumlu, değerler değişmedi.
+- K1: Starbucks at Home'da 2 shot + 60 ml süt + 6–8 buz küpü. Bardak hacmi verilmiyor; Breville "uzun, büyük bardak" diyor. Bizim tarif 80 ml süt kullanıyor ve 350 ml'lik bardağa dökülüyor; 200 ml aralıkta. (athome.starbucks.com shaken espresso with milk, breville.com shaken espresso vs latte)
+- K2: Williams-Sonoma frappé'si 2 kişilik: 140 ml espresso + 60 ml süt + 125 g buz. Bu, kişi başı ~160 ml eder. Bizim tarif daha sütlü (~36 g + 75 ml + ~100 g buz), 200 ml uygun. (williams-sonoma.com frappe)
+- K3: Makinedeki "fincan" çizgisi genelde ~150 ml (bazı kaynaklar 180 ml diyor; SCA birincil belgesinde doğrulanamadı). 600 ml su makine çizgisiyle 4 "fincan" eder, kupa ölçüsüyle 2 fincan. Kullanıcı kararıyla (2026-12-16) açıklama "Tarif 2 kupalık" / "Makes 2 mugs" oldu. (homegrounds.co coffee cup sizes, drinktrade.com what is a cup of coffee)
+- K6: Nespresso'nun Iced Cappuccino tarifi ~350 ml'lik uzun bardak ve 100–250 ml süt kullanıyor. Bizim 120 ml süt + espresso + buz, 350 ml bardakta 300 ml. (nespresso.com recipes 055ICE iced cappuccino)
+- K7: Thermomix'in Sütlü Türk Kahvesi tarifi 2 porsiyona 130 g süt koyuyor, yani porsiyon başı ~65 g. Bu, bizim 65–70 ml ve 70 ml porsiyonumuzla örtüşüyor. (cookidoo.thermomix.com r814743, yemek.com sütlü kahve)
+
+**Tatlılık ve etiketler (öneri):** K1 tatlılık 2 (her aroma tatlı); K2 Sade 1, diğer aromalar 2; K6 Sade 0, şuruplu 2; diğerleri 0. Etiketler: K1 soğuk + tatlı; K2 soğuk + sütlü + tatlı; K3 demleme; K4 sütlü + demleme; K5 soğuk + demleme; K6 soğuk + sütlü; K7 sütlü.
+
+**Kaynak listesi (§14)**
+- https://www.breville.com/us/en/blog/coffee-and-espresso/what-is-shaken-espresso.html
+- https://www.mybakingaddiction.com/iced-shaken-espresso/
+- https://tasteofhome.com/?p=1877702
+- https://www.ohhowcivilized.com/starbucks-iced-shaken-espresso/
+- https://www.bbcgoodfoodme.com/recipes/coffee-frappe/
+- https://ninjakitchen.com.au/blogs/recipes/iced-coffee-frappe-recipe
+- https://www.williams-sonoma.com/recipe/frappe.html
+- https://recipes.heart.org/en/recipes/coffee-frappe
+- https://www.vervecoffee.com/blogs/the-verve-blog/how-to-brew-at-home-auto-drip-coffee-maker
+- https://www.seattlecoffeegear.com/blogs/learning-center/how-to-dial-in-drip-coffee-maker
+- https://pos.toasttab.com/blog/on-the-line/how-much-coffee-per-cup
+- https://driftaway.coffee/auto-drip/
+- https://completehomebarista.com/guides/cafe-au-lait-how-to/
+- https://en.wikibooks.org/wiki/Cookbook:Caf%C3%A9_au_lait
+- https://www.coffeegeek.com/guides/cafeaulait/
+- https://completehomebarista.com/guides/japanese-iced-coffee-method
+- https://cdn.shopify.com/s/files/1/1507/4926/files/LAMILL_Brew_Guide_-_Japanese_Iced_Coffee.pdf
+- https://www.justonecookbook.com/japanese-iced-coffee/
+- https://balancecoffee.co.uk/blogs/blog/how-to-make-iced-coffee-japanese-style
+- https://athome.starbucks.com/recipe/iced-cappuccino
+- https://www.foodnetwork.com/recipes/iced-cappuccino-recipe-1942750
+- https://www.nescafe.com/au/coffee-culture/knowledge/how-to-make-iced-cappuccino
+- https://zulaykitchen.com/blogs/recipes/how-to-make-cold-foam-at-home
+- https://www.acouplecooks.com/how-to-make-cold-foam
+- https://yemek.com/tarif/sutlu-kahve/
+- https://yemek.com/kahve-makinesinde-turk-kahvesi-nasil-yapilir/
+- https://listelist.com/turk-kahvesi-nasil-yapilir
