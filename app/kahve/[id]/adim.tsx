@@ -21,6 +21,7 @@ import { useUserStore } from "@/store/userStore";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
 import { NotFound } from "@/ui/NotFound";
+import { measurements } from "@/animation/measurements";
 import { StepPage } from "@/ui/StepPage";
 import { StepProgress } from "@/ui/StepProgress";
 import { TimerChip } from "@/ui/TimerChip";
@@ -69,6 +70,7 @@ function StepMode({
   const insets = useSafeAreaInsets();
   useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const { steps } = method;
+  const volumes = useMemo(() => measurements(steps), [steps]);
 
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<Gains | null>(null);
@@ -164,6 +166,7 @@ function StepMode({
             <View key={i} style={styles.page} collapsable={false}>
               <StepPage
                 step={step}
+                known={volumes[i]}
                 number={i + 1}
                 total={steps.length}
                 active={i === index}

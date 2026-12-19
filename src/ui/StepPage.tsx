@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { memo, useRef } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
+import type { Volumes } from "@/animation/measurements";
 import { SceneCanvas } from "@/animation/SceneCanvas";
 import { SCENE_H, SCENE_W } from "@/animation/vessels";
 import { useReduceMotion } from "@/animation/reducedMotion";
@@ -15,6 +16,7 @@ import { spacing } from "@/ui/theme";
 
 interface StepPageProps {
   step: Step;
+  known?: Volumes;
   number: number;
   total: number;
   active: boolean;
@@ -30,7 +32,7 @@ interface StepPageProps {
 }
 
 /** Tek adım: sahne, iri adım numarası, talimat, ipucu ve zamanlayıcı. */
-export const StepPage = memo(function StepPage({ step, number, total, active, renderScene, timer, now, onTimer }: StepPageProps) {
+export const StepPage = memo(function StepPage({ step, known, number, total, active, renderScene, timer, now, onTimer }: StepPageProps) {
   const { t, loc } = useLang();
   const { c } = useTheme();
   const styles = useStyles();
@@ -40,7 +42,7 @@ export const StepPage = memo(function StepPage({ step, number, total, active, re
   // timer sahnesinin halkası zamanlayıcıyı izler; başlamadıysa 0.
   // `now` yoksa sayaç durmuştur; remainingMs saate bakmaz.
   const clockNow = now ?? 0;
-  const followsTimer = step.animation.type === "timer" && timer !== undefined;
+  const followsTimer = timer !== undefined;
   const externalProgress = followsTimer ? 1 - remainingMs(timer, clockNow) / timer.totalMs : undefined;
   // Statik, zamanlayıcıyı izleyen ya da durağan (sayaçsız timer) sahnede tekrar oynatılacak bir şey yok.
   const canReplay = !reduce && step.animation.type !== "timer";
@@ -51,6 +53,7 @@ export const StepPage = memo(function StepPage({ step, number, total, active, re
         {renderScene ? (
           <SceneCanvas
             spec={step.animation}
+            known={known}
             timerSec={step.timerSec}
             active={active}
             externalProgress={externalProgress}

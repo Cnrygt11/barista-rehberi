@@ -64,9 +64,26 @@ jest.mock("@shopify/react-native-skia", () => {
     Text: Null,
     LinearGradient: Null,
     vec: (x = 0, y = x) => ({ x, y }),
-    Skia: { Path: { MakeFromSVGString: (svg: string) => ({ svg }) } },
+    Picture: Null,
+    PaintStyle: {}, StrokeCap: {}, StrokeJoin: {}, ClipOp: { Intersect: 1 }, TileMode: {},
+    Skia: {
+      Path: { MakeFromSVGString: (svg: string) => ({ svg }) },
+      Shader: { MakeLinearGradient: () => ({}), MakeRadialGradient: () => ({}) },
+      Color: () => [0,0,0,1],
+      XYWHRect: (x: number, y: number, width: number, height: number) => ({ x, y, width, height }),
+      RRectXY: (rect: object) => rect,
+      Paint: () => new Proxy({}, { get: () => Null }),
+      PictureRecorder: () => {
+        let calls = 0;
+        const canvas = new Proxy({}, { get: (_, key) => (...args: unknown[]) => {
+          if (args.includes(undefined)) throw Error("Missing drawing resource " + String(key));
+          if (String(key).startsWith("draw")) calls++;
+        } });
+        return { beginRecording: () => canvas, finishRecordingAsPicture: () => ({ calls }) };
+      },
+    },
     useFont: jest.fn(() => null), // çağrı sayısı testte okunur (SceneFonts.test)
-    matchFont: () => ({ getTextWidth: () => 0 }),
+    matchFont: () => ({ getTextWidth: () => 0, getSize: () => 12 }),
   };
 });
 

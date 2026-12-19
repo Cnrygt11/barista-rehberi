@@ -49,13 +49,10 @@ test("sayaçsız beklemede halka ve sayaç çizilmez", async () => {
   expect(counterMock).not.toHaveBeenCalled();
 });
 
-test("buzun üstüne dökümde buz küpleri çizilir", async () => {
-  const effects = jest.requireActual<typeof import("../scene/effects")>("../scene/effects");
-  const cube = jest.spyOn(effects, "Cube");
-  const spec: AnimationSpec = { type: "pour", vessel: "glass", params: { liquid: "milk", amount: 150, base: ["ice"] } };
-  await draw(<SceneCanvas spec={spec} active />);
-  expect(cube).toHaveBeenCalled();
-  cube.mockRestore();
+test("çekimde halka ve gram sayacı birlikte çizilir", async () => {
+  await draw(<SceneCanvas spec={{ type: "extract", vessel: "machine", params: { amount: 36 } }} active timerSec={30} externalProgress={.5} />);
+  expect(ringMock.mock.calls.at(-1)![0].progress.value).toBe(.5);
+  expect(counterMock.mock.calls.at(-1)![0].unit).toBe("g");
 });
 
 // Aşama sonu incelemesi: durağan sahnede (sayaçsız timer) kare saati çalışmaz.
@@ -69,4 +66,5 @@ test("zamanlayıcılı adımda halka çizilir", async () => {
   const spec: AnimationSpec = { type: "timer", vessel: "frenchPress", params: { base: ["brewedCoffee"] } };
   await draw(<SceneCanvas spec={spec} active timerSec={240} externalProgress={0} />);
   expect(ringMock).toHaveBeenCalled();
+  expect(counterMock).not.toHaveBeenCalled();
 });

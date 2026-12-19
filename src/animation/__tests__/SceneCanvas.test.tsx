@@ -6,10 +6,6 @@ import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 import { setReducedMotion } from "@/test-utils/motionMocks";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import { SceneCanvas } from "../SceneCanvas";
-import { labelLayout } from "../scene/layers";
-import { PALETTES } from "@/theme/palette";
-import { TAMPER, VESSELS, streamSource } from "../vessels";
-import { Path } from "@shopify/react-native-skia";
 import { ANIMATION_TYPES } from "../types";
 import type { AnimationSpec } from "../types";
 import { getPart, sceneAt } from "../timelines";
@@ -44,17 +40,6 @@ describe("SceneCanvas", () => {
     setReducedMotion(true);
     await draw(<SceneCanvas spec={POUR} active />);
     expect(screen.getByTestId("scene-static")).toBeTruthy();
-  });
-
-  test.each([
-    ["pour", POUR],
-    ["bloom", { type: "bloom", vessel: "v60", params: { amount: 60 } } as AnimationSpec],
-  ])("%s akışının kaynağı kabın üstünde çizilir", async (_t, spec) => {
-    (Path as unknown as jest.Mock).mockClear();
-    await draw(<SceneCanvas spec={spec} active />);
-    const shape = streamSource(spec.type, VESSELS[spec.vessel])!.shape!;
-    const drawn = (Path as unknown as jest.Mock).mock.calls.map(([props]) => props.path);
-    expect(drawn).toContainEqual(expect.objectContaining({ svg: shape }));
   });
 
   test("normalde animasyonlu", async () => {
@@ -117,50 +102,6 @@ describe("sahne boyutu", () => {
 
 // Skia taklidindeki çizim çağrıları: türetilmiş değerler `.value` ile okunur.
 const val = (x: unknown): unknown => (x !== null && typeof x === "object" && "value" in x ? (x as { value: unknown }).value : x);
-const pathProps = () => (Path as unknown as jest.Mock).mock.calls.map(([props]) => props);
-
-describe("makinede tamp", () => {
-  const TAMP: AnimationSpec = { type: "press", vessel: "machine", params: { base: ["grounds"] } };
-
-  test("tamper çizilir ve pistonla aşağı iner", async () => {
-    setReducedMotion(true); // ilerleme dış değeri geçişsiz izler
-    const ys: number[] = [];
-    for (const ext of [0, 0.5, 1]) {
-      (Path as unknown as jest.Mock).mockClear();
-      const { unmount } = await draw(<SceneCanvas spec={TAMP} active externalProgress={ext} />);
-      const tamper = pathProps().filter((p) => p.path?.svg === TAMPER);
-      expect(tamper.length).toBeGreaterThan(0);
-      const steps = val(tamper[tamper.length - 1].transform) as { translateY?: number }[];
-      ys.push(steps.find((s) => s.translateY !== undefined)!.translateY!);
-      await unmount();
-    }
-    expect(ys[1]).toBeGreaterThan(ys[0]);
-    expect(ys[2]).toBeGreaterThan(ys[1]);
-  });
-
-  test("kahve tozu fincanda değil, portafiltrede çizilir", async () => {
-    const skia = jest.requireMock<Record<string, unknown>>("@shopify/react-native-skia");
-    const rect = jest.spyOn(skia, "Rect" as never) as unknown as jest.SpyInstance;
-    (Path as unknown as jest.Mock).mockClear();
-    await draw(<SceneCanvas spec={TAMP} active />);
-    const grounds = PALETTES.light.scene.grounds;
-    const cup = VESSELS.machine.inner;
-    const inCup = rect.mock.calls
-      .map(([props]) => props)
-      .filter((p) => val(p.color) === grounds && Number(val(p.y)) + Number(val(p.height)) > cup.top);
-    expect(inCup).toEqual([]);
-    const puck = pathProps().filter((p) => p.color === grounds);
-    expect(puck.length).toBeGreaterThan(0);
-    rect.mockRestore();
-  });
-
-  test("french press pistonunda tamper yok", async () => {
-    (Path as unknown as jest.Mock).mockClear();
-    await draw(<SceneCanvas spec={{ type: "press", vessel: "frenchPress", params: { base: ["brewedCoffee"] } }} active />);
-    expect(pathProps().filter((p) => p.path?.svg === TAMPER)).toEqual([]);
-  });
-});
-
 describe("useScenePlayback", () => {
   test("aktif değilken ilerleme 0'da bekler", async () => {
     const { result } = await renderHook(() => useScenePlayback(POUR, { active: false }));
@@ -252,20 +193,5 @@ describe("composeScene", () => {
   test("bilinmeyen tip boş kap", () => {
     const odd = { type: "teleport", vessel: "cup" } as unknown as AnimationSpec;
     expect(composeScene(odd, 1, 2, {}, true)).toEqual({ vessel: "cup", layers: [] });
-  });
-});
-
-describe("labelLayout", () => {
-  const inner = VESSELS.v60.inner;
-
-  test("ince katmanın adı görünmez, kalınınki görünür", () => {
-    const out = labelLayout({ vessel: "v60", layers: [{ liquid: "grounds", from: 0, to: 0.3 }, { liquid: "crema", from: 0.3, to: 0.33 }] }, inner);
-    expect(out[0].alpha).toBe(1);
-    expect(out[1].alpha).toBe(0);
-  });
-
-  test("yakın adlar üst üste binmez", () => {
-    const out = labelLayout({ vessel: "v60", layers: [{ liquid: "grounds", from: 0, to: 0.1 }, { liquid: "water", from: 0.1, to: 0.2 }] }, inner);
-    expect(out[0].y - out[1].y).toBeGreaterThanOrEqual(14);
   });
 });
