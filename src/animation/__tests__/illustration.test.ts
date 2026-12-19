@@ -148,3 +148,78 @@ test("aktarılan espresso ve önceden demlenen çay, kendi ölçüleriyle korunu
   expect((shot.b - frame(shot, 1).y) / (shot.b - shot.top)).toBeCloseTo(36 / 250);
   expect(frame(example("hot-chocolate/tencere/bitter", 3), 1).layers).toEqual(["chocolate"]);
 });
+
+// code-review: üç ve daha fazla katmanlı sahnede ortadaki katman da bant olarak çizilir (ör. şurup, süt, matcha).
+test("katmanlı içecekte her sıvı kendi rengiyle çizilir", () => {
+  let current = "";
+  const drawn = new Set<string>();
+  const color = jest.spyOn(Skia, "Color").mockImplementation(((c: string) => [c]) as never);
+  const paint = jest.spyOn(Skia, "Paint").mockImplementation(
+    () => new Proxy({}, { get: (_, key) => (key === "setColor" ? (c: string[]) => (current = c[0]) : () => {}) }) as never,
+  );
+  const original = Skia.PictureRecorder;
+  const recorder = jest.spyOn(Skia, "PictureRecorder").mockImplementation(() => {
+    const r = original();
+    const begin = r.beginRecording;
+    r.beginRecording = (bounds) => {
+      const canvas = begin(bounds);
+      return new Proxy(canvas, {
+        get: (target, key) => (...args: unknown[]) => {
+          if (key === "drawRRect") drawn.add(current);
+          return Reflect.get(target, key)(...args);
+        },
+      });
+    };
+    return r;
+  });
+  try {
+    const plan = example("iced-matcha-latte/kase/vanilya", 7);
+    expect(frame(plan, 1).layers).toEqual(["syrup", "milk", "matcha"]);
+    const assets = artwork(PALETTES.light, plan, tr.liquids, font);
+    draw(assets, frame(plan, 1), tr.liquids, font, 1, 0);
+    const s = PALETTES.light.scene;
+    expect([...drawn]).toEqual(expect.arrayContaining([s.syrup, s.milk, s.matcha]));
+  } finally {
+    color.mockRestore();
+    paint.mockRestore();
+    recorder.mockRestore();
+  }
+});
+
+// code-review: fincan boyu, çizimin kullandığı hacimle hesaplanır (miktarsız döküm önceki ölçüyü taşır).
+test("miktarsız döküm önceki ölçüyle fincan boyuna katılır", () => {
+  const text = { tr: "x", en: "x" };
+  const steps = [
+    { text, animation: { type: "extract", vessel: "machine", params: { amount: 60 } } },
+    { text, animation: { type: "pour", vessel: "cup", params: { liquid: "water", amount: 200 } } },
+    { text, animation: { type: "pour", vessel: "cup", params: { liquid: "espresso", base: ["water"] } } },
+  ] as Parameters<typeof measurements>[0];
+  expect(measurements(steps)[2].cupCapacity).toBe(300);
+});
+
+// code-review: buzlu tabana buz eklenince "Buz" etiketi bir kez yazılır.
+test("buz etiketi tekrarlanmaz", () => {
+  const texts: string[] = [];
+  const original = Skia.PictureRecorder;
+  const recorder = jest.spyOn(Skia, "PictureRecorder").mockImplementation(() => {
+    const r = original();
+    const begin = r.beginRecording;
+    r.beginRecording = (bounds) =>
+      new Proxy(begin(bounds), {
+        get: (target, key) => (...args: unknown[]) => {
+          if (key === "drawText") texts.push(args[0] as string);
+          return Reflect.get(target, key)(...args);
+        },
+      });
+    return r;
+  });
+  try {
+    const plan = planScene({ type: "ice", vessel: "glass", params: { base: ["ice", "milk"] } });
+    const assets = artwork(PALETTES.light, plan, tr.liquids, font);
+    texts.length = 0; // hazırlık kayıtları sayılmaz, yalnızca son kare
+    draw(assets, frame(plan, 1), tr.liquids, font, 1, 0);
+    expect(texts.filter((s) => s === tr.liquids.ice)).toHaveLength(1);
+  } finally {
+    recorder.mockRestore();
+  }
+});

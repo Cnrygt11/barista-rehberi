@@ -59,8 +59,10 @@ export function measurements(steps: Step[]) {
       if (size) glassCapacity = Number(size[2] ?? size[1]);
     }
     if (animation.vessel === "cup" && animation.type === "pour") {
-      const { base = [], amount = 0 } = animation.params;
-      const total = base.reduce((sum, id) => sum + (history[i][id] ?? 0), amount);
+      const { base = [], amount, liquid } = animation.params;
+      // planScene ile aynı: miktarsız döküm, tabanda yoksa aynı yöntemdeki önceki ölçüyü taşır.
+      const dose = amount ?? (base.includes(liquid) ? 0 : (history[i][liquid] ?? 0));
+      const total = base.reduce((sum, id) => sum + (history[i][id] ?? 0), dose);
       if (total > cupCapacity) cupCapacity = Math.ceil(total / 50) * 50;
     }
   });

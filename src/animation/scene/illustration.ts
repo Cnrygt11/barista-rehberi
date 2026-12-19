@@ -931,8 +931,14 @@ export function draw(
     box(80, y, 160, h + 5, 0, c);
     if (layers.length > 1) {
       const mid = b - lower;
-      const second = ink(layers[1]);
-      box(80, y, 160, max(0, mid - y), 0, second);
+      // Üstteki sıvılar (köpük ayrı çizilir) aradaki yüksekliği eşit bölüşür; tek sıvıda eskisi gibi tek bant.
+      const liquids = layers.slice(1).filter((l) => l !== "foam");
+      const upper = liquids.length ? liquids : layers.slice(1);
+      const second = ink(upper[0]);
+      for (let i = 0; i < upper.length; i++) {
+        const from = mid - (max(0, mid - y) * i) / upper.length;
+        box(80, y, 160, max(0, from - y), 0, ink(upper[i]));
+      }
       save(0, mid);
       box(80, -min(7, mid - y), 160, min(7, mid - y) + min(7, lower), 0, Y(-7, 7, second, c));
       end();
@@ -1028,9 +1034,8 @@ export function draw(
     scale(x, top, b);
     if (m.hot && !p.cold && !p.base?.includes("ice") && !layers.includes("ice")) steam(150, y - 3, sec, ramp(t, 0, 0.38));
     let list = layers.slice();
-    if (a === "ice") list.push("ice");
     if (a === "drizzle") list = [...new Set(list)];
-    if (p.base?.includes("ice")) list.push("ice");
+    if (a === "ice" || p.base?.includes("ice")) list.push("ice");
     if ((p.amount || a === "pour") && k <= 0) list = [];
     let low = b;
     list.forEach((l, i) => {
