@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
@@ -6,9 +7,8 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import PagerView from "react-native-pager-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { closingScene } from "@/animation/closing";
-import { SceneCanvas } from "@/animation/SceneCanvas";
 import { useReduceMotion } from "@/animation/reducedMotion";
+import { measurements } from "@/animation/measurements";
 import { SceneFontsProvider } from "@/animation/SceneFonts";
 import { getRecipe } from "@/content/recipes";
 import { resolveMethod } from "@/domain/aroma";
@@ -70,6 +70,7 @@ function StepMode({
   const insets = useSafeAreaInsets();
   useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const { steps } = method;
+  const volumes = useMemo(() => measurements(steps), [steps]);
 
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<Gains | null>(null);
@@ -82,32 +83,32 @@ function StepMode({
     () => steps.map((_, i) => (change: (s: TimerState, now: number) => TimerState) => update(i, change)),
     [steps, update],
   );
-  // Yapılan kahve, servis kabında (sabit bir latte değil). Bir kez kurulur: ekran yeniden çizilince
-  // memo'lu SceneCanvas'a yeni spec gitmez.
-  const closingSpec = useMemo(() => closingScene(method), [method]);
-
   if (result) {
     return (
-      <SceneFontsProvider>
-        <ScrollView
-          testID="adim-bitis"
-          style={styles.closingScroll}
-          contentContainerStyle={[
-            styles.closing,
-            { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg },
-          ]}
-        >
-          <View style={styles.closingScene}>
-            <SceneCanvas spec={closingSpec} active />
-          </View>
-          <View style={styles.closingText}>
-            <Text style={styles.closingTitle}>{t.bitis.title}</Text>
-            <Text style={styles.closingName}>{loc(recipe.name)}</Text>
-          </View>
-          <XpGain gains={result} reduceMotion={reduceMotion} />
-          <Button label={t.bitis.back} onPress={goBack} minHeight={48} />
-        </ScrollView>
-      </SceneFontsProvider>
+      <ScrollView
+        testID="adim-bitis"
+        style={styles.closingScroll}
+        contentContainerStyle={[
+          styles.closing,
+          { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg },
+        ]}
+      >
+        {/* Kapanışta yapılan tarifin fotoğrafı (kullanıcı kararı, 2026-12-19); ad altında yazılı, görsel ekran okuyucuda atlanır. */}
+        <Image
+          testID="bitis-foto"
+          source={recipe.photo}
+          style={styles.closingPhoto}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          accessible={false}
+        />
+        <View style={styles.closingText}>
+          <Text style={styles.closingTitle}>{t.bitis.title}</Text>
+          <Text style={styles.closingName}>{loc(recipe.name)}</Text>
+        </View>
+        <XpGain gains={result} reduceMotion={reduceMotion} />
+        <Button label={t.bitis.back} onPress={goBack} minHeight={48} />
+      </ScrollView>
     );
   }
 
@@ -165,6 +166,7 @@ function StepMode({
             <View key={i} style={styles.page} collapsable={false}>
               <StepPage
                 step={step}
+                known={volumes[i]}
                 number={i + 1}
                 total={steps.length}
                 active={i === index}
@@ -233,7 +235,7 @@ const useStyles = makeStyles(({ c, type }) => ({
     paddingHorizontal: spacing.md,
     backgroundColor: c.bg,
   },
-  closingScene: { width: "100%" },
+  closingPhoto: { width: "100%", maxWidth: 320, aspectRatio: 1, borderRadius: 14, backgroundColor: c.track },
   closingText: { alignItems: "center", gap: spacing.xs },
   closingTitle: { ...type.display, color: c.text, textAlign: "center" },
   closingName: { ...type.cardTitle, color: c.textMuted, textAlign: "center" },

@@ -1,39 +1,61 @@
 import { Circle, Group, Path, Text, type SkFont } from "@shopify/react-native-skia";
-import { useMemo } from "react";
-import { useDerivedValue, type SharedValue } from "react-native-reanimated";
+import { useDerivedValue, type DerivedValue } from "react-native-reanimated";
 
-import type { SceneState } from "../types";
-import { RING_R, SCENE_W } from "../vessels";
+type RingProps = {
+  /** Yayın ilerlemesi (yumuşatılmış olabilir). */
+  progress: DerivedValue<number>;
+  /** Saniye yazısının ilerlemesi: zamanlayıcının ham değeri, ekrandaki sayaçla aynı saniyeyi gösterir. */
+  textProgress?: DerivedValue<number>;
+  seconds: number;
+  unit: string;
+  font: SkFont;
+  track: string;
+  fill: string;
+};
 
-const COUNTER_RIGHT = SCENE_W - 14;
-const UNIT_BASELINE = 66;
-const NUMBER_BASELINE = 120;
-
-/** Zamanlayıcı halkası: kabın üstünde (yer yoksa sayacın üstünde), geçen süre kadar dolu. */
-export function Ring({ scene, at, track, fill }: { scene: SharedValue<SceneState>; at: { x: number; y: number }; track: string; fill: string }) {
-  const { x, y } = at;
-  const arc = useMemo(
-    () => `M${x} ${y - RING_R} A${RING_R} ${RING_R} 0 1 1 ${x} ${y + RING_R} A${RING_R} ${RING_R} 0 1 1 ${x} ${y - RING_R}`,
-    [x, y],
+export function Ring({ progress, textProgress, seconds, unit, font, track, fill }: RingProps) {
+  const remaining = useDerivedValue(
+    () => Math.ceil(seconds * (1 - (textProgress ?? progress).get()) - 1e-9) + " " + unit,
   );
-  const end = useDerivedValue(() => scene.value.ring ?? 0);
+  const x = useDerivedValue(() => -font.getTextWidth(remaining.get()) / 2);
   return (
     <Group>
-      <Circle cx={x} cy={y} r={RING_R} style="stroke" strokeWidth={5} color={track} opacity={0.3} />
-      <Path path={arc} start={0} end={end} style="stroke" strokeWidth={5} strokeCap="round" color={fill} />
+      <Circle cx={33} cy={34} r={19} style="stroke" strokeWidth={3} color={track} />
+      <Path
+        path="M33 15 A19 19 0 1 1 33 53 A19 19 0 1 1 33 15"
+        start={0}
+        end={progress}
+        style="stroke"
+        strokeWidth={3.5}
+        strokeCap="round"
+        color={fill}
+      />
+      <Group transform={[{ translateX: 33 }, { translateY: 37 }, { scale: 9 / font.getSize() }]}>
+        <Text x={x} y={0} text={remaining} font={font} color={fill} />
+      </Group>
     </Group>
   );
 }
 
-export function Counter({ scene, unit, numberFont, unitFont, color }: { scene: SharedValue<SceneState>; unit: string; numberFont: SkFont; unitFont: SkFont; color: string }) {
-  const text = useDerivedValue(() => (scene.value.counter ? String(scene.value.counter.value) : ""));
-  // rakam sağa hizalı: genişlik her karede ölçülür
-  const x = useDerivedValue(() => COUNTER_RIGHT - numberFont.getTextWidth(text.value));
-  const unitX = useMemo(() => COUNTER_RIGHT - unitFont.getTextWidth(unit), [unitFont, unit]);
+type CounterProps = {
+  count: DerivedValue<number | null>;
+  unit: string;
+  numberFont: SkFont;
+  unitFont: SkFont;
+  color: string;
+};
+
+export function Counter({ count, unit, numberFont, unitFont, color }: CounterProps) {
+  const text = useDerivedValue(() => String(count.get() ?? ""));
+  const x = useDerivedValue(() => -numberFont.getTextWidth(text.get()));
   return (
     <Group color={color}>
-      <Text x={unitX} y={UNIT_BASELINE} text={unit} font={unitFont} />
-      <Text x={x} y={NUMBER_BASELINE} text={text} font={numberFont} />
+      <Group transform={[{ translateX: 308 }, { translateY: 43 }, { scale: 32 / numberFont.getSize() }]}>
+        <Text x={x} y={0} text={text} font={numberFont} />
+      </Group>
+      <Group transform={[{ translateX: 306 }, { translateY: 59 }, { scale: 13 / unitFont.getSize() }]}>
+        <Text x={-unitFont.getTextWidth(unit)} y={0} text={unit} font={unitFont} />
+      </Group>
     </Group>
   );
 }
