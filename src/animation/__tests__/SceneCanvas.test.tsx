@@ -6,10 +6,10 @@ import { setDeviceLanguage } from "@/test-utils/i18nMocks";
 import { setReducedMotion } from "@/test-utils/motionMocks";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import { SceneCanvas } from "../SceneCanvas";
+import * as illustration from "../scene/illustration";
 import { ANIMATION_TYPES } from "../types";
 import type { AnimationSpec } from "../types";
-import { getPart, sceneAt } from "../timelines";
-import { composeScene, useScenePlayback } from "../useScenePlayback";
+import { useScenePlayback } from "../useScenePlayback";
 
 const POUR: AnimationSpec = { type: "pour", vessel: "cup", params: { liquid: "milk", amount: 200, base: ["espresso"] } };
 const TIMER: AnimationSpec = { type: "timer", vessel: "frenchPress", params: { base: ["brewedCoffee"] } };
@@ -40,6 +40,15 @@ describe("SceneCanvas", () => {
     setReducedMotion(true);
     await draw(<SceneCanvas spec={POUR} active />);
     expect(screen.getByTestId("scene-static")).toBeTruthy();
+  });
+
+  // Bağımsız inceleme: azaltılmış harekette zamanlayıcı sahnesi son kareye atlamaz, zamanlayıcıyı izler.
+  test("animasyonlar azaltılınca zamanlayıcı sahnesi zamanlayıcının anındaki kareyi çizer", async () => {
+    setReducedMotion(true);
+    const spy = jest.spyOn(illustration, "draw");
+    await draw(<SceneCanvas spec={TIMER} timerSec={240} externalProgress={0.3} active />);
+    expect(spy.mock.calls.at(-1)?.[4]).toBeCloseTo(0.3);
+    spy.mockRestore();
   });
 
   test("normalde animasyonlu", async () => {
@@ -147,51 +156,5 @@ describe("useScenePlayback", () => {
     setReducedMotion(true);
     const { result } = await renderHook(() => useScenePlayback(TIMER, { active: false, externalProgress: 0.25 }));
     expect(result.current.progress.value).toBe(0.25);
-  });
-});
-
-// kayan nokta artıkları (ör. sin(3π)) eşitliği bozmasın
-const rounded = (v: unknown): unknown =>
-  JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === "number" ? Math.round(x * 1e6) / 1e6 + 0 : x)));
-
-describe("composeScene", () => {
-  const SPECS: AnimationSpec[] = [
-    POUR,
-    { type: "extract", vessel: "machine", params: { amount: 36 } },
-    { type: "froth", vessel: "pitcher", params: { amount: 200 } },
-    { type: "bloom", vessel: "v60", params: { amount: 60 } },
-    { type: "ice", vessel: "glass", params: { base: ["espresso"] } },
-    { type: "steam", vessel: "cup", params: { base: ["espresso", "milk"] } },
-    { type: "stir", vessel: "glass", params: { base: ["espresso", "milk"] } },
-    { type: "drizzle", vessel: "cup", params: { liquid: "chocolate", base: ["milk"] } },
-    { type: "press", vessel: "frenchPress", params: { base: ["brewedCoffee"] } },
-    { type: "grind", vessel: "grinder", params: { amount: 18 } },
-    TIMER,
-  ];
-
-  test.each(SPECS.map((s) => [s.type, s] as const))("%s oynarken zaman çizelgesidir", (_t, spec) => {
-    expect(composeScene(spec, 0.4, 3, {}, true)).toEqual(sceneAt(spec, 0.4, {}));
-  });
-
-  test.each(SPECS.map((s) => [s.type, s] as const))("%s döngüye sıçramadan geçer", (_t, spec) => {
-    expect(rounded(composeScene(spec, 1, 0, { timerSec: 60 }, true))).toEqual(rounded(sceneAt(spec, 1, { timerSec: 60 })));
-  });
-
-  test("döngüde idle anahtarları ezer, katmanlar korunur", () => {
-    const spec = SPECS[5]; // steam
-    const idle = getPart("steam")!.idle(spec, 2);
-    const s = composeScene(spec, 1, 2, {}, true);
-    expect(s.steam).toBe(idle.steam);
-    expect(s.layers).toEqual(sceneAt(spec, 1).layers);
-  });
-
-  test("döngü kapalıyken son kare", () => {
-    const spec = SPECS[5];
-    expect(composeScene(spec, 1, 2, {}, false)).toEqual(sceneAt(spec, 1));
-  });
-
-  test("bilinmeyen tip boş kap", () => {
-    const odd = { type: "teleport", vessel: "cup" } as unknown as AnimationSpec;
-    expect(composeScene(odd, 1, 2, {}, true)).toEqual({ vessel: "cup", layers: [] });
   });
 });

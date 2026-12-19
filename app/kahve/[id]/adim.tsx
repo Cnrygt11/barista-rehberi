@@ -8,6 +8,7 @@ import PagerView from "react-native-pager-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useReduceMotion } from "@/animation/reducedMotion";
+import { measurements } from "@/animation/measurements";
 import { SceneFontsProvider } from "@/animation/SceneFonts";
 import { getRecipe } from "@/content/recipes";
 import { resolveMethod } from "@/domain/aroma";
@@ -21,7 +22,6 @@ import { useUserStore } from "@/store/userStore";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { Button } from "@/ui/Button";
 import { NotFound } from "@/ui/NotFound";
-import { measurements } from "@/animation/measurements";
 import { StepPage } from "@/ui/StepPage";
 import { StepProgress } from "@/ui/StepProgress";
 import { TimerChip } from "@/ui/TimerChip";

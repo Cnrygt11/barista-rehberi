@@ -1,10 +1,11 @@
 import { Canvas, Group, Picture } from "@shopify/react-native-skia";
 import { memo, useCallback, useEffect, useMemo, type MutableRefObject } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
-import { useDerivedValue, useSharedValue } from "react-native-reanimated";
+import { Easing, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { useLang } from "@/i18n/LanguageProvider";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
+import { useReduceMotion } from "./reducedMotion";
 import { useSceneFonts } from "./SceneFonts";
 import { useScenePlayback } from "./useScenePlayback";
 import type { AnimationSpec } from "./types";
@@ -22,6 +23,9 @@ interface Props {
   onReplayRef?: MutableRefObject<(() => void) | null>;
 }
 
+/** Halkanın zamanlayıcıyı izlerken geçiş süresi (saniye tikleri arası). */
+const RING_FOLLOW_MS = 300;
+
 export const SceneCanvas = memo(function SceneCanvas({
   spec,
   known,
@@ -34,6 +38,7 @@ export const SceneCanvas = memo(function SceneCanvas({
   const { c } = useTheme();
   const styles = useStyles();
   const { number, unit, label } = useSceneFonts();
+  const reduce = useReduceMotion();
   const plan = useMemo(() => planScene(spec, known), [spec, known]);
   const names = t.liquids;
   const assets = useMemo(() => artwork(c, plan, names, label), [c, plan, names, label]);
@@ -51,11 +56,17 @@ export const SceneCanvas = memo(function SceneCanvas({
   }, [onReplayRef, replay]);
 
   const picture = useDerivedValue(() => {
-    const at = isStatic ? 1 : progress.get();
+    // Azaltılmış harekette ilerleme zaten 1'dir; zamanlayıcı sahnesinde zamanlayıcıyı geçişsiz izler.
+    const at = progress.get();
     return draw(assets, frame(plan, at), names, label, at, idleT.get());
   });
   const count = useDerivedValue(() => frame(plan, progress.get()).count);
-  const ring = useDerivedValue(() => externalProgress ?? 0);
+  // Halka zamanlayıcıyı saniyede bir sıçramadan, kısa bir geçişle izler (azaltılmış harekette geçişsiz).
+  const ring = useSharedValue(externalProgress ?? 0);
+  useEffect(() => {
+    const to = externalProgress ?? 0;
+    ring.set(reduce ? to : withTiming(to, { duration: RING_FOLLOW_MS, easing: Easing.linear }));
+  }, [externalProgress, reduce, ring]);
 
   // Kart genişliği onLayout ile (yalnızca yerleşim değişince) alınır; Canvas onSize
   // her karede measure() çağırır ve yerleşmemiş sayfalarda Reanimated uyarısı basar.

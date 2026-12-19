@@ -39,7 +39,7 @@ export const StepPage = memo(function StepPage({ step, known, number, total, act
   const reduce = useReduceMotion();
   const replayRef = useRef<(() => void) | null>(null);
 
-  // timer sahnesinin halkası zamanlayıcıyı izler; başlamadıysa 0.
+  // Süreli her adımda halka zamanlayıcıyı izler (timer sahnesinde sahne de); başlamadıysa 0.
   // `now` yoksa sayaç durmuştur; remainingMs saate bakmaz.
   const clockNow = now ?? 0;
   const followsTimer = timer !== undefined;

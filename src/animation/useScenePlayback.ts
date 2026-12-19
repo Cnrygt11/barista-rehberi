@@ -9,32 +9,11 @@ import {
 } from "react-native-reanimated";
 
 import { useReduceMotion } from "./reducedMotion";
-import { getPart, idleLoops, sceneAt } from "./timelines";
-import type { SceneContext } from "./timelines";
-import type { AnimationSpec, SceneState } from "./types";
+import { getPart, idleLoops } from "./timelines";
+import type { AnimationSpec } from "./types";
 
 /** Zamanlayıcı ilerlemesinin yumuşak geçiş süresi (animasyonlar açıkken). */
 const FOLLOW_MS = 300;
-
-/**
- * Bir karedeki sahne. Oynarken zaman çizelgesidir; oynatma bitince
- * (`progress` 1) ve döngü açıkken son kareye `idle` eklenir. `timeline(1)`
- * ile `idle(0)` eşit olduğundan geçişte sıçrama olmaz. `idle` katman vermez.
- */
-export function composeScene(
-  spec: AnimationSpec,
-  progress: number,
-  idleT: number,
-  ctx: SceneContext,
-  looping: boolean,
-): SceneState {
-  "worklet";
-  const scene = sceneAt(spec, progress, ctx);
-  if (!looping || progress < 1) return scene;
-  const part = getPart(spec.type);
-  if (!part) return scene;
-  return { ...scene, ...part.idle(spec, idleT), layers: scene.layers, vessel: scene.vessel };
-}
 
 export interface ScenePlayback {
   /** 0..1 zaman çizelgesi ilerlemesi. */

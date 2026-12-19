@@ -86,14 +86,6 @@ export function sceneAt(spec: AnimationSpec, progress: number, ctx: SceneContext
   return iceAsCubes({ ...part.timeline({ ...spec, vessel } as AnimationSpec, clamp01(progress), ctx), vessel });
 }
 
-/**
- * Sahne oynatmanın herhangi bir anında buz küpü çiziyor mu. Son karede buz olmayabilir
- * (blender buzu karıştırıp tek katman bırakır); küpler yine de çizilmeli.
- */
-export function hasCubes(spec: AnimationSpec, ctx: SceneContext = {}): boolean {
-  return [0, 0.25, 0.5, 0.75, 1].some((p) => sceneAt(spec, p, ctx).cubes !== undefined);
-}
-
 /** `idle`'ın 0. saniyeyle karşılaştırıldığı anlar (sn): birkaç an, tek bir tesadüfi eşitlik döngüyü durdurmasın. */
 const IDLE_PROBES = [0.9, 2.3, 3.7];
 
