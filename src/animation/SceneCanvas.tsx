@@ -1,7 +1,7 @@
 import { Canvas, Group, Picture } from "@shopify/react-native-skia";
 import { memo, useCallback, useEffect, useMemo, type MutableRefObject } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
-import { Easing, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
+import { Easing, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 
 import { useLang } from "@/i18n/LanguageProvider";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
@@ -20,6 +20,8 @@ interface Props {
   timerSec?: number;
   active: boolean;
   externalProgress?: number;
+  /** Süreli adımda zamanlayıcının ham ilerlemesi (0..1); halka bunu izler, saniye yazısı bundan hesaplanır. */
+  timerProgress?: SharedValue<number>;
   onReplayRef?: MutableRefObject<(() => void) | null>;
 }
 
@@ -32,6 +34,7 @@ export const SceneCanvas = memo(function SceneCanvas({
   timerSec,
   active,
   externalProgress,
+  timerProgress,
   onReplayRef,
 }: Props) {
   const { t } = useLang();
@@ -44,7 +47,7 @@ export const SceneCanvas = memo(function SceneCanvas({
   const assets = useMemo(() => artwork(c, plan, names, label), [c, plan, names, label]);
   const { progress, idleT, replay, isStatic } = useScenePlayback(spec, {
     active,
-    externalProgress: spec.type === "timer" ? externalProgress : undefined,
+    externalProgress,
   });
 
   useEffect(() => {
@@ -62,11 +65,15 @@ export const SceneCanvas = memo(function SceneCanvas({
   });
   const count = useDerivedValue(() => frame(plan, progress.get()).count);
   // Halka zamanlayıcıyı saniyede bir sıçramadan, kısa bir geçişle izler (azaltılmış harekette geçişsiz).
-  const ring = useSharedValue(externalProgress ?? 0);
-  useEffect(() => {
-    const to = externalProgress ?? 0;
-    ring.set(reduce ? to : withTiming(to, { duration: RING_FOLLOW_MS, easing: Easing.linear }));
-  }, [externalProgress, reduce, ring]);
+  const idleTimer = useSharedValue(0);
+  const raw = timerProgress ?? idleTimer;
+  const ring = useSharedValue(raw.get());
+  useAnimatedReaction(
+    () => raw.get(),
+    (to) => {
+      ring.set(reduce ? to : withTiming(to, { duration: RING_FOLLOW_MS, easing: Easing.linear }));
+    },
+  );
 
   // Kart genişliği onLayout ile (yalnızca yerleşim değişince) alınır; Canvas onSize
   // her karede measure() çağırır ve yerleşmemiş sayfalarda Reanimated uyarısı basar.
@@ -97,6 +104,7 @@ export const SceneCanvas = memo(function SceneCanvas({
           {timerSec !== undefined && (
             <Ring
               progress={ring}
+              textProgress={raw}
               seconds={timerSec}
               unit={t.units.seconds}
               font={label}

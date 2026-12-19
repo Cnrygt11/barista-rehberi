@@ -1,6 +1,7 @@
 // SceneCanvas sayaç birimini ve zamanlayıcı halkasını sahneyle tutarlı çizer (C1, C4).
 import { render } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import { makeMutable } from "react-native-reanimated";
 
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { ThemeProvider } from "@/theme/ThemeProvider";
@@ -49,9 +50,10 @@ test("sayaçsız beklemede halka ve sayaç çizilmez", async () => {
   expect(counterMock).not.toHaveBeenCalled();
 });
 
-test("çekimde halka ve gram sayacı birlikte çizilir", async () => {
-  await draw(<SceneCanvas spec={{ type: "extract", vessel: "machine", params: { amount: 36 } }} active timerSec={30} externalProgress={.5} />);
-  expect(ringMock.mock.calls.at(-1)![0].progress.value).toBe(.5);
+test("çekimde halka ve gram sayacı birlikte çizilir; saniye yazısı zamanlayıcının ham değerinden", async () => {
+  const timer = makeMutable(0.5);
+  await draw(<SceneCanvas spec={{ type: "extract", vessel: "machine", params: { amount: 36 } }} active timerSec={30} timerProgress={timer} />);
+  expect(ringMock.mock.calls.at(-1)![0].textProgress).toBe(timer);
   expect(counterMock.mock.calls.at(-1)![0].unit).toBe("g");
 });
 

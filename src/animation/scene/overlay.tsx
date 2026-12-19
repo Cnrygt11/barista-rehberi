@@ -2,7 +2,10 @@ import { Circle, Group, Path, Text, type SkFont } from "@shopify/react-native-sk
 import { useDerivedValue, type DerivedValue } from "react-native-reanimated";
 
 type RingProps = {
+  /** Yayın ilerlemesi (yumuşatılmış olabilir). */
   progress: DerivedValue<number>;
+  /** Saniye yazısının ilerlemesi: zamanlayıcının ham değeri, ekrandaki sayaçla aynı saniyeyi gösterir. */
+  textProgress?: DerivedValue<number>;
   seconds: number;
   unit: string;
   font: SkFont;
@@ -10,8 +13,10 @@ type RingProps = {
   fill: string;
 };
 
-export function Ring({ progress, seconds, unit, font, track, fill }: RingProps) {
-  const remaining = useDerivedValue(() => Math.ceil(seconds * (1 - progress.get()) - 1e-9) + " " + unit);
+export function Ring({ progress, textProgress, seconds, unit, font, track, fill }: RingProps) {
+  const remaining = useDerivedValue(
+    () => Math.ceil(seconds * (1 - (textProgress ?? progress).get()) - 1e-9) + " " + unit,
+  );
   const x = useDerivedValue(() => -font.getTextWidth(remaining.get()) / 2);
   return (
     <Group>

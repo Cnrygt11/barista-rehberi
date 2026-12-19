@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { memo, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { useSharedValue } from "react-native-reanimated";
 
 import type { Volumes } from "@/animation/measurements";
 import { SceneCanvas } from "@/animation/SceneCanvas";
@@ -44,6 +45,11 @@ export const StepPage = memo(function StepPage({ step, known, number, total, act
   const clockNow = now ?? 0;
   const followsTimer = timer !== undefined;
   const externalProgress = followsTimer ? 1 - remainingMs(timer, clockNow) / timer.totalMs : undefined;
+  // Halka paylaşılan değerle ilerler: saat tiki yalnızca timer sahnesini yeniden çizer (sahnesi zamanlayıcıyı izler).
+  const timerProgress = useSharedValue(externalProgress ?? 0);
+  useEffect(() => {
+    timerProgress.set(externalProgress ?? 0);
+  }, [externalProgress, timerProgress]);
   // Statik, zamanlayıcıyı izleyen ya da durağan (sayaçsız timer) sahnede tekrar oynatılacak bir şey yok.
   const canReplay = !reduce && step.animation.type !== "timer";
 
@@ -56,7 +62,8 @@ export const StepPage = memo(function StepPage({ step, known, number, total, act
             known={known}
             timerSec={step.timerSec}
             active={active}
-            externalProgress={externalProgress}
+            externalProgress={step.animation.type === "timer" ? externalProgress : undefined}
+            timerProgress={timerProgress}
             onReplayRef={replayRef}
           />
         ) : (
